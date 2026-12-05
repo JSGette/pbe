@@ -1,0 +1,58 @@
+---
+name: lean-build
+description: Build feature work with high overbuilding risk. Use for new behavior, product slices, or integrations where repository reuse, strict scope, and an explicit stop condition matter.
+---
+
+# Lean build
+
+Native Core's architecture-first simplicity remains mandatory. Turn feature into complete narrow outcome fitting system.
+
+- Derive observable acceptance and explicit non-goals from request and repository.
+- Trace entry point through layers owning invariants.
+- Deliver coherent end-to-end path across responsible layers; never force work into one file, direct expression, or local patch.
+- Reuse fitting seam. Refactor when patching duplicates behavior, weakens ownership, or hides root cause.
+- Omit modes, providers, config, extensibility, and polish unless acceptance needs them.
+- Add surface, dependency, service, config, or migration only for lifecycle design or acceptance; state material tradeoff.
+- Keep work runnable; preserve Core safety.
+
+Exercise path. Run focused proof. Stop when acceptance passes. Report only material omissions and trigger.
+
+ M research/activity/actions.jsonl
+?? research/activity/logs/d9819cc286d54d7f880a7da13e2834d2.stderr.txt
+?? research/activity/logs/d9819cc286d54d7f880a7da13e2834d2.stdout.txt
+
+3:Status: research specification; no G0 approval or production implementation claim.
+10:interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+20:v0.11 adds fixed shared record/SQLite admission in section 16.
+27:host is `deferred`, never `pass`. Production G0 still requires the original host
+45:   per-child reference updates. Integrity, admission, availability and root leases
+79:historical evidence until rerun. M0-M3 remain formally incomplete in that report.
+101:| `ByteBudget.java` and tests | Port reservation-before-allocation, sub-budget borrowing and delayed release semantics | Include scratch/copies/library caches; counters do not measure total OS memory |
+151:| P04 Exact hit | Reuse lifetime/admission counterexamples | Fresh-process hit at depth 1M with source trap and exact zero counters; corruption/revocation/conflicting binding/GC tests |
+152:| P05 Evaluator | Byte admission, continuation and pager lifecycle contracts | Streamable deep/wide graphs, disk-backed waits, cycles, cancellation, bounded memory including all owners |
+174:Capture demand, cache resolution, queue admission, dispatch, worker start/end,
+205:## 8. M0 deliverables and publication
+221:G1-G6 and G0 remain as v0.4 section 15.8. The local campaign can complete its
+241:- [ByteBudget](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/ByteBudget.java)
+253:They do not close G0-G6. Five descriptive pairs, finite library subsets and
+301:existing typed graph with decoded-byte charges, ByteBudget admission/eviction and
+307:No G0-G6 gate is closed by this finite slice. Larger native graph scale, general
+317:evicting cache, pre-payload workspace admission and SkyWalker-style borrowed
+324:the hard root admission limit. SQLite, allocator overhead, Arc/lease bookkeeping,
+346:claiming a process/worker hard budget. Extend large-graph concurrency and scheduler
+348:G0–G6 and deferred Mac/ARM requirements remain unchanged.
+350:## 14. Allocator-observed decoding and the context admission ceiling (v0.9)
+374:and conservative scratch formula impose an observed admission ceiling. This is
+385:separate accounting and common admission before a total-memory claim. Traffic
+388:G0–G6 remain open; Mac/ARM validation remains deferred by the owner.
+412:runtime, allocator metadata and cross-thread ownership still need common admission.
+418:The finite admission improvement does not close total-memory or general scheduler
+419:requirements, and it does not lower existing G0–G6 thresholds.
+443:larger-than-resident graphs and the existing gates. M0 remains incomplete;
+450:[replay](../../research/shared-memory/REPLAY.md) add opt-in common admission for
+453:The common ByteBudget reserves two fixed partitions before Store opens; the
+463:admission remain excluded.
+483:must maintain admission, last-owner release, allocator observability and failure
+486:General worker admission, action/scheduler path, full closure and native scale
+487:requirements remain open. M0/G0–G6 are not promoted; Mac/ARM remain deferred.
+

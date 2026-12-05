@@ -1,0 +1,12 @@
+{"budget":{"denied":0,"limit":8388608,"peak":0,"used":0},"elapsed_ns":8200,"event":"started","jobs":4,"record_bytes":2097152,"sqlite_bytes":2097152,"worker_capacity":4194304}
+{"budget":{"denied":0,"limit":8388608,"peak":4194304,"used":4194304},"capacity":4194304,"elapsed_ns":55900,"event":"admitted","index":0}
+{"budget":{"denied":0,"limit":8388608,"peak":4194304,"used":4194304},"elapsed_ns":4418100,"event":"spawned","index":0,"pid":32304}
+{"budget":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"capacity":4194304,"elapsed_ns":4445200,"event":"admitted","index":1}
+{"budget":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":8687400,"event":"spawned","index":1,"pid":5400}
+{"budget":{"denied":9,"limit":8388608,"peak":8388608,"used":8388608},"cancelled":false,"elapsed_ns":28721900,"event":"reaped","exit_code":15,"index":0,"pid":32304,"success":false,"worker_wall_ns":24304800}
+{"budget":{"denied":9,"limit":8388608,"peak":8388608,"used":4194304},"elapsed_ns":28813000,"event":"released","index":0,"pid":32304}
+{"active":1,"budget":{"denied":9,"limit":8388608,"peak":8388608,"used":4194304},"elapsed_ns":28888800,"event":"stopping","reason":"worker_failed: 0"}
+{"budget":{"denied":9,"limit":8388608,"peak":8388608,"used":4194304},"elapsed_ns":28959900,"event":"kill_requested","index":1,"kill_error":null,"pid":5400}
+{"budget":{"denied":9,"limit":8388608,"peak":8388608,"used":4194304},"cancelled":true,"elapsed_ns":34169200,"event":"reaped","exit_code":1,"index":1,"pid":5400,"success":false,"worker_wall_ns":25483400}
+{"budget":{"denied":9,"limit":8388608,"peak":8388608,"used":0},"elapsed_ns":34186000,"event":"released","index":1,"pid":5400}
+{"budget":{"denied":9,"limit":8388608,"peak":8388608,"used":0},"elapsed_ns":34233500,"event":"finished","failure":"worker_failed: 0","not_started":2,"peak_active":2,"reaped":2,"scope":"aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota","spawned":2,"status":"failed","successful":0}

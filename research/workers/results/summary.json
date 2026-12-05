@@ -1,0 +1,148 @@
+{
+  "status": "pass",
+  "audit_checks": 5926,
+  "hosts": {
+    "windows": {
+      "correctness": {
+        "cases": 22,
+        "success_jobs": 17
+      },
+      "timing": {
+        "4": {
+          "wall_s": {
+            "n": 5,
+            "median": 8.3749037,
+            "min": 8.352346,
+            "max": 8.4125416
+          },
+          "parent_reserved_peak_mib": {
+            "n": 5,
+            "median": 4.0,
+            "min": 4.0,
+            "max": 4.0
+          },
+          "sum_child_native_s": {
+            "n": 5,
+            "median": 8.2947279,
+            "min": 8.2850252,
+            "max": 8.3366211
+          }
+        },
+        "8": {
+          "wall_s": {
+            "n": 5,
+            "median": 5.4670166,
+            "min": 5.4577268,
+            "max": 6.7982508
+          },
+          "parent_reserved_peak_mib": {
+            "n": 5,
+            "median": 8.0,
+            "min": 8.0,
+            "max": 8.0
+          },
+          "sum_child_native_s": {
+            "n": 5,
+            "median": 10.841033,
+            "min": 10.816733,
+            "max": 13.483763
+          },
+          "median_batch_speedup_vs_4": 1.5318965192093985
+        },
+        "16": {
+          "wall_s": {
+            "n": 5,
+            "median": 3.7666829,
+            "min": 3.7514653,
+            "max": 3.9494205
+          },
+          "parent_reserved_peak_mib": {
+            "n": 5,
+            "median": 16.0,
+            "min": 16.0,
+            "max": 16.0
+          },
+          "sum_child_native_s": {
+            "n": 5,
+            "median": 14.8507304,
+            "min": 14.8214689,
+            "max": 15.6032947
+          },
+          "median_batch_speedup_vs_4": 2.2234161787285043
+        }
+      }
+    },
+    "wsl": {
+      "correctness": {
+        "cases": 22,
+        "success_jobs": 17
+      },
+      "timing": {
+        "4": {
+          "wall_s": {
+            "n": 5,
+            "median": 9.035199949,
+            "min": 8.985583183,
+            "max": 9.04366762
+          },
+          "parent_reserved_peak_mib": {
+            "n": 5,
+            "median": 4.0,
+            "min": 4.0,
+            "max": 4.0
+          },
+          "sum_child_native_s": {
+            "n": 5,
+            "median": 8.951739638,
+            "min": 8.908509196,
+            "max": 8.990590255
+          }
+        },
+        "8": {
+          "wall_s": {
+            "n": 5,
+            "median": 7.279395861,
+            "min": 7.231801307,
+            "max": 7.334134128
+          },
+          "parent_reserved_peak_mib": {
+            "n": 5,
+            "median": 8.0,
+            "min": 8.0,
+            "max": 8.0
+          },
+          "sum_child_native_s": {
+            "n": 5,
+            "median": 14.416508622,
+            "min": 14.363603888,
+            "max": 14.608024027
+          },
+          "median_batch_speedup_vs_4": 1.2412018966308556
+        },
+        "16": {
+          "wall_s": {
+            "n": 5,
+            "median": 3.978497138,
+            "min": 3.927923696,
+            "max": 4.032562355
+          },
+          "parent_reserved_peak_mib": {
+            "n": 5,
+            "median": 16.0,
+            "min": 16.0,
+            "max": 16.0
+          },
+          "sum_child_native_s": {
+            "n": 5,
+            "median": 15.700415555,
+            "min": 15.578241076,
+            "max": 15.968650164
+          },
+          "median_batch_speedup_vs_4": 2.2710082816704045
+        }
+      }
+    }
+  },
+  "scope": "finite trusted worker admission, not RSS or general scheduler",
+  "m0": "incomplete"
+}

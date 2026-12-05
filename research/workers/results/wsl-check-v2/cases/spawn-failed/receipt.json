@@ -1,0 +1,102 @@
+{
+  "name": "spawn-failed",
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/workers/bin-v2/pbe-workers",
+    "--worker",
+    "/var/tmp/pbe-m0-20261205/workers/check-v2/not-an-executable",
+    "--request",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/workers/results/wsl-check-v2/cases/spawn-failed/request.json",
+    "--logs",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/workers/results/wsl-check-v2/cases/spawn-failed/children"
+  ],
+  "exit_code": 1,
+  "process_wall_ns": 11875607,
+  "intervention": null,
+  "request_sha256": "30511cb2d81be8dc1faff29e7f24d76ab080424d6884cc657b89eade11f1e4aa",
+  "stdout_sha256": "071360cace0fc8089be2619bdf5bd11b96d4fb1536b6a30701b1550e24763a22",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 1973,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 163266,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 2656866,
+      "error": "spawn_failed: Exec format error (os error 8)",
+      "event": "spawn_failed",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 0
+      },
+      "elapsed_ns": 2780573,
+      "event": "released",
+      "index": 0,
+      "pid": null
+    },
+    {
+      "active": 0,
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 0
+      },
+      "elapsed_ns": 2913212,
+      "event": "stopping",
+      "reason": "spawn_failed: Exec format error (os error 8)"
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 0
+      },
+      "elapsed_ns": 3100551,
+      "event": "finished",
+      "failure": "spawn_failed: Exec format error (os error 8)",
+      "not_started": 4,
+      "peak_active": 0,
+      "reaped": 0,
+      "scope": "aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota",
+      "spawned": 0,
+      "status": "failed",
+      "successful": 0
+    }
+  ],
+  "children": [],
+  "validated": true
+}

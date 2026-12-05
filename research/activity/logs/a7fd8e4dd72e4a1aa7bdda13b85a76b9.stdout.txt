@@ -1,0 +1,17 @@
+AUTHORED_AND_V1_AUDIT_PASS 15
+ 
+ README.md                       |  3 +-
+ docs/architecture/RFC-001.md    | 49 ++++++++++++++++++++++++++--
+ research/REPORT.md              |  4 ++-
+ research/activity/actions.jsonl | 72 +++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 124 insertions(+), 4 deletions(-)
+
+UNTRACKED 1077 BYTES 8891015 LARGEST [(1048577, 'research/workers/results/wsl-check-v2/cases/oversized/request.json'), (1048577, 'research/workers/results/windows-check-v2/cases/oversized/request.json'), (261532, 'research/workers/results/windows-check-v2/oracle-1000.json')]
+| ОС | Общий резерв, МиБ | Одновременно workers | Медиана batch wall, с | Min–max, с | Ускорение к одному worker | Медиана суммы child native wall, с |
+|---|---:|---:|---:|---:|---:|---:|
+| windows | 4 | 1 | 8.375 | 8.352–8.413 | 1.00× | 8.295 |
+| windows | 8 | 2 | 5.467 | 5.458–6.798 | 1.53× | 10.841 |
+| windows | 16 | 4 | 3.767 | 3.751–3.949 | 2.22× | 14.851 |
+| wsl | 4 | 1 | 9.035 | 8.986–9.044 | 1.00× | 8.952 |
+| wsl | 8 | 2 | 7.279 | 7.232–7.334 | 1.24× | 14.417 |
+| wsl | 16 | 4 | 3.978 | 3.928–4.033 | 2.27× | 15.700 |

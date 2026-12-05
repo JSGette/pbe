@@ -1,0 +1,104 @@
+
+FILE research/shared-memory/prepare.py
+"""Capture immutable normal/probe builds and probe unit tests for joint admission."""
+import argparse,json,subprocess,sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1]
+sys.path.insert(0,str(ROOT/"research/slice"))
+from check import source_snapshot
+from measure import sha
+p=argparse.ArgumentParser();p.add_argument("--output",required=True);p.add_argument("--bin-dir",required=True);a=p.parse_args()
+out=Path(a.output).resolve();out.mkdir(parents=True,exist_ok=False);bins=Path(a.bin_dir).resolve();bins.mkdir(parents=True,exist_ok=False)
+data={"source_sha256":source_snapshot(out),"commands":[],"binaries":{}}
+for path in (HERE/"prepare.py",HERE/"PROTOCOL.md",HERE/"CACHE-AMENDMENT.md",ROOT/"research/allocations/build.py"):
+    digest=sha(path);dest=out/"sources"/digest/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());data["source_sha256"][path.relative_to(ROOT).as_posix()]=digest
+for name,opts in (("normal-unit",["--test"]),("probe-unit",["--test","--probe"]),("normal",[]),("probe",["--probe"])):
+    dest=bins/(name+(".exe" if sys.platform=="win32" else ""));argv=[sys.executable,str(ROOT/"research/allocations/build.py"),*opts]
+    if not name.endswith("-unit"):argv += ["--copy-to",str(dest)]
+    r=subprocess.run(argv,cwd=ROOT,capture_output=True)
+    for stream,value in (("stdout",r.stdout),("stderr",r.stderr)):(out/f"{name}.{stream}.txt").write_bytes(value)
+    data["commands"].append({"name":name,"argv":argv,"exit_code":r.returncode,**{s+"_sha256":sha(out/f"{name}.{s}.txt") for s in ("stdout","stderr")}})
+    (out/"build.json").write_text(json.dumps(data,indent=2),encoding="utf-8",newline="\n");r.check_returncode()
+    if name.endswith("-unit"):assert (b"test result: ok. 17 passed" if name=="probe-unit" else b"test result: ok. 13 passed") in r.stdout
+    else:data["binaries"][name]={"path":str(dest),"sha256":sha(dest)}
+    print(json.dumps({"step":name,"status":"pass"}),flush=True)
+data["status"]="pass";(out/"build.json").write_text(json.dumps(data,indent=2),encoding="utf-8",newline="\n")
+
+
+FILE research/allocations/build.py
+"""Same host-tuned flags as accounting; optional allocator observer feature."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[2]
+p=argparse.ArgumentParser();p.add_argument("--test",action="store_true");p.add_argument("--probe",action="store_true")
+p.add_argument("--copy-to");a=p.parse_args()
+env=os.environ.copy();env["RUSTFLAGS"]="-C target-cpu=native"
+env["CFLAGS"]="/O2 /Ob3 /arch:AVX2" if os.name=="nt" else "-O3 -march=native -mtune=native"
+argv=["cargo","test" if a.test else "rustc","--locked","--profile","perf","--manifest-path","research/native/Cargo.toml","--bin","pbe-slice"]
+if a.probe:argv += ["--features","allocation-probe"]
+if not a.test and os.name!="nt":argv += ["--","-A","dead_code"]
+print(json.dumps({"command":argv,"environment_override":{k:env[k] for k in ("RUSTFLAGS","CFLAGS")},"target_dir":env.get("CARGO_TARGET_DIR"),"instrumented":a.probe}),flush=True)
+subprocess.run(["rustc","--version","--verbose"],cwd=ROOT,env=env,check=True)
+subprocess.run(argv,cwd=ROOT,env=env,check=True)
+if a.copy_to:
+    import hashlib
+    target=Path(env.get("CARGO_TARGET_DIR",str(ROOT/"research/native/target")))
+    source=target/"perf"/("pbe-slice.exe" if os.name=="nt" else "pbe-slice")
+    dest=Path(a.copy_to).resolve();dest.parent.mkdir(parents=True,exist_ok=True)
+    if dest.exists():raise RuntimeError("immutable binary destination exists")
+    import shutil
+    shutil.copy2(source,dest)
+    print(json.dumps({"binary":str(dest),"sha256":hashlib.sha256(dest.read_bytes()).hexdigest()}))
+
+
+RFC_M0
+foreign daemon kill or destructive filesystem test outside owned scratch paths.
+
+Use the immutable source manifest and selected cache states: application-cold,
+graph-cold/action-cache-warm, process restart, resident no-op, local edit,
+shared-dependency edit and fresh newcomer. Explicit and recursive target selection
+have matched exclusions; minimal/toplevel materialization are separate arms.
+Historical Datadog outputs/ratios cannot stand in for a newly qualified 9.3.3 run.
+
+Each PoC verdict separates `correctness`, `measurement_validity`, `performance`,
+`scale`, `platforms` and `integration`. The aggregate verdict is not PASS when a
+required row is blocked, failed, deferred or unrun. G3 may be explicitly deferred;
+optional custom implementations may be rejected while retaining a qualified
+reference. This is a decision, not fictitious completion of missing experiments.
+
+## 8. M0 deliverables and publication
+
+- Original v0.4, this adaptation and pinned SkyWalker transfer audit.
+- Bazel 9.3.3 source/binary/protocol/flag inventory, with missing pieces visible.
+- Dependency ledger with exact versions/features/licenses and ownership.
+- Immutable preregistrations, deterministic fixtures and replayable test commands.
+- P00-P16 per-gate evidence, S01-S20 coverage and full raw receipts/checksums.
+- Full report including negative results, noise, unsupported shapes, deferred hosts
+  and decisions; no implied product compatibility or global speed claim.
+
+Publish these in `poc/m0-benchmarks-20261205`. Keep source, protocol and measurement
+commits distinct enough to recover what existed before measured runs. No forced
+update of `main`, RFC source branch or SkyWalker branch is authorized by this plan.
+
+## 9. Go/no-go and ADR additions
+
+G1-G6 and G0 remain as v0.4 section 15.8. The local campaign can complete its
+declared scope while overall four-host/scale/product gates remain open. No
+production implementation follows merely from successful local PoCs.
+
+**ADR-013 — Reuse contracts and evidence, not historical qualification.** Adopt
+SkyWalker's fixtures, byte-reservation/lifetime algorithms, transactional failure
+oracles and causal scheduling tests. Keep Bazel 9.3.3 as sole compatibility oracle.
+Reject transferring Java object identity, unbounded retention or old timing ratios.
+
+**ADR-014 — Semantic closure is a first-class acceptance dimension.** Require the
+ledger and fresh-process late-consumption proof above before claiming recoverable
+providers/configured targets/actions. A bounded cache and an action-result count
+cannot close this gate.
+
+**ADR-015 — Current host scope.** By the owner's explicit instruction, run native

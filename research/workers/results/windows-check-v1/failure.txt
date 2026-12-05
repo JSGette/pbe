@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\workers\run.py", line 134, in main
+    details=check(c) if a.phase=='check' else benchmark(c,a)
+            ^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\workers\run.py", line 106, in check
+    for cap,peak in [(4,1),(8,2),(16,4),(10,2)]:c.batch(f'cap-{cap}',total=cap*M,peak=peak)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\workers\run.py", line 77, in batch
+    assert code==expect,(name,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: ('cap-4', 1, '')

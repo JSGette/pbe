@@ -1,0 +1,118 @@
+{
+  "status": "pass",
+  "phase": "check",
+  "cases": [
+    "cap-4",
+    "cap-8",
+    "cap-16",
+    "cap-10",
+    "zero-total",
+    "overflow",
+    "too-small",
+    "zero-record",
+    "tiny-sql",
+    "huge-sql",
+    "zero-timeout",
+    "empty",
+    "unknown",
+    "duplicate",
+    "existing",
+    "oversized",
+    "spawn-failed",
+    "child-failed",
+    "timeout",
+    "cancel",
+    "kill",
+    "recovery"
+  ],
+  "recovery": {
+    "gc": {
+      "kind": "finish",
+      "id": "f7fabcaeac0c4faa9c35e115ea3e68c0",
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/shared-memory/bin-v2/normal",
+        "gc",
+        "--db",
+        "/var/tmp/pbe-m0-20261205/workers/check-v2/graph.db",
+        "--ack"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 12175575,
+      "observable_completion_ns": 10921032,
+      "observer_handshake_ns": 136562,
+      "observer_cpu_ns": 835931,
+      "os_process_cpu_ns": 8438999,
+      "os_peak_rss_bytes_at_completion": 10223616,
+      "stdout": "{\"command\":\"gc\",\"gc_ns\":8198707,\"native_wall_ns\":9936429,\"open_ns\":316033,\"reaped_leases\":6,\"removed_records\":0,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":3959472},\"before_close\":{\"connection_cache_bytes\":3635128,\"connection_schema_bytes\":4640,\"connection_statement_bytes\":0,\"current_bytes\":3727496,\"peak_bytes\":3959472,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+      "stderr": "",
+      "value": {
+        "command": "gc",
+        "gc_ns": 8198707,
+        "native_wall_ns": 9936429,
+        "open_ns": 316033,
+        "reaped_leases": 6,
+        "removed_records": 0,
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 3959472
+          },
+          "before_close": {
+            "connection_cache_bytes": 3635128,
+            "connection_schema_bytes": 4640,
+            "connection_statement_bytes": 0,
+            "current_bytes": 3727496,
+            "peak_bytes": 3959472,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "counts": {
+      "kind": "finish",
+      "id": "168c3a89bbe048f683e6e39ecbf8a725",
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/shared-memory/bin-v2/normal",
+        "counts",
+        "--db",
+        "/var/tmp/pbe-m0-20261205/workers/check-v2/graph.db",
+        "--ack"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 3226783,
+      "observable_completion_ns": 1926115,
+      "observer_handshake_ns": 183508,
+      "observer_cpu_ns": 727378,
+      "os_process_cpu_ns": 1883000,
+      "os_peak_rss_bytes_at_completion": 8650752,
+      "stdout": "{\"bindings\":1,\"command\":\"counts\",\"edges\":7102,\"leases\":0,\"native_wall_ns\":1051387,\"open_ns\":276378,\"records\":2081,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":2327264},\"before_close\":{\"connection_cache_bytes\":2250664,\"connection_schema_bytes\":4584,\"connection_statement_bytes\":0,\"current_bytes\":2327264,\"peak_bytes\":2327264,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+      "stderr": "",
+      "value": {
+        "bindings": 1,
+        "command": "counts",
+        "edges": 7102,
+        "leases": 0,
+        "native_wall_ns": 1051387,
+        "open_ns": 276378,
+        "records": 2081,
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 2327264
+          },
+          "before_close": {
+            "connection_cache_bytes": 2250664,
+            "connection_schema_bytes": 4584,
+            "connection_statement_bytes": 0,
+            "current_bytes": 2327264,
+            "peak_bytes": 2327264,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "case": "recovery"
+  }
+}

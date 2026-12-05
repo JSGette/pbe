@@ -1,0 +1,23 @@
+['command', 'native_wall_ns', 'open_ns', 'record_reads', 'result', 'samples', 'shared_memory', 'source_host_access_attempts', 'sqlite_memory']
+['accounting', 'consume_ns', 'materialized_files', 'source_reads']
+{'consume_ns': 2045990600, 'materialized_files': 2000, 'source_reads': 0}
+    return ["consume-bounded", "--db", db, "--context", context, "--label", "//:bundle", "--out", out,
+            "--memory-budget", limit, "--cache-bytes", target]
+
+
+def assert_budget(value):
+    assert_exact(value)
+    result = value["result"]; account = result["accounting"]
+    assert account["after_drop"]["used"] == 0
+    assert account["budget"]["peak"] <= account["budget"]["limit"] == LIMIT
+    assert result["source_reads"] == 0
+
+
+def outputs(out, provider, hashes):
+    assert json.loads((out / "provider.json").read_text(encoding="utf-8")) == provider
+    for field in ("files", "default_runfiles", "data_runfiles"):
+        for artifact in provider[field]:
+            path = out / field / ("_main" if field != "files" else "") / artifact["path"]
+            assert sha(path) == hashes[artifact["path"]]
+
+

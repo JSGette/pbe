@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\workers\verify.py", line 114, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\workers\verify.py", line 95, in main
+    commands=[json.loads(line) for line in (directory/'commands.jsonl').read_text(encoding='utf-8').splitlines()];rows={name:case(directory,name,commands) for name in result['cases']}
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\workers\verify.py", line 95, in <dictcomp>
+    commands=[json.loads(line) for line in (directory/'commands.jsonl').read_text(encoding='utf-8').splitlines()];rows={name:case(directory,name,commands) for name in result['cases']}
+                                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\workers\verify.py", line 66, in case
+    require(value['source_host_access_attempts']==0 and value['result']['source_reads']==0 and value['result']['provider']==load(directory/'oracle-1000.json')['providers']['bundle'],('oracle/source',name,index))
+                                                                                               ~~~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'provider'

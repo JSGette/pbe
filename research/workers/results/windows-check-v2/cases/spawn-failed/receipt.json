@@ -1,0 +1,102 @@
+{
+  "name": "spawn-failed",
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\workers\\windows-bin-v2\\pbe-workers.exe",
+    "--worker",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\workers\\windows-check-v2\\not-an-executable",
+    "--request",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\workers\\results\\windows-check-v2\\cases\\spawn-failed\\request.json",
+    "--logs",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\workers\\results\\windows-check-v2\\cases\\spawn-failed\\children"
+  ],
+  "exit_code": 1,
+  "process_wall_ns": 13416300,
+  "intervention": null,
+  "request_sha256": "3a3ec3d7ef4352aa2e24360b9c15933cbad45ccf847c899a8ce3bf4ffa780398",
+  "stdout_sha256": "88a74e68ca8c5075cb7d484e1916f01219ecf78ba878b143c61cc42dcda10568",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 9300,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 58300,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 4346400,
+      "error": "spawn_failed: %1 is not a valid Win32 application. (os error 193)",
+      "event": "spawn_failed",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 0
+      },
+      "elapsed_ns": 4369800,
+      "event": "released",
+      "index": 0,
+      "pid": null
+    },
+    {
+      "active": 0,
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 0
+      },
+      "elapsed_ns": 4379300,
+      "event": "stopping",
+      "reason": "spawn_failed: %1 is not a valid Win32 application. (os error 193)"
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 0
+      },
+      "elapsed_ns": 4482100,
+      "event": "finished",
+      "failure": "spawn_failed: %1 is not a valid Win32 application. (os error 193)",
+      "not_started": 4,
+      "peak_active": 0,
+      "reaped": 0,
+      "scope": "aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota",
+      "spawned": 0,
+      "status": "failed",
+      "successful": 0
+    }
+  ],
+  "children": [],
+  "validated": true
+}

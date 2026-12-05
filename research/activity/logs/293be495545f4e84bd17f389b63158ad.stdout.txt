@@ -1,0 +1,206 @@
+[package]
+name = "pbe-research-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+allocation-probe = []
+
+[dependencies]
+serde_json = "=1.0.154"
+sha2 = "=0.11.3"
+starlark = "=0.14.3"
+anyhow = "=1.0.105"
+serde = { version = "=1.0.229", features = ["derive"] }
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks"] }
+fs2 = "=0.4.3"
+
+[profile.release]
+debug = 1
+
+# Host-tuned research runs. RUSTFLAGS/CFLAGS are set by accounting/build_perf.py.
+[profile.perf]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+incremental = false
+debug = false
+strip = "debuginfo"
+panic = "abort"
+
+[[bin]]
+name = "pbe-native-probe"
+path = "src/main.rs"
+
+//! Explicit byte-domain admission, following SkyWalker ByteBudget's ownership
+//! contract (Apache-2.0). This does not measure allocator or process RSS.
+use anyhow::{ensure, Result};
+use serde::Serialize;
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::Duration;
+
+#[derive(Default)]
+struct RootState { epoch: u64 }
+struct Root { state: Mutex<RootState>, changed: Condvar }
+#[derive(Default)]
+struct Usage { used: u64, peak: u64, denied: u64 }
+struct Inner {
+    limit: u64,
+    root: Arc<Root>,
+    usage: Mutex<Usage>,
+    backing: Option<Arc<Reservation>>,
+}
+struct Reservation {
+    owner: Arc<Inner>,
+    state: Mutex<ReservationState>,
+}
+struct ReservationState {
+    bytes: u64, closed: bool, released: bool, assigned: u64, borrowed: u64,
+}
+#[derive(Clone)]
+pub struct Budget { inner: Arc<Inner> }
+pub struct Lease { inner: Arc<Reservation> }
+#[derive(Debug, Serialize)]
+pub struct Snapshot { pub limit: u64, pub used: u64, pub peak: u64, pub denied: u64 }
+
+// Every operation takes root.state first; inner mutexes are never held while
+// recursing to ancestors. No callbacks run under the authority's root lock.
+fn closed(reservation: &Reservation) -> bool {
+    reservation.state.lock().unwrap().closed
+        || reservation.owner.backing.as_ref().is_some_and(|p| closed(p))
+}
+fn release_closed(reservation: &Reservation) {
+    let bytes = {
+        let mut state = reservation.state.lock().unwrap();
+        if !state.closed || state.released || state.borrowed != 0 { return; }
+        state.released = true;
+        state.bytes
+    };
+    reservation.owner.usage.lock().unwrap().used -= bytes;
+    if let Some(parent) = &reservation.owner.backing {
+        parent.state.lock().unwrap().borrowed -= bytes;
+        release_closed(parent);
+    }
+}
+
+impl Budget {
+    pub fn new(limit: u64) -> Result<Self> {
+        ensure!(limit > 0, "budget limit must be positive");
+        Ok(Self { inner: Arc::new(Inner { limit,
+            root: Arc::new(Root { state: Mutex::new(RootState::default()), changed: Condvar::new() }),
+            usage: Mutex::new(Usage::default()), backing: None }) })
+    }
+    pub fn try_acquire(&self, bytes: u64) -> Result<Option<Lease>> {
+        let _authority = self.inner.root.state.lock().unwrap();
+        ensure!(bytes > 0 && bytes <= self.inner.limit, "request exceeds byte-domain limit");
+        ensure!(!self.inner.backing.as_ref().is_some_and(|p| closed(p)), "parent admission closed");
+        let mut usage = self.inner.usage.lock().unwrap();
+        if bytes > self.inner.limit - usage.used { usage.denied += 1; return Ok(None); }
+        usage.used += bytes; usage.peak = usage.peak.max(usage.used);
+        if let Some(parent) = &self.inner.backing { parent.state.lock().unwrap().borrowed += bytes; }
+        Ok(Some(Lease { inner: Arc::new(Reservation { owner: self.inner.clone(),
+            state: Mutex::new(ReservationState { bytes, closed: false, released: false, assigned: 0, borrowed: 0 }) }) }))
+    }
+    pub fn snapshot(&self) -> Snapshot {
+        let _authority = self.inner.root.state.lock().unwrap();
+        let usage = self.inner.usage.lock().unwrap();
+        Snapshot { limit: self.inner.limit, used: usage.used, peak: usage.peak, denied: usage.denied }
+    }
+    pub fn epoch(&self) -> u64 { self.inner.root.state.lock().unwrap().epoch }
+    /// Notification only. Caller retries admission; no reservation or FIFO claim.
+    pub fn wait_for_change(&self, epoch: u64, timeout: Duration) -> bool {
+        let guard = self.inner.root.state.lock().unwrap();
+        let (guard, _) = self.inner.root.changed.wait_timeout_while(guard, timeout, |s| s.epoch == epoch).unwrap();
+        guard.epoch != epoch
+    }
+}
+impl Lease {
+    pub fn sub_budget(&self, capacity: u64) -> Result<Budget> {
+        let _authority = self.inner.owner.root.state.lock().unwrap();
+        ensure!(!closed(&self.inner), "parent admission closed");
+        let mut state = self.inner.state.lock().unwrap();
+        ensure!(capacity > 0 && capacity <= state.bytes - state.assigned, "sub-budgets exceed reservation");
+        state.assigned += capacity;
+        Ok(Budget { inner: Arc::new(Inner { limit: capacity, root: self.inner.owner.root.clone(),
+            usage: Mutex::new(Usage::default()), backing: Some(self.inner.clone()) }) })
+    }
+    /// Release conservative workspace surplus only after scratch is destroyed.
+    pub fn shrink(&self, bytes: u64) -> Result<()> {
+        let mut authority = self.inner.owner.root.state.lock().unwrap();
+        let delta = {
+            let mut state = self.inner.state.lock().unwrap();
+            ensure!(!state.closed && state.assigned == 0 && bytes > 0 && bytes <= state.bytes, "invalid reservation shrink");
+            let delta = state.bytes - bytes; state.bytes = bytes; delta
+        };
+"""Real oracle + native fresh-process closure, crash and owner-lifetime checks."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+import traceback
+
+from measure import Runner,fixture,quarantine,sha
+from oracle import run_oracle
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+
+def source_snapshot(output):
+    files=list((ROOT/"research/native/src/slice").glob("*.rs"))+[ROOT/"research/native/src/bin/pbe-slice.rs",ROOT/"research/native/Cargo.toml",ROOT/"research/native/Cargo.lock",HERE/"PROTOCOL.md",HERE/"oracle.py",HERE/"oracle.bzl",HERE/"check.py",HERE/"measure.py"]
+    result={}
+    for path in files:
+        key=sha(path);dest=output/"sources"/key/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());result[str(path.relative_to(ROOT))]=key
+    return result
+
+def assert_exact(value):
+    assert value["source_host_access_attempts"]==0
+    for sample in value["samples"]:
+        access=sample["lookup"]["sql_access"]
+        assert access["denied"]==0 and "edges" not in access["reads"]
+        assert set(access["writes"])<={"leases"}
+
+def clone_db(source,dest):
+    with sqlite3.connect(source) as a,sqlite3.connect(dest) as b:a.backup(b)
+
+def check(args):
+    scratch=Path(args.scratch).resolve();scratch.mkdir(parents=True,exist_ok=False)
+    output=Path(args.output).resolve();output.mkdir(parents=True,exist_ok=False)
+    runner=Runner(args.exe,output);metadata={"binary_sha256":sha(args.exe),"oracle_sha256":sha(args.bazel),"source_sha256":source_snapshot(output)}
+    (output/"inputs.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
+    checks=[]
+    def passed(name,data):checks.append({"check":name,"data":data});runner.log({"kind":"check_passed","check":name,"data":data})
+    workspace=fixture(HERE/"fixture",scratch/"workspace")
+    with (workspace/"BUILD.bazel").open("a") as f:
+        f.write('\nfilegroup(name="left", srcs=[":leaf"])\nfilegroup(name="right", srcs=[":leaf",":single"])\nfilegroup(name="diamond", srcs=[":left",":right"], data=[":as_data"])\n')
+    targets=["leaf","single","empty","bundle","as_data","left","right","diamond"]
+    oracle=run_oracle(workspace,args.bazel,scratch/"bazel-root",targets)
+    (output/"oracle.json").write_text(json.dumps(oracle,indent=2),encoding="utf-8");assert oracle["exit_code"]==0,oracle["stderr"]
+    runner.log({"kind":"bazel_oracle","argv":oracle["argv"],"exit_code":0,"receipt":"oracle.json"})
+    expected_hashes={}
+    for target,provider in oracle["providers"].items():
+        expected_hashes[target]={a["path"]:sha(workspace/a["path"]) for field in ("files","default_runfiles","data_runfiles") for a in provider[field]}
+    db=scratch/"store.db";produce=runner.call(["produce","--db",db,"--workspace",workspace,"--targets",",".join(targets)])["value"]
+    context=produce["context"]
+    again=runner.call(["produce","--db",db,"--workspace",workspace,"--targets",",".join(targets)])["value"]
+    assert again["context"]==context and again["roots"]==produce["roots"]
+    old_workspace=quarantine(workspace,scratch,runner.log)
+    for target in targets:
+        out=scratch/("restored-"+target)
+        value=runner.call(["consume","--db",db,"--context",context,"--label","//:"+target,"--out",out])["value"]
+        assert_exact(value);assert value["result"]["provider"]==oracle["providers"][target],target
+        assert value["result"]["digests"]==expected_hashes[target] and value["result"]["source_reads"]==0
+        for field in ("files","default_runfiles","data_runfiles"):
+            for artifact in oracle["providers"][target][field]:
+                path=out/field/("_main/" if field!="files" else "")/artifact["path"]
+                assert sha(path)==expected_hashes[target][artifact["path"]]
+        passed("fresh_consumer_"+target,{"root":produce["roots"]["//:"+target],"artifact_count":value["result"]["artifact_count"]})
+    passed("deterministic_same_snapshot",{"context":context})
+    # Edited workspace is a new independent owned copy. Old context stays usable.
+    edited=fixture(HERE/"fixture",scratch/"edited")
+    (edited/"BUILD.bazel").write_bytes((old_workspace/"BUILD.bazel").read_bytes())

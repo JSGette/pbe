@@ -1,0 +1,13 @@
+{"budget":{"denied":0,"limit":8388608,"peak":0,"used":0},"elapsed_ns":8000,"event":"started","jobs":4,"record_bytes":2097152,"sqlite_bytes":2097152,"worker_capacity":4194304}
+{"budget":{"denied":0,"limit":8388608,"peak":4194304,"used":4194304},"capacity":4194304,"elapsed_ns":61900,"event":"admitted","index":0}
+{"budget":{"denied":0,"limit":8388608,"peak":4194304,"used":4194304},"elapsed_ns":4242900,"event":"spawned","index":0,"pid":612}
+{"budget":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"capacity":4194304,"elapsed_ns":4268500,"event":"admitted","index":1}
+{"budget":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":8372100,"event":"spawned","index":1,"pid":11124}
+{"active":2,"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":8400000,"event":"stopping","reason":"timeout: 0"}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":8547700,"event":"kill_requested","index":0,"kill_error":null,"pid":612}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":8585600,"event":"kill_requested","index":1,"kill_error":null,"pid":11124}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":8388608},"cancelled":true,"elapsed_ns":9197100,"event":"reaped","exit_code":1,"index":0,"pid":612,"success":false,"worker_wall_ns":4955100}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":4194304},"elapsed_ns":9210100,"event":"released","index":0,"pid":612}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":4194304},"cancelled":true,"elapsed_ns":9277000,"event":"reaped","exit_code":1,"index":1,"pid":11124,"success":false,"worker_wall_ns":906700}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":0},"elapsed_ns":9282800,"event":"released","index":1,"pid":11124}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":0},"elapsed_ns":9353500,"event":"finished","failure":"timeout: 0","not_started":2,"peak_active":2,"reaped":2,"scope":"aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota","spawned":2,"status":"failed","successful":0}
