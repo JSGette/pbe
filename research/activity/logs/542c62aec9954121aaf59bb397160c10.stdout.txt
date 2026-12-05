@@ -1,0 +1,121 @@
+ M research/activity/actions.jsonl
+?? research/activity/logs/542c62aec9954121aaf59bb397160c10.stderr.txt
+?? research/activity/logs/542c62aec9954121aaf59bb397160c10.stdout.txt
+
+333fa9d research: validate projected records and compare Bazel time and memory
+379d816 research: measure decoder allocations and validate 5000-source graphs
+3b0ebc1 research: validate decoded budgets and optimized native builds
+
+y fails closed. Invalid huge IDs allocate no retained
+String, though escaped input may already occupy scratch. Canonical refs are
+validated/hash-fed directly from fixed-width encoded bytes, without JSON scratch.
+
+The allocator probe includes successful Rust allocations/reallocations inside
+the admitted load and compares their cumulative requested bytes with reservation.
+It does not include allocator metadata, pre-existing allocations, other threads,
+SQLite C allocation or allocations outside that scope. The 78 adversarial cases
+and six real graph runs pass this gate. Requested traffic is neither exact live
+heap nor an OS memory peak. Admission rejects an oversized request before the
+payload; byte credits are returned after the last decoded owner drops.
+
+## Separate SQLite observation
+
+`sqlite3_memory_used` / `sqlite3_memory_highwater` expose process-global SQLite
+allocation counters. `sqlite3_db_status` exposes connection cache/schema/statement
+estimates; these are not disjoint additive categories. Reports store before-close
+and after-close values on success and failures. All checked process closures
+return SQLite current bytes to zero; SQLite highwater can exceed the 8MiB Rust
+domain and does not fall when allocations are released. For 10k projected graphs
+SQLite peak is about 9.82MiB. No common Rust/SQLite admission is implemented.
+
+## Preserved and open contracts
+
+The full raw payload and canonical refs are authenticated before projection;
+corruption of discarded source bytes is rejected. Exact lookup, root leases,
+producer/store schema, ordered providers, file hashes, no-source consumer gate,
+concurrent publication/GC and crash recovery retain their existing contract.
+Projection is opt-in and full/projected entries never share a cache instance.
+
+Producer/runtime/control/path/diagnostic/Arc/lease storage, allocator internals,
+stacks, general action graph/scheduler, cross-thread allocation observation and
+larger-than-resident native graphs remain open. The [Bazel comparison](../bazel-comparison/REPORT.md)
+adds OS memory observation, not common admission. M0/G0–G6 remain incomplete;
+Mac/ARM remain deferred. No promotion follows solely from a lower reservation.
+
+; distinguish descriptive PSS from complete resource accounting |
+| `cgroup_accounting.py`, native timing v4/v5 | Reuse accounting vocabulary, reject incomplete captures and test ambiguous timing boundaries | Linux scope only; add Windows measurements; graph commit is not durable commit |
+| `ByteBudget.java` and tests | Port reservation-before-allocation, sub-budget borrowing and delayed release semantics | Include scratch/copies/library caches; counters do not measure total OS memory |
+| `SqliteCompletionStore.java` | Reuse transactional publication/fault scenarios and schema concepts | WAL/FULL, bounded cache, no mmap baseline; replace Java identities with canonical typed IDs |
+| `SkyWalkerActionValuePager` / package pager | Reuse hydration coalescing, pin/evict and late-consumer tests | No resident original value, interner or borrowed definition may hide a missing record |
+| Discovery catalog/directory functions | Reuse seekable cursor and explicit-label avoidance algorithms | Cursor binds immutable projection; package-boundary, glob and negative observations are mandatory |
+| `NativeStarlarkInfoCodec` | Transfer definition identity, omitted/None, supported depset/alias and rejection tests | Requalify native Rust runtime against 9.3.3; do not adopt Java serialization |
+| Runfiles/artifact/configuration codecs | Reuse semantic cases, canonical identity requirements and late-use tests | Cross-process fresh restoration, alias/order oracle and native-host vectors |
+| `MutableGenerationRegistry` | Transfer stale-callback fencing and independent lifetime tests | Keep generations in the operational plane; never use them as semantic validity |
+| `SkyWalkerBuildIntegrationTest` / discovery-order tests | Reuse causal latch oracle: cache-miss action completes while unrelated discovery is blocked | Same latch in both arms; release it for timing; do not call cached actions early execution |
+| Normalizer/edit/newcomer/wide scripts | Reuse workload descriptions and cache-state vocabulary | Fresh fixture lockfile and output oracle under 9.3.3; include ingest and post-return drain |
+
+Java objects, identity interners, weak-reference ownership workarounds, mutable
+generation-as-value semantics and native serializers are **not** PBE storage ABI.
+Algorithms may be ported with attribution; copied test/harness source retains its
+upstream license and revision. Production acceptance is never inherited from a
+ported test passing or from a historical benchmark ratio.
+
+## 5. New mandatory semantic-closure ledger
+
+Add a coverage ledger for source/repository observations, module definitions,
+configurations/transitions/toolchains, targets/aspects, provider constructors and
+fields, depsets/args, artifact owners, action definitions, action results, runfiles,
+claims, errors, and required event attachments. Each entry records:
+
+`family, schema, identity, retained roots, encoded bytes, decoded bytes,
+unsupported shape, publication boundary, restoration prerequisite, evidence`.
+
+For every claimed supported closure, destroy the producer process and its decoded
+objects, start a fresh consumer with only declared retained records/definitions,
+and exercise late reads, mixed restored/recomputed branches, edits and cancellation.
+Require 100% of required families to be recoverable or explicitly out of the
+declared test scope. Zero hidden lookups into the original graph and zero opaque
+pinned fallback are allowed for a **complete closure** claim. Count definition
+modules, interning, scratch, waits, queries and diagnostics in the memory scope.
+Physical availability failure yields a diagnosed miss/error, never a false hit.
+
+This adds a gate to P09/P11/P12; it does not replace P04's exact-hit invariant.
+Action-result eviction alone cannot satisfy it. A census of provider names is an
+inventory, not serialized contents or demonstrated recoverability.
+
+## 6. Adapted P00-P16 execution plan
+
+All original hypotheses, controls, matrices and numerical thresholds in v0.4
+section 15 remain recorded. The following order minimizes duplicated research.
+
+| PoC | Initial transfer/use | Evidence required before a positive full verdict |
+| --- | --- | --- |
+| P00 Observatory | Reuse harness validity tests and timing vocabulary | Exact counters, independent clocks/process accounting, SDK/OTLP receiver tests, retry/failure/calibration, overhead ablations |
+| P01 Immutable source | Reuse snapshot/seekable-discovery counterexamples | Persistent path-local edits vs independent map; old roots, projections, 10M inventory and retained-snapshot cost |
+| P02 VFS | Reuse source/remote-parent/overlay fixtures | Native Windows and WSL capability receipts now; remaining hosts deferred, races/confinement and watcher-loss handling explicit |
+| P03 Store | SQLite publication reference and graph-shaped traces | Same atomicity, durability, quota and pack schema across SQLite/RocksDB; actual lifecycle, recovery and write amplification |
+| P04 Exact hit | Reuse lifetime/admission counterexamples | Fresh-process hit at depth 1M with source trap and exact zero counters; corruption/revocation/conflicting binding/GC tests |
+| P05 Evaluator | Byte admission, continuation and pager lifecycle contracts | Streamable deep/wide graphs, disk-backed waits, cycles, cancellation, bounded memory including all owners |
+| P06 Reuse | Overlay negative/selector examples | 10k seeded mutation oracle, effect taint, ordered proof, producer+4/+10 economics including capture |
+| P07 Phase-free | Port causal latch oracle first | Actual uncached execution before unrelated discovery completion; late conflict/effect guards; separate unlatched timing |
+| P08 Actions | Independent producer/cancellation experiments | Correct ExecKey, private copies, process cleanup, changed-env separation and bidirectional REAPI oracle |
+| P09 Starlark | Transfer supported/rejected provider and identity cases | Runtime comparison plus frozen field/alias/order semantics and explicit API inventory; full closure ledger 
+---
+name: lean-build
+description: Build feature work with high overbuilding risk. Use for new behavior, product slices, or integrations where repository reuse, strict scope, and an explicit stop condition matter.
+---
+
+# Lean build
+
+Native Core's architecture-first simplicity remains mandatory. Turn feature into complete narrow outcome fitting system.
+
+- Derive observable acceptance and explicit non-goals from request and repository.
+- Trace entry point through layers owning invariants.
+- Deliver coherent end-to-end path across responsible layers; never force work into one file, direct expression, or local patch.
+- Reuse fitting seam. Refactor when patching duplicates behavior, weakens ownership, or hides root cause.
+- Omit modes, providers, config, extensibility, and polish unless acceptance needs them.
+- Add surface, dependency, service, config, or migration only for lifecycle design or acceptance; state material tradeoff.
+- Keep work runnable; preserve Core safety.
+
+Exercise path. Run focused proof. Stop when acceptance passes. Report only material omissions and trigger.
+

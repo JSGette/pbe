@@ -1,0 +1,29 @@
+   Compiling pbe-research-native v0.1.0 (C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\native)
+warning: methods `epoch` and `wait_for_change` are never used
+  --> src\bin\..\slice\budget.rs:75:12
+   |
+52 | impl Budget {
+   | ----------- methods in this implementation
+...
+75 |     pub fn epoch(&self) -> u64 { self.inner.root.state.lock().unwrap().epoch }
+   |            ^^^^^
+76 |     /// Notification only. Caller retries admission; no reservation or FIFO claim.
+77 |     pub fn wait_for_change(&self, epoch: u64, timeout: Duration) -> bool {
+   |            ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `consume` is never used
+   --> src\bin\..\slice\accounted.rs:224:8
+    |
+224 | pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_decoded:bool,project:bool)->Result<Value> {
+    |        ^^^^^^^
+
+warning: function `census` is never used
+   --> src\bin\..\slice\accounted.rs:280:8
+    |
+280 | pub fn census(store:&Store,limit:u64,target:u64,project:bool)->Result<Value> {
+    |        ^^^^^^
+
+warning: `pbe-research-native` (bin "pbe-slice") generated 3 warnings
+    Finished `perf` profile [optimized] target(s) in 38.36s

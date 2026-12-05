@@ -222,7 +222,10 @@ fn write_artifact(out:&Path,field:&str,a:&Artifact,bytes:&[u8])->Result<()> {
 }
 
 pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_decoded:bool,project:bool)->Result<Value> {
-    let start=Instant::now();let budget=Budget::new(limit)?;
+    consume_in_domain(store,root_id,out,Budget::new(limit)?,target,hold_decoded,project)
+}
+pub fn consume_in_domain(store:&Store,root_id:&str,out:&Path,budget:Budget,target:u64,hold_decoded:bool,project:bool)->Result<Value> {
+    let start=Instant::now();
     let mut cache=Cache::new(store,budget.clone(),target,project)?;
     let operation=(||->Result<Value>{
         let root_record=cache.get(root_id)?;let root=typed!(root_record,Root);ensure!(root.schema=="filegroup-root/v1","unsupported root schema");
@@ -275,7 +278,10 @@ pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_dec
 }
 
 pub fn census(store:&Store,limit:u64,target:u64,project:bool)->Result<Value> {
-    let budget=Budget::new(limit)?;let mut cache=Cache::new(store,budget.clone(),target,project)?;let mut cursor=String::new();let mut count=0;
+    census_in_domain(store,Budget::new(limit)?,target,project)
+}
+pub fn census_in_domain(store:&Store,budget:Budget,target:u64,project:bool)->Result<Value> {
+    let mut cache=Cache::new(store,budget.clone(),target,project)?;let mut cursor=String::new();let mut count=0;
     let operation=(||->Result<()> {loop {
         use rusqlite::OptionalExtension;
         let id:Option<String>=store.db.query_row("SELECT id FROM records WHERE id>? ORDER BY id LIMIT 1",[&cursor],|r|r.get(0)).optional()?;

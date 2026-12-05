@@ -1,0 +1,1795 @@
+{
+  "hosts": {
+    "windows": {
+      "graphs": [
+        {
+          "files": 1000,
+          "shared_memory": {
+            "active_hard_limit": 2097152,
+            "records_after_close": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "restored_hard_limit": 0,
+            "root_after_release": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 4194304,
+              "used": 0
+            },
+            "root_before_release": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 4194304,
+              "used": 4194304
+            },
+            "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+            "sqlite_after_close": 0,
+            "sqlite_cache_target_bytes": 524288,
+            "sqlite_limit": 2097152,
+            "sqlite_peak": 760192
+          },
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 760192
+            },
+            "before_close": {
+              "connection_cache_bytes": 536056,
+              "connection_schema_bytes": 4800,
+              "connection_statement_bytes": 0,
+              "current_bytes": 604456,
+              "peak_bytes": 760192,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          },
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": true,
+            "budget": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "allocation_probe": {
+                  "allocation_calls": 16000,
+                  "attempts": 2000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 692,
+                  "max_reservation_fraction": 0.03408195429472025,
+                  "min_reservation_slack": 19612,
+                  "requested_bytes": 1384000
+                },
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "allocation_probe": {
+                  "allocation_calls": 8000,
+                  "attempts": 2000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 466,
+                  "max_reservation_fraction": 0.10688073394495413,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 932000
+                },
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 457,
+                  "max_reservation_fraction": 0.026831845937059652,
+                  "min_reservation_slack": 16575,
+                  "requested_bytes": 457
+                },
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "allocation_probe": {
+                  "allocation_calls": 9,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1086,
+                  "max_reservation_fraction": 0.03994409298219803,
+                  "min_reservation_slack": 26102,
+                  "requested_bytes": 1086
+                },
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 155687,
+                  "max_reservation_fraction": 0.23321589176201304,
+                  "min_reservation_slack": 511879,
+                  "requested_bytes": 155687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "allocation_probe": {
+                  "allocation_calls": 27,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 2956,
+                  "max_reservation_fraction": 0.06953330824237862,
+                  "min_reservation_slack": 39556,
+                  "requested_bytes": 2956
+                },
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "allocation_probe": {
+                  "allocation_calls": 0,
+                  "attempts": 0,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 0,
+                  "max_reservation_fraction": 0.0,
+                  "min_reservation_slack": null,
+                  "requested_bytes": 0
+                },
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 2039,
+                  "attempts": 3,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 247335,
+                  "max_reservation_fraction": 0.36738700103917415,
+                  "min_reservation_slack": 8307,
+                  "requested_bytes": 495621
+                },
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "allocation_probe": {
+                  "allocation_calls": 4,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 22662,
+                  "max_reservation_fraction": 0.8533664708540443,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 22662
+                },
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 963,
+                  "max_reservation_fraction": 0.038033175355450234,
+                  "min_reservation_slack": 24357,
+                  "requested_bytes": 963
+                },
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 698,
+                  "max_reservation_fraction": 0.03988571428571429,
+                  "min_reservation_slack": 16802,
+                  "requested_bytes": 698
+                },
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          }
+        },
+        {
+          "files": 5000,
+          "shared_memory": {
+            "active_hard_limit": 4194304,
+            "records_after_close": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 3440335,
+              "used": 0
+            },
+            "restored_hard_limit": 0,
+            "root_after_release": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 8388608,
+              "used": 0
+            },
+            "root_before_release": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 8388608,
+              "used": 8388608
+            },
+            "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+            "sqlite_after_close": 0,
+            "sqlite_cache_target_bytes": 1048576,
+            "sqlite_limit": 4194304,
+            "sqlite_peak": 1923040
+          },
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 1923040
+            },
+            "before_close": {
+              "connection_cache_bytes": 1075704,
+              "connection_schema_bytes": 4800,
+              "connection_statement_bytes": 0,
+              "current_bytes": 1146088,
+              "peak_bytes": 1923040,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          },
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 3440335,
+              "used": 0
+            },
+            "allocation_probe_enabled": true,
+            "budget": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 3440335,
+              "used": 521635
+            },
+            "cache_resident_charge": 518563,
+            "evictions": 20004,
+            "families": {
+              "artifact": {
+                "allocation_probe": {
+                  "allocation_calls": 80000,
+                  "attempts": 10000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 692,
+                  "max_reservation_fraction": 0.03408195429472025,
+                  "min_reservation_slack": 19612,
+                  "requested_bytes": 6920000
+                },
+                "decoded_capacity_bytes": 3110000,
+                "decoded_value_bytes": 3110000,
+                "encoded_bytes": 2490000,
+                "loads": 10000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 680000
+              },
+              "blob": {
+                "allocation_probe": {
+                  "allocation_calls": 40000,
+                  "attempts": 10000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 466,
+                  "max_reservation_fraction": 0.10688073394495413,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 4660000
+                },
+                "decoded_capacity_bytes": 4000000,
+                "decoded_value_bytes": 4000000,
+                "encoded_bytes": 2560000,
+                "loads": 10000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 20000
+              },
+              "configuration": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 457,
+                  "max_reservation_fraction": 0.026831845937059652,
+                  "min_reservation_slack": 16575,
+                  "requested_bytes": 457
+                },
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "allocation_probe": {
+                  "allocation_calls": 9,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1086,
+                  "max_reservation_fraction": 0.03994409298219803,
+                  "min_reservation_slack": 26102,
+                  "requested_bytes": 1086
+                },
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 775687,
+                  "max_reservation_fraction": 0.2339531169037202,
+                  "min_reservation_slack": 2539879,
+                  "requested_bytes": 775687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 440200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 5000,
+                "refs_bytes": 335135
+              },
+              "definition": {
+                "allocation_probe": {
+                  "allocation_calls": 69,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 5700,
+                  "max_reservation_fraction": 0.09432088959491661,
+                  "min_reservation_slack": 54732,
+                  "requested_bytes": 5700
+                },
+                "decoded_capacity_bytes": 2307,
+                "decoded_value_bytes": 2307,
+                "encoded_bytes": 876,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 2307,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "allocation_probe": {
+                  "allocation_calls": 0,
+                  "attempts": 0,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 0,
+                  "max_reservation_fraction": 0.0,
+                  "min_reservation_slack": null,
+                  "requested_bytes": 0
+                },
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 10047,
+                  "attempts": 3,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1383399,
+                  "max_reservation_fraction": 0.4135752135326365,
+                  "min_reservation_slack": 24883,
+                  "requested_bytes": 2770053
+                },
+                "decoded_capacity_bytes": 1035229,
+                "decoded_value_bytes": 1035229,
+                "encoded_bytes": 670165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 516767,
+                "projected_source_entries": 0,
+                "refs_bytes": 670003
+              },
+              "module": {
+                "allocation_probe": {
+                  "allocation_calls": 4,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 112422,
+                  "max_reservation_fraction": 0.9665222325389456,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 112422
+                },
+                "decoded_capacity_bytes": 112356,
+                "decoded_value_bytes": 112356,
+                "encoded_bytes": 112212,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 112356,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 963,
+                  "max_reservation_fraction": 0.038033175355450234,
+                  "min_reservation_slack": 24357,
+                  "requested_bytes": 963
+                },
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 698,
+                  "max_reservation_fraction": 0.03988571428571429,
+                  "min_reservation_slack": 16802,
+                  "requested_bytes": 698
+                },
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 20010,
+            "payload_reads": 20010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          }
+        },
+        {
+          "files": 10000,
+          "shared_memory": {
+            "active_hard_limit": 4194304,
+            "records_after_close": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 6739656,
+              "used": 0
+            },
+            "restored_hard_limit": 0,
+            "root_after_release": {
+              "denied": 0,
+              "limit": 12582912,
+              "peak": 12582912,
+              "used": 0
+            },
+            "root_before_release": {
+              "denied": 0,
+              "limit": 12582912,
+              "peak": 12582912,
+              "used": 12582912
+            },
+            "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+            "sqlite_after_close": 0,
+            "sqlite_cache_target_bytes": 1048576,
+            "sqlite_limit": 4194304,
+            "sqlite_peak": 2699560
+          },
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 2699560
+            },
+            "before_close": {
+              "connection_cache_bytes": 1075712,
+              "connection_schema_bytes": 4800,
+              "connection_statement_bytes": 0,
+              "current_bytes": 1146096,
+              "peak_bytes": 2699560,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          },
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 6739656,
+              "used": 0
+            },
+            "allocation_probe_enabled": true,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 6739656,
+              "used": 1038243
+            },
+            "cache_resident_charge": 1035171,
+            "evictions": 40004,
+            "families": {
+              "artifact": {
+                "allocation_probe": {
+                  "allocation_calls": 160000,
+                  "attempts": 20000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 692,
+                  "max_reservation_fraction": 0.03408195429472025,
+                  "min_reservation_slack": 19612,
+                  "requested_bytes": 13840000
+                },
+                "decoded_capacity_bytes": 6220000,
+                "decoded_value_bytes": 6220000,
+                "encoded_bytes": 4980000,
+                "loads": 20000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 1360000
+              },
+              "blob": {
+                "allocation_probe": {
+                  "allocation_calls": 80000,
+                  "attempts": 20000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 466,
+                  "max_reservation_fraction": 0.10688073394495413,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 9320000
+                },
+                "decoded_capacity_bytes": 8000000,
+                "decoded_value_bytes": 8000000,
+                "encoded_bytes": 5120000,
+                "loads": 20000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 40000
+              },
+              "configuration": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 457,
+                  "max_reservation_fraction": 0.026831845937059652,
+                  "min_reservation_slack": 16575,
+                  "requested_bytes": 457
+                },
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "allocation_probe": {
+                  "allocation_calls": 9,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1086,
+                  "max_reservation_fraction": 0.03994409298219803,
+                  "min_reservation_slack": 26102,
+                  "requested_bytes": 1086
+                },
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1550687,
+                  "max_reservation_fraction": 0.23404596678985615,
+                  "min_reservation_slack": 5074879,
+                  "requested_bytes": 1550687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 880200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 10000,
+                "refs_bytes": 670135
+              },
+              "definition": {
+                "allocation_probe": {
+                  "allocation_calls": 120,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 9322,
+                  "max_reservation_fraction": 0.1125410469383813,
+                  "min_reservation_slack": 73510,
+                  "requested_bytes": 9322
+                },
+                "decoded_capacity_bytes": 4043,
+                "decoded_value_bytes": 4043,
+                "encoded_bytes": 1226,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 4043,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "allocation_probe": {
+                  "allocation_calls": 0,
+                  "attempts": 0,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 0,
+                  "max_reservation_fraction": 0.0,
+                  "min_reservation_slack": null,
+                  "requested_bytes": 0
+                },
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 20050,
+                  "attempts": 3,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 2766615,
+                  "max_reservation_fraction": 0.4138303991630632,
+                  "min_reservation_slack": 45411,
+                  "requested_bytes": 5539557
+                },
+                "decoded_capacity_bytes": 2069981,
+                "decoded_value_bytes": 2069981,
+                "encoded_bytes": 1340165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 1033375,
+                "projected_source_entries": 0,
+                "refs_bytes": 1340003
+              },
+              "module": {
+                "allocation_probe": {
+                  "allocation_calls": 4,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 224622,
+                  "max_reservation_fraction": 0.982959617707294,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 224622
+                },
+                "decoded_capacity_bytes": 224556,
+                "decoded_value_bytes": 224556,
+                "encoded_bytes": 224412,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 224556,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 963,
+                  "max_reservation_fraction": 0.038033175355450234,
+                  "min_reservation_slack": 24357,
+                  "requested_bytes": 963
+                },
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 698,
+                  "max_reservation_fraction": 0.03988571428571429,
+                  "min_reservation_slack": 16802,
+                  "requested_bytes": 698
+                },
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 40010,
+            "payload_reads": 40010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          }
+        }
+      ],
+      "timing": {
+        "legacy": {
+          "process_wall_ns": {
+            "median": 2054871750.0,
+            "min": 2031188700,
+            "p95": 2096652200,
+            "max": 2096652200
+          },
+          "os_process_cpu_ns": {
+            "median": 882812500.0,
+            "min": 796875000,
+            "p95": 1062500000,
+            "max": 1062500000
+          },
+          "os_peak_rss_bytes_at_completion": {
+            "median": 8265728.0,
+            "min": 8245248,
+            "p95": 8294400,
+            "max": 8294400
+          },
+          "sqlite_peak": {
+            "median": 1301824.0,
+            "min": 1301824,
+            "p95": 1301824,
+            "max": 1301824
+          }
+        },
+        "joint": {
+          "process_wall_ns": {
+            "median": 2049816800.0,
+            "min": 2037554500,
+            "p95": 2083366600,
+            "max": 2083366600
+          },
+          "os_process_cpu_ns": {
+            "median": 984375000.0,
+            "min": 812500000,
+            "p95": 1109375000,
+            "max": 1109375000
+          },
+          "os_peak_rss_bytes_at_completion": {
+            "median": 7743488.0,
+            "min": 7725056,
+            "p95": 7761920,
+            "max": 7761920
+          },
+          "sqlite_peak": {
+            "median": 760192.0,
+            "min": 760192,
+            "p95": 760192,
+            "max": 760192
+          }
+        },
+        "paired_joint_over_legacy_wall": {
+          "median": 1.0001080966949882,
+          "min": 0.985859314196222,
+          "p95": 1.0068275698916789,
+          "max": 1.0068275698916789
+        }
+      },
+      "v1_5k_sqlite_peak": 4175056,
+      "tight_split_exit_code": 1,
+      "tight_split_shared": {
+        "active_hard_limit": 2097152,
+        "records_after_close": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 6641884,
+          "used": 0
+        },
+        "restored_hard_limit": 0,
+        "root_after_release": {
+          "denied": 0,
+          "limit": 10485760,
+          "peak": 10485760,
+          "used": 0
+        },
+        "root_before_release": {
+          "denied": 0,
+          "limit": 10485760,
+          "peak": 10485760,
+          "used": 10485760
+        },
+        "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+        "sqlite_after_close": 0,
+        "sqlite_cache_target_bytes": 524288,
+        "sqlite_limit": 2097152,
+        "sqlite_peak": 1947240
+      }
+    },
+    "wsl": {
+      "graphs": [
+        {
+          "files": 1000,
+          "shared_memory": {
+            "active_hard_limit": 2097152,
+            "records_after_close": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "restored_hard_limit": 0,
+            "root_after_release": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 4194304,
+              "used": 0
+            },
+            "root_before_release": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 4194304,
+              "used": 4194304
+            },
+            "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+            "sqlite_after_close": 0,
+            "sqlite_cache_target_bytes": 524288,
+            "sqlite_limit": 2097152,
+            "sqlite_peak": 760040
+          },
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 760040
+            },
+            "before_close": {
+              "connection_cache_bytes": 536008,
+              "connection_schema_bytes": 4616,
+              "connection_statement_bytes": 0,
+              "current_bytes": 604304,
+              "peak_bytes": 760040,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          },
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": true,
+            "budget": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "allocation_probe": {
+                  "allocation_calls": 16000,
+                  "attempts": 2000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 692,
+                  "max_reservation_fraction": 0.03408195429472025,
+                  "min_reservation_slack": 19612,
+                  "requested_bytes": 1384000
+                },
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "allocation_probe": {
+                  "allocation_calls": 8000,
+                  "attempts": 2000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 466,
+                  "max_reservation_fraction": 0.10688073394495413,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 932000
+                },
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 453,
+                  "max_reservation_fraction": 0.02679839091339328,
+                  "min_reservation_slack": 16451,
+                  "requested_bytes": 453
+                },
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "allocation_probe": {
+                  "allocation_calls": 9,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1086,
+                  "max_reservation_fraction": 0.03994409298219803,
+                  "min_reservation_slack": 26102,
+                  "requested_bytes": 1086
+                },
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 155687,
+                  "max_reservation_fraction": 0.23321589176201304,
+                  "min_reservation_slack": 511879,
+                  "requested_bytes": 155687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "allocation_probe": {
+                  "allocation_calls": 27,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 2956,
+                  "max_reservation_fraction": 0.06953330824237862,
+                  "min_reservation_slack": 39556,
+                  "requested_bytes": 2956
+                },
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "allocation_probe": {
+                  "allocation_calls": 0,
+                  "attempts": 0,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 0,
+                  "max_reservation_fraction": 0.0,
+                  "min_reservation_slack": null,
+                  "requested_bytes": 0
+                },
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 2039,
+                  "attempts": 3,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 247335,
+                  "max_reservation_fraction": 0.36738700103917415,
+                  "min_reservation_slack": 8307,
+                  "requested_bytes": 495621
+                },
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "allocation_probe": {
+                  "allocation_calls": 4,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 22662,
+                  "max_reservation_fraction": 0.8533664708540443,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 22662
+                },
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 963,
+                  "max_reservation_fraction": 0.038033175355450234,
+                  "min_reservation_slack": 24357,
+                  "requested_bytes": 963
+                },
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 698,
+                  "max_reservation_fraction": 0.03988571428571429,
+                  "min_reservation_slack": 16802,
+                  "requested_bytes": 698
+                },
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          }
+        },
+        {
+          "files": 5000,
+          "shared_memory": {
+            "active_hard_limit": 4194304,
+            "records_after_close": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 3440333,
+              "used": 0
+            },
+            "restored_hard_limit": 0,
+            "root_after_release": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 8388608,
+              "used": 0
+            },
+            "root_before_release": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 8388608,
+              "used": 8388608
+            },
+            "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+            "sqlite_after_close": 0,
+            "sqlite_cache_target_bytes": 1048576,
+            "sqlite_limit": 4194304,
+            "sqlite_peak": 1922888
+          },
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 1922888
+            },
+            "before_close": {
+              "connection_cache_bytes": 1075656,
+              "connection_schema_bytes": 4616,
+              "connection_statement_bytes": 0,
+              "current_bytes": 1145936,
+              "peak_bytes": 1922888,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          },
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 3440333,
+              "used": 0
+            },
+            "allocation_probe_enabled": true,
+            "budget": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 3440333,
+              "used": 521635
+            },
+            "cache_resident_charge": 518563,
+            "evictions": 20004,
+            "families": {
+              "artifact": {
+                "allocation_probe": {
+                  "allocation_calls": 80000,
+                  "attempts": 10000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 692,
+                  "max_reservation_fraction": 0.03408195429472025,
+                  "min_reservation_slack": 19612,
+                  "requested_bytes": 6920000
+                },
+                "decoded_capacity_bytes": 3110000,
+                "decoded_value_bytes": 3110000,
+                "encoded_bytes": 2490000,
+                "loads": 10000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 680000
+              },
+              "blob": {
+                "allocation_probe": {
+                  "allocation_calls": 40000,
+                  "attempts": 10000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 466,
+                  "max_reservation_fraction": 0.10688073394495413,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 4660000
+                },
+                "decoded_capacity_bytes": 4000000,
+                "decoded_value_bytes": 4000000,
+                "encoded_bytes": 2560000,
+                "loads": 10000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 20000
+              },
+              "configuration": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 453,
+                  "max_reservation_fraction": 0.02679839091339328,
+                  "min_reservation_slack": 16451,
+                  "requested_bytes": 453
+                },
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "allocation_probe": {
+                  "allocation_calls": 9,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1086,
+                  "max_reservation_fraction": 0.03994409298219803,
+                  "min_reservation_slack": 26102,
+                  "requested_bytes": 1086
+                },
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 775687,
+                  "max_reservation_fraction": 0.2339531169037202,
+                  "min_reservation_slack": 2539879,
+                  "requested_bytes": 775687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 440200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 5000,
+                "refs_bytes": 335135
+              },
+              "definition": {
+                "allocation_probe": {
+                  "allocation_calls": 69,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 5700,
+                  "max_reservation_fraction": 0.09432088959491661,
+                  "min_reservation_slack": 54732,
+                  "requested_bytes": 5700
+                },
+                "decoded_capacity_bytes": 2307,
+                "decoded_value_bytes": 2307,
+                "encoded_bytes": 876,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 2307,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "allocation_probe": {
+                  "allocation_calls": 0,
+                  "attempts": 0,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 0,
+                  "max_reservation_fraction": 0.0,
+                  "min_reservation_slack": null,
+                  "requested_bytes": 0
+                },
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 10047,
+                  "attempts": 3,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1383399,
+                  "max_reservation_fraction": 0.4135752135326365,
+                  "min_reservation_slack": 24883,
+                  "requested_bytes": 2770053
+                },
+                "decoded_capacity_bytes": 1035229,
+                "decoded_value_bytes": 1035229,
+                "encoded_bytes": 670165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 516767,
+                "projected_source_entries": 0,
+                "refs_bytes": 670003
+              },
+              "module": {
+                "allocation_probe": {
+                  "allocation_calls": 4,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 112422,
+                  "max_reservation_fraction": 0.9665222325389456,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 112422
+                },
+                "decoded_capacity_bytes": 112356,
+                "decoded_value_bytes": 112356,
+                "encoded_bytes": 112212,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 112356,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 963,
+                  "max_reservation_fraction": 0.038033175355450234,
+                  "min_reservation_slack": 24357,
+                  "requested_bytes": 963
+                },
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 698,
+                  "max_reservation_fraction": 0.03988571428571429,
+                  "min_reservation_slack": 16802,
+                  "requested_bytes": 698
+                },
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 20010,
+            "payload_reads": 20010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          }
+        },
+        {
+          "files": 10000,
+          "shared_memory": {
+            "active_hard_limit": 4194304,
+            "records_after_close": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 6739656,
+              "used": 0
+            },
+            "restored_hard_limit": 0,
+            "root_after_release": {
+              "denied": 0,
+              "limit": 12582912,
+              "peak": 12582912,
+              "used": 0
+            },
+            "root_before_release": {
+              "denied": 0,
+              "limit": 12582912,
+              "peak": 12582912,
+              "used": 12582912
+            },
+            "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+            "sqlite_after_close": 0,
+            "sqlite_cache_target_bytes": 1048576,
+            "sqlite_limit": 4194304,
+            "sqlite_peak": 2699408
+          },
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 2699408
+            },
+            "before_close": {
+              "connection_cache_bytes": 1075664,
+              "connection_schema_bytes": 4616,
+              "connection_statement_bytes": 0,
+              "current_bytes": 1145944,
+              "peak_bytes": 2699408,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          },
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 6739656,
+              "used": 0
+            },
+            "allocation_probe_enabled": true,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 6739656,
+              "used": 1038243
+            },
+            "cache_resident_charge": 1035171,
+            "evictions": 40004,
+            "families": {
+              "artifact": {
+                "allocation_probe": {
+                  "allocation_calls": 160000,
+                  "attempts": 20000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 692,
+                  "max_reservation_fraction": 0.03408195429472025,
+                  "min_reservation_slack": 19612,
+                  "requested_bytes": 13840000
+                },
+                "decoded_capacity_bytes": 6220000,
+                "decoded_value_bytes": 6220000,
+                "encoded_bytes": 4980000,
+                "loads": 20000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 1360000
+              },
+              "blob": {
+                "allocation_probe": {
+                  "allocation_calls": 80000,
+                  "attempts": 20000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 466,
+                  "max_reservation_fraction": 0.10688073394495413,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 9320000
+                },
+                "decoded_capacity_bytes": 8000000,
+                "decoded_value_bytes": 8000000,
+                "encoded_bytes": 5120000,
+                "loads": 20000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 40000
+              },
+              "configuration": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 453,
+                  "max_reservation_fraction": 0.02679839091339328,
+                  "min_reservation_slack": 16451,
+                  "requested_bytes": 453
+                },
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "allocation_probe": {
+                  "allocation_calls": 9,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1086,
+                  "max_reservation_fraction": 0.03994409298219803,
+                  "min_reservation_slack": 26102,
+                  "requested_bytes": 1086
+                },
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1550687,
+                  "max_reservation_fraction": 0.23404596678985615,
+                  "min_reservation_slack": 5074879,
+                  "requested_bytes": 1550687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 880200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 10000,
+                "refs_bytes": 670135
+              },
+              "definition": {
+                "allocation_probe": {
+                  "allocation_calls": 120,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 9322,
+                  "max_reservation_fraction": 0.1125410469383813,
+                  "min_reservation_slack": 73510,
+                  "requested_bytes": 9322
+                },
+                "decoded_capacity_bytes": 4043,
+                "decoded_value_bytes": 4043,
+                "encoded_bytes": 1226,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 4043,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "allocation_probe": {
+                  "allocation_calls": 0,
+                  "attempts": 0,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 0,
+                  "max_reservation_fraction": 0.0,
+                  "min_reservation_slack": null,
+                  "requested_bytes": 0
+                },
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 20050,
+                  "attempts": 3,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 2766615,
+                  "max_reservation_fraction": 0.4138303991630632,
+                  "min_reservation_slack": 45411,
+                  "requested_bytes": 5539557
+                },
+                "decoded_capacity_bytes": 2069981,
+                "decoded_value_bytes": 2069981,
+                "encoded_bytes": 1340165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 1033375,
+                "projected_source_entries": 0,
+                "refs_bytes": 1340003
+              },
+              "module": {
+                "allocation_probe": {
+                  "allocation_calls": 4,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 224622,
+                  "max_reservation_fraction": 0.982959617707294,
+                  "min_reservation_slack": 3894,
+                  "requested_bytes": 224622
+                },
+                "decoded_capacity_bytes": 224556,
+                "decoded_value_bytes": 224556,
+                "encoded_bytes": 224412,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 224556,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 963,
+                  "max_reservation_fraction": 0.038033175355450234,
+                  "min_reservation_slack": 24357,
+                  "requested_bytes": 963
+                },
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "allocation_probe": {
+                  "allocation_calls": 8,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 698,
+                  "max_reservation_fraction": 0.03988571428571429,
+                  "min_reservation_slack": 16802,
+                  "requested_bytes": 698
+                },
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 40010,
+            "payload_reads": 40010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          }
+        }
+      ],
+      "timing": {
+        "legacy": {
+          "process_wall_ns": {
+            "median": 2231107190.0,
+            "min": 2210355023,
+            "p95": 2248987511,
+            "max": 2248987511
+          },
+          "os_process_cpu_ns": {
+            "median": 247016499.0,
+            "min": 243045999,
+            "p95": 249207999,
+            "max": 249207999
+          },
+          "os_peak_rss_bytes_at_completion": {
+            "median": 8126464.0,
+            "min": 7602176,
+            "p95": 8388608,
+            "max": 8388608
+          },
+          "sqlite_peak": {
+            "median": 1292936.0,
+            "min": 1292936,
+            "p95": 1292936,
+            "max": 1292936
+          }
+        },
+        "joint": {
+          "process_wall_ns": {
+            "median": 2247127826.5,
+            "min": 2224417155,
+            "p95": 2259314738,
+            "max": 2259314738
+          },
+          "os_process_cpu_ns": {
+            "median": 247379999.5,
+            "min": 243052999,
+            "p95": 249442999,
+            "max": 249442999
+          },
+          "os_peak_rss_bytes_at_completion": {
+            "median": 7340032.0,
+            "min": 7077888,
+            "p95": 7864320,
+            "max": 7864320
+          },
+          "sqlite_peak": {
+            "median": 760040.0,
+            "min": 760040,
+            "p95": 760040,
+            "max": 760040
+          }
+        },
+        "paired_joint_over_legacy_wall": {
+          "median": 1.0074931621945147,
+          "min": 0.9928314457411853,
+          "p95": 1.0141281491392533,
+          "max": 1.0141281491392533
+        }
+      },
+      "v1_5k_sqlite_peak": 4192272,
+      "tight_split_exit_code": 1,
+      "tight_split_shared": {
+        "active_hard_limit": 2097152,
+        "records_after_close": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 6641882,
+          "used": 0
+        },
+        "restored_hard_limit": 0,
+        "root_after_release": {
+          "denied": 0,
+          "limit": 10485760,
+          "peak": 10485760,
+          "used": 0
+        },
+        "root_before_release": {
+          "denied": 0,
+          "limit": 10485760,
+          "peak": 10485760,
+          "used": 10485760
+        },
+        "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+        "sqlite_after_close": 0,
+        "sqlite_cache_target_bytes": 524288,
+        "sqlite_limit": 2097152,
+        "sqlite_peak": 1933656
+      }
+    }
+  },
+  "qualification": "FINITE_FIXED_RECORD_SQLITE_PARTITIONS_PASS",
+  "m0": "incomplete",
+  "audit_checks": 1144
+}

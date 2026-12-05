@@ -1,0 +1,15 @@
+ACTIVITY_FILES ['research\\activity\\ACCOUNTING_PUBLICATION_PLAN.json', 'research\\activity\\actions.jsonl', 'research\\activity\\ALLOCATION_PUBLICATION_PLAN.json', 'research\\activity\\NATIVE_PUBLICATION_PLAN.json', 'research\\activity\\PROJECTION_BAZEL_PUBLICATION_PLAN.json', 'research\\activity\\PUBLICATION_PLAN.json', 'research\\activity\\README.md']
+ README.md                              |  3 +-
+ docs/architecture/RFC-001.md           | 48 ++++++++++++++++++-
+ research/REPORT.md                     |  2 +
+ research/activity/actions.jsonl        | 86 ++++++++++++++++++++++++++++++++++
+ research/native/src/bin/pbe-slice.rs   | 28 +++++++++--
+ research/native/src/slice/accounted.rs | 10 +++-
+ research/native/src/slice/mod.rs       |  1 +
+ 7 files changed, 169 insertions(+), 9 deletions(-)
+
+| ОС | Legacy wall, с | Joint wall, с | Legacy CPU, с | Joint CPU, с | Legacy OS peak, МиБ | Joint OS peak, МиБ | Парное joint/legacy wall |
+Медианное wall-время практически не изменилось в этих парах, но Windows CPU вырос с 0,883 до 0,984 с (около 11,5%); в WSL медианы CPU совпали после округления. Синхронизация выходных файлов скрывает часть CPU-стоимости в общем времени; считать общий бюджет бесплатным нельзя.
+При n=10 nearest-rank p95 совпадает с максимумом. Это описательная статистика одной машины. Изменены и shared-domain ownership, и SQLite cache policy; их расходы не изолированы друг от друга. Результат не является доказательством глобального ускорения. OS peak включает исключенные из domain accounting расходы и потому не обязан совпадать с общей зарезервированной емкостью. Длительности берутся из монотонных часов; UTC-метки журнала служат для привязки событий и не используются для вычисления времени. В study-receipts наблюдалось расхождение UTC-разности и монотонной длительности; причина коррекции часов не установлена.
+Профиль сохранен: Rust 1.94.0, O3, fat LTO, codegen-units=1, native CPU, panic abort; C использует GCC O3/native либо MSVC O2/Ob3/AVX2. Unit harness допускает unwind. Полные команды/версии/флаги находятся в build receipts. PGO и оптимальность выбранной политики не заявляются.
+PUBLISHER_EXISTS True

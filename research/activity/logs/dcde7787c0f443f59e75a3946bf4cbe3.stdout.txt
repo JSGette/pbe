@@ -1,0 +1,185 @@
+//! Explicit byte-domain admission, following SkyWalker ByteBudget's ownership
+//! contract (Apache-2.0). This does not measure allocator or process RSS.
+use anyhow::{ensure, Result};
+use serde::Serialize;
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::Duration;
+
+#[derive(Default)]
+struct RootState { epoch: u64 }
+struct Root { state: Mutex<RootState>, changed: Condvar }
+#[derive(Default)]
+struct Usage { used: u64, peak: u64, denied: u64 }
+struct Inner {
+    limit: u64,
+    root: Arc<Root>,
+    usage: Mutex<Usage>,
+    backing: Option<Arc<Reservation>>,
+}
+struct Reservation {
+    owner: Arc<Inner>,
+    state: Mutex<ReservationState>,
+}
+struct ReservationState {
+    bytes: u64, closed: bool, released: bool, assigned: u64, borrowed: u64,
+}
+#[derive(Clone)]
+pub struct Budget { inner: Arc<Inner> }
+pub struct Lease { inner: Arc<Reservation> }
+#[derive(Debug, Serialize)]
+pub struct Snapshot { pub limit: u64, pub used: u64, pub peak: u64, pub denied: u64 }
+
+// Every operation takes root.state first; inner mutexes are never held while
+// recursing to ancestors. No callbacks run under the authority's root lock.
+fn closed(reservation: &Reservation) -> bool {
+    reservation.state.lock().unwrap().closed
+        || reservation.owner.backing.as_ref().is_some_and(|p| closed(p))
+}
+fn release_closed(reservation: &Reservation) {
+    let bytes = {
+        let mut state = reservation.state.lock().unwrap();
+        if !state.closed || state.released || state.borrowed != 0 { return; }
+        state.released = true;
+        state.bytes
+    };
+    reservation.owner.usage.lock().unwrap().used -= bytes;
+    if let Some(parent) = &reservation.owner.backing {
+        parent.state.lock().unwrap().borrowed -= bytes;
+        release_closed(parent);
+    }
+}
+
+impl Budget {
+    pub fn new(limit: u64) -> Result<Self> {
+        ensure!(limit > 0, "budget limit must be positive");
+        Ok(Self { inner: Arc::new(Inner { limit,
+            root: Arc::new(Root { state: Mutex::new(RootState::default()), changed: Condvar::new() }),
+            usage: Mutex::new(Usage::default()), backing: None }) })
+    }
+    pub fn try_acquire(&self, bytes: u64) -> Result<Option<Lease>> {
+        let _authority = self.inner.root.state.lock().unwrap();
+        ensure!(bytes > 0 && bytes <= self.inner.limit, "request exceeds byte-domain limit");
+        ensure!(!self.inner.backing.as_ref().is_some_and(|p| closed(p)), "parent admission closed");
+        let mut usage = self.inner.usage.lock().unwrap();
+        if bytes > self.inner.limit - usage.used { usage.denied += 1; return Ok(None); }
+        usage.used += bytes; usage.peak = usage.peak.max(usage.used);
+        if let Some(parent) = &self.inner.backing { parent.state.lock().unwrap().borrowed += bytes; }
+        Ok(Some(Lease { inner: Arc::new(Reservation { owner: self.inner.clone(),
+            state: Mutex::new(ReservationState { bytes, closed: false, released: false, assigned: 0, borrowed: 0 }) }) }))
+    }
+    pub fn snapshot(&self) -> Snapshot {
+        let _authority = self.inner.root.state.lock().unwrap();
+        let usage = self.inner.usage.lock().unwrap();
+        Snapshot { limit: self.inner.limit, used: usage.used, peak: usage.peak, denied: usage.denied }
+    }
+    pub fn epoch(&self) -> u64 { self.inner.root.state.lock().unwrap().epoch }
+    /// Notification only. Caller retries admission; no reservation or FIFO claim.
+    pub fn wait_for_change(&self, epoch: u64, timeout: Duration) -> bool {
+        let guard = self.inner.root.state.lock().unwrap();
+        let (guard, _) = self.inner.root.changed.wait_timeout_while(guard, timeout, |s| s.epoch == epoch).unwrap();
+        guard.epoch != epoch
+    }
+}
+impl Lease {
+    pub fn sub_budget(&self, capacity: u64) -> Result<Budget> {
+        let _authority = self.inner.owner.root.state.lock().unwrap();
+        ensure!(!closed(&self.inner), "parent admission closed");
+        let mut state = self.inner.state.lock().unwrap();
+        ensure!(capacity > 0 && capacity <= state.bytes - state.assigned, "sub-budgets exceed reservation");
+        state.assigned += capacity;
+        Ok(Budget { inner: Arc::new(Inner { limit: capacity, root: self.inner.owner.root.clone(),
+            usage: Mutex::new(Usage::default()), backing: Some(self.inner.clone()) }) })
+    }
+    /// Release conservative workspace surplus only after scratch is destroyed.
+    pub fn shrink(&self, bytes: u64) -> Result<()> {
+        let mut authority = self.inner.owner.root.state.lock().unwrap();
+        let delta = {
+            let mut state = self.inner.state.lock().unwrap();
+            ensure!(!state.closed && state.assigned == 0 && bytes > 0 && bytes <= state.bytes, "invalid reservation shrink");
+            let delta = state.bytes - bytes; state.bytes = bytes; delta
+        };
+        self.inner.owner.usage.lock().unwrap().used -= delta;
+        if let Some(parent) = &self.inner.owner.backing { parent.state.lock().unwrap().borrowed -= delta; }
+        authority.epoch = authority.epoch.wrapping_add(1);
+        drop(authority); self.inner.owner.root.changed.notify_all(); Ok(())
+    }
+    pub fn close(&self) {
+        let mut authority = self.inner.owner.root.state.lock().unwrap();
+        { let mut state = self.inner.state.lock().unwrap(); if state.closed { return; } state.closed = true; }
+        release_closed(&self.inner); authority.epoch = authority.epoch.wrapping_add(1);
+        drop(authority); self.inner.owner.root.changed.notify_all();
+    }
+}
+impl Drop for Lease { fn drop(&mut self) { self.close(); } }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn parent_credit_waits_for_nested_live_buffers() {
+        let root = Budget::new(100).unwrap();
+        let parent = root.try_acquire(100).unwrap().unwrap();
+        let child = parent.sub_budget(80).unwrap();
+        assert!(parent.sub_budget(21).is_err());
+        let intermediate = child.try_acquire(60).unwrap().unwrap();
+        let grandchild = intermediate.sub_budget(60).unwrap();
+#[path="../slice/mod.rs"] mod slice;
+use anyhow::{bail,Context,Result};
+use serde_json::{json,Value};
+use std::collections::BTreeMap;
+use std::io::{self,Write};
+use std::path::Path;
+use std::time::Instant;
+use slice::{accounted,filegroup,store::Store};
+
+fn emit(value:&Value)->Result<()> {println!("{value}");io::stdout().flush()?;Ok(())}
+fn ack()->Result<()> {let mut s=String::new();io::stdin().read_line(&mut s)?;Ok(())}
+fn run()->Result<()> {
+    let total=Instant::now();let mut args=std::env::args().skip(1);let command=args.next().context("command required")?;
+    let mut options=BTreeMap::new();let mut flags=Vec::new();
+    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded","--project-records"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
+    let db=options.get("--db").context("--db required")?;let opening=Instant::now();let mut store=Store::open(Path::new(db))?;let open_ns=opening.elapsed().as_nanos();
+    let operation=(||->Result<Value> {Ok(match command.as_str() {
+        "produce"=>{
+            filegroup::enable_source_ingest();
+            let workspace=Path::new(options.get("--workspace").context("--workspace required")?);
+            let targets=options.get("--targets").context("--targets required")?.split(',').map(String::from).collect::<Vec<_>>();
+            filegroup::produce(&store,workspace,&targets)?
+        },
+        "consume"|"consume-bounded"|"exact"|"warm"=>{
+            let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;
+            let n=if command=="warm" {options.get("--count").map(|x|x.parse::<usize>()).transpose()?.unwrap_or(50)}else{1};
+            let mut samples=Vec::new();let mut value=Value::Null;
+            for _ in 0..n {
+                let (lease,bytes,lookup)=store.acquire(context,label)?;
+                if flags.contains(&"--hold".into()) {emit(&json!({"event":"lease_held","root":lease.root}))?;ack()?;}
+                let restored=(||->Result<Value>{
+                    let root:filegroup::Root=serde_json::from_slice(&bytes)?;
+                    anyhow::ensure!(root.context==*context && root.label==*label,"binding identity mismatch");
+                    if command=="consume-bounded" {
+                        accounted::consume(&store,&lease.root,Path::new(options.get("--out").context("--out required")?),
+                            options.get("--memory-budget").context("--memory-budget required")?.parse()?,
+                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()),flags.contains(&"--project-records".into()))
+                    } else if command=="consume" {filegroup::consume(&store,&root,options.get("--out").map(Path::new))} else {Ok(json!({"root":lease.root,"source_reads":filegroup::source_attempts()}))}
+                })();
+                let release_ns=store.release(lease)?;
+                value=restored?;samples.push(json!({"lookup":lookup,"release_ns":release_ns}));
+            }
+            json!({"result":value,"samples":samples,"record_reads":store.reads.get()})
+        },
+        "gc"=>store.gc()?,
+        "census"=>accounted::census(&store,options.get("--memory-budget").context("--memory-budget required")?.parse()?,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--project-records".into()))?,
+        "unbind"|"revoke"=>{let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;json!({"changed":store.unbind(context,label,command=="revoke")?})},
+        "counts"=>store.counts()?,
+        _=>bail!("unknown command")
+    })})();
+    let sqlite_before_close=slice::sqlite_memory::connection(&store.db)?;
+    drop(store);let sqlite=json!({"before_close":sqlite_before_close,"after_close":slice::sqlite_memory::global()});
+    let mut result=operation.map_err(|error|error.context(format!("sqlite_cleanup={sqlite}")))?;
+    result["sqlite_memory"]=sqlite;result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
+    result["command"]=json!(command);result["source_host_access_attempts"]=json!(filegroup::source_attempts());emit(&result)?;
+    if flags.contains(&"--ack".into()) {ack()?;}
+    Ok(())
+}
+fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}
+

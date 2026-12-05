@@ -4,7 +4,8 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
-- [Adapted RFC v0.10, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Adapted RFC v0.11, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Shared record/SQLite budget, OOM recovery and cost (Russian)](research/shared-memory/REPORT.md)
 - [PBE versus Bazel: time and process memory (Russian)](research/bazel-comparison/REPORT.md)
 - [Projected records, SQLite memory and 10,000-source validation (Russian)](research/projection/REPORT.md)
 - [Allocator-observed decoding and 5,000-source validation (Russian)](research/allocations/REPORT.md)

@@ -1,0 +1,193 @@
+{"action": "render-shared-report", "argv": ["C:\\Users\\jgett\\AppData\\Local\\Programs\\Python\\Python311\\python.exe", "research/shared-memory/make_report.py"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "15c8370b278340818ef518c9c9e6000b", "kind": "command_started", "started_at_utc": "2026-12-05T15:43:23.468911+00:00", "stderr": "research/activity/logs/15c8370b278340818ef518c9c9e6000b.stderr.txt", "stdout": "research/activity/logs/15c8370b278340818ef518c9c9e6000b.stdout.txt", "timeout_seconds": 600}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T15:43:23.510911+00:00", "id": "15c8370b278340818ef518c9c9e6000b", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "b17d02cbce29d5df7703185092bfe71253c65aafb5c070d82f425a55c088ceeb", "timed_out": false, "wall_seconds": 0.041137399999570334}
+{"action": "inspect-shared-final-tables", "argv": ["C:\\Users\\jgett\\AppData\\Local\\Programs\\Python\\Python311\\python.exe", "-X", "utf8", "-c", "from pathlib import Path; print(\"\\n\".join(s for s in Path(\"research/shared-memory/REPORT.md\").read_text(encoding=\"utf-8\").splitlines() if s.startswith(\"|\"))); print(Path(\"research/shared-memory/publish.py\").read_text()[-1600:])"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "520cd6881a0c4873a01b6a273143e2c8", "kind": "command_started", "started_at_utc": "2026-12-05T15:43:23.767855+00:00", "stderr": "research/activity/logs/520cd6881a0c4873a01b6a273143e2c8.stderr.txt", "stdout": "research/activity/logs/520cd6881a0c4873a01b6a273143e2c8.stdout.txt", "timeout_seconds": 600}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T15:43:23.812854+00:00", "id": "520cd6881a0c4873a01b6a273143e2c8", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "3d01d26eeb6ca7b47b6ec1b52fd5b6d4ca9f30bd58087decb2f2684d075b7da0", "timed_out": false, "wall_seconds": 0.04376810000030673}
+{"action": "disclose-shared-cost-and-clock-boundaries", "detail": "Report observed Windows CPU median increase 0.883 to 0.984s (~11.5%) despite near-flat wall; WSL rounded CPU medians equal. Document observed UTC versus monotonic duration discrepancy in study receipts without attributing an unverified cause; timings use monotonic counters. Preserve negative 8+2MiB split.", "file_sha256": {"research/shared-memory/make_report.py": "36d78be179b73555720edee6e933ffa603662d9687744fe40801a00e0edb0cac"}, "id": "36ab1d4259ca49a28a3ddd7864667e03", "kind": "note", "recorded_at_utc": "2026-12-05T15:44:41.031154+00:00", "retrospective": false}
+{"action": "render-shared-report-final", "argv": ["C:\\Users\\jgett\\AppData\\Local\\Programs\\Python\\Python311\\python.exe", "research/shared-memory/make_report.py"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "5f669c3091734877973ad170c80629a3", "kind": "command_started", "started_at_utc": "2026-12-05T15:44:41.279164+00:00", "stderr": "research/activity/logs/5f669c3091734877973ad170c80629a3.stderr.txt", "stdout": "research/activity/logs/5f669c3091734877973ad170c80629a3.stdout.txt", "timeout_seconds": 600}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T15:44:41.317164+00:00", "id": "5f669c3091734877973ad170c80629a3", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "b17d02cbce29d5df7703185092bfe71253c65aafb5c070d82f425a55c088ceeb", "timed_out": false, "wall_seconds": 0.03709589999925811}
+{"action": "inspect-shared-publication-diff", "argv": ["git", "diff", "--stat"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "843c42a3d66643c1bd20970bdf91b953", "kind": "command_started", "started_at_utc": "2026-12-05T15:44:41.554161+00:00", "stderr": "research/activity/logs/843c42a3d66643c1bd20970bdf91b953.stderr.txt", "stdout": "research/activity/logs/843c42a3d66643c1bd20970bdf91b953.stdout.txt", "timeout_seconds": 600}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T15:44:41.614164+00:00", "id": "843c42a3d66643c1bd20970bdf91b953", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "c10ccd9250204021428c36e7ce589a6a52d846e0b14c8f24bf330ca244ce3a29", "timed_out": false, "wall_seconds": 0.059157499999855645}
+{"action": "recover-shared-final-state", "argv": ["C:\\Users\\jgett\\AppData\\Local\\Programs\\Python\\Python311\\python.exe", "-X", "utf8", "-c", "from pathlib import Path; import json,subprocess; p=Path('research/activity'); print('ACTIVITY_FILES', [str(x) for x in p.iterdir() if x.is_file()]); print(subprocess.run(['git','diff','--stat'],capture_output=True,text=True).stdout); r=Path('research/shared-memory/REPORT.md').read_text(encoding='utf-8'); print('\\n'.join(x for x in r.splitlines() if any(t in x for t in ['CPU','UTC','11,5','8+2','М0']))); print('PUBLISHER_EXISTS',Path('research/shared-memory/publish.py').exists())"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "00dbe344f0714dbaa623531ea796924a", "kind": "command_started", "started_at_utc": "2026-12-05T15:47:19.736844+00:00", "stderr": "research/activity/logs/00dbe344f0714dbaa623531ea796924a.stderr.txt", "stdout": "research/activity/logs/00dbe344f0714dbaa623531ea796924a.stdout.txt", "timeout_seconds": 600}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T15:47:19.823845+00:00", "id": "00dbe344f0714dbaa623531ea796924a", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "7ec960495fca9ff565b46717b6ceb3ea3570f250036bc9bc95e77de974fdb7db", "timed_out": false, "wall_seconds": 0.08603900000161957}
+{"action": "review-shared-native-diff", "argv": ["git", "diff", "--", "research/native", "docs/architecture/RFC-001.md", "README.md", "research/REPORT.md"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "32c0ee8410d447799377d0a04c3d1864", "kind": "command_started", "started_at_utc": "2026-12-05T15:47:29.578338+00:00", "stderr": "research/activity/logs/32c0ee8410d447799377d0a04c3d1864.stderr.txt", "stdout": "research/activity/logs/32c0ee8410d447799377d0a04c3d1864.stdout.txt", "timeout_seconds": 600}
+{"action": "review-shared-new-source", "argv": ["rg", "-n", "^", "research/shared-memory/publish.py", "research/native/src/slice/shared_memory.rs", "research/shared-memory/CLOSURE.md", "research/shared-memory/REPLAY.md"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "1d9884a2b84245d78ca4af5c229d0d77", "kind": "command_started", "started_at_utc": "2026-12-05T15:47:29.584339+00:00", "stderr": "research/activity/logs/1d9884a2b84245d78ca4af5c229d0d77.stderr.txt", "stdout": "research/activity/logs/1d9884a2b84245d78ca4af5c229d0d77.stdout.txt", "timeout_seconds": 600}
+{"action": "inspect-shared-evidence-tail", "argv": ["C:\\Users\\jgett\\AppData\\Local\\Programs\\Python\\Python311\\python.exe", "-X", "utf8", "-c", "from pathlib import Path; import json,subprocess; a=[json.loads(x) for x in Path('research/activity/actions.jsonl').read_text(encoding='utf-8').splitlines()]; print('\\n'.join(json.dumps(x,ensure_ascii=False) for x in a[-16:])); print(subprocess.run(['git','status','--short'],capture_output=True,text=True).stdout); print(Path('research/shared-memory/results/summary.json').read_text(encoding='utf-8')[:3000])"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "61eb457a80ca4b1bae5941ca43c052e2", "kind": "command_started", "started_at_utc": "2026-12-05T15:47:29.585338+00:00", "stderr": "research/activity/logs/61eb457a80ca4b1bae5941ca43c052e2.stderr.txt", "stdout": "research/activity/logs/61eb457a80ca4b1bae5941ca43c052e2.stdout.txt", "timeout_seconds": 600}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T15:47:29.600203+00:00", "id": "1d9884a2b84245d78ca4af5c229d0d77", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "bfecc7a3cf72baaba4fd24fcbc289ae318f0fdc01707f0f2d69b25027ab37d36", "timed_out": false, "wall_seconds": 0.014530700002069352}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T15:47:29.608203+00:00", "id": "32c0ee8410d447799377d0a04c3d1864", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "83e1e5005494608341b9d1a20b88486ca20e68ddee44825c05d4430708e0a4f6", "timed_out": false, "wall_seconds": 0.029318999997485662}
+ M README.md
+ M docs/architecture/RFC-001.md
+ M research/REPORT.md
+ M research/activity/actions.jsonl
+ M research/native/src/bin/pbe-slice.rs
+ M research/native/src/slice/accounted.rs
+ M research/native/src/slice/mod.rs
+?? research/activity/logs/007a68ce9f0e40d0ab7a1cd0cbb45f9f.stderr.txt
+?? research/activity/logs/007a68ce9f0e40d0ab7a1cd0cbb45f9f.stdout.txt
+?? research/activity/logs/00dbe344f0714dbaa623531ea796924a.stderr.txt
+?? research/activity/logs/00dbe344f0714dbaa623531ea796924a.stdout.txt
+?? research/activity/logs/03437c40427e4b2ab8a23709e8621444.stderr.txt
+?? research/activity/logs/03437c40427e4b2ab8a23709e8621444.stdout.txt
+?? research/activity/logs/08a33bbeb3a74cd99a2d996b698d5cd6.stderr.txt
+?? research/activity/logs/08a33bbeb3a74cd99a2d996b698d5cd6.stdout.txt
+?? research/activity/logs/15c8370b278340818ef518c9c9e6000b.stderr.txt
+?? research/activity/logs/15c8370b278340818ef518c9c9e6000b.stdout.txt
+?? research/activity/logs/1a7821ecdcf5421894918d7fefd983c0.stderr.txt
+?? research/activity/logs/1a7821ecdcf5421894918d7fefd983c0.stdout.txt
+?? research/activity/logs/1d9884a2b84245d78ca4af5c229d0d77.stderr.txt
+?? research/activity/logs/1d9884a2b84245d78ca4af5c229d0d77.stdout.txt
+?? research/activity/logs/32c0ee8410d447799377d0a04c3d1864.stderr.txt
+?? research/activity/logs/32c0ee8410d447799377d0a04c3d1864.stdout.txt
+?? research/activity/logs/4a46769f0c824bec955f9aefc440ae63.stderr.txt
+?? research/activity/logs/4a46769f0c824bec955f9aefc440ae63.stdout.txt
+?? research/activity/logs/520cd6881a0c4873a01b6a273143e2c8.stderr.txt
+?? research/activity/logs/520cd6881a0c4873a01b6a273143e2c8.stdout.txt
+?? research/activity/logs/5394781f2e834c689a13277577c3386b.stderr.txt
+?? research/activity/logs/5394781f2e834c689a13277577c3386b.stdout.txt
+?? research/activity/logs/542c62aec9954121aaf59bb397160c10.stderr.txt
+?? research/activity/logs/542c62aec9954121aaf59bb397160c10.stdout.txt
+?? research/activity/logs/5679a5b1ed584d7e947f99878078033d.stderr.txt
+?? research/activity/logs/5679a5b1ed584d7e947f99878078033d.stdout.txt
+?? research/activity/logs/58a037e4cbc24182abfbf82578a17544.stderr.txt
+?? research/activity/logs/58a037e4cbc24182abfbf82578a17544.stdout.txt
+?? research/activity/logs/59e10de4e6014b6aa614c79955cb7649.stderr.txt
+?? research/activity/logs/59e10de4e6014b6aa614c79955cb7649.stdout.txt
+?? research/activity/logs/5dfe1efe9ea34874bc38cf805031ca9f.stderr.txt
+?? research/activity/logs/5dfe1efe9ea34874bc38cf805031ca9f.stdout.txt
+?? research/activity/logs/5f669c3091734877973ad170c80629a3.stderr.txt
+?? research/activity/logs/5f669c3091734877973ad170c80629a3.stdout.txt
+?? research/activity/logs/61eb457a80ca4b1bae5941ca43c052e2.stderr.txt
+?? research/activity/logs/61eb457a80ca4b1bae5941ca43c052e2.stdout.txt
+?? research/activity/logs/6521f47a8d38463083945b55de8bc220.stderr.txt
+?? research/activity/logs/6521f47a8d38463083945b55de8bc220.stdout.txt
+?? research/activity/logs/71692c564db647dba29f8012a06a6123.stderr.txt
+?? research/activity/logs/71692c564db647dba29f8012a06a6123.stdout.txt
+?? research/activity/logs/797290f7c0174ceb982cd330525c66d6.stderr.txt
+?? research/activity/logs/797290f7c0174ceb982cd330525c66d6.stdout.txt
+?? research/activity/logs/7ab53c1ce1d74c8ab1db573d3fd30518.stderr.txt
+?? research/activity/logs/7ab53c1ce1d74c8ab1db573d3fd30518.stdout.txt
+?? research/activity/logs/7d656367cb5a47fc8bb89be219cb3e4c.stderr.txt
+?? research/activity/logs/7d656367cb5a47fc8bb89be219cb3e4c.stdout.txt
+?? research/activity/logs/843c42a3d66643c1bd20970bdf91b953.stderr.txt
+?? research/activity/logs/843c42a3d66643c1bd20970bdf91b953.stdout.txt
+?? research/activity/logs/872e836f6f94474089b2f107d1c4b5f1.stderr.txt
+?? research/activity/logs/872e836f6f94474089b2f107d1c4b5f1.stdout.txt
+?? research/activity/logs/894f5d14b7c444ebaafe5cdd9a7f19a5.stderr.txt
+?? research/activity/logs/894f5d14b7c444ebaafe5cdd9a7f19a5.stdout.txt
+?? research/activity/logs/93e4811810cb40af84454ea751258fab.stderr.txt
+?? research/activity/logs/93e4811810cb40af84454ea751258fab.stdout.txt
+?? research/activity/logs/9ac3010a33c8482aa75ae79267946fa6.stderr.txt
+?? research/activity/logs/9ac3010a33c8482aa75ae79267946fa6.stdout.txt
+?? research/activity/logs/9f7d1c8fa1bc4ebeb8ffb113b2cb2aad.stderr.txt
+?? research/activity/logs/9f7d1c8fa1bc4ebeb8ffb113b2cb2aad.stdout.txt
+?? research/activity/logs/a888dc54d1814642a2c258a08e62a54b.stderr.txt
+?? research/activity/logs/a888dc54d1814642a2c258a08e62a54b.stdout.txt
+?? research/activity/logs/a8abb5bd7c77456eae92e9c1c1a42024.stderr.txt
+?? research/activity/logs/a8abb5bd7c77456eae92e9c1c1a42024.stdout.txt
+?? research/activity/logs/add1ff4143f44bb89c03f5729eb3a901.stderr.txt
+?? research/activity/logs/add1ff4143f44bb89c03f5729eb3a901.stdout.txt
+?? research/activity/logs/b26b312821c6473782c4a28a1c2a15af.stderr.txt
+?? research/activity/logs/b26b312821c6473782c4a28a1c2a15af.stdout.txt
+?? research/activity/logs/b9758704c9d94c6f9d6ae6a4077dea18.stderr.txt
+?? research/activity/logs/b9758704c9d94c6f9d6ae6a4077dea18.stdout.txt
+?? research/activity/logs/c5488637110d4ab5aed15658637ad5ba.stderr.txt
+?? research/activity/logs/c5488637110d4ab5aed15658637ad5ba.stdout.txt
+?? research/activity/logs/dab3b3d357f943d8a917331989887aef.stderr.txt
+?? research/activity/logs/dab3b3d357f943d8a917331989887aef.stdout.txt
+?? research/activity/logs/dcde7787c0f443f59e75a3946bf4cbe3.stderr.txt
+?? research/activity/logs/dcde7787c0f443f59e75a3946bf4cbe3.stdout.txt
+?? research/activity/logs/df695f84ba1b42a5b26f969394a0e8de.stderr.txt
+?? research/activity/logs/df695f84ba1b42a5b26f969394a0e8de.stdout.txt
+?? research/activity/logs/f3c7cf08d4894b56bdb169d27e0af2ba.stderr.txt
+?? research/activity/logs/f3c7cf08d4894b56bdb169d27e0af2ba.stdout.txt
+?? research/activity/logs/f9f256bcb38e43cda33734dad2710029.stderr.txt
+?? research/activity/logs/f9f256bcb38e43cda33734dad2710029.stdout.txt
+?? research/native/src/slice/shared_memory.rs
+?? research/shared-memory/
+
+{
+  "hosts": {
+    "windows": {
+      "graphs": [
+        {
+          "files": 1000,
+          "shared_memory": {
+            "active_hard_limit": 2097152,
+            "records_after_close": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "restored_hard_limit": 0,
+            "root_after_release": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 4194304,
+              "used": 0
+            },
+            "root_before_release": {
+              "denied": 0,
+              "limit": 4194304,
+              "peak": 4194304,
+              "used": 4194304
+            },
+            "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+            "sqlite_after_close": 0,
+            "sqlite_cache_target_bytes": 524288,
+            "sqlite_limit": 2097152,
+            "sqlite_peak": 760192
+          },
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 760192
+            },
+            "before_close": {
+              "connection_cache_bytes": 536056,
+              "connection_schema_bytes": 4800,
+              "connection_statement_bytes": 0,
+              "current_bytes": 604456,
+              "peak_bytes": 760192,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          },
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": true,
+            "budget": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "allocation_probe": {
+                  "allocation_calls": 16000,
+                  "attempts": 2000,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 692,
+                  "max_reservation_fraction": 0.03408195429472025,
+                  "min_reservation_slack": 19612,
+                  "requested_bytes": 1384000
+                },
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "allocation_probe": {
+                  "allocation_calls": 8000,
+                  "attempts": 2000,
+             

@@ -1,0 +1,98 @@
+ 
+AUTHORED_FORMAT_SYNTAX_LINKS_PASS 14
+NEW_INSTRUCTIONS 
+AUDIT {'qualification': 'FINITE_FIXED_RECORD_SQLITE_PARTITIONS_PASS', 'm0': 'incomplete', 'audit_checks': 1144}
+# Fixed record/SQLite admission ledger
+
+This increment adds a common authority for two disjoint domains in one fresh
+consumer/census process. It is not a process RSS limit or a cross-process worker
+budget. See [protocol](PROTOCOL.md), [cache amendment](CACHE-AMENDMENT.md),
+[results](REPORT.md) and [prior record-domain closure](../projection/CLOSURE.md).
+
+Before SQLite opens a database, reserve record capacity R and SQLite capacity S
+from an existing ByteBudget root T; reject overflow or R+S>T. The record lease
+lends its whole capacity using the existing sub-budget ownership semantics.
+Closing that parent cannot return credit while child record owners remain live.
+SQLite receives a fixed reservation held until the connection is closed. Unused
+capacity cannot be borrowed dynamically between domains. Root peak therefore
+records reserved capacity, not actual allocation traffic or simultaneous RSS.
+
+The standalone CLI configures SQLite MEMSTATUS and a heap-backed default page
+cache before initialization, installs/queries the built-in hard heap limit and
+checks counters on cleanup. The implementation uses bundled SQLite with no
+custom allocator or alternative page-cache implementation. A connection cache
+target of S/4 (whole KiB, minimum 16KiB, SQLite i32 setting bound) is set/read back
+before graph work. It is advisory; the SQLite heap hard limit is the separate
+enforcement mechanism. Database open and cache configuration also run under it.
+SQLite partitions below 64KiB are rejected before initialization.
+
+For each checked normal/error path, record owners and Store close before prior
+SQLite limits are restored and root leases released. The raw counters require
+SQLite current=0, record used=0 and root used=0. SQLite highwater must not exceed
+S; record reservation highwater must not exceed R. Thus the sum of those two
+highwaters is a conservative upper bound <= T, not a simultaneous observation.
+Kill tests qualify persistent lease/GC recovery; they cannot emit normal process
+cleanup counters from the killed process.
+
+The first implementation enforced S but retained an 8MiB page-cache target.
+Both 5k runs exhausted a 4MiB partition. This expected resource failure is kept
+as a failed experiment, with zero current counters after close. The amendment
+changes cache policy, not graph semantics or the original hard-budget matrix.
+
+Root-budget metadata, Arc/lease/control/path/diagnostic objects, pre-admission
+lookup buffers, producer/runtime/stacks, system allocator overhead and OS caches
+remain outside these two domains. Rust record reservations retain the pinned
+finite decoder model and diagnostic allocation-traffic limitations. The bound
+does not cover a future SQLite custom cache, disabled memory status, an embedded
+application with unrelated SQLite clients, or an arbitrary multithreaded runtime.
+
+Source/repository closure, executable-action graph, scheduler, larger-than-resident
+native scale and aggregate worker admission remain open. No M0/G0–G6 promotion;
+Mac/ARM remain deferred. Official [SQLite hard-limit conditions](https://www.sqlite.org/c3ref/hard_heap_limit64.html)
+are part of the implementation assumptions, not a claim about all SQLite builds.
+
+REPORT # Общий бюджет Rust-записей и SQLite
+
+Дата: 2026-12-05. Проверено на Windows x86_64/NTFS и WSL2 x86_64/ext4. Добавлен opt-in режим с общей ByteBudget authority и фиксированными долями для decoded records/staging и SQLite heap. Producer/store schema не меняются. Это бюджет двух учитываемых доменов одного consumer-процесса; остальные расходы процесса и совокупность workers остаются за его пределами.
+
+## Реальные графы и границы памяти
+
+Все результаты файлов и порядок provider проверены по ранее полученным фактическим Bazel 9.3.3 oracle receipts. Графы перенесены в отдельные SQLite backup fixtures; исходные store и manifests сохранены. В этих diagnostic-прогонах включен allocator probe, который проверяет модель зарезервированной Rust-памяти.
+
+| ОС | Исходники | Общая емкость, МиБ | Record cap, МиБ | SQLite cap, МиБ | Record peak, МиБ | SQLite peak, МиБ | Сумма пиков, МиБ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| windows | 1000 | 4.000 | 2.000 | 2.000 | 0.669 | 0.725 | 1.394 |
+| windows | 5000 | 8.000 | 4.000 | 4.000 | 3.281 | 1.834 | 5.115 |
+| windows | 10000 | 12.000 | 8.000 | 4.000 | 6.427 | 2.575 | 9.002 |
+| wsl | 1000 | 4.000 | 2.000 | 2.000 | 0.669 | 0.725 | 1.394 |
+| wsl | 5000 | 8.000 | 4.000 | 4.000 | 3.281 | 1.834 | 5.115 |
+| wsl | 10000 | 12.000 | 8.000 | 4.000 | 6.427 | 2.574 | 9.002 |
+
+Сумма независимых пиков — консервативная верхняя граница учитываемых доменов, не измеренный одновременный пик и не RSS. Record peak включает консервативную staging reservation, а не только фактический heap. Root peak показывает зарезервированные доли и закономерно совпадает с их суммой. После закрытия текущие значения record/SQLite/root равны нулю, прежний hard heap limit восстановлен.
+
+## Более тесная доля SQLite
+
+Дополнительно заранее объявлен 10k-вариант: total=10MiB, records=8MiB, SQLite=2MiB. Он исследовательский: допустимы только проверенный результат или диагностированный SQLITE_NOMEM с освобождением ресурсов; лимиты не подгоняются после прогона.
+
+| ОС | Exit code | SQLite peak, МиБ | Record peak, МиБ |
+|---|---:|---:|---:|
+| windows | 1 | 1.857 | 6.334 |
+| wsl | 1 | 1.844 | 6.334 |
+
+## Ошибка первой версии и исправление
+
+V1 успешно завершила 1k, но на обеих ОС получила SQLITE_NOMEM на 5k: connection cache target оставался 8MiB при hard cap SQLite 4MiB. Память не превысила cap и вернулась к нулю. Это сохраненный отрицательный результат, не исключенный прогон.
+
+В зарегистрированном до исправления [дополнении](CACHE-AMENDMENT.md) задан cache target = четверть SQLite partition с проверкой примененного PRAGMA. Сами total/record/SQLite лимиты исходной матрицы сохранены. Cache target — рекомендация замещения страниц; hard heap limit — отдельный механизм отказа аллокаций. Исправление проверено в новых v2 директориях, после пересборки и повтора всей матрицы.
+
+## Корректность и восстановление
+
+- 13 normal и 17 probe unit tests на каждой ОС. Включены переполнение/недопустимые доли и сохранение родительского резерва до последнего живого child owner.
+- 210 итоговых black-box групп: 35 legacy normal + 35 joint projected normal + 35 joint projected probe на каждой ОС. Сохранены oracle, exact gateway, source trap, eviction, corruption/error cleanup, 4 producers/8 collectors и kill/recovery.
+- 6 graph-прогонов с consume/census и полным output parity, 2 заранее объявленных tight-split прогона.
+- 26 error/invalid cases: SQLite OOM при open и query, record denial, повреждение данных, ошибка output, неполные/переполненные/недопустимые флаги. Недопустимые аргументы отклоняются до создания DB. После OOM выполняются GC/lease recovery и повторная доставка 20 000 файлов из исходного графа.
+- Raw stdout/stderr и source/binary/protocol hashes сохранены. Независимый аудитор сверяет исходные снимки, raw receipts, лимиты/освобождение и пересчитывает статистику. Ошибки v1 входят в аудит отдельно.
+
+## Накладные расходы на 1k-графе
+
+Медианы 10 чередующихся пар, один normal O3 executable на ОС. Оба режима используют projected records, record cap 8MiB и cache t

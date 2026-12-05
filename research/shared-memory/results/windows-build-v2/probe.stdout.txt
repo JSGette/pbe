@@ -1,0 +1,9 @@
+{"command": ["cargo", "rustc", "--locked", "--profile", "perf", "--manifest-path", "research/native/Cargo.toml", "--bin", "pbe-slice", "--features", "allocation-probe"], "environment_override": {"RUSTFLAGS": "-C target-cpu=native", "CFLAGS": "/O2 /Ob3 /arch:AVX2"}, "target_dir": null, "instrumented": true}
+rustc 1.94.0 (4a4ef493e 2026-03-02)
+binary: rustc
+commit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db
+commit-date: 2026-03-02
+host: x86_64-pc-windows-msvc
+release: 1.94.0
+LLVM version: 21.1.8
+{"binary": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\shared-memory\\windows-bin-v2\\probe.exe", "sha256": "07043c8da826477b2c923e3147386e7633434e74785d9497dac0973a2a9977fe"}

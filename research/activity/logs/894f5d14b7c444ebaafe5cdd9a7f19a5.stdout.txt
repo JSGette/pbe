@@ -1,0 +1,270 @@
+//! Explicit byte-domain admission, following SkyWalker ByteBudget's ownership
+//! contract (Apache-2.0). This does not measure allocator or process RSS.
+use anyhow::{ensure, Result};
+use serde::Serialize;
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::Duration;
+
+#[derive(Default)]
+struct RootState { epoch: u64 }
+struct Root { state: Mutex<RootState>, changed: Condvar }
+#[derive(Default)]
+struct Usage { used: u64, peak: u64, denied: u64 }
+struct Inner {
+    limit: u64,
+    root: Arc<Root>,
+    usage: Mutex<Usage>,
+    backing: Option<Arc<Reservation>>,
+}
+struct Reservation {
+    owner: Arc<Inner>,
+    state: Mutex<ReservationState>,
+}
+struct ReservationState {
+    bytes: u64, closed: bool, released: bool, assigned: u64, borrowed: u64,
+}
+#[derive(Clone)]
+pub struct Budget { inner: Arc<Inner> }
+pub struct Lease { inner: Arc<Reservation> }
+#[derive(Debug, Serialize)]
+pub struct Snapshot { pub limit: u64, pub used: u64, pub peak: u64, pub denied: u64 }
+
+// Every operation takes root.state first; inner mutexes are never held while
+// recursing to ancestors. No callbacks run under the authority's root lock.
+fn closed(reservation: &Reservation) -> bool {
+    reservation.state.lock().unwrap().closed
+        || reservation.owner.backing.as_ref().is_some_and(|p| closed(p))
+}
+fn release_closed(reservation: &Reservation) {
+    let bytes = {
+        let mut state = reservation.state.lock().unwrap();
+        if !state.closed || state.released || state.borrowed != 0 { return; }
+        state.released = true;
+        state.bytes
+    };
+    reservation.owner.usage.lock().unwrap().used -= bytes;
+    if let Some(parent) = &reservation.owner.backing {
+        parent.state.lock().unwrap().borrowed -= bytes;
+        release_closed(parent);
+    }
+}
+
+impl Budget {
+    pub fn new(limit: u64) -> Result<Self> {
+        ensure!(limit > 0, "budget limit must be positive");
+        Ok(Self { inner: Arc::new(Inner { limit,
+            root: Arc::new(Root { state: Mutex::new(RootState::default()), changed: Condvar::new() }),
+            usage: Mutex::new(Usage::default()), backing: None }) })
+    }
+    pub fn try_acquire(&self, bytes: u64) -> Result<Option<Lease>> {
+        let _authority = self.inner.root.state.lock().unwrap();
+        ensure!(bytes > 0 && bytes <= self.inner.limit, "request exceeds byte-domain limit");
+        ensure!(!self.inner.backing.as_ref().is_some_and(|p| closed(p)), "parent admission closed");
+        let mut usage = self.inner.usage.lock().unwrap();
+        if bytes > self.inner.limit - usage.used { usage.denied += 1; return Ok(None); }
+        usage.used += bytes; usage.peak = usage.peak.max(usage.used);
+        if let Some(parent) = &self.inner.backing { parent.state.lock().unwrap().borrowed += bytes; }
+        Ok(Some(Lease { inner: Arc::new(Reservation { owner: self.inner.clone(),
+            state: Mutex::new(ReservationState { bytes, closed: false, released: false, assigned: 0, borrowed: 0 }) }) }))
+    }
+    pub fn snapshot(&self) -> Snapshot {
+        let _authority = self.inner.root.state.lock().unwrap();
+        let usage = self.inner.usage.lock().unwrap();
+        Snapshot { limit: self.inner.limit, used: usage.used, peak: usage.peak, denied: usage.denied }
+    }
+    pub fn epoch(&self) -> u64 { self.inner.root.state.lock().unwrap().epoch }
+    /// Notification only. Caller retries admission; no reservation or FIFO claim.
+    pub fn wait_for_change(&self, epoch: u64, timeout: Duration) -> bool {
+        let guard = self.inner.root.state.lock().unwrap();
+        let (guard, _) = self.inner.root.changed.wait_timeout_while(guard, timeout, |s| s.epoch == epoch).unwrap();
+        guard.epoch != epoch
+    }
+}
+impl Lease {
+    pub fn sub_budget(&self, capacity: u64) -> Result<Budget> {
+        let _authority = self.inner.owner.root.state.lock().unwrap();
+        ensure!(!closed(&self.inner), "parent admission closed");
+        let mut state = self.inner.state.lock().unwrap();
+        ensure!(capacity > 0 && capacity <= state.bytes - state.assigned, "sub-budgets exceed reservation");
+        state.assigned += capacity;
+        Ok(Budget { inner: Arc::new(Inner { limit: capacity, root: self.inner.owner.root.clone(),
+            usage: Mutex::new(Usage::default()), backing: Some(self.inner.clone()) }) })
+    }
+    /// Release conservative workspace surplus only after scratch is destroyed.
+    pub fn shrink(&self, bytes: u64) -> Result<()> {
+        let mut authority = self.inner.owner.root.state.lock().unwrap();
+        let delta = {
+            let mut state = self.inner.state.lock().unwrap();
+            ensure!(!state.closed && state.assigned == 0 && bytes > 0 && bytes <= state.bytes, "invalid reservation shrink");
+            let delta = state.bytes - bytes; state.bytes = bytes; delta
+        };
+        self.inner.owner.usage.lock().unwrap().used -= delta;
+        if let Some(parent) = &self.inner.owner.backing { parent.state.lock().unwrap().borrowed -= delta; }
+        authority.epoch = authority.epoch.wrapping_add(1);
+        drop(authority); self.inner.owner.root.changed.notify_all(); Ok(())
+    }
+    pub fn close(&self) {
+        let mut authority = self.inner.owner.root.state.lock().unwrap();
+        { let mut state = self.inner.state.lock().unwrap(); if state.closed { return; } state.closed = true; }
+        release_closed(&self.inner); authority.epoch = authority.epoch.wrapping_add(1);
+        drop(authority); self.inner.owner.root.changed.notify_all();
+    }
+}
+impl Drop for Lease { fn drop(&mut self) { self.close(); } }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn parent_credit_waits_for_nested_live_buffers() {
+        let root = Budget::new(100).unwrap();
+        let parent = root.try_acquire(100).unwrap().unwrap();
+        let child = parent.sub_budget(80).unwrap();
+        assert!(parent.sub_budget(21).is_err());
+        let intermediate = child.try_acquire(60).unwrap().unwrap();
+        let grandchild = intermediate.sub_budget(60).unwrap();
+        let buffer = grandchild.try_acquire(40).unwrap().unwrap();
+        parent.close(); parent.close(); drop(intermediate);
+        assert_eq!(root.snapshot().used, 100);
+        assert!(child.try_acquire(1).is_err()); assert!(grandchild.try_acquire(1).is_err());
+        assert!(root.try_acquire(1).unwrap().is_none());
+        drop(buffer); assert_eq!(root.snapshot().used, 0);
+    }
+    #[test]
+    fn reserve_shrink_and_drop_unwind() {
+        let root = Budget::new(100).unwrap();
+        let lease = root.try_acquire(90).unwrap().unwrap(); lease.shrink(30).unwrap();
+        assert_eq!(root.snapshot().used, 30); assert_eq!(root.snapshot().peak, 90);
+        drop(lease); assert_eq!(root.snapshot().used, 0);
+        assert!(root.try_acquire(u64::MAX).is_err()); assert!(root.try_acquire(0).is_err());
+    }
+    #[test]
+    fn notification_cannot_miss_prior_release() {
+        let root = Budget::new(1).unwrap(); let held = root.try_acquire(1).unwrap().unwrap();
+        let observed = root.epoch(); assert!(root.try_acquire(1).unwrap().is_none());
+        drop(held);
+        assert!(root.wait_for_change(observed, Duration::from_secs(1)));
+        assert!(root.try_acquire(1).unwrap().is_some());
+    }
+    #[test]
+    fn concurrent_owners_never_oversubscribe() {
+        let root = Budget::new(64).unwrap(); let barrier = Arc::new(std::sync::Barrier::new(8));
+        std::thread::scope(|scope| {
+            for _ in 0..8 { let root = root.clone(); let barrier = barrier.clone(); scope.spawn(move || {
+                for _ in 0..1000 {
+                    let lease = root.try_acquire(8).unwrap().unwrap();
+                    let owned = vec![0_u8; 8]; barrier.wait();
+                    assert_eq!(root.snapshot().used, 64); barrier.wait();
+                    drop(owned); drop(lease); barrier.wait();
+                }
+            }); }
+        });
+        assert_eq!(root.snapshot().used, 0); assert_eq!(root.snapshot().peak, 64);
+    }
+}
+
+use anyhow::{bail, ensure, Context, Result};
+use fs2::FileExt;
+use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::cell::Cell;
+use std::collections::BTreeMap;
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+fn hex(data:&[u8])->String {const DIGITS:&[u8]=b"0123456789abcdef";let mut s=String::with_capacity(data.len()*2);for b in data {s.push(DIGITS[(b>>4) as usize] as char);s.push(DIGITS[(b&15) as usize] as char);}s}
+pub fn hash(data: &[u8]) -> String { hex(&Sha256::digest(data)) }
+fn remove_released_lock(path: &Path) -> Result<()> {
+    match fs::remove_file(path) { Ok(())=>Ok(()), Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(()), Err(e)=>Err(e.into()) }
+}
+pub fn identity(kind: &str, data: &[u8], refs: &[String]) -> String {
+    let mut h=Sha256::new();h.update(b"PBE/native-slice/record/v1\0");
+    h.update((kind.len() as u64).to_le_bytes());h.update(kind.as_bytes());
+    h.update((data.len() as u64).to_le_bytes());h.update(data);
+    h.update((refs.len() as u64).to_le_bytes());
+    for r in refs { h.update(r.as_bytes()); }
+    hex(&h.finalize())
+}
+pub fn fault(name: &str) {
+    if std::env::var("PBE_SLICE_FAILPOINT").ok().as_deref()==Some(name) {
+        std::process::exit(if name=="after_commit" {71} else {70});
+    }
+}
+
+pub struct Store { pub db: Connection, pub reads: Cell<u64>, locks: PathBuf }
+pub struct Lease { pub root: String, token: String, file: File }
+#[derive(Default, Debug, Serialize, Deserialize)]
+pub struct Access { pub reads: BTreeMap<String,u64>, pub writes: BTreeMap<String,u64>, pub denied: u64 }
+#[derive(Serialize)]
+pub struct Lookup { pub lookup_ns: u128, pub integrity_ns: u128, pub sql_access: Access }
+
+impl Store {
+    pub fn open(path: &Path) -> Result<Self> {
+        if let Some(parent)=path.parent() { fs::create_dir_all(parent)?; }
+        let locks=path.with_extension("leases");fs::create_dir_all(&locks)?;
+        ensure!(!fs::symlink_metadata(&locks)?.file_type().is_symlink(),"symlink lease directory");
+        let db=Connection::open(path)?;db.busy_timeout(Duration::from_secs(10))?;
+        db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA foreign_keys=ON;PRAGMA mmap_size=0;PRAGMA cache_size=-8192;
+            CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,data BLOB NOT NULL,refs BLOB NOT NULL) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS edges(parent TEXT NOT NULL REFERENCES records(id),ordinal INTEGER NOT NULL,child TEXT NOT NULL REFERENCES records(id),PRIMARY KEY(parent,ordinal)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS edges_child ON edges(child);
+            CREATE TABLE IF NOT EXISTS bindings(context TEXT NOT NULL,label TEXT NOT NULL,root TEXT NOT NULL REFERENCES records(id),admitted INTEGER NOT NULL,PRIMARY KEY(context,label)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS bindings_root ON bindings(root);
+            CREATE TABLE IF NOT EXISTS leases(token TEXT PRIMARY KEY,root TEXT NOT NULL REFERENCES records(id)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS leases_root ON leases(root);")?;
+        Ok(Self{db,locks,reads:Cell::new(0)})
+    }
+    pub fn transaction<T>(&self, f: impl FnOnce()->Result<T>) -> Result<T> {
+        self.db.execute_batch("BEGIN IMMEDIATE")?;
+        match f() {
+            Ok(value)=> { if let Err(e)=self.db.execute_batch("COMMIT") {let _=self.db.execute_batch("ROLLBACK");return Err(e.into());} Ok(value) },
+            Err(error)=> {let _=self.db.execute_batch("ROLLBACK");Err(error)}
+        }
+    }
+    pub fn put(&self, kind: &str, data: &[u8], refs: &[String]) -> Result<String> {
+        ensure!(!self.db.is_autocommit(),"publication requires transaction");
+        let id=identity(kind,data,refs);let encoded=serde_json::to_vec(refs)?;
+        let old: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[&id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        if let Some(old)=old {ensure!(old==(kind.to_owned(),data.to_vec(),encoded),"immutable record collision");return Ok(id);}
+        self.db.execute("INSERT INTO records VALUES (?,?,?,?)",params![id,kind,data,encoded])?;
+        if kind=="target" {fault("after_record");}
+        for (i,r) in refs.iter().enumerate() {self.db.execute("INSERT INTO edges VALUES (?,?,?)",params![id,i64::try_from(i)?,r])?;}
+        if kind=="target" {fault("after_edges");}
+        Ok(id)
+    }
+    pub fn json<T: Serialize>(&self, kind:&str, data:&T, refs:&[String])->Result<String> { self.put(kind,&serde_json::to_vec(data)?,refs) }
+    pub fn get(&self, id: &str, expected: &str)->Result<Vec<u8>> {
+        self.reads.set(self.reads.get()+1);
+        let row: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        let (kind,data,refs)=row.context("missing immutable record")?;
+        let refs:Vec<String>=serde_json::from_slice(&refs)?;
+        ensure!(kind==expected && identity(&kind,&data,&refs)==id,"record integrity/type mismatch");Ok(data)
+    }
+    pub fn decode<T: for<'a> Deserialize<'a>>(&self,id:&str,kind:&str)->Result<T> {Ok(serde_json::from_slice(&self.get(id,kind)?)?)}
+    pub fn bind(&self, context:&str,label:&str,root:&str)->Result<()> {
+        ensure!(!self.db.is_autocommit(),"binding requires transaction");
+        let old:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=?",params![context,label],|r|r.get(0)).optional()?;
+        ensure!(old.as_deref().is_none_or(|x|x==root),"conflicting exact binding");
+        self.db.execute("INSERT OR IGNORE INTO bindings VALUES (?,?,?,1)",params![context,label,root])?;Ok(())
+    }
+    fn new_lock(&self)->Result<(String,File)> {
+        static NEXT:AtomicU64=AtomicU64::new(0);
+        for _ in 0..100 {
+            let token=format!("{:x}-{:x}-{:x}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos(),NEXT.fetch_add(1,Ordering::Relaxed));
+            match OpenOptions::new().read(true).write(true).create_new(true).open(self.locks.join(&token)) {
+                Ok(mut file)=>{FileExt::try_lock_exclusive(&file)?;file.write_all(token.as_bytes())?;file.sync_all()?;return Ok((token,file));},
+                Err(e) if e.kind()==std::io::ErrorKind::AlreadyExists=>continue,
+                Err(e)=>return Err(e.into())
+            }
+        }
+        bail!("lease token collision limit")
+    }
+    pub fn acquire(&mut self,context:&str,label:&str)->Result<(Lease,Vec<u8>,Lookup)> {
+        let access=Arc::new(Mutex::new(Access::default()));let observed=access.clone();
+        self.db.authorizer(Some(move |ctx:AuthContext<'_>| {

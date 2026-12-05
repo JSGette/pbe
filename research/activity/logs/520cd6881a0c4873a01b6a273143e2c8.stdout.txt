@@ -1,0 +1,38 @@
+| ОС | Исходники | Общая емкость, МиБ | Record cap, МиБ | SQLite cap, МиБ | Record peak, МиБ | SQLite peak, МиБ | Сумма пиков, МиБ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| windows | 1000 | 4.000 | 2.000 | 2.000 | 0.669 | 0.725 | 1.394 |
+| windows | 5000 | 8.000 | 4.000 | 4.000 | 3.281 | 1.834 | 5.115 |
+| windows | 10000 | 12.000 | 8.000 | 4.000 | 6.427 | 2.575 | 9.002 |
+| wsl | 1000 | 4.000 | 2.000 | 2.000 | 0.669 | 0.725 | 1.394 |
+| wsl | 5000 | 8.000 | 4.000 | 4.000 | 3.281 | 1.834 | 5.115 |
+| wsl | 10000 | 12.000 | 8.000 | 4.000 | 6.427 | 2.574 | 9.002 |
+| ОС | Exit code | SQLite peak, МиБ | Record peak, МиБ |
+|---|---:|---:|---:|
+| windows | 1 | 1.857 | 6.334 |
+| wsl | 1 | 1.844 | 6.334 |
+| ОС | Legacy wall, с | Joint wall, с | Legacy CPU, с | Joint CPU, с | Legacy OS peak, МиБ | Joint OS peak, МиБ | Парное joint/legacy wall |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| windows | 2.055 | 2.050 | 0.883 | 0.984 | 7.883 | 7.385 | 1.000× |
+| wsl | 2.231 | 2.247 | 0.247 | 0.247 | 7.750 | 7.000 | 1.007× |
+| ОС | Legacy min–max wall, с | Joint min–max wall, с | Legacy SQLite peak, МиБ | Joint SQLite peak, МиБ |
+|---|---|---|---:|---:|
+| windows | 2.031–2.097 | 2.038–2.083 | 1.242 | 0.725 |
+| wsl | 2.210–2.249 | 2.224–2.259 | 1.233 | 0.725 |
+ceipt avoids self-SHA recursion"}
+    plan_path.write_text(json.dumps(plan,indent=2),encoding="utf-8",newline="\n");append({"kind":"publication_plan_written","sha256":sha(plan_path)})
+for argv in commands[:4]:command(argv)
+head=command(commands[4]);remote=command(commands[5]);status=command(commands[6]);assert head==remote.split()[0] and not status
+base="https://github.com/JSGette/pbe/blob/"+head+"/"
+for folder,name,dest_name in [("shared-memory","REPORT.md","pbe-shared-memory-report.md"),("shared-memory","CLOSURE.md","pbe-shared-memory-closure.md"),("shared-memory","REPLAY.md","pbe-shared-memory-replay.md")]:
+    source=ROOT/"research"/folder/name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(("http:","https:","#")):return match.group(0)
+        return "]("+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+")"
+    dest=out/dest_name;dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding="utf-8")),encoding="utf-8",newline="\n")
+    append({"kind":"deliverable_written","path":str(dest),"sha256":sha(dest)})
+result={"utc":now(),"commit":head,"remote_head":remote.split()[0],"worktree":"clean","branch_url":"https://github.com/JSGette/pbe/tree/"+BRANCH,
+        "report_url":base+"research/shared-memory/REPORT.md","rfc_url":base+"docs/architecture/RFC-001.md",
+        "journal_url":base+"research/activity/actions.jsonl","shared_memory":"pass","m0":"incomplete","receipt_sha256":sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding="utf-8",newline="\n");print(json.dumps(result))
+

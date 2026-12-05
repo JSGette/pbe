@@ -1,0 +1,44 @@
+windows consume-bounded C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\work\shared-memory\windows-study-v1\graph-1000.db 0
+windows census C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\work\shared-memory\windows-study-v1\graph-1000.db 0
+windows consume-bounded C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\work\shared-memory\windows-study-v1\graph-5000.db 1
+shared_memory_cleanup={"active_hard_limit":4194304,"records_after_close":{"denied":0,"limit":4194304,"peak":3440335,"used":0},"restored_hard_limit":0,"root_after_release":{"denied":0,"limit":8388608,"peak":8388608,"used":0},"root_before_release":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"scope":"fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS","sqlite_after_close":0,"sqlite_limit":4194304,"sqlite_peak":4175056}: sqlite_cleanup={"after_close":{"current_bytes":0,"peak_bytes":4175056},"before_close":{"connection_cache_bytes":4087288,"connection_schema_bytes":4800,"connection_statement_bytes":0,"current_bytes":4174888,"peak_bytes":4174888,"scope":"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"}}: accounted_consumer_cleanup={"after_drop":{"denied":0,"limit":4194304,"peak":3440335,"used":0},"allocation_probe_enabled":true,"budget":{"denied":0,"limit":4194304,"peak":3440335,"used":518435},"cache_resident_charge":515363,"evictions":1482,"families":{"artifact":{"allocation_probe":{"allocation_calls":5920,"attempts":740,"failed_decodes":0,"max_requested_bytes":692,"max_reservation_fraction":0.03408195429472025,"min_reservation_slack":19612,"requested_bytes":512080},"decoded_capacity_bytes":230140,"decoded_value_bytes":230140,"encoded_bytes":184260,"loads":740,"max_decoded_capacity_bytes":311,"projected_source_entries":0,"refs_bytes":50320},"blob":{"allocation_probe":{"allocation_calls":2960,"attempts":740,"failed_decodes":0,"max_requested_bytes":466,"max_reservation_fraction":0.10688073394495413,"min_reservation_slack":3894,"requested_bytes":344840},"decoded_capacity_bytes":296000,"decoded_value_bytes":296000,"encoded_bytes":189440,"loads":740,"max_decoded_capacity_
+wsl consume-bounded /var/tmp/pbe-m0-20261205/shared-memory/study-v1/graph-1000.db 0
+wsl census /var/tmp/pbe-m0-20261205/shared-memory/study-v1/graph-1000.db 0
+wsl consume-bounded /var/tmp/pbe-m0-20261205/shared-memory/study-v1/graph-5000.db 1
+shared_memory_cleanup={"active_hard_limit":4194304,"records_after_close":{"denied":0,"limit":4194304,"peak":3440333,"used":0},"restored_hard_limit":0,"root_after_release":{"denied":0,"limit":8388608,"peak":8388608,"used":0},"root_before_release":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"scope":"fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS","sqlite_after_close":0,"sqlite_limit":4194304,"sqlite_peak":4192272}: sqlite_cleanup={"after_close":{"current_bytes":0,"peak_bytes":4192272},"before_close":{"connection_cache_bytes":4104648,"connection_schema_bytes":4616,"connection_statement_bytes":0,"current_bytes":4192208,"peak_bytes":4192208,"scope":"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"}}: accounted_consumer_cleanup={"after_drop":{"denied":0,"limit":4194304,"peak":3440333,"used":0},"allocation_probe_enabled":true,"budget":{"denied":0,"limit":4194304,"peak":3440333,"used":518035},"cache_resident_charge":514963,"evictions":1498,"families":{"artifact":{"allocation_probe":{"allocation_calls":5984,"attempts":748,"failed_decodes":0,"max_requested_bytes":692,"max_reservation_fraction":0.03408195429472025,"min_reservation_slack":19612,"requested_bytes":517616},"decoded_capacity_bytes":232628,"decoded_value_bytes":232628,"encoded_bytes":186252,"loads":748,"max_decoded_capacity_bytes":311,"projected_source_entries":0,"refs_bytes":50864},"blob":{"allocation_probe":{"allocation_calls":2988,"attempts":747,"failed_decodes":0,"max_requested_bytes":466,"max_reservation_fraction":0.10688073394495413,"min_reservation_slack":3894,"requested_bytes":348102},"decoded_capacity_bytes":298800,"decoded_value_bytes":298800,"encoded_bytes":191232,"loads":747,"max_decoded_capacity_
+[package]
+name = "pbe-research-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+allocation-probe = []
+
+[dependencies]
+serde_json = "=1.0.154"
+sha2 = "=0.11.3"
+starlark = "=0.14.3"
+anyhow = "=1.0.105"
+serde = { version = "=1.0.229", features = ["derive"] }
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks"] }
+fs2 = "=0.4.3"
+
+[profile.release]
+debug = 1
+
+# Host-tuned research runs. RUSTFLAGS/CFLAGS are set by accounting/build_perf.py.
+[profile.perf]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+incremental = false
+debug = false
+strip = "debuginfo"
+panic = "abort"
+
+[[bin]]
+name = "pbe-native-probe"
+path = "src/main.rs"
+

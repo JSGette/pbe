@@ -1,0 +1,13 @@
+research/slice/measure.py:28:    def call(self,command,*,expect=0,env=None):
+research/slice/measure.py:70:        assert code==expect,(argv,code,stderr)
+research/accounting/run.py:97:def correctness(args, scratch, output, runner):
+research/accounting/run.py:99:    base = json.loads((output / "base/correctness.json").read_text())
+research/accounting/run.py:110:    failed = runner.call(bounded(db, context, scratch / "denied", limit=4096), expect=1)
+research/accounting/run.py:121:    failed = runner.call(bounded(damaged, context, scratch / "corrupt"), expect=1)
+research/accounting/run.py:125:    failed = runner.call(bounded(db, context, scratch / "tiny"), expect=1)
+research/accounting/run.py:170:    correctness = json.loads(Path(args.correctness).read_text(encoding="utf-8"))
+research/accounting/run.py:171:    assert correctness["status"] == "pass" and correctness["binary_sha256"] == sha(args.exe)
+research/accounting/run.py:172:    for name,digest in correctness["source_sha256"].items(): assert sha(ROOT / name.replace("\\", "/")) == digest
+research/accounting/run.py:196:    return {"status":"pass","pairs":cycles,"census":census,"correctness_sha256":sha(args.correctness),"input_manifest_sha256":sha(output/"input-manifest.json"),
+research/accounting/run.py:203:    parser.add_argument("--correctness");args=parser.parse_args()
+research/accounting/run.py:210:        result=(correctness if args.phase=="check" else benchmark)(args,scratch,output,runner)

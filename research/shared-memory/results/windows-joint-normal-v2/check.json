@@ -1,0 +1,296 @@
+{
+  "status": "pass",
+  "base_groups": 21,
+  "accounting_checks": [
+    "bounded_oracle_leaf",
+    "bounded_oracle_single",
+    "bounded_oracle_empty",
+    "bounded_oracle_bundle",
+    "bounded_oracle_as_data",
+    "bounded_oracle_left",
+    "bounded_oracle_right",
+    "bounded_oracle_diamond",
+    "denied_before_payload_no_lease_leak",
+    "tiny_cache_eviction_preserves_semantics",
+    "corruption_drops_live_decoded_owners",
+    "output_error_drops_live_decoded_owners",
+    "all_record_families_counted",
+    "decoded_owner_kill_parallel_publish_consume_gc"
+  ],
+  "census": {
+    "after_drop": {
+      "denied": 0,
+      "limit": 8388608,
+      "peak": 69117,
+      "used": 0
+    },
+    "allocation_probe_enabled": false,
+    "budget": {
+      "denied": 0,
+      "limit": 8388608,
+      "peak": 69117,
+      "used": 28112
+    },
+    "cache_resident_charge": 25040,
+    "command": "census",
+    "evictions": 35,
+    "families": {
+      "artifact": {
+        "decoded_capacity_bytes": 1808,
+        "decoded_value_bytes": 1808,
+        "encoded_bytes": 1436,
+        "loads": 6,
+        "max_decoded_capacity_bytes": 307,
+        "projected_source_entries": 0,
+        "refs_bytes": 408
+      },
+      "blob": {
+        "decoded_capacity_bytes": 924,
+        "decoded_value_bytes": 924,
+        "encoded_bytes": 60,
+        "loads": 6,
+        "max_decoded_capacity_bytes": 162,
+        "projected_source_entries": 0,
+        "refs_bytes": 12
+      },
+      "configuration": {
+        "decoded_capacity_bytes": 189,
+        "decoded_value_bytes": 189,
+        "encoded_bytes": 202,
+        "loads": 1,
+        "max_decoded_capacity_bytes": 189,
+        "projected_source_entries": 0,
+        "refs_bytes": 2
+      },
+      "configured-filegroup": {
+        "decoded_capacity_bytes": 6128,
+        "decoded_value_bytes": 6128,
+        "encoded_bytes": 5153,
+        "loads": 15,
+        "max_decoded_capacity_bytes": 410,
+        "projected_source_entries": 0,
+        "refs_bytes": 4035
+      },
+      "context": {
+        "decoded_capacity_bytes": 576,
+        "decoded_value_bytes": 576,
+        "encoded_bytes": 1234,
+        "loads": 2,
+        "max_decoded_capacity_bytes": 288,
+        "projected_source_entries": 10,
+        "refs_bytes": 940
+      },
+      "definition": {
+        "decoded_capacity_bytes": 5844,
+        "decoded_value_bytes": 5844,
+        "encoded_bytes": 4473,
+        "loads": 8,
+        "max_decoded_capacity_bytes": 812,
+        "projected_source_entries": 0,
+        "refs_bytes": 544
+      },
+      "dependencies": {
+        "decoded_capacity_bytes": 5552,
+        "decoded_value_bytes": 5552,
+        "encoded_bytes": 2160,
+        "loads": 15,
+        "max_decoded_capacity_bytes": 496,
+        "projected_source_entries": 0,
+        "refs_bytes": 2160
+      },
+      "depset": {
+        "decoded_capacity_bytes": 7758,
+        "decoded_value_bytes": 7758,
+        "encoded_bytes": 4207,
+        "loads": 18,
+        "max_decoded_capacity_bytes": 671,
+        "projected_source_entries": 0,
+        "refs_bytes": 3235
+      },
+      "module": {
+        "decoded_capacity_bytes": 663,
+        "decoded_value_bytes": 663,
+        "encoded_bytes": 519,
+        "loads": 1,
+        "max_decoded_capacity_bytes": 663,
+        "projected_source_entries": 0,
+        "refs_bytes": 2
+      },
+      "provider": {
+        "decoded_capacity_bytes": 4414,
+        "decoded_value_bytes": 4414,
+        "encoded_bytes": 3757,
+        "loads": 11,
+        "max_decoded_capacity_bytes": 442,
+        "projected_source_entries": 0,
+        "refs_bytes": 2490
+      },
+      "target": {
+        "decoded_capacity_bytes": 4760,
+        "decoded_value_bytes": 4760,
+        "encoded_bytes": 3208,
+        "loads": 16,
+        "max_decoded_capacity_bytes": 299,
+        "projected_source_entries": 0,
+        "refs_bytes": 2160
+      }
+    },
+    "hits": 0,
+    "misses": 99,
+    "native_wall_ns": 2315100,
+    "open_ns": 809800,
+    "payload_reads": 99,
+    "project_records": true,
+    "resident_target": 131072,
+    "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations",
+    "shared_memory": {
+      "active_hard_limit": 2097152,
+      "records_after_close": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 69117,
+        "used": 0
+      },
+      "restored_hard_limit": 0,
+      "root_after_release": {
+        "denied": 0,
+        "limit": 10485760,
+        "peak": 10485760,
+        "used": 0
+      },
+      "root_before_release": {
+        "denied": 0,
+        "limit": 10485760,
+        "peak": 10485760,
+        "used": 10485760
+      },
+      "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+      "sqlite_after_close": 0,
+      "sqlite_cache_target_bytes": 524288,
+      "sqlite_limit": 2097152,
+      "sqlite_peak": 163568
+    },
+    "source_host_access_attempts": 0,
+    "sqlite_memory": {
+      "after_close": {
+        "current_bytes": 0,
+        "peak_bytes": 163568
+      },
+      "before_close": {
+        "connection_cache_bytes": 100880,
+        "connection_schema_bytes": 4776,
+        "connection_statement_bytes": 0,
+        "current_bytes": 163568,
+        "peak_bytes": 163568,
+        "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+      }
+    },
+    "unique_records": 99
+  },
+  "concurrency": {
+    "producers": 4,
+    "parallel_collectors": 8,
+    "killed_decoded_owners": 1,
+    "surviving_decoded_owners": 1,
+    "recovered": {
+      "command": "gc",
+      "gc_ns": 8526700,
+      "native_wall_ns": 9795500,
+      "open_ns": 715700,
+      "reaped_leases": 1,
+      "removed_records": 0,
+      "source_host_access_attempts": 0,
+      "sqlite_memory": {
+        "after_close": {
+          "current_bytes": 0,
+          "peak_bytes": 3998880
+        },
+        "before_close": {
+          "connection_cache_bytes": 3674328,
+          "connection_schema_bytes": 4824,
+          "connection_statement_bytes": 0,
+          "current_bytes": 3766968,
+          "peak_bytes": 3998880,
+          "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+        }
+      }
+    },
+    "last_gc": {
+      "command": "gc",
+      "gc_ns": 53695800,
+      "native_wall_ns": 56203300,
+      "open_ns": 1059200,
+      "reaped_leases": 0,
+      "removed_records": 2137,
+      "source_host_access_attempts": 0,
+      "sqlite_memory": {
+        "after_close": {
+          "current_bytes": 0,
+          "peak_bytes": 9264272
+        },
+        "before_close": {
+          "connection_cache_bytes": 8639960,
+          "connection_schema_bytes": 4824,
+          "connection_statement_bytes": 0,
+          "current_bytes": 8837672,
+          "peak_bytes": 9264272,
+          "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+        }
+      }
+    },
+    "final_counts": {
+      "bindings": 0,
+      "command": "counts",
+      "edges": 0,
+      "leases": 0,
+      "native_wall_ns": 1486200,
+      "open_ns": 1083300,
+      "records": 0,
+      "source_host_access_attempts": 0,
+      "sqlite_memory": {
+        "after_close": {
+          "current_bytes": 0,
+          "peak_bytes": 156480
+        },
+        "before_close": {
+          "connection_cache_bytes": 26896,
+          "connection_schema_bytes": 4768,
+          "connection_statement_bytes": 0,
+          "current_bytes": 154824,
+          "peak_bytes": 156480,
+          "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+        }
+      }
+    }
+  },
+  "binary_sha256": "71aad275ad88195fb4c7f7da4de5a04988eed8601afe5bba21647e9b4e0540f1",
+  "oracle_sha256": "9047d4453819a4215b7f95f97f38d084fc199a62dc961bce2244a4b0c975304b",
+  "source_sha256": {
+    "research\\native\\src\\slice\\accounted.rs": "67c315eeac2031e4c0144ac7de107869c054719f25702f56546ee6dfda55d934",
+    "research\\native\\src\\slice\\allocation_probe.rs": "f78dc3b80fe39d8c347e770bd088337c6e5e759d8869bb4a8e455ddfd36d6e1e",
+    "research\\native\\src\\slice\\budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research\\native\\src\\slice\\filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research\\native\\src\\slice\\mod.rs": "37f630f3eedffc7160f06db06879ce06ec897654b83aebe3473092979872b59b",
+    "research\\native\\src\\slice\\projection.rs": "48cb72c4012a111ec76679dacb6ae1db13bb20245356acdf1e2be18ce01bb29a",
+    "research\\native\\src\\slice\\shared_memory.rs": "b08f51f4fbd3348e17a640fef7bdd1d623e56858dbb3b8a2a153ac62047fb6b1",
+    "research\\native\\src\\slice\\sqlite_memory.rs": "5cc8a7bb52303bf3a9b198756fc5434a13e5a4ba7ef143a535adf96d7ea682ef",
+    "research\\native\\src\\slice\\store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research\\native\\src\\bin\\pbe-slice.rs": "702cd4b3384cd3eef248cea38a30ab313726fc087e3902b90ba17a43d8139d1e",
+    "research\\native\\Cargo.toml": "16235a646c9cbf78dfd0853b1b69213ee96115521997973545a0755e4dbeddf2",
+    "research\\native\\Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+    "research\\slice\\PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+    "research\\slice\\oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77",
+    "research\\slice\\oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+    "research\\slice\\check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+    "research\\slice\\measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d",
+    "research/shared-memory/run.py": "82e17321032b1b717f1aa0e35677faed88dbd4affbe8491da72205ddd674a476",
+    "research/shared-memory/PROTOCOL.md": "87a7b00678fbc89b1484c1832719cd88d3a712b4782a231b9fdb117291eb27ce",
+    "research/shared-memory/CACHE-AMENDMENT.md": "bba03f938bb57ee44d957022f8165a321b52ca6d3e0d4579984929dc1243b1ed",
+    "research/shared-memory/prepare.py": "af0ded905082273919bb72ba4712d85d128a94a61277f2b0549c32a98d251634",
+    "research/allocations/build.py": "3b517505fa30cd3773024bb0cb05f80da9a655191df43277f15d093ad203c2ef",
+    "research/accounting/run.py": "8858c0af03f3727abb729a9d302ff49d5a1068f9fb7d4864f5bd7499b0ba184a",
+    "research/projection/run.py": "34374c1912e13c81f8bda7bde631dbd33ca003c3c9518863c57356d7f4fc4793"
+  },
+  "probe": false,
+  "joint": true
+}

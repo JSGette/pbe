@@ -1,0 +1,86 @@
+{
+  "source_sha256": {
+    "research\\native\\src\\slice\\accounted.rs": "67c315eeac2031e4c0144ac7de107869c054719f25702f56546ee6dfda55d934",
+    "research\\native\\src\\slice\\allocation_probe.rs": "f78dc3b80fe39d8c347e770bd088337c6e5e759d8869bb4a8e455ddfd36d6e1e",
+    "research\\native\\src\\slice\\budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research\\native\\src\\slice\\filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research\\native\\src\\slice\\mod.rs": "37f630f3eedffc7160f06db06879ce06ec897654b83aebe3473092979872b59b",
+    "research\\native\\src\\slice\\projection.rs": "48cb72c4012a111ec76679dacb6ae1db13bb20245356acdf1e2be18ce01bb29a",
+    "research\\native\\src\\slice\\shared_memory.rs": "b08f51f4fbd3348e17a640fef7bdd1d623e56858dbb3b8a2a153ac62047fb6b1",
+    "research\\native\\src\\slice\\sqlite_memory.rs": "5cc8a7bb52303bf3a9b198756fc5434a13e5a4ba7ef143a535adf96d7ea682ef",
+    "research\\native\\src\\slice\\store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research\\native\\src\\bin\\pbe-slice.rs": "702cd4b3384cd3eef248cea38a30ab313726fc087e3902b90ba17a43d8139d1e",
+    "research\\native\\Cargo.toml": "16235a646c9cbf78dfd0853b1b69213ee96115521997973545a0755e4dbeddf2",
+    "research\\native\\Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+    "research\\slice\\PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+    "research\\slice\\oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77",
+    "research\\slice\\oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+    "research\\slice\\check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+    "research\\slice\\measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d",
+    "research/shared-memory/prepare.py": "af0ded905082273919bb72ba4712d85d128a94a61277f2b0549c32a98d251634",
+    "research/shared-memory/PROTOCOL.md": "87a7b00678fbc89b1484c1832719cd88d3a712b4782a231b9fdb117291eb27ce",
+    "research/shared-memory/CACHE-AMENDMENT.md": "bba03f938bb57ee44d957022f8165a321b52ca6d3e0d4579984929dc1243b1ed",
+    "research/allocations/build.py": "3b517505fa30cd3773024bb0cb05f80da9a655191df43277f15d093ad203c2ef"
+  },
+  "commands": [
+    {
+      "name": "normal-unit",
+      "argv": [
+        "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\bench-venv\\Scripts\\python.exe",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\allocations\\build.py",
+        "--test"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "f05e9888687cb66047e2b4de3c9c25c83635e3c44dec531a56476f1f17470f9d",
+      "stderr_sha256": "405b4b1cc16dfa191930c5c16afdf0af87ce75eb338aa63b6eb1967b26f768d3"
+    },
+    {
+      "name": "probe-unit",
+      "argv": [
+        "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\bench-venv\\Scripts\\python.exe",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\allocations\\build.py",
+        "--test",
+        "--probe"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "bbd9711e016edb4d76ae720f6e175a105368d6998c59b3c43c52f05edc691d8a",
+      "stderr_sha256": "a7168dca2a2e1190ca20ebf9c1b634d224b1b709f975f0f256a03a71298dc939"
+    },
+    {
+      "name": "normal",
+      "argv": [
+        "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\bench-venv\\Scripts\\python.exe",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\allocations\\build.py",
+        "--copy-to",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\shared-memory\\windows-bin-v2\\normal.exe"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "de1261649d53de716416ab3bdbcedb8491aca3bc46c0f64bf5a0c1b5c397d52d",
+      "stderr_sha256": "883d7a7353b0e62edcd6f89c6417e59019c8869fab2df1d9a1e672e2e9609715"
+    },
+    {
+      "name": "probe",
+      "argv": [
+        "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\bench-venv\\Scripts\\python.exe",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\allocations\\build.py",
+        "--probe",
+        "--copy-to",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\shared-memory\\windows-bin-v2\\probe.exe"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "bd5b241306d67b5b8727d8c639516742bd346af8c1cc24d596db4ad2b61bc3e1",
+      "stderr_sha256": "d43324cdd3614ed86330cf670a2e4277b8242797e918437a9974bd10100f2065"
+    }
+  ],
+  "binaries": {
+    "normal": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\shared-memory\\windows-bin-v2\\normal.exe",
+      "sha256": "71aad275ad88195fb4c7f7da4de5a04988eed8601afe5bba21647e9b4e0540f1"
+    },
+    "probe": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\shared-memory\\windows-bin-v2\\probe.exe",
+      "sha256": "07043c8da826477b2c923e3147386e7633434e74785d9497dac0973a2a9977fe"
+    }
+  },
+  "status": "pass"
+}
