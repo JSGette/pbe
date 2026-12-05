@@ -1,0 +1,241 @@
+{
+  "status": "pass",
+  "host": "wsl",
+  "build_sha256": "ad9b23461fc7cc6342f769e2d0658a869b609b630c2580455ba92951a1e5bb57",
+  "binary": {
+    "path": "/var/tmp/pbe-m0-20261205/multipin/bin-v1/pbe-multipin",
+    "sha256": "88fa2ebfdc280f766b41c5d97b60be4fc92ed5598b1e7945bcde6be022168d02"
+  },
+  "sources": {
+    "research/multipin/correctness.py": "f382d0afcf28e66e466ec8f2ff8a3ebb1c469db69e5677326716e62c7d223c2b",
+    "research/multipin/PROTOCOL.md": "b4aa71e839fae06581f980ebbac5837c2f3d970c6f1e57ddb53bf07c7cab545e",
+    "research/slice/measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d"
+  },
+  "cases": [
+    {
+      "name": "ordinary_close",
+      "status": "pass",
+      "checks_so_far": 23,
+      "detail": null
+    },
+    {
+      "name": "ordinary_drop",
+      "status": "pass",
+      "checks_so_far": 45,
+      "detail": null
+    },
+    {
+      "name": "empty_group",
+      "status": "pass",
+      "checks_so_far": 53,
+      "detail": null
+    },
+    {
+      "name": "oversized_group",
+      "status": "pass",
+      "checks_so_far": 61,
+      "detail": null
+    },
+    {
+      "name": "duplicate_labels",
+      "status": "pass",
+      "checks_so_far": 69,
+      "detail": null
+    },
+    {
+      "name": "key_budget",
+      "status": "pass",
+      "checks_so_far": 77,
+      "detail": null
+    },
+    {
+      "name": "context_budget",
+      "status": "pass",
+      "checks_so_far": 85,
+      "detail": null
+    },
+    {
+      "name": "invalid_index",
+      "status": "pass",
+      "checks_so_far": 96,
+      "detail": null
+    },
+    {
+      "name": "read_budget",
+      "status": "pass",
+      "checks_so_far": 3179,
+      "detail": null
+    },
+    {
+      "name": "maximum_group",
+      "status": "pass",
+      "checks_so_far": 3185,
+      "detail": null
+    },
+    {
+      "name": "missing_member",
+      "status": "pass",
+      "checks_so_far": 3192,
+      "detail": null
+    },
+    {
+      "name": "revoked_member",
+      "status": "pass",
+      "checks_so_far": 3199,
+      "detail": null
+    },
+    {
+      "name": "active_revocation",
+      "status": "pass",
+      "checks_so_far": 3213,
+      "detail": null
+    },
+    {
+      "name": "active_rebind",
+      "status": "pass",
+      "checks_so_far": 3225,
+      "detail": null
+    },
+    {
+      "name": "corrupt_member",
+      "status": "pass",
+      "checks_so_far": 3239,
+      "detail": null
+    },
+    {
+      "name": "admitted_unbind_gc",
+      "status": "pass",
+      "checks_so_far": 3256,
+      "detail": {
+        "while_pinned": {
+          "bindings": 0,
+          "edges": 6,
+          "leases": 1,
+          "records": 7
+        },
+        "after_close_before_full_gc": {
+          "bindings": 0,
+          "edges": 3,
+          "leases": 0,
+          "records": 6
+        }
+      }
+    },
+    {
+      "name": "cancel_admitted",
+      "status": "pass",
+      "checks_so_far": 3270,
+      "detail": null
+    },
+    {
+      "name": "shared_close",
+      "status": "pass",
+      "checks_so_far": 3292,
+      "detail": null
+    },
+    {
+      "name": "shared_death",
+      "status": "pass",
+      "checks_so_far": 3308,
+      "detail": {
+        "surviving_owner": {
+          "bindings": 0,
+          "edges": 6,
+          "leases": 1,
+          "records": 7
+        }
+      }
+    },
+    {
+      "name": "retained_by_binding",
+      "status": "pass",
+      "checks_so_far": 3320,
+      "detail": null
+    },
+    {
+      "name": "retained_by_edge",
+      "status": "pass",
+      "checks_so_far": 3332,
+      "detail": null
+    },
+    {
+      "name": "after_group_record",
+      "status": "pass",
+      "checks_so_far": 3340,
+      "detail": {
+        "before_recovery": {
+          "bindings": 3,
+          "edges": 3,
+          "leases": 0,
+          "records": 6
+        }
+      }
+    },
+    {
+      "name": "after_lockfile",
+      "status": "pass",
+      "checks_so_far": 3348,
+      "detail": {
+        "before_recovery": {
+          "bindings": 3,
+          "edges": 3,
+          "leases": 0,
+          "records": 6
+        }
+      }
+    },
+    {
+      "name": "after_group_lease",
+      "status": "pass",
+      "checks_so_far": 3356,
+      "detail": {
+        "before_recovery": {
+          "bindings": 3,
+          "edges": 3,
+          "leases": 0,
+          "records": 6
+        }
+      }
+    },
+    {
+      "name": "after_group_commit",
+      "status": "pass",
+      "checks_so_far": 3364,
+      "detail": {
+        "before_recovery": {
+          "bindings": 3,
+          "edges": 6,
+          "leases": 1,
+          "records": 7
+        }
+      }
+    },
+    {
+      "name": "after_group_release",
+      "status": "pass",
+      "checks_so_far": 3372,
+      "detail": {
+        "before_recovery": {
+          "bindings": 3,
+          "edges": 6,
+          "leases": 0,
+          "records": 7
+        }
+      }
+    },
+    {
+      "name": "during_group_reclaim",
+      "status": "pass",
+      "checks_so_far": 3380,
+      "detail": {
+        "before_recovery": {
+          "bindings": 3,
+          "edges": 6,
+          "leases": 0,
+          "records": 7
+        }
+      }
+    }
+  ],
+  "checks": 3380
+}

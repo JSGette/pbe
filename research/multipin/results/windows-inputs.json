@@ -1,0 +1,34 @@
+{
+  "status": "pass",
+  "host": "windows",
+  "inputs": [
+    {
+      "shape": "small",
+      "path": "E:\\pbe-m0-20261205\\g2\\windows-pilot-v1\\graph.db",
+      "bytes": 675840,
+      "sha256": "69b81e09d5d257676c61ad5867b6bbd20dff4cf5c013c861a4b1261e410fad4d",
+      "unchanged": true
+    },
+    {
+      "shape": "large",
+      "path": "E:\\pbe-m0-20261205\\g2\\windows-scale-v1\\graph.db",
+      "bytes": 13512544256,
+      "sha256": "8845342f757adb8d83be9d0728c97b8aff1777a14169fbbddc3bb3a46bced0f4",
+      "unchanged": true
+    }
+  ],
+  "binary": {
+    "path": "E:\\pbe-m0-20261205\\multipin\\bin-v1\\pbe-multipin.exe",
+    "sha256": "cf19079418529c9780fab87e7766a5f222750218186513153e8ef17a11128e85"
+  },
+  "sources_current_equal_compiled": [
+    "research/native/src/slice/store.rs",
+    "research/native/src/slice/sqlite_memory.rs",
+    "research/native/src/bin/pbe-multipin.rs",
+    "research/multipin/group.rs",
+    "research/native/Cargo.toml",
+    "research/native/Cargo.lock",
+    "research/multipin/PROTOCOL.md"
+  ],
+  "verifier_sha256": "1c87c43f46edb786206ca3902b3b3422ad1549250a9a0c936b65676710a9165f"
+}
