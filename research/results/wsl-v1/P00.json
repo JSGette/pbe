@@ -1,0 +1,191 @@
+{
+  "case": "P00",
+  "utc": "2026-12-05T12:21:29.460738+00:00",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "pid": 399,
+  "protocol_sha256": "a5f5aad02d89c6c92d0b780d9e4dff31b908aa651a09cbd47a575e0d3545a768",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "3bd80adabefaf636d6d7be39c1cc1f23a305d2d5c89d72b34086974e22cb2f08",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "calibration": [
+      {
+        "wall_ns": 100095056,
+        "cpu_ns": 4227001,
+        "independent_monotonic_ns": 100099866
+      },
+      {
+        "wall_ns": 100076010,
+        "cpu_ns": 3990369,
+        "independent_monotonic_ns": 100081470
+      },
+      {
+        "wall_ns": 100073240,
+        "cpu_ns": 3684981,
+        "independent_monotonic_ns": 100077710
+      },
+      {
+        "wall_ns": 100072090,
+        "cpu_ns": 4005137,
+        "independent_monotonic_ns": 100076650
+      },
+      {
+        "wall_ns": 100074800,
+        "cpu_ns": 3678240,
+        "independent_monotonic_ns": 100079360
+      }
+    ],
+    "event_cost": [
+      {
+        "events": 1000,
+        "pairs": [
+          {
+            "pair": 0,
+            "order": "ab",
+            "a": {
+              "wall_ns": 14161,
+              "cpu_ns": 14210
+            },
+            "b": {
+              "wall_ns": 3877614,
+              "cpu_ns": 1893947
+            }
+          },
+          {
+            "pair": 1,
+            "order": "ba",
+            "b": {
+              "wall_ns": 2382436,
+              "cpu_ns": 1199683
+            },
+            "a": {
+              "wall_ns": 14330,
+              "cpu_ns": 14340
+            }
+          },
+          {
+            "pair": 2,
+            "order": "ab",
+            "a": {
+              "wall_ns": 12920,
+              "cpu_ns": 12911
+            },
+            "b": {
+              "wall_ns": 2388616,
+              "cpu_ns": 1316065
+            }
+          },
+          {
+            "pair": 3,
+            "order": "ba",
+            "b": {
+              "wall_ns": 2237123,
+              "cpu_ns": 1131502
+            },
+            "a": {
+              "wall_ns": 13850,
+              "cpu_ns": 13850
+            }
+          },
+          {
+            "pair": 4,
+            "order": "ab",
+            "a": {
+              "wall_ns": 12691,
+              "cpu_ns": 12721
+            },
+            "b": {
+              "wall_ns": 2289779,
+              "cpu_ns": 1506719
+            }
+          }
+        ],
+        "journal_bytes": 52872
+      },
+      {
+        "events": 100000,
+        "pairs": [
+          {
+            "pair": 0,
+            "order": "ab",
+            "a": {
+              "wall_ns": 1588605,
+              "cpu_ns": 1589226
+            },
+            "b": {
+              "wall_ns": 138112825,
+              "cpu_ns": 145237632
+            }
+          },
+          {
+            "pair": 1,
+            "order": "ba",
+            "b": {
+              "wall_ns": 140592907,
+              "cpu_ns": 146856659
+            },
+            "a": {
+              "wall_ns": 1463468,
+              "cpu_ns": 1464289
+            }
+          },
+          {
+            "pair": 2,
+            "order": "ab",
+            "a": {
+              "wall_ns": 1537654,
+              "cpu_ns": 1538974
+            },
+            "b": {
+              "wall_ns": 143325590,
+              "cpu_ns": 150028072
+            }
+          },
+          {
+            "pair": 3,
+            "order": "ba",
+            "b": {
+              "wall_ns": 141022730,
+              "cpu_ns": 147455580
+            },
+            "a": {
+              "wall_ns": 1474949,
+              "cpu_ns": 1474938
+            }
+          },
+          {
+            "pair": 4,
+            "order": "ab",
+            "a": {
+              "wall_ns": 1483678,
+              "cpu_ns": 1485469
+            },
+            "b": {
+              "wall_ns": 144513263,
+              "cpu_ns": 151604823
+            }
+          }
+        ],
+        "journal_bytes": 5383488
+      }
+    ],
+    "scope": "Python loop vs typed OTLP serialization and durable local file; not native SDK overhead"
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 1253436903,
+  "worker_cpu_ns": 787888744,
+  "memory": {
+    "sampled_worker_rss_peak": 30932992,
+    "sampled_children_sum_rss_peak": 1572864,
+    "samples": 64,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_rss_bytes": 30932992
+  },
+  "child_cpu_seconds": 0.0
+}

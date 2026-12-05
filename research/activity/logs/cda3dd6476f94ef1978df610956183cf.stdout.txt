@@ -1,0 +1,481 @@
+{
+  "qualification": "M0_INCOMPLETE",
+  "hosts": {
+    "windows": {
+      "cases": {
+        "P00": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P00.json",
+          "worker_wall_ms": 1485.2853
+        },
+        "P01": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P01.json",
+          "worker_wall_ms": 5216.9505
+        },
+        "P02": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P02.json",
+          "worker_wall_ms": 15.0495
+        },
+        "P03": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P03.json",
+          "worker_wall_ms": 1723.0874
+        },
+        "P04": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P04.json",
+          "worker_wall_ms": 8102.5284
+        },
+        "P05": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P05.json",
+          "worker_wall_ms": 772.8123
+        },
+        "P06": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P06.json",
+          "worker_wall_ms": 88.5011
+        },
+        "P07": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P07.json",
+          "worker_wall_ms": 2731.38
+        },
+        "P08": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P08.json",
+          "worker_wall_ms": 434.3378
+        },
+        "P09": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v2/P09.json",
+          "worker_wall_ms": 26342.6281
+        },
+        "P10": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P10.json",
+          "worker_wall_ms": 1782.1945
+        },
+        "P11": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P11.json",
+          "worker_wall_ms": 18982.089
+        },
+        "P12": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P12.json",
+          "worker_wall_ms": 522.3168
+        },
+        "P13": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P13.json",
+          "worker_wall_ms": 114.0006
+        },
+        "P14": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P14.json",
+          "worker_wall_ms": 47.3567
+        },
+        "P15": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v1/P15.json",
+          "worker_wall_ms": 38.9515
+        },
+        "P16": {
+          "status": "diagnostic_pass",
+          "file": "research/results/windows-v2/P16.json",
+          "worker_wall_ms": 1445.0234
+        }
+      },
+      "map_reads": {
+        "1000": {
+          "median": 11.5,
+          "min": 5.0,
+          "max": 17.0,
+          "n": 100
+        },
+        "10000": {
+          "median": 12.5,
+          "min": 6.0,
+          "max": 18.0,
+          "n": 100
+        }
+      },
+      "storage": {
+        "sqlite": {
+          "reads_per_s": {
+            "median": 281698.0760021409,
+            "min": 239117.17937375212,
+            "max": 295560.6786073181,
+            "n": 5
+          },
+          "sync_batches_per_s": {
+            "median": 937.3485596233359,
+            "min": 639.3543033020092,
+            "max": 1151.3044279168298,
+            "n": 5
+          }
+        },
+        "rocks": {
+          "reads_per_s": {
+            "median": 1967419.532541119,
+            "min": 1942803.8545228473,
+            "max": 2296474.911011597,
+            "n": 5
+          },
+          "sync_batches_per_s": {
+            "median": 1153.1152561760853,
+            "min": 761.9250799068928,
+            "max": 1683.7029341891034,
+            "n": 5
+          }
+        }
+      },
+      "exact_100k": {
+        "lookup_ms": {
+          "median": 7.7487,
+          "min": 2.6051,
+          "max": 16.9909,
+          "n": 5
+        },
+        "open_ms": {
+          "median": 1.2353,
+          "min": 1.1994,
+          "max": 1.3893,
+          "n": 5
+        },
+        "fresh_process_ms": {
+          "median": 125.4992,
+          "min": 117.7151,
+          "max": 139.7881,
+          "n": 5
+        }
+      },
+      "reuse_model": {
+        "hits": 3882,
+        "misses": 6118,
+        "producer_ns": 3151300,
+        "consumer_revalidate_ns": 33026500,
+        "consumer_cold_ns": 39089000,
+        "producer_plus_revalidate_ns": 36177800,
+        "producer_plus_cold_ns": 42240300,
+        "edits": 10000,
+        "independent_seeds": 1
+      },
+      "phase_timing": {
+        "barrier_ms": {
+          "median": 243.2146,
+          "min": 242.1551,
+          "max": 247.5627,
+          "n": 5
+        },
+        "overlap_ms": {
+          "median": 142.2268,
+          "min": 141.8746,
+          "max": 142.7703,
+          "n": 5
+        },
+        "paired_wall_reduction_pct": {
+          "median": 41.522096124163596,
+          "min": 41.04179511395796,
+          "max": 42.69144745957287,
+          "n": 5
+        }
+      },
+      "layout": {
+        "boxed_min_bytes": 3200000,
+        "boxed_ns": 14198200,
+        "compact_ns": 1537500,
+        "compact_payload_bytes": 2400000,
+        "n": 100000,
+        "rounds": 5,
+        "scope": "allocation/layout only; not a scheduler"
+      },
+      "codec": {
+        "packed_bytes": 228894,
+        "json_bytes": 327781,
+        "packed_ms": {
+          "median": 0.7101,
+          "min": 0.6755,
+          "max": 0.8218,
+          "n": 5
+        },
+        "json_ms": {
+          "median": 5.5819,
+          "min": 5.4283,
+          "max": 5.756,
+          "n": 5
+        }
+      },
+      "wire": {
+        "hand_ms": {
+          "median": 0.6555,
+          "min": 0.6444,
+          "max": 0.6757,
+          "n": 5
+        },
+        "generated_ms": {
+          "median": 0.1076,
+          "min": 0.1041,
+          "max": 0.1525,
+          "n": 5
+        }
+      },
+      "exact_1m": {
+        "lookup_ms": {
+          "median": 1.6836,
+          "min": 1.6426,
+          "max": 1.717,
+          "n": 5
+        },
+        "open_ms": {
+          "median": 1.3654,
+          "min": 1.2901,
+          "max": 1.4319,
+          "n": 5
+        },
+        "gc_with_lease_seconds": 29.1418178
+      }
+    },
+    "wsl": {
+      "cases": {
+        "P00": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P00.json",
+          "worker_wall_ms": 1253.436903
+        },
+        "P01": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P01.json",
+          "worker_wall_ms": 3188.685404
+        },
+        "P02": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P02.json",
+          "worker_wall_ms": 0.684003
+        },
+        "P03": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P03.json",
+          "worker_wall_ms": 1467.118063
+        },
+        "P04": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P04.json",
+          "worker_wall_ms": 2582.120006
+        },
+        "P05": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P05.json",
+          "worker_wall_ms": 425.698282
+        },
+        "P06": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P06.json",
+          "worker_wall_ms": 73.464889
+        },
+        "P07": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P07.json",
+          "worker_wall_ms": 2507.931202
+        },
+        "P08": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P08.json",
+          "worker_wall_ms": 365.024263
+        },
+        "P09": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P09.json",
+          "worker_wall_ms": 29088.663784
+        },
+        "P10": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P10.json",
+          "worker_wall_ms": 1600.281438
+        },
+        "P11": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P11.json",
+          "worker_wall_ms": 19863.136354
+        },
+        "P12": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P12.json",
+          "worker_wall_ms": 474.933617
+        },
+        "P13": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P13.json",
+          "worker_wall_ms": 9.252917
+        },
+        "P14": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P14.json",
+          "worker_wall_ms": 23.313157
+        },
+        "P15": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P15.json",
+          "worker_wall_ms": 15.965016
+        },
+        "P16": {
+          "status": "diagnostic_pass",
+          "file": "research/results/wsl-v1/P16.json",
+          "worker_wall_ms": 313.031286
+        }
+      },
+      "map_reads": {
+        "1000": {
+          "median": 11.5,
+          "min": 5.0,
+          "max": 17.0,
+          "n": 100
+        },
+        "10000": {
+          "median": 12.5,
+          "min": 6.0,
+          "max": 18.0,
+          "n": 100
+        }
+      },
+      "storage": {
+        "sqlite": {
+          "reads_per_s": {
+            "median": 525451.4218846839,
+            "min": 495602.56797461805,
+            "max": 536096.3596751963,
+            "n": 5
+          },
+          "sync_batches_per_s": {
+            "median": 838.0609749699681,
+            "min": 794.1850974327324,
+            "max": 846.0950770406373,
+            "n": 5
+          }
+        },
+        "rocks": {
+          "reads_per_s": {
+            "median": 2133637.8461267324,
+            "min": 1887863.9046462595,
+            "max": 2278527.679212468,
+            "n": 5
+          },
+          "sync_batches_per_s": {
+            "median": 909.241181860784,
+            "min": 847.6071507665284,
+            "max": 944.1094565760726,
+            "n": 5
+          }
+        }
+      },
+      "exact_100k": {
+        "lookup_ms": {
+          "median": 3.570778,
+          "min": 3.42354,
+          "max": 3.65873,
+          "n": 5
+        },
+        "open_ms": {
+          "median": 0.266495,
+          "min": 0.253775,
+          "max": 0.279776,
+          "n": 5
+        },
+        "fresh_process_ms": {
+          "median": 96.70743,
+          "min": 96.620614,
+          "max": 97.128468,
+          "n": 5
+        }
+      },
+      "reuse_model": {
+        "hits": 3882,
+        "misses": 6118,
+        "producer_ns": 3679654,
+        "consumer_revalidate_ns": 25771894,
+        "consumer_cold_ns": 30553237,
+        "producer_plus_revalidate_ns": 29451548,
+        "producer_plus_cold_ns": 34232891,
+        "edits": 10000,
+        "independent_seeds": 1
+      },
+      "phase_timing": {
+        "barrier_ms": {
+          "median": 217.698302,
+          "min": 217.280574,
+          "max": 220.209768,
+          "n": 5
+        },
+        "overlap_ms": {
+          "median": 117.316436,
+          "min": 116.817781,
+          "max": 118.335486,
+          "n": 5
+        },
+        "paired_wall_reduction_pct": {
+          "median": 46.125250439482066,
+          "min": 45.894277132728945,
+          "max": 46.26238105840973,
+          "n": 5
+        }
+      },
+      "layout": {
+        "boxed_min_bytes": 3200000,
+        "boxed_ns": 5437280,
+        "compact_ns": 641452,
+        "compact_payload_bytes": 2400000,
+        "n": 100000,
+        "rounds": 5,
+        "scope": "allocation/layout only; not a scheduler"
+      },
+      "codec": {
+        "packed_bytes": 228894,
+        "json_bytes": 327781,
+        "packed_ms": {
+          "median": 0.341626,
+          "min": 0.312746,
+          "max": 0.431099,
+          "n": 5
+        },
+        "json_ms": {
+          "median": 3.017138,
+          "min": 3.002038,
+          "max": 3.399405,
+          "n": 5
+        }
+      },
+      "wire": {
+        "hand_ms": {
+          "median": 0.5328,
+          "min": 0.52122,
+          "max": 0.578691,
+          "n": 5
+        },
+        "generated_ms": {
+          "median": 0.124423,
+          "min": 0.110673,
+          "max": 0.134613,
+          "n": 5
+        }
+      },
+      "exact_1m": {
+        "lookup_ms": {
+          "median": 14.233708,
+          "min": 12.934943,
+          "max": 17.97428,
+          "n": 5
+        },
+        "open_ms": {
+          "median": 0.293965,
+          "min": 0.281225,
+          "max": 0.309746,
+          "n": 5
+        },
+        "gc_with_lease_seconds": 9.039098292
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "utc": "2026-12-05T12:38:50.615286+00:00",
+  "branch": "poc/m0-benchmarks-20261205",
+  "receipt": "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\outputs\\pbe-publication-actions.jsonl",
+  "policy": "non-force push only; final receipt external to self-certified commit",
+  "commands": [
+    [
+      "git",
+      "add",
+      "--",
+      ".gitattributes",
+      ".gitignore",
+      "README.md",
+      "docs",
+      "conformance",
+      "research"
+    ],
+    [
+      "git",
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".gitignore",
+      "README.md",
+      "docs/architecture/RFC-001.md",
+      "conformance",
+      "research/harness",
+      "research/poc",
+      "research/native",
+      "research/REPORT.md",
+      "research/REPLAY.md",
+      "research/PROTOCOL.md",
+      "research/SUPPLEMENT-PROTOCOL.md"
+    ],
+    [
+      "git",
+      "commit",
+      "-m",
+      "research: publish Windows and WSL M0 diagnostic evidence"
+    ],
+    [
+      "git",
+      "push",
+      "--set-upstream",
+      "origin",
+      "poc/m0-benchmarks-20261205"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "ls-remote",
+      "origin",
+      "refs/heads/poc/m0-benchmarks-20261205"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain"
+    ]
+  ]
+}

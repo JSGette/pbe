@@ -1,0 +1,56 @@
+{
+  "case": "P14",
+  "utc": "2026-12-05T12:22:35.524030+00:00",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "pid": 2591,
+  "protocol_sha256": "a5f5aad02d89c6c92d0b780d9e4dff31b908aa651a09cbd47a575e0d3545a768",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "3bd80adabefaf636d6d7be39c1cc1f23a305d2d5c89d72b34086974e22cb2f08",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "json_bytes": 327781,
+    "malformed_cases": 20000,
+    "packed_bytes": 228894,
+    "records": 10000,
+    "samples": [
+      {
+        "json_ns": 3127520,
+        "packed_ns": 431099
+      },
+      {
+        "json_ns": 3399405,
+        "packed_ns": 360707
+      },
+      {
+        "json_ns": 3017138,
+        "packed_ns": 341626
+      },
+      {
+        "json_ns": 3005948,
+        "packed_ns": 327496
+      },
+      {
+        "json_ns": 3002038,
+        "packed_ns": 312746
+      }
+    ],
+    "scope": "different object representations; whole-engine gate untested"
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 23313157,
+  "worker_cpu_ns": 1329346,
+  "memory": {
+    "sampled_worker_rss_peak": 27262976,
+    "sampled_children_sum_rss_peak": 13324288,
+    "samples": 4,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_rss_bytes": 27262976
+  },
+  "child_cpu_seconds": 0.022756
+}

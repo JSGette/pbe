@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\harness\dependencies.py", line 9, in <module>
+    metadata=json.loads(subprocess.run(["cargo","metadata","--locked","--offline","--format-version","1","--manifest-path",str(ROOT/"research/native/Cargo.toml")],capture_output=True,text=True,check=True).stdout)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['cargo', 'metadata', '--locked', '--offline', '--format-version', '1', '--manifest-path', 'C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\Cargo.toml']' returned non-zero exit status 101.

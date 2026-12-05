@@ -1,0 +1,121 @@
+{
+  "case": "P09",
+  "utc": "2026-12-05T12:20:49.662938+00:00",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "pid": 23508,
+  "protocol_sha256": "a5f5aad02d89c6c92d0b780d9e4dff31b908aa651a09cbd47a575e0d3545a768",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "3bd80adabefaf636d6d7be39c1cc1f23a305d2d5c89d72b34086974e22cb2f08",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "oracle": {
+      "value": "[3, [0, 1, 4, 9, 16], {\"b\": 2, \"a\": 1}, None, True, \"hello\", (1, 2), [1, 2, 3], \"AB\", 1]",
+      "wall_ns": 6978682600,
+      "argv": [
+        "C:/Users/jgett/Documents/Codex/2026-12-05/https-github-com-jsgette-pbe-https/work/tools/bazel-9.3.3-windows-x86_64.exe",
+        "--ignore_all_rc_files",
+        "--output_user_root=C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\windows-v2\\P09\\bazel-root",
+        "--batch",
+        "build",
+        "//:all",
+        "--noshow_progress",
+        "--color=no",
+        "--curses=no",
+        "--lockfile_mode=off",
+        "--remote_cache=",
+        "--disk_cache="
+      ],
+      "output_sha256": "e6f43ad8662bb172faae7e6e8466fab88d272ef33e08647eac230300521cdccd",
+      "source_sha256": "41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d"
+    },
+    "starlark_rust": "[3, [0, 1, 4, 9, 16], {\"b\": 2, \"a\": 1}, None, True, \"hello\", (1, 2), [1, 2, 3], \"AB\", 1]",
+    "expression": "[1 + 2, [x*x for x in range(5)], {\"b\": 2, \"a\": 1}, None, True, \"hello\", (1, 2), sorted([3, 1, 2]), \"ab\".upper(), len({\"x\": 1})]",
+    "lambda": {
+      "value": "3",
+      "wall_ns": 6927945100,
+      "argv": [
+        "C:/Users/jgett/Documents/Codex/2026-12-05/https-github-com-jsgette-pbe-https/work/tools/bazel-9.3.3-windows-x86_64.exe",
+        "--ignore_all_rc_files",
+        "--output_user_root=C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\windows-v2\\P09\\lambda\\bazel-root",
+        "--batch",
+        "build",
+        "//:all",
+        "--noshow_progress",
+        "--color=no",
+        "--curses=no",
+        "--lockfile_mode=off",
+        "--remote_cache=",
+        "--disk_cache="
+      ],
+      "output_sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "source_sha256": "41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d"
+    },
+    "negative_cases": {
+      "unknown": {
+        "code": 1,
+        "stderr": "Error: \"error: Variable `unknown_symbol` not found\\n --> probe.star:1:1\\n  |\\n1 | unknown_symbol\\n  | ^^^^^^^^^^^^^^\\n  |\\n\"\n",
+        "bazel": {
+          "exit_code": 1,
+          "stderr": "Extracting Bazel installation...\r\nOpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.\nERROR: C:/users/jgett/documents/codex/2026-12-05/https-github-com-jsgette-pbe-https/work/windows-v2/p09/unknown/workspace/defs.bzl:1:15: name 'unknown_symbol' is not defined\r\nWARNING: Target pattern parsing failed.\r\nERROR: Skipping '//:all': while parsing '//:all': error loading package '': compilation of module 'defs.bzl' failed\r\nERROR: while parsing '//:all': error loading package '': compilation of module 'defs.bzl' failed\r\nINFO: Elapsed time: 5.759s\r\nINFO: 0 processes.\r\nERROR: Build did NOT complete successfully\r\n",
+          "argv": [
+            "C:/Users/jgett/Documents/Codex/2026-12-05/https-github-com-jsgette-pbe-https/work/tools/bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\windows-v2\\P09\\unknown\\bazel-root",
+            "--batch",
+            "build",
+            "//:all",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--lockfile_mode=off",
+            "--remote_cache=",
+            "--disk_cache="
+          ]
+        }
+      },
+      "type": {
+        "code": 1,
+        "stderr": "Error: \"error: Operation `+` not supported for types `int` and `string`\\n --> probe.star:1:1\\n  |\\n1 | 1 + 'a'\\n  | ^^^^^^^\\n  |\\n\"\n",
+        "bazel": {
+          "exit_code": 1,
+          "stderr": "Extracting Bazel installation...\r\nOpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.\nERROR: Traceback (most recent call last):\n\tFile \"C:/users/jgett/documents/codex/2026-12-05/https-github-com-jsgette-pbe-https/work/windows-v2/p09/type/workspace/defs.bzl\", line 1, column 17, in <toplevel>\n\t\tRESULT = repr(1 + 'a')\nError: unsupported binary operation: int + string\r\nWARNING: Target pattern parsing failed.\r\nERROR: Skipping '//:all': while parsing '//:all': error loading package '': initialization of module 'defs.bzl' failed\r\nERROR: while parsing '//:all': error loading package '': initialization of module 'defs.bzl' failed\r\nINFO: Elapsed time: 5.511s\r\nINFO: 0 processes.\r\nERROR: Build did NOT complete successfully\r\n",
+          "argv": [
+            "C:/Users/jgett/Documents/Codex/2026-12-05/https-github-com-jsgette-pbe-https/work/tools/bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\windows-v2\\P09\\type\\bazel-root",
+            "--batch",
+            "build",
+            "//:all",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--lockfile_mode=off",
+            "--remote_cache=",
+            "--disk_cache="
+          ]
+        }
+      }
+    },
+    "projection_model": {
+      "none_vs_omitted": true,
+      "unsupported_rejected": 4
+    },
+    "scope": "common expression corpus plus separate model; no generic provider or Bazel load semantics"
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 26342628100,
+  "worker_cpu_ns": 9781250000,
+  "memory": {
+    "sampled_worker_rss_peak": 31834112,
+    "sampled_children_sum_rss_peak": 364105728,
+    "samples": 1428,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_working_set_bytes": 32702464
+  }
+}

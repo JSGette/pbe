@@ -1,0 +1,373 @@
+{
+  "case": "P01",
+  "utc": "2026-12-05T12:21:30.955042+00:00",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "pid": 402,
+  "protocol_sha256": "a5f5aad02d89c6c92d0b780d9e4dff31b908aa651a09cbd47a575e0d3545a768",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "3bd80adabefaf636d6d7be39c1cc1f23a305d2d5c89d72b34086974e22cb2f08",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "sizes": [
+      {
+        "keys": 1000,
+        "build_ns": 153842172,
+        "snapshot_roots": 100,
+        "edit_record_reads": [
+          9,
+          11,
+          10,
+          8,
+          9,
+          7,
+          8,
+          6,
+          12,
+          13,
+          11,
+          10,
+          9,
+          8,
+          12,
+          11,
+          12,
+          13,
+          10,
+          11,
+          9,
+          10,
+          7,
+          10,
+          11,
+          9,
+          13,
+          12,
+          14,
+          13,
+          14,
+          11,
+          13,
+          12,
+          13,
+          10,
+          11,
+          14,
+          13,
+          12,
+          8,
+          12,
+          11,
+          10,
+          12,
+          11,
+          12,
+          9,
+          13,
+          12,
+          14,
+          13,
+          11,
+          10,
+          5,
+          9,
+          8,
+          7,
+          8,
+          13,
+          12,
+          11,
+          12,
+          10,
+          12,
+          13,
+          11,
+          12,
+          9,
+          10,
+          11,
+          6,
+          11,
+          10,
+          11,
+          12,
+          13,
+          9,
+          12,
+          11,
+          14,
+          13,
+          12,
+          10,
+          11,
+          15,
+          16,
+          14,
+          15,
+          13,
+          12,
+          15,
+          16,
+          14,
+          15,
+          13,
+          17,
+          16,
+          15,
+          14
+        ],
+        "pairs": [
+          {
+            "pair": 0,
+            "order": "ab",
+            "a": {
+              "wall_ns": 29497131,
+              "cpu_ns": 27491972
+            },
+            "b": {
+              "wall_ns": 1578611,
+              "cpu_ns": 1580721
+            }
+          },
+          {
+            "pair": 1,
+            "order": "ba",
+            "b": {
+              "wall_ns": 1570140,
+              "cpu_ns": 1571530
+            },
+            "a": {
+              "wall_ns": 35712575,
+              "cpu_ns": 34622985
+            }
+          },
+          {
+            "pair": 2,
+            "order": "ab",
+            "a": {
+              "wall_ns": 30656328,
+              "cpu_ns": 27815547
+            },
+            "b": {
+              "wall_ns": 724144,
+              "cpu_ns": 725424
+            }
+          },
+          {
+            "pair": 3,
+            "order": "ba",
+            "b": {
+              "wall_ns": 1081051,
+              "cpu_ns": 1082461
+            },
+            "a": {
+              "wall_ns": 30643458,
+              "cpu_ns": 27068970
+            }
+          },
+          {
+            "pair": 4,
+            "order": "ab",
+            "a": {
+              "wall_ns": 37985159,
+              "cpu_ns": 35204330
+            },
+            "b": {
+              "wall_ns": 478219,
+              "cpu_ns": 478790
+            }
+          }
+        ],
+        "bytes": 13961360,
+        "comparison": "a=durable persistent edits; b=in-memory dict snapshot copies, unequal persistence"
+      },
+      {
+        "keys": 10000,
+        "build_ns": 2261535056,
+        "snapshot_roots": 100,
+        "edit_record_reads": [
+          10,
+          12,
+          11,
+          9,
+          10,
+          8,
+          9,
+          7,
+          13,
+          14,
+          12,
+          11,
+          10,
+          9,
+          13,
+          12,
+          13,
+          14,
+          11,
+          12,
+          10,
+          11,
+          8,
+          11,
+          12,
+          10,
+          14,
+          13,
+          15,
+          14,
+          15,
+          12,
+          14,
+          13,
+          14,
+          11,
+          12,
+          15,
+          14,
+          13,
+          9,
+          13,
+          12,
+          11,
+          13,
+          12,
+          13,
+          10,
+          14,
+          13,
+          15,
+          14,
+          12,
+          11,
+          6,
+          10,
+          9,
+          8,
+          9,
+          14,
+          13,
+          12,
+          13,
+          11,
+          13,
+          14,
+          12,
+          13,
+          10,
+          11,
+          12,
+          7,
+          12,
+          11,
+          12,
+          13,
+          14,
+          10,
+          13,
+          12,
+          15,
+          14,
+          13,
+          11,
+          12,
+          16,
+          17,
+          15,
+          16,
+          14,
+          13,
+          16,
+          17,
+          15,
+          16,
+          14,
+          18,
+          17,
+          16,
+          15
+        ],
+        "pairs": [
+          {
+            "pair": 0,
+            "order": "ab",
+            "a": {
+              "wall_ns": 56121102,
+              "cpu_ns": 43463304
+            },
+            "b": {
+              "wall_ns": 12475980,
+              "cpu_ns": 12513054
+            }
+          },
+          {
+            "pair": 1,
+            "order": "ba",
+            "b": {
+              "wall_ns": 12654293,
+              "cpu_ns": 12718005
+            },
+            "a": {
+              "wall_ns": 60744836,
+              "cpu_ns": 48322645
+            }
+          },
+          {
+            "pair": 2,
+            "order": "ab",
+            "a": {
+              "wall_ns": 56806330,
+              "cpu_ns": 44559264
+            },
+            "b": {
+              "wall_ns": 6511545,
+              "cpu_ns": 6531436
+            }
+          },
+          {
+            "pair": 3,
+            "order": "ba",
+            "b": {
+              "wall_ns": 4120959,
+              "cpu_ns": 4140299
+            },
+            "a": {
+              "wall_ns": 59827693,
+              "cpu_ns": 47774252
+            }
+          },
+          {
+            "pair": 4,
+            "order": "ab",
+            "a": {
+              "wall_ns": 54129144,
+              "cpu_ns": 43082804
+            },
+            "b": {
+              "wall_ns": 4232776,
+              "cpu_ns": 4234617
+            }
+          }
+        ],
+        "bytes": 98825984,
+        "comparison": "a=durable persistent edits; b=in-memory dict snapshot copies, unequal persistence"
+      }
+    ]
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 3188685404,
+  "worker_cpu_ns": 3171286998,
+  "memory": {
+    "sampled_worker_rss_peak": 80363520,
+    "sampled_children_sum_rss_peak": 0,
+    "samples": 229,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_rss_bytes": 80363520
+  },
+  "child_cpu_seconds": 0.0
+}

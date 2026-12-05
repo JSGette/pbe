@@ -1,0 +1,195 @@
+{
+  "case": "P03",
+  "utc": "2026-12-05T12:21:34.566306+00:00",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "pid": 410,
+  "protocol_sha256": "a5f5aad02d89c6c92d0b780d9e4dff31b908aa651a09cbd47a575e0d3545a768",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "3bd80adabefaf636d6d7be39c1cc1f23a305d2d5c89d72b34086974e22cb2f08",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "records": 10000,
+    "batch": 100,
+    "samples": [
+      {
+        "pair": 0,
+        "order": "sqlite-rocks",
+        "sqlite": {
+          "write": {
+            "wall_ns": 119114216,
+            "cpu_ns": 21520565
+          },
+          "read": {
+            "wall_ns": 19031255,
+            "cpu_ns": 19914424
+          },
+          "bytes_after_reopen": 1650688,
+          "logical_bytes": 1360000,
+          "read_ops_s": 525451.4218846839,
+          "sync_batch_commits_s": 839.5303546303827
+        },
+        "rocks": {
+          "write": {
+            "wall_ns": 107731607,
+            "cpu_ns": 12442650
+          },
+          "read": {
+            "wall_ns": 4388799,
+            "cpu_ns": 4405620
+          },
+          "bytes_after_reopen": 208600,
+          "logical_bytes": 1360000,
+          "read_ops_s": 2278527.679212468,
+          "sync_batch_commits_s": 928.2326959069682
+        }
+      },
+      {
+        "pair": 1,
+        "order": "rocks-sqlite",
+        "rocks": {
+          "write": {
+            "wall_ns": 105919922,
+            "cpu_ns": 11764011
+          },
+          "read": {
+            "wall_ns": 4686831,
+            "cpu_ns": 4689010
+          },
+          "bytes_after_reopen": 205387,
+          "logical_bytes": 1360000,
+          "read_ops_s": 2133637.8461267324,
+          "sync_batch_commits_s": 944.1094565760726
+        },
+        "sqlite": {
+          "write": {
+            "wall_ns": 118190027,
+            "cpu_ns": 24837988
+          },
+          "read": {
+            "wall_ns": 19686288,
+            "cpu_ns": 20610445
+          },
+          "bytes_after_reopen": 1650688,
+          "logical_bytes": 1360000,
+          "read_ops_s": 507967.77940056555,
+          "sync_batch_commits_s": 846.0950770406373
+        }
+      },
+      {
+        "pair": 2,
+        "order": "sqlite-rocks",
+        "sqlite": {
+          "write": {
+            "wall_ns": 119517983,
+            "cpu_ns": 23315498
+          },
+          "read": {
+            "wall_ns": 20177458,
+            "cpu_ns": 21158679
+          },
+          "bytes_after_reopen": 1650688,
+          "logical_bytes": 1360000,
+          "read_ops_s": 495602.56797461805,
+          "sync_batch_commits_s": 836.694173461746
+        },
+        "rocks": {
+          "write": {
+            "wall_ns": 109981820,
+            "cpu_ns": 12948721
+          },
+          "read": {
+            "wall_ns": 5296992,
+            "cpu_ns": 5322035
+          },
+          "bytes_after_reopen": 205391,
+          "logical_bytes": 1360000,
+          "read_ops_s": 1887863.9046462595,
+          "sync_batch_commits_s": 909.241181860784
+        }
+      },
+      {
+        "pair": 3,
+        "order": "rocks-sqlite",
+        "rocks": {
+          "write": {
+            "wall_ns": 113651921,
+            "cpu_ns": 14228811
+          },
+          "read": {
+            "wall_ns": 5238830,
+            "cpu_ns": 5260162
+          },
+          "bytes_after_reopen": 205391,
+          "logical_bytes": 1360000,
+          "read_ops_s": 1908823.1532613197,
+          "sync_batch_commits_s": 879.8795402675156
+        },
+        "sqlite": {
+          "write": {
+            "wall_ns": 125915231,
+            "cpu_ns": 29701142
+          },
+          "read": {
+            "wall_ns": 18653363,
+            "cpu_ns": 19094357
+          },
+          "bytes_after_reopen": 1650688,
+          "logical_bytes": 1360000,
+          "read_ops_s": 536096.3596751963,
+          "sync_batch_commits_s": 794.1850974327324
+        }
+      },
+      {
+        "pair": 4,
+        "order": "sqlite-rocks",
+        "sqlite": {
+          "write": {
+            "wall_ns": 119323060,
+            "cpu_ns": 23030829
+          },
+          "read": {
+            "wall_ns": 18661648,
+            "cpu_ns": 19183609
+          },
+          "bytes_after_reopen": 1650688,
+          "logical_bytes": 1360000,
+          "read_ops_s": 535858.3550606035,
+          "sync_batch_commits_s": 838.0609749699681
+        },
+        "rocks": {
+          "write": {
+            "wall_ns": 117979184,
+            "cpu_ns": 12794228
+          },
+          "read": {
+            "wall_ns": 4518707,
+            "cpu_ns": 4531449
+          },
+          "bytes_after_reopen": 205391,
+          "logical_bytes": 1360000,
+          "read_ops_s": 2213022.4420392825,
+          "sync_batch_commits_s": 847.6071507665284
+        }
+      }
+    ],
+    "durability": "SQLite WAL FULL; RocksDB WAL enabled sync=true. No simulated power loss.",
+    "cache": "SQLite 8MiB page cache; RocksDB 8MiB block + 2x8MiB write buffer; not equal total memory"
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 1467118063,
+  "worker_cpu_ns": 365795873,
+  "memory": {
+    "sampled_worker_rss_peak": 40878080,
+    "sampled_children_sum_rss_peak": 0,
+    "samples": 81,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_rss_bytes": 41140224
+  },
+  "child_cpu_seconds": 0.0
+}

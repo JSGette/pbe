@@ -1,0 +1,33 @@
+{
+  "status": "partial_conformance_lock_not_full_api_qualification",
+  "oracle": {
+    "repository": "https://github.com/bazelbuild/bazel",
+    "version": "9.3.3",
+    "commit": "b592da4fc035ac04d163aa8700b594793edadba5",
+    "windows_x86_64_sha256": "9047d4453819a4215b7f95f97f38d084fc199a62dc961bce2244a4b0c975304b",
+    "linux_x86_64_sha256": "24f30faa845410547a4fdeaa8d083e2eb9e95438b996ca76a0102ff8ef171334",
+    "startup_flags": ["--ignore_all_rc_files", "--output_user_root=<isolated-per-fixture>", "--batch"],
+    "build_flags": ["--noshow_progress", "--color=no", "--curses=no", "--lockfile_mode=off", "--remote_cache=", "--disk_cache="],
+    "api_manifest": "api-manifest.json"
+  },
+  "bep": {
+    "source": "src/main/java/com/google/devtools/build/lib/buildeventstream/proto/build_event_stream.proto",
+    "git_blob_sha1": "e6875c5bdad3594f670c2e997f6dd006a9f183a4",
+    "repository_commit": "b592da4fc035ac04d163aa8700b594793edadba5",
+    "generated_decoder_and_import_closure": "not_implemented"
+  },
+  "otlp": {
+    "python_proto_distribution": "opentelemetry-proto==1.46.1",
+    "protobuf_runtime": "7.36.2",
+    "exercised_messages": ["LogRecord", "ExportTraceServiceRequest"],
+    "descriptor_hashes": "../research/results/proto-descriptors.json"
+  },
+  "skywalker_reference": {
+    "repository": "https://github.com/JSGette/bazel",
+    "branch": "skywalker/m0-m3-20261113",
+    "head": "7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8",
+    "implementation_head": "425086be9595ab9aa54cd3eeddc3487c2946e56a",
+    "qualification": "historical evidence, not transferred as a PBE M0 pass"
+  },
+  "missing": ["complete frozen Bazel Starlark API", "BEP import closure and projection", "REAPI interoperability", "rule/provider semantic closure", "rules_go/Datadog corpus"]
+}

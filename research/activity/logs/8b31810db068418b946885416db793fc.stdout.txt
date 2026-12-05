@@ -1,0 +1,19 @@
+{"case": "P16", "status": "diagnostic_fail", "worker_wall_ns": 12583900, "memory": {"sampled_worker_rss_peak": 31580160, "sampled_children_sum_rss_peak": 0, "samples": 2, "interval_ms": 10, "is_lower_bound": true, "worker_os_peak_working_set_bytes": 32546816}}
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\harness\campaign.py", line 48, in worker
+    result["data"]=CASES[args.worker](scratch,config);result["status"]="diagnostic_pass"
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\harness\integration.py", line 197, in p16
+    data=(str(i)*100).encode();t,_=timed(lambda:c.put(data));rows.append(t)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\harness\experiments.py", line 25, in timed
+    value=fn()
+          ^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\harness\integration.py", line 197, in <lambda>
+    data=(str(i)*100).encode();t,_=timed(lambda:c.put(data));rows.append(t)
+                                                ^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\harness\integration.py", line 181, in put
+    with stage.open("rb") as f:os.fsync(f.fileno())
+                               ^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 9] Bad file descriptor
+

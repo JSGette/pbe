@@ -1,0 +1,55 @@
+{
+  "case": "P14",
+  "utc": "2026-12-05T12:19:56.018600+00:00",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "pid": 22172,
+  "protocol_sha256": "0205d187c5d6ffe70e5958ad94f453238b52885775dcc2cd0b58e55af20a854b",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "f7e46a5dd714aced0c80baa6804750a98cc152be9cf86813b660feae9dd36d82",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "json_bytes": 327781,
+    "malformed_cases": 20000,
+    "packed_bytes": 228894,
+    "records": 10000,
+    "samples": [
+      {
+        "json_ns": 5580400,
+        "packed_ns": 710100
+      },
+      {
+        "json_ns": 5428300,
+        "packed_ns": 725000
+      },
+      {
+        "json_ns": 5581900,
+        "packed_ns": 675500
+      },
+      {
+        "json_ns": 5588500,
+        "packed_ns": 821800
+      },
+      {
+        "json_ns": 5756000,
+        "packed_ns": 683600
+      }
+    ],
+    "scope": "different object representations; whole-engine gate untested"
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 47356700,
+  "worker_cpu_ns": 31250000,
+  "memory": {
+    "sampled_worker_rss_peak": 31457280,
+    "sampled_children_sum_rss_peak": 18993152,
+    "samples": 4,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_working_set_bytes": 32436224
+  }
+}

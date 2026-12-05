@@ -1,0 +1,8 @@
+{
+  "scope": "finite tested subset; this is not the full Bazel API manifest required by M0",
+  "core_values": ["integer arithmetic", "list comprehension", "dictionary insertion order", "None", "bool", "string", "tuple"],
+  "core_functions": ["range", "sorted", "len", "repr", "str.upper", "lambda application"],
+  "negative_cases": ["unknown_symbol", "1 + string"],
+  "bazel_only_baseline": ["rule", "ctx.actions.write", "native.filegroup", "cquery deps"],
+  "not_implemented_in_pbe": ["load resolution", "depsets", "provider definition identity", "aspects", "transitions", "toolchains", "runfiles", "Go rules", "C++ rules", "REAPI", "BEP"]
+}

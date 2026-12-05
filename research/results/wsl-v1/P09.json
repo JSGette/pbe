@@ -1,0 +1,122 @@
+{
+  "case": "P09",
+  "utc": "2026-12-05T12:21:43.374614+00:00",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "pid": 689,
+  "protocol_sha256": "a5f5aad02d89c6c92d0b780d9e4dff31b908aa651a09cbd47a575e0d3545a768",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "3bd80adabefaf636d6d7be39c1cc1f23a305d2d5c89d72b34086974e22cb2f08",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "oracle": {
+      "value": "[3, [0, 1, 4, 9, 16], {\"b\": 2, \"a\": 1}, None, True, \"hello\", (1, 2), [1, 2, 3], \"AB\", 1]",
+      "wall_ns": 7993134098,
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+        "--ignore_all_rc_files",
+        "--output_user_root=/var/tmp/pbe-m0-20261205/wsl-v1/P09/bazel-root",
+        "--batch",
+        "build",
+        "//:all",
+        "--noshow_progress",
+        "--color=no",
+        "--curses=no",
+        "--lockfile_mode=off",
+        "--remote_cache=",
+        "--disk_cache="
+      ],
+      "output_sha256": "e6f43ad8662bb172faae7e6e8466fab88d272ef33e08647eac230300521cdccd",
+      "source_sha256": "41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d"
+    },
+    "starlark_rust": "[3, [0, 1, 4, 9, 16], {\"b\": 2, \"a\": 1}, None, True, \"hello\", (1, 2), [1, 2, 3], \"AB\", 1]",
+    "expression": "[1 + 2, [x*x for x in range(5)], {\"b\": 2, \"a\": 1}, None, True, \"hello\", (1, 2), sorted([3, 1, 2]), \"ab\".upper(), len({\"x\": 1})]",
+    "lambda": {
+      "value": "3",
+      "wall_ns": 7753771860,
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+        "--ignore_all_rc_files",
+        "--output_user_root=/var/tmp/pbe-m0-20261205/wsl-v1/P09/lambda/bazel-root",
+        "--batch",
+        "build",
+        "//:all",
+        "--noshow_progress",
+        "--color=no",
+        "--curses=no",
+        "--lockfile_mode=off",
+        "--remote_cache=",
+        "--disk_cache="
+      ],
+      "output_sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "source_sha256": "41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d"
+    },
+    "negative_cases": {
+      "unknown": {
+        "code": 1,
+        "stderr": "Error: \"error: Variable `unknown_symbol` not found\\n --> probe.star:1:1\\n  |\\n1 | unknown_symbol\\n  | ^^^^^^^^^^^^^^\\n  |\\n\"\n",
+        "bazel": {
+          "exit_code": 1,
+          "stderr": "Extracting Bazel installation...\nOpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.\nERROR: /var/tmp/pbe-m0-20261205/wsl-v1/P09/unknown/workspace/defs.bzl:1:15: name 'unknown_symbol' is not defined\nWARNING: Target pattern parsing failed.\nERROR: Skipping '//:all': while parsing '//:all': error loading package '': compilation of module 'defs.bzl' failed\nERROR: while parsing '//:all': error loading package '': compilation of module 'defs.bzl' failed\nINFO: Elapsed time: 6.083s\nINFO: 0 processes.\nERROR: Build did NOT complete successfully\n",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/wsl-v1/P09/unknown/bazel-root",
+            "--batch",
+            "build",
+            "//:all",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--lockfile_mode=off",
+            "--remote_cache=",
+            "--disk_cache="
+          ]
+        }
+      },
+      "type": {
+        "code": 1,
+        "stderr": "Error: \"error: Operation `+` not supported for types `int` and `string`\\n --> probe.star:1:1\\n  |\\n1 | 1 + 'a'\\n  | ^^^^^^^\\n  |\\n\"\n",
+        "bazel": {
+          "exit_code": 1,
+          "stderr": "Extracting Bazel installation...\nOpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.\nERROR: Traceback (most recent call last):\n\tFile \"/var/tmp/pbe-m0-20261205/wsl-v1/P09/type/workspace/defs.bzl\", line 1, column 17, in <toplevel>\n\t\tRESULT = repr(1 + 'a')\nError: unsupported binary operation: int + string\nWARNING: Target pattern parsing failed.\nERROR: Skipping '//:all': while parsing '//:all': error loading package '': initialization of module 'defs.bzl' failed\nERROR: while parsing '//:all': error loading package '': initialization of module 'defs.bzl' failed\nINFO: Elapsed time: -32.453s\nINFO: 0 processes.\nERROR: Build did NOT complete successfully\n",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/wsl-v1/P09/type/bazel-root",
+            "--batch",
+            "build",
+            "//:all",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--lockfile_mode=off",
+            "--remote_cache=",
+            "--disk_cache="
+          ]
+        }
+      }
+    },
+    "projection_model": {
+      "none_vs_omitted": true,
+      "unsupported_rejected": 4
+    },
+    "scope": "common expression corpus plus separate model; no generic provider or Bazel load semantics"
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 29088663784,
+  "worker_cpu_ns": 917701713,
+  "memory": {
+    "sampled_worker_rss_peak": 27525120,
+    "sampled_children_sum_rss_peak": 398782464,
+    "samples": 2799,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_rss_bytes": 27525120
+  },
+  "child_cpu_seconds": 28.459274
+}

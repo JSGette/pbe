@@ -1,0 +1,113 @@
+{
+  "case": "P07",
+  "utc": "2026-12-05T12:21:40.022102+00:00",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "pid": 659,
+  "protocol_sha256": "a5f5aad02d89c6c92d0b780d9e4dff31b908aa651a09cbd47a575e0d3545a768",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "3bd80adabefaf636d6d7be39c1cc1f23a305d2d5c89d72b34086974e22cb2f08",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "causal_events": [
+      {
+        "event": "action.completed",
+        "ns": 164139064
+      },
+      {
+        "event": "discovery.released",
+        "ns": 164229581
+      }
+    ],
+    "barrier_control_events": [
+      {
+        "event": "discovery.timeout",
+        "ns": 500132225
+      },
+      {
+        "event": "action.completed",
+        "ns": 664347326
+      }
+    ],
+    "barrier_latch_control": "times out as expected",
+    "samples": [
+      {
+        "pair": 0,
+        "order": "ab",
+        "a": {
+          "wall_ns": 220209768,
+          "cpu_ns": 8309353
+        },
+        "b": {
+          "wall_ns": 118335486,
+          "cpu_ns": 5242307
+        }
+      },
+      {
+        "pair": 1,
+        "order": "ba",
+        "b": {
+          "wall_ns": 118165782,
+          "cpu_ns": 6691209
+        },
+        "a": {
+          "wall_ns": 218397936,
+          "cpu_ns": 8087366
+        }
+      },
+      {
+        "pair": 2,
+        "order": "ab",
+        "a": {
+          "wall_ns": 217698302,
+          "cpu_ns": 7579508
+        },
+        "b": {
+          "wall_ns": 117284415,
+          "cpu_ns": 4825587
+        }
+      },
+      {
+        "pair": 3,
+        "order": "ba",
+        "b": {
+          "wall_ns": 117316436,
+          "cpu_ns": 4944034
+        },
+        "a": {
+          "wall_ns": 217604020,
+          "cpu_ns": 6503676
+        }
+      },
+      {
+        "pair": 4,
+        "order": "ab",
+        "a": {
+          "wall_ns": 217280574,
+          "cpu_ns": 6022404
+        },
+        "b": {
+          "wall_ns": 116817781,
+          "cpu_ns": 3877656
+        }
+      }
+    ],
+    "scope": "real subprocess, simulated discovery; controller CPU excludes child, end-to-end wall includes child"
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 2507931202,
+  "worker_cpu_ns": 88052863,
+  "memory": {
+    "sampled_worker_rss_peak": 27787264,
+    "sampled_children_sum_rss_peak": 11534336,
+    "samples": 242,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_rss_bytes": 27787264
+  },
+  "child_cpu_seconds": 0.14981999999999998
+}

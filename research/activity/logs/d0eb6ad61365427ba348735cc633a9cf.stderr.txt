@@ -1,0 +1,4 @@
+  File "<string>", line 1
+    import subprocess,json,pathlib; exe='research/native/target/release/pbe-native-probe.exe'; print([(s,subprocess.run([exe],input=s,text=True,capture_output=True).returncode) for s in ['lambda x: x','unknown_symbol',\
+                                                                                                                                                                                          ^
+SyntaxError: '[' was never closed

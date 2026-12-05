@@ -1,0 +1,20 @@
+[package]
+name = "pbe-research-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde_json = "=1.0.154"
+sha2 = "=0.11.3"
+starlark = "=0.14.3"
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "pbe-native-probe"
+path = "src/main.rs"
+ .gitignore | 2 ++
+ 1 file changed, 2 insertions(+)
+2fe61b82683379f2a94486a114367976deedf8a1ca31629f846e448e1007960a	refs/heads/poc/m0-benchmarks-20261205

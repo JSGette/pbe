@@ -1,0 +1,413 @@
+{
+  "G0": "NO_GO_M0_INCOMPLETE",
+  "ideas": {
+    "P00": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Нативная стоимость SDK, 10M событий, process-tree CPU и бюджеты не доказаны",
+      "evidence": "Реальные protobuf-сообщения; 1k/100k; 5×100 мс калибровки"
+    },
+    "P01": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "10M/1k снимков и VFS не проверены; dict-контроль не имеет равной долговечности",
+      "evidence": "1k/10k ключей, 100 снимков; медиана чтений на edit 11,5→12,5"
+    },
+    "P02": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Нет race-safe handle API, reparse/ABA/watch overflow; строгий режим не поддержан",
+      "evidence": "Копии изолированы; traversal отклонен; capabilities ОС записаны"
+    },
+    "P03": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Разные полные memory budgets; нет packs, 100M, full-disk/power-loss паритета. Оставить SQLite reference",
+      "evidence": "Оба реальных движка; WAL включен, FULL/sync; одинаковые ключи/данные/батчи"
+    },
+    "P04": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Порог задержки не квалифицирован; 100M посторонних и восстановление orphan lease отсутствуют",
+      "evidence": "Fresh process, SQL authorizer, IO traps; 100k и 1M; revoke/corrupt/GC"
+    },
+    "P05": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Модель, не полный typed evaluator; 1M waiters, fairness и общий лимит 512MiB не доказаны",
+      "evidence": "Цепочка 100k без рекурсии, 10k fan-in/waiters, вложенные leases"
+    },
+    "P06": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Модель selector/absence/glob/env; capture Starlark и producer+4/+10 на настоящих правилах отсутствуют",
+      "evidence": "10k последовательных правок и отдельно 10k независимых 10-edit schedules"
+    },
+    "P07": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Discovery синтетическое; это не сравнение PBE с Bazel/Skymeld и не полный 1-секундный gate",
+      "evidence": "Реальный subprocess проходит причинный latch; барьерный контроль не проходит"
+    },
+    "P08": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Нет Job Objects/process groups для потомков и двустороннего REAPI",
+      "evidence": "64 подписчика → 1 процесс; отмена инициатора; разные env; last cancel cleanup"
+    },
+    "P09": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Модель projection отдельно; нет full API, frozen providers/depsets/runfiles/aliases/closures",
+      "evidence": "Реальные starlark-rust и Bazel: общий corpus, lambda, 2 отрицательных случая"
+    },
+    "P10": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Нет BEP bridge, 100M flood, 16MiB общего бюджета, partial-success/429 и профилирования",
+      "evidence": "Реальный SDK: HTTP503→200, одинаковый retry payload; 1000 required facts при sampling off"
+    },
+    "P11": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Только oracle baseline. PBE не исполняет эти правила; Go/Datadog/cohort еще не проверены",
+      "evidence": "Неизмененный native.filegroup в Bazel, cquery closure, повтор после edit"
+    },
+    "P12": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Модель, не native engine; 10 views, fresh-process late-consumption и полный chaos отсутствуют",
+      "evidence": "2 immutable views, edit isolation, переоткрытие соединения, lease+GC+fact"
+    },
+    "P13": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Только размещение/аллокации; нет matched tuned Tokio/std scheduler. Собственный runtime отложить",
+      "evidence": "Нативный Rust: 100k contiguous против boxed, 5 циклов"
+    },
+    "P14": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Разные decoded representations; нет whole-engine win, Miri/sanitizers/SIMD/allocator matrix. Кандидат, не promotion",
+      "evidence": "Нативный Rust, 10k записей, 20k malformed/truncated buffers"
+    },
+    "P15": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Ручной Python encoder медленнее; сохранить generated protobuf и готовый transport; BEP/REAPI отсутствуют",
+      "evidence": "1000 сообщений декодированы официальным protobuf; unknown field и 4 malformed"
+    },
+    "P16": {
+      "correctness": {
+        "declared_diagnostic": "pass_on_windows_and_wsl",
+        "full_required_contract": "incomplete"
+      },
+      "measurement_validity": "descriptive_only_not_RFC_qualification",
+      "performance": "not_promoted",
+      "scale": "partial_see_stress_ledger",
+      "platforms": {
+        "windows_x86_64": "diagnostic_pass",
+        "wsl2_linux_x86_64": "diagnostic_pass",
+        "macos_arm64": "deferred_by_user",
+        "linux_arm64": "deferred_unavailable"
+      },
+      "integration": "no_full_native_engine",
+      "decision": "Нет восстановления предыдущего root, SQL-транзакций, operational state и concurrent GC; custom store отложить",
+      "evidence": "100 публикаций; torn manifest и поврежденный payload отклоняются"
+    }
+  },
+  "stress": [
+    {
+      "id": "S01",
+      "requirement": "Sparse inventory 100M",
+      "coverage": "100k/1M unrelated exact fixture; 100M не выполнен"
+    },
+    {
+      "id": "S02",
+      "requirement": "Deep 1M",
+      "coverage": "1M store dependency chain/leased GC выполнены; evaluator только100k"
+    },
+    {
+      "id": "S03",
+      "requirement": "Wide fan-in/out 1M",
+      "coverage": "10k fan-in; 1M и fan-out не выполнены"
+    },
+    {
+      "id": "S04",
+      "requirement": "Diamond 1M",
+      "coverage": "Не выполнен"
+    },
+    {
+      "id": "S05",
+      "requirement": "Overlay 1M/10M, 100/1k snapshots",
+      "coverage": "1k/10k ключей и100 снимков; полная шкала не выполнена"
+    },
+    {
+      "id": "S06",
+      "requirement": "10k selector edits",
+      "coverage": "10k edits +100k проверок в10k независимых schedules модели; native capture не выполнен"
+    },
+    {
+      "id": "S07",
+      "requirement": "FS policy/races/watch overflow",
+      "coverage": "Статические paths/copies/capabilities; races/overflow не выполнены"
+    },
+    {
+      "id": "S08",
+      "requirement": "64-view cohorts",
+      "coverage": "64 подписчика одного subprocess; native graph/REAPI cohort не выполнен"
+    },
+    {
+      "id": "S09",
+      "requirement": "100k early actions",
+      "coverage": "Один child + latch +5 timing pairs;100k не выполнен"
+    },
+    {
+      "id": "S10",
+      "requirement": "Store 100M/quota/full-disk",
+      "coverage": "10k comparative writes;2M store records supplemental;full-disk не выполнен"
+    },
+    {
+      "id": "S11",
+      "requirement": "Crash/recovery",
+      "coverage": "4 real process-kill publication points;power-loss/orphan-owner recovery не выполнены"
+    },
+    {
+      "id": "S12",
+      "requirement": "Remote chaos",
+      "coverage": "Не выполнен"
+    },
+    {
+      "id": "S13",
+      "requirement": "100M telemetry flood",
+      "coverage": "100k local facts,1000 required events,503 retry;100M/16MiB не выполнены"
+    },
+    {
+      "id": "S14",
+      "requirement": "24h soak",
+      "coverage": "Не выполнен"
+    },
+    {
+      "id": "S15",
+      "requirement": "Unsupported semantics",
+      "coverage": "2 native language errors,4 model provider rejections; полный inventory не выполнен"
+    },
+    {
+      "id": "S16",
+      "requirement": "Real Datadog/Go bundle",
+      "coverage": "Bazel filegroup baseline;полная PBE semantic closure не выполнена"
+    },
+    {
+      "id": "S17",
+      "requirement": "1M parked continuations",
+      "coverage": "10k disk wait rows;full runtime1M не выполнен"
+    },
+    {
+      "id": "S18",
+      "requirement": "10M compact records",
+      "coverage": "10k codec/100k layout;10M/miri/sanitizers не выполнены"
+    },
+    {
+      "id": "S19",
+      "requirement": "Wire flood/parity",
+      "coverage": "1000 узких OTLP сообщений;BEP/REAPI/flood не выполнены"
+    },
+    {
+      "id": "S20",
+      "requirement": "Custom DB transaction/fault parity",
+      "coverage": "Torn/corrupt rejection;durability/transactions/GC parity не выполнены"
+    }
+  ]
+}

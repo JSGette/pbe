@@ -1,0 +1,130 @@
+{
+  "utc": "2026-12-05T12:33:06.068039+00:00",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "machine": "x86_64",
+  "processor": "x86_64",
+  "logical_cpus": 32,
+  "physical_cores": 16,
+  "memory": {
+    "total": 20967460864,
+    "available": 20006375424,
+    "percent": 4.6,
+    "used": 961085440,
+    "free": 19812683776,
+    "active": 93933568,
+    "inactive": 412606464,
+    "buffers": 33406976,
+    "cached": 399142912,
+    "shared": 3739648,
+    "slab": 156643328
+  },
+  "sqlite": "3.45.1",
+  "disk": {
+    "total": 269427478528,
+    "used": 217643266048,
+    "free": 38023540736
+  },
+  "dependencies": [
+    [
+      "certifi",
+      "2026.11.20"
+    ],
+    [
+      "charset-normalizer",
+      "3.5.3"
+    ],
+    [
+      "googleapis-common-protos",
+      "1.76.0"
+    ],
+    [
+      "idna",
+      "3.21"
+    ],
+    [
+      "opentelemetry-api",
+      "1.46.1"
+    ],
+    [
+      "opentelemetry-exporter-http-transport",
+      "0.67b1"
+    ],
+    [
+      "opentelemetry-exporter-otlp-common",
+      "0.67b1"
+    ],
+    [
+      "opentelemetry-exporter-otlp-proto-common",
+      "1.46.1"
+    ],
+    [
+      "opentelemetry-exporter-otlp-proto-http",
+      "1.46.1"
+    ],
+    [
+      "opentelemetry-proto",
+      "1.46.1"
+    ],
+    [
+      "opentelemetry-sdk",
+      "1.46.1"
+    ],
+    [
+      "opentelemetry-semantic-conventions",
+      "0.67b1"
+    ],
+    [
+      "pip",
+      "26.3"
+    ],
+    [
+      "protobuf",
+      "7.36.2"
+    ],
+    [
+      "psutil",
+      "7.2.2"
+    ],
+    [
+      "requests",
+      "2.34.2"
+    ],
+    [
+      "rocksdict",
+      "0.3.29"
+    ],
+    [
+      "typing_extensions",
+      "4.16.0"
+    ],
+    [
+      "urllib3",
+      "2.8.0"
+    ]
+  ],
+  "binaries": {
+    "bazel": {
+      "path": "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+      "sha256": "24f30faa845410547a4fdeaa8d083e2eb9e95438b996ca76a0102ff8ef171334",
+      "bytes": 65992916
+    },
+    "native": {
+      "path": "/var/tmp/pbe-m0-20261205/native-target/release/pbe-native-probe",
+      "sha256": "e333205a9ea716ec1d7879608137fd3c0b0fddb53fac8617e6db67c0fb407334",
+      "bytes": 66138856
+    },
+    "layout": {
+      "path": "/var/tmp/pbe-m0-20261205/native-target/release/layout",
+      "sha256": "e7ad8279bcc17bfe9110e21cdb82c5605c444a14ff29874f3b42b2b20cf30999",
+      "bytes": 5361136
+    }
+  },
+  "cache_policy": "fresh process where specified; OS cache uncontrolled; no page-cache drop",
+  "dedicated_host": false,
+  "power_policy": "not controlled",
+  "antivirus": "not controlled",
+  "hardware_comparison": "same host; Windows vs WSL2 guest",
+  "cpuinfo_first_block": "processor\t: 0\nvendor_id\t: AuthenticAMD\ncpu family\t: 26\nmodel\t\t: 68\nmodel name\t: AMD Ryzen 9 9950X3D 16-Core Processor\nstepping\t: 0\nmicrocode\t: 0xffffffff\ncpu MHz\t\t: 4299.917\ncache size\t: 1024 KB\nphysical id\t: 0\nsiblings\t: 32\ncore id\t\t: 0\ncpu cores\t: 16\napicid\t\t: 0\ninitial apicid\t: 0\nfpu\t\t: yes\nfpu_exception\t: yes\ncpuid level\t: 13\nwp\t\t: yes\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext perfctr_core ssbd ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 clzero xsaveerptr arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm avx512_vp2intersect\nbugs\t\t: sysret_ss_attrs null_seg spectre_v1 spectre_v2 spec_store_bypass\nbogomips\t: 8599.83\nTLB size\t: 192 4K pages\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\npower management:",
+  "kernel": "Linux JGETTE 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux"
+}

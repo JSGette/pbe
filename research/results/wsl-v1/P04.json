@@ -1,0 +1,135 @@
+{
+  "case": "P04",
+  "utc": "2026-12-05T12:21:36.264369+00:00",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "pid": 579,
+  "protocol_sha256": "a5f5aad02d89c6c92d0b780d9e4dff31b908aa651a09cbd47a575e0d3545a768",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "3bd80adabefaf636d6d7be39c1cc1f23a305d2d5c89d72b34086974e22cb2f08",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "dependency_chain": 100000,
+    "unrelated_records": 100000,
+    "build_ns": 2078767124,
+    "samples": [
+      {
+        "fresh_process_wall_ns": 96693446,
+        "open_ns": 269195,
+        "lookup": {
+          "wall_ns": 3658730,
+          "cpu_ns": 371598
+        },
+        "access": {
+          "table_reads": {
+            "bindings": 4,
+            "records": 5,
+            "pins": 1
+          },
+          "table_writes": {
+            "pins": 2
+          },
+          "source_open_attempts": 0
+        },
+        "scope": "SQL authorizer checks access classes; Python open trap, not native syscall tracing"
+      },
+      {
+        "fresh_process_wall_ns": 96620614,
+        "open_ns": 279776,
+        "lookup": {
+          "wall_ns": 3569914,
+          "cpu_ns": 455258
+        },
+        "access": {
+          "table_reads": {
+            "bindings": 4,
+            "records": 5,
+            "pins": 1
+          },
+          "table_writes": {
+            "pins": 2
+          },
+          "source_open_attempts": 0
+        },
+        "scope": "SQL authorizer checks access classes; Python open trap, not native syscall tracing"
+      },
+      {
+        "fresh_process_wall_ns": 97128468,
+        "open_ns": 253775,
+        "lookup": {
+          "wall_ns": 3578949,
+          "cpu_ns": 351596
+        },
+        "access": {
+          "table_reads": {
+            "bindings": 4,
+            "records": 5,
+            "pins": 1
+          },
+          "table_writes": {
+            "pins": 2
+          },
+          "source_open_attempts": 0
+        },
+        "scope": "SQL authorizer checks access classes; Python open trap, not native syscall tracing"
+      },
+      {
+        "fresh_process_wall_ns": 96728351,
+        "open_ns": 266495,
+        "lookup": {
+          "wall_ns": 3423540,
+          "cpu_ns": 354025
+        },
+        "access": {
+          "table_reads": {
+            "bindings": 4,
+            "records": 5,
+            "pins": 1
+          },
+          "table_writes": {
+            "pins": 2
+          },
+          "source_open_attempts": 0
+        },
+        "scope": "SQL authorizer checks access classes; Python open trap, not native syscall tracing"
+      },
+      {
+        "fresh_process_wall_ns": 96707430,
+        "open_ns": 262045,
+        "lookup": {
+          "wall_ns": 3570778,
+          "cpu_ns": 437380
+        },
+        "access": {
+          "table_reads": {
+            "bindings": 4,
+            "records": 5,
+            "pins": 1
+          },
+          "table_writes": {
+            "pins": 2
+          },
+          "source_open_attempts": 0
+        },
+        "scope": "SQL authorizer checks access classes; Python open trap, not native syscall tracing"
+      }
+    ],
+    "os_cache": "warm/uncontrolled"
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 2582120006,
+  "worker_cpu_ns": 1457063934,
+  "memory": {
+    "sampled_worker_rss_peak": 36962304,
+    "sampled_children_sum_rss_peak": 25690112,
+    "samples": 237,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_rss_bytes": 36962304
+  },
+  "child_cpu_seconds": 0.23002599999999998
+}

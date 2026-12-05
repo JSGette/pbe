@@ -1,0 +1,38 @@
+WriteBatch
+
+Notes:
+    This WriteBatch does not write to the current column family.
+
+Args:
+    write_batch: WriteBatch instance. This instance will be consumed.
+    write_opt: use default value if not provided.
+Optionally disable WAL or sync for this write.
+
+Example:
+    ::
+
+        from rocksdict import Rdict, Options, WriteBatch, WriteOptions
+
+        path = "_path_for_rocksdb_storageY1"
+        db = Rdict(path, Options())
+
+        # set write options
+        write_options = WriteOptions()
+        write_options.set_sync(false)
+        write_options.disable_wal(true)
+        db.set_write_options(write_options)
+
+        # write to db
+        db["my key"] = "my value"
+        db["key2"] = "value2"
+        db["key3"] = "value3"
+
+        # remove db
+        del db
+        Rdict.destroy(path, Options())
+['set_db_write_buffer_size', 'set_max_write_buffer_number', 'set_max_write_buffer_size_to_maintain', 'set_min_write_buffer_number', 'set_min_write_buffer_number_to_merge', 'set_row_cache', 'set_table_cache_num_shard_bits', 'set_writable_file_max_buffer_size', 'set_write_buffer_manager', 'set_write_buffer_size']
+Sets the sync mode. If true, the write will be flushed
+from the operating system buffer cache before the write is considered complete.
+If this flag is true, writes will be slower.
+
+Default: false

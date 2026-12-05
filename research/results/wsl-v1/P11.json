@@ -1,0 +1,84 @@
+{
+  "case": "P11",
+  "utc": "2026-12-05T12:22:14.544540+00:00",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "pid": 1710,
+  "protocol_sha256": "a5f5aad02d89c6c92d0b780d9e4dff31b908aa651a09cbd47a575e0d3545a768",
+  "source_sha256": {
+    "experiments.py": "1ef2f14c663274d085de2c1b61acd40843e64d9649f7f4cda95184c246661dd5",
+    "integration.py": "3bd80adabefaf636d6d7be39c1cc1f23a305d2d5c89d72b34086974e22cb2f08",
+    "campaign.py": "bf238bde2a221aac9a9d617f13d9ace30246e96298eb0f6007cb1e53d6ee137b",
+    "primitives.py": "3c80ca11a186129adb8fbbe3d72064cbaae5309c8dfc1ec6898d65e150c0b2f5"
+  },
+  "m0_gate": "not_qualified",
+  "data": {
+    "initial": {
+      "value": "[3, [0, 1, 4, 9, 16], {\"b\": 2, \"a\": 1}, None, True, \"hello\", (1, 2), [1, 2, 3], \"AB\", 1]",
+      "wall_ns": 7581756220,
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+        "--ignore_all_rc_files",
+        "--output_user_root=/var/tmp/pbe-m0-20261205/wsl-v1/P11/bazel-root",
+        "--batch",
+        "build",
+        "//:all",
+        "--noshow_progress",
+        "--color=no",
+        "--curses=no",
+        "--lockfile_mode=off",
+        "--remote_cache=",
+        "--disk_cache="
+      ],
+      "output_sha256": "e6f43ad8662bb172faae7e6e8466fab88d272ef33e08647eac230300521cdccd",
+      "source_sha256": "41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d"
+    },
+    "edited": {
+      "value": "[3, [0, 1, 4, 9, 16], {\"b\": 2, \"a\": 1}, None, True, \"hello\", (1, 2), [1, 2, 3], \"AB\", 1]",
+      "wall_ns": 6237056816,
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+        "--ignore_all_rc_files",
+        "--output_user_root=/var/tmp/pbe-m0-20261205/wsl-v1/P11/bazel-root",
+        "--batch",
+        "build",
+        "//:all",
+        "--noshow_progress",
+        "--color=no",
+        "--curses=no",
+        "--lockfile_mode=off",
+        "--remote_cache=",
+        "--disk_cache="
+      ],
+      "output_sha256": "e6f43ad8662bb172faae7e6e8466fab88d272ef33e08647eac230300521cdccd",
+      "source_sha256": "1fb9f4097256db2d7b1e13aff79cee44339891a31c556b9cf6093885773b3618"
+    },
+    "closure": "//:all (a7a71fd)\n//:probe (a7a71fd)\n@bazel_tools//tools:host_platform (3030ed4)\n@@platforms//host:host (3030ed4)\n//:source.txt (null)\n@@platforms//os:linux (3030ed4)\n@@platforms//cpu:x86_64 (3030ed4)\n@@platforms//cpu:cpu (3030ed4)\n@@platforms//os:os (3030ed4)\n",
+    "closure_argv": [
+      "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+      "--ignore_all_rc_files",
+      "--output_user_root=/var/tmp/pbe-m0-20261205/wsl-v1/P11/bazel-root",
+      "--batch",
+      "cquery",
+      "deps(//:all)",
+      "--output=label",
+      "--noshow_progress",
+      "--color=no",
+      "--lockfile_mode=off"
+    ],
+    "real_rule": "unmodified Bazel native.filegroup",
+    "qualification": "oracle baseline only; no PBE rule engine exists"
+  },
+  "status": "diagnostic_pass",
+  "worker_wall_ns": 19863136354,
+  "worker_cpu_ns": 625312704,
+  "memory": {
+    "sampled_worker_rss_peak": 27787264,
+    "sampled_children_sum_rss_peak": 399298560,
+    "samples": 1912,
+    "interval_ms": 10,
+    "is_lower_bound": true,
+    "worker_os_peak_rss_bytes": 27787264
+  },
+  "child_cpu_seconds": 22.357631
+}
