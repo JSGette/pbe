@@ -1,0 +1,318 @@
+{
+  "name": "recovery",
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-supervisor",
+    "--worker",
+    "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+    "--request",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/cases/recovery/request.json",
+    "--logs",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/cases/recovery/children",
+    "--recover-state",
+    "/var/tmp/pbe-m0-20261205/recovery/check-v1/recovery-state"
+  ],
+  "exit_code": 0,
+  "process_wall_ns": 2427561306,
+  "intervention": null,
+  "request_sha256": "288d29c04c55846099f719a52dd2cab5e2ef1a05d6c089c834eaec12e48107ca",
+  "stdout_sha256": "022aed6fe9d2595cf100fa642e73cee42ad055784498ce6699aea277b7ad5b60",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 9478,
+      "event": "started",
+      "jobs": 1,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "/var/tmp/pbe-m0-20261205/recovery/check-v1/recovery-state/generation",
+        "generation": 1,
+        "mechanism": "linux-pdeathsig-sigkill-parent-recheck"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 168144,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 2794888,
+      "event": "spawned",
+      "index": 0,
+      "pid": 451
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "cancelled": false,
+      "elapsed_ns": 2372843000,
+      "event": "reaped",
+      "exit_code": 0,
+      "index": 0,
+      "pid": 451,
+      "success": true,
+      "worker_wall_ns": 2370048392
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 0
+      },
+      "elapsed_ns": 2373072781,
+      "event": "released",
+      "index": 0,
+      "pid": 451
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 0
+      },
+      "elapsed_ns": 2373212813,
+      "event": "finished",
+      "failure": null,
+      "not_started": 0,
+      "peak_active": 1,
+      "reaped": 1,
+      "scope": "aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota",
+      "spawned": 1,
+      "status": "pass",
+      "successful": 1
+    }
+  ],
+  "children": [
+    {
+      "index": 0,
+      "success": true,
+      "stdout_sha256": "2666c1e2ac32264581b5cc9ee84255eba39dfd7ccb8e5839fcd53fe4c8682943",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "value": {
+        "command": "consume-bounded",
+        "generation": 1,
+        "native_wall_ns": 2366797720,
+        "open_ns": 223006,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2359924782,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 15204,
+              "lookup_ns": 3922609,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1220683
+          }
+        ],
+        "shared_memory": {
+          "active_hard_limit": 2097152,
+          "records_after_close": {
+            "denied": 0,
+            "limit": 2097152,
+            "peak": 701208,
+            "used": 0
+          },
+          "restored_hard_limit": 0,
+          "root_after_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 0
+          },
+          "root_before_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 4194304
+          },
+          "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+          "sqlite_after_close": 0,
+          "sqlite_cache_target_bytes": 524288,
+          "sqlite_limit": 2097152,
+          "sqlite_peak": 760000
+        },
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 760000
+          },
+          "before_close": {
+            "connection_cache_bytes": 535976,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 604264,
+            "peak_bytes": 760000,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      },
+      "output_parity": true
+    }
+  ],
+  "validated": true
+}

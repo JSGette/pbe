@@ -1,0 +1,1086 @@
+{
+  "name": "parent-after-spawn-replay",
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-supervisor",
+    "--worker",
+    "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+    "--request",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/cases/parent-after-spawn-replay/request.json",
+    "--logs",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/cases/parent-after-spawn-replay/children",
+    "--recover-state",
+    "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state"
+  ],
+  "exit_code": 0,
+  "process_wall_ns": 7449320456,
+  "intervention": null,
+  "request_sha256": "8d0594a1ef9c64946bedd7c6c88ca939737e3891cabaeae2d24192d7b49fb821",
+  "stdout_sha256": "100546334acbf9c1727add10db9c8ae5d0c1d90fac31e9cb62fdcc484ce600c0",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 3909,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state/generation",
+        "generation": 5,
+        "mechanism": "linux-pdeathsig-sigkill-parent-recheck"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 169526,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 2530061,
+      "event": "spawned",
+      "index": 0,
+      "pid": 487
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 2653264,
+      "event": "admitted",
+      "index": 1
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 5210013,
+      "event": "spawned",
+      "index": 1,
+      "pid": 488
+    },
+    {
+      "budget": {
+        "denied": 1777,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "cancelled": false,
+      "elapsed_ns": 3712099307,
+      "event": "reaped",
+      "exit_code": 0,
+      "index": 0,
+      "pid": 487,
+      "success": true,
+      "worker_wall_ns": 3709569395
+    },
+    {
+      "budget": {
+        "denied": 1777,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 4194304
+      },
+      "elapsed_ns": 3712244445,
+      "event": "released",
+      "index": 0,
+      "pid": 487
+    },
+    {
+      "budget": {
+        "denied": 1777,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 3714497781,
+      "event": "admitted",
+      "index": 2
+    },
+    {
+      "budget": {
+        "denied": 1777,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 3717263054,
+      "event": "spawned",
+      "index": 2,
+      "pid": 489
+    },
+    {
+      "budget": {
+        "denied": 1778,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "cancelled": false,
+      "elapsed_ns": 3717403684,
+      "event": "reaped",
+      "exit_code": 0,
+      "index": 1,
+      "pid": 488,
+      "success": true,
+      "worker_wall_ns": 3712193920
+    },
+    {
+      "budget": {
+        "denied": 1778,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 4194304
+      },
+      "elapsed_ns": 3717559956,
+      "event": "released",
+      "index": 1,
+      "pid": 488
+    },
+    {
+      "budget": {
+        "denied": 1778,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 3719789975,
+      "event": "admitted",
+      "index": 3
+    },
+    {
+      "budget": {
+        "denied": 1778,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 3722304581,
+      "event": "spawned",
+      "index": 3,
+      "pid": 490
+    },
+    {
+      "budget": {
+        "denied": 1778,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "cancelled": false,
+      "elapsed_ns": 7418336791,
+      "event": "reaped",
+      "exit_code": 0,
+      "index": 2,
+      "pid": 489,
+      "success": true,
+      "worker_wall_ns": 3701073727
+    },
+    {
+      "budget": {
+        "denied": 1778,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 4194304
+      },
+      "elapsed_ns": 7418479015,
+      "event": "released",
+      "index": 2,
+      "pid": 489
+    },
+    {
+      "budget": {
+        "denied": 1778,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 4194304
+      },
+      "cancelled": false,
+      "elapsed_ns": 7424881100,
+      "event": "reaped",
+      "exit_code": 0,
+      "index": 3,
+      "pid": 490,
+      "success": true,
+      "worker_wall_ns": 3702576579
+    },
+    {
+      "budget": {
+        "denied": 1778,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 0
+      },
+      "elapsed_ns": 7425040893,
+      "event": "released",
+      "index": 3,
+      "pid": 490
+    },
+    {
+      "budget": {
+        "denied": 1778,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 0
+      },
+      "elapsed_ns": 7425220217,
+      "event": "finished",
+      "failure": null,
+      "not_started": 0,
+      "peak_active": 2,
+      "reaped": 4,
+      "scope": "aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota",
+      "spawned": 4,
+      "status": "pass",
+      "successful": 4
+    }
+  ],
+  "children": [
+    {
+      "index": 0,
+      "success": true,
+      "stdout_sha256": "55c3dad93282caf82cb87ebc9ced49b3e53845f0b74a03297cb50bfb75b4afb9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "value": {
+        "command": "consume-bounded",
+        "generation": 5,
+        "native_wall_ns": 3706930732,
+        "open_ns": 273278,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 3700966027,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 22372,
+              "lookup_ns": 3570431,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1956729
+          }
+        ],
+        "shared_memory": {
+          "active_hard_limit": 2097152,
+          "records_after_close": {
+            "denied": 0,
+            "limit": 2097152,
+            "peak": 701208,
+            "used": 0
+          },
+          "restored_hard_limit": 0,
+          "root_after_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 0
+          },
+          "root_before_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 4194304
+          },
+          "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+          "sqlite_after_close": 0,
+          "sqlite_cache_target_bytes": 524288,
+          "sqlite_limit": 2097152,
+          "sqlite_peak": 760000
+        },
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 760000
+          },
+          "before_close": {
+            "connection_cache_bytes": 535976,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 604264,
+            "peak_bytes": 760000,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      },
+      "output_parity": true
+    },
+    {
+      "index": 1,
+      "success": true,
+      "stdout_sha256": "4209be14407e8d7ebf9252666b5ae75df3a6817750e93919b73f0eb7a694afcc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "value": {
+        "command": "consume-bounded",
+        "generation": 5,
+        "native_wall_ns": 3709291538,
+        "open_ns": 166308,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 3701377924,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 11788,
+              "lookup_ns": 4868696,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1464800
+          }
+        ],
+        "shared_memory": {
+          "active_hard_limit": 2097152,
+          "records_after_close": {
+            "denied": 0,
+            "limit": 2097152,
+            "peak": 701208,
+            "used": 0
+          },
+          "restored_hard_limit": 0,
+          "root_after_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 0
+          },
+          "root_before_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 4194304
+          },
+          "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+          "sqlite_after_close": 0,
+          "sqlite_cache_target_bytes": 524288,
+          "sqlite_limit": 2097152,
+          "sqlite_peak": 760000
+        },
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 760000
+          },
+          "before_close": {
+            "connection_cache_bytes": 18088,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 84472,
+            "peak_bytes": 760000,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      },
+      "output_parity": true
+    },
+    {
+      "index": 2,
+      "success": true,
+      "stdout_sha256": "4bbe272902877f853add4d9a3f4ca3e3683b6c01767d9f41e9066ffffff947da",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "value": {
+        "command": "consume-bounded",
+        "generation": 5,
+        "native_wall_ns": 3697978029,
+        "open_ns": 245663,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 3692110458,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 16880,
+              "lookup_ns": 3584942,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1856052
+          }
+        ],
+        "shared_memory": {
+          "active_hard_limit": 2097152,
+          "records_after_close": {
+            "denied": 0,
+            "limit": 2097152,
+            "peak": 701208,
+            "used": 0
+          },
+          "restored_hard_limit": 0,
+          "root_after_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 0
+          },
+          "root_before_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 4194304
+          },
+          "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+          "sqlite_after_close": 0,
+          "sqlite_cache_target_bytes": 524288,
+          "sqlite_limit": 2097152,
+          "sqlite_peak": 760000
+        },
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 760000
+          },
+          "before_close": {
+            "connection_cache_bytes": 535976,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 604264,
+            "peak_bytes": 760000,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      },
+      "output_parity": true
+    },
+    {
+      "index": 3,
+      "success": true,
+      "stdout_sha256": "85d6ae33de65ee813d1ae33bf6fc1c10c40de91a28b14109dee0e33c4237c728",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "value": {
+        "command": "consume-bounded",
+        "generation": 5,
+        "native_wall_ns": 3698698919,
+        "open_ns": 161602,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 2097152,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 3691943684,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 13501,
+              "lookup_ns": 4103435,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1091286
+          }
+        ],
+        "shared_memory": {
+          "active_hard_limit": 2097152,
+          "records_after_close": {
+            "denied": 0,
+            "limit": 2097152,
+            "peak": 701208,
+            "used": 0
+          },
+          "restored_hard_limit": 0,
+          "root_after_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 0
+          },
+          "root_before_release": {
+            "denied": 0,
+            "limit": 4194304,
+            "peak": 4194304,
+            "used": 4194304
+          },
+          "scope": "fixed disjoint record and SQLite heap partitions; excludes Rust control/runtime/producer/stacks/system allocator overhead; not process RSS",
+          "sqlite_after_close": 0,
+          "sqlite_cache_target_bytes": 524288,
+          "sqlite_limit": 2097152,
+          "sqlite_peak": 760000
+        },
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 760000
+          },
+          "before_close": {
+            "connection_cache_bytes": 48552,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 115048,
+            "peak_bytes": 760000,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      },
+      "output_parity": true
+    }
+  ],
+  "validated": true
+}

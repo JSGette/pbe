@@ -1,0 +1,201 @@
+{
+  "name": "unprotected-control",
+  "point": null,
+  "control": true,
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\workers\\windows-bin-v2\\pbe-workers.exe",
+    "--worker",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\shared-memory\\windows-bin-v2\\normal.exe",
+    "--request",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\unprotected-control\\request.json",
+    "--logs",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\unprotected-control\\children"
+  ],
+  "binaries": {
+    "supervisor": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\workers\\windows-bin-v2\\pbe-workers.exe",
+      "sha256": "4ad37dc0e31ca4ae7c285b18cd1823dae69041b568397d5f78d757aa2f6a61ea"
+    },
+    "worker": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\shared-memory\\windows-bin-v2\\normal.exe",
+      "sha256": "71aad275ad88195fb4c7f7da4de5a04988eed8601afe5bba21647e9b4e0540f1"
+    }
+  },
+  "environment_override": {},
+  "request_sha256": "8b0df93503883e635312bef4215e31b1675cfc0b30c9fe7fb54f783fdb06615b",
+  "observed_children": [
+    {
+      "pid": 33576,
+      "create_time": 1796487832.7640626,
+      "exe": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\shared-memory\\windows-bin-v2\\normal.exe",
+      "parent_pid": 2708
+    },
+    {
+      "pid": 33420,
+      "create_time": 1796487832.7684538,
+      "exe": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\shared-memory\\windows-bin-v2\\normal.exe",
+      "parent_pid": 2708
+    }
+  ],
+  "cleanup_used": true,
+  "parent": {
+    "pid": 2708,
+    "create_time": 1796487832.7540126,
+    "exe": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\workers\\windows-bin-v2\\pbe-workers.exe",
+    "parent_pid": 23992
+  },
+  "markers": [],
+  "events_before_kill": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 9100,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 62700,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 4740000,
+      "event": "spawned",
+      "index": 0,
+      "pid": 33576
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 4767200,
+      "event": "admitted",
+      "index": 1
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 8730200,
+      "event": "spawned",
+      "index": 1,
+      "pid": 33420
+    }
+  ],
+  "parent_exit": 1,
+  "live_orphans": [
+    33576,
+    33420
+  ],
+  "stop_observation_ns": 18550400,
+  "child_final_states": [
+    {
+      "pid": 33576,
+      "state": "running"
+    },
+    {
+      "pid": 33420,
+      "state": "gone"
+    }
+  ],
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 9100,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 62700,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 4740000,
+      "event": "spawned",
+      "index": 0,
+      "pid": 33576
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 4767200,
+      "event": "admitted",
+      "index": 1
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 8730200,
+      "event": "spawned",
+      "index": 1,
+      "pid": 33420
+    }
+  ],
+  "stdout_sha256": "c1d3bc4f1ed5acc375e2dc5434af915885eb821e3e944303ce44321aa2c336ed",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "child_logs": {
+    "children/0.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/0.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/1.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/1.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "status": "pass"
+}

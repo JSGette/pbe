@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/prepare.py", line 37, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/prepare.py", line 30, in main
+    data['commands'].append({'name':name,'argv':argv,'exit_code':r.returncode,**{s+'_sha256':sha(out/f'{name}.{s}.txt') for s in ('stdout','stderr')}});save();r.check_returncode()
+                                                                                                                                                               ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['cargo', 'test', '--locked', '--profile', 'perf', '--manifest-path', 'research/native/Cargo.toml', '--bin', 'pbe-slice']' returned non-zero exit status 101.

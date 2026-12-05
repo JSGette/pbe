@@ -1,0 +1,236 @@
+{
+  "status": "pass",
+  "phase": "check",
+  "cases": [
+    "cap-4",
+    "cap-8",
+    "cap-16",
+    "cap-10",
+    "zero-total",
+    "overflow",
+    "too-small",
+    "zero-record",
+    "tiny-sql",
+    "huge-sql",
+    "zero-timeout",
+    "empty",
+    "unknown",
+    "duplicate",
+    "existing",
+    "oversized",
+    "spawn-failed",
+    "child-failed",
+    "timeout",
+    "cancel",
+    "kill",
+    "recovery",
+    "unprotected-control-replay",
+    "parent-before-spawn-replay",
+    "parent-after-spawn-replay",
+    "worker-before-generation-join-replay",
+    "worker-after-generation-join-replay",
+    "delivery-0-replay",
+    "delivery-1-replay",
+    "delivery-2-replay",
+    "live-coordinator",
+    "generation-fence",
+    "corrupt-generation"
+  ],
+  "base": {
+    "recovery": {
+      "gc": {
+        "kind": "finish",
+        "id": "01c7c25635974b21964f893dff069fa2",
+        "argv": [
+          "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+          "gc",
+          "--db",
+          "/var/tmp/pbe-m0-20261205/recovery/check-v1/graph.db",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 12139947,
+        "observable_completion_ns": 10804711,
+        "observer_handshake_ns": 208884,
+        "observer_cpu_ns": 1027468,
+        "os_process_cpu_ns": 8254999,
+        "os_peak_rss_bytes_at_completion": 9961472,
+        "stdout": "{\"command\":\"gc\",\"gc_ns\":7972844,\"native_wall_ns\":9770164,\"open_ns\":306592,\"reaped_leases\":4,\"removed_records\":0,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":3959480},\"before_close\":{\"connection_cache_bytes\":3635128,\"connection_schema_bytes\":4640,\"connection_statement_bytes\":0,\"current_bytes\":3727504,\"peak_bytes\":3959480,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+        "stderr": "",
+        "value": {
+          "command": "gc",
+          "gc_ns": 7972844,
+          "native_wall_ns": 9770164,
+          "open_ns": 306592,
+          "reaped_leases": 4,
+          "removed_records": 0,
+          "source_host_access_attempts": 0,
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 3959480
+            },
+            "before_close": {
+              "connection_cache_bytes": 3635128,
+              "connection_schema_bytes": 4640,
+              "connection_statement_bytes": 0,
+              "current_bytes": 3727504,
+              "peak_bytes": 3959480,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          }
+        }
+      },
+      "counts": {
+        "kind": "finish",
+        "id": "4f5d05bf50e245abb1b6c5a46f8113db",
+        "argv": [
+          "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+          "counts",
+          "--db",
+          "/var/tmp/pbe-m0-20261205/recovery/check-v1/graph.db",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 3209411,
+        "observable_completion_ns": 1945731,
+        "observer_handshake_ns": 137725,
+        "observer_cpu_ns": 897776,
+        "os_process_cpu_ns": 1889000,
+        "os_peak_rss_bytes_at_completion": 8650752,
+        "stdout": "{\"bindings\":1,\"command\":\"counts\",\"edges\":7102,\"leases\":0,\"native_wall_ns\":999850,\"open_ns\":292941,\"records\":2081,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":2327272},\"before_close\":{\"connection_cache_bytes\":2250664,\"connection_schema_bytes\":4584,\"connection_statement_bytes\":0,\"current_bytes\":2327272,\"peak_bytes\":2327272,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+        "stderr": "",
+        "value": {
+          "bindings": 1,
+          "command": "counts",
+          "edges": 7102,
+          "leases": 0,
+          "native_wall_ns": 999850,
+          "open_ns": 292941,
+          "records": 2081,
+          "source_host_access_attempts": 0,
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 2327272
+            },
+            "before_close": {
+              "connection_cache_bytes": 2250664,
+              "connection_schema_bytes": 4584,
+              "connection_statement_bytes": 0,
+              "current_bytes": 2327272,
+              "peak_bytes": 2327272,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          }
+        }
+      },
+      "case": "recovery"
+    }
+  },
+  "faults": [
+    "unprotected-control",
+    "parent-before-spawn",
+    "parent-after-spawn",
+    "worker-before-generation-join",
+    "worker-after-generation-join",
+    "delivery-0",
+    "delivery-1",
+    "delivery-2"
+  ],
+  "generation_invalid": [
+    {
+      "name": "stale",
+      "receipt": {
+        "kind": "finish",
+        "id": "325809f865994adbbc4283fa7b0f1519",
+        "argv": [
+          "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+          "census",
+          "--db",
+          "/var/tmp/pbe-m0-20261205/recovery/check-v1/stale-not-created.db",
+          "--memory-budget",
+          "2097152",
+          "--cache-bytes",
+          "131072",
+          "--generation-file",
+          "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state/generation",
+          "--generation-id",
+          "15",
+          "--ack"
+        ],
+        "exit_code": 1,
+        "process_wall_ns": 1212639,
+        "observable_completion_ns": 1178994,
+        "observer_handshake_ns": 419,
+        "observer_cpu_ns": 727390,
+        "os_process_cpu_ns": 926000,
+        "os_peak_rss_bytes_at_completion": null,
+        "stdout": "",
+        "stderr": "stale worker generation\n",
+        "value": null
+      }
+    },
+    {
+      "name": "missing-id",
+      "receipt": {
+        "kind": "finish",
+        "id": "44fb4bd9d5f047edb1c4db9df74eda06",
+        "argv": [
+          "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+          "census",
+          "--db",
+          "/var/tmp/pbe-m0-20261205/recovery/check-v1/missing-id-not-created.db",
+          "--memory-budget",
+          "2097152",
+          "--cache-bytes",
+          "131072",
+          "--generation-file",
+          "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state/generation",
+          "--ack"
+        ],
+        "exit_code": 1,
+        "process_wall_ns": 1138945,
+        "observable_completion_ns": 1108630,
+        "observer_handshake_ns": 648,
+        "observer_cpu_ns": 594160,
+        "os_process_cpu_ns": 831999,
+        "os_peak_rss_bytes_at_completion": null,
+        "stdout": "",
+        "stderr": "generation file and id must be supplied together\n",
+        "value": null
+      }
+    },
+    {
+      "name": "missing-file",
+      "receipt": {
+        "kind": "finish",
+        "id": "619a0f8ccb7a437a8076b72a9da5e0ef",
+        "argv": [
+          "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+          "census",
+          "--db",
+          "/var/tmp/pbe-m0-20261205/recovery/check-v1/missing-file-not-created.db",
+          "--memory-budget",
+          "2097152",
+          "--cache-bytes",
+          "131072",
+          "--generation-id",
+          "15",
+          "--ack"
+        ],
+        "exit_code": 1,
+        "process_wall_ns": 1161160,
+        "observable_completion_ns": 1129160,
+        "observer_handshake_ns": 399,
+        "observer_cpu_ns": 617125,
+        "os_process_cpu_ns": 872999,
+        "os_peak_rss_bytes_at_completion": null,
+        "stdout": "",
+        "stderr": "generation file and id must be supplied together\n",
+        "value": null
+      }
+    }
+  ],
+  "fence_case": "generation-fence"
+}

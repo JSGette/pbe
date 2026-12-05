@@ -1,0 +1,95 @@
+   Compiling pbe-research-native v0.1.0 (C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\native)
+warning: unused import: `windows::Containment`
+   --> src\bin\..\lifetime.rs:145:25
+    |
+145 | #[cfg(windows)] pub use windows::Containment;
+    |                         ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `consume` is never used
+   --> src\bin\..\slice\accounted.rs:224:8
+    |
+224 | pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_decoded:bool,project:bool)->Result<Value> {
+    |        ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `census` is never used
+   --> src\bin\..\slice\accounted.rs:280:8
+    |
+280 | pub fn census(store:&Store,limit:u64,target:u64,project:bool)->Result<Value> {
+    |        ^^^^^^
+
+warning: type alias `Handle` is never used
+  --> src\bin\..\lifetime.rs:98:10
+   |
+98 |     type Handle=*mut c_void;
+   |          ^^^^^^
+
+warning: struct `Basic` is never constructed
+   --> src\bin\..\lifetime.rs:100:12
+    |
+100 |     struct Basic {process_time:i64,job_time:i64,flags:u32,min_working:usize,max_working:usize,active:u32,affinity:usize,priority:u3...
+    |            ^^^^^
+
+warning: struct `Extended` is never constructed
+   --> src\bin\..\lifetime.rs:102:12
+    |
+102 |     struct Extended {basic:Basic,io:[u64;6],process_memory:usize,job_memory:usize,peak_process:usize,peak_job:usize}
+    |            ^^^^^^^^
+
+warning: struct `Containment` is never constructed
+   --> src\bin\..\lifetime.rs:111:16
+    |
+111 |     pub struct Containment {handle:Handle}
+    |                ^^^^^^^^^^^
+
+warning: associated items `new`, `name`, `prepare`, and `finish` are never used
+   --> src\bin\..\lifetime.rs:113:16
+    |
+112 |     impl Containment {
+    |     ---------------- associated items in this implementation
+113 |         pub fn new()->Result<Self> {
+    |                ^^^
+...
+129 |         pub fn name(&self)->&'static str {"windows-inherited-private-kill-on-close-job"}
+    |                ^^^^
+130 |         pub fn prepare(&self,_command:&mut Command) {}
+    |                ^^^^^^^
+131 |         pub fn finish(self)->Result<()> {
+    |                ^^^^^^
+
+warning: function `CreateJobObjectW` is never used
+   --> src\bin\..\lifetime.rs:105:12
+    |
+105 |         fn CreateJobObjectW(attributes:*const c_void,name:*const u16)->Handle;
+    |            ^^^^^^^^^^^^^^^^
+
+warning: function `SetInformationJobObject` is never used
+   --> src\bin\..\lifetime.rs:106:12
+    |
+106 |         fn SetInformationJobObject(job:Handle,class:i32,info:*const c_void,length:u32)->i32;
+    |            ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `AssignProcessToJobObject` is never used
+   --> src\bin\..\lifetime.rs:107:12
+    |
+107 |         fn AssignProcessToJobObject(job:Handle,process:Handle)->i32;
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `GetCurrentProcess` is never used
+   --> src\bin\..\lifetime.rs:108:12
+    |
+108 |         fn GetCurrentProcess()->Handle;
+    |            ^^^^^^^^^^^^^^^^^
+
+warning: function `CloseHandle` is never used
+   --> src\bin\..\lifetime.rs:109:12
+    |
+109 |         fn CloseHandle(handle:Handle)->i32;
+    |            ^^^^^^^^^^^
+
+warning: `pbe-research-native` (bin "pbe-slice" test) generated 13 warnings (run `cargo fix --bin "pbe-slice" -p pbe-research-native --tests` to apply 1 suggestion)
+    Finished `perf` profile [optimized] target(s) in 37.02s
+     Running unittests src\bin\pbe-slice.rs (research\native\target\perf\deps\pbe_slice-8534a8bcb2bb13c1.exe)

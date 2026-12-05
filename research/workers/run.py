@@ -32,18 +32,20 @@ class Campaign:
         self.cases=[]
     def spec(self,name,total=8*M,jobs=4):
         return {'total_bytes':total,'record_bytes':2*M,'sqlite_bytes':2*M,'timeout_ms':120000,'jobs':[{'db':str(self.db),'context':self.context,'label':'//:bundle','out':str(self.scratch/f'{name}-job-{i}')} for i in range(jobs)]}
-    def batch(self,name,spec=None,*,total=8*M,expect=0,fault=None,worker=None,raw=None,peak=None):
+    def batch(self,name,spec=None,*,total=8*M,expect=0,fault=None,worker=None,raw=None,peak=None,extra_args=(),env=None,after_spawn=None):
         spec=self.spec(name,total) if spec is None else spec
         case=self.out/'cases'/name;case.mkdir(parents=True,exist_ok=False)
         request=case/'request.json';write(request,spec)
         if raw is not None:request.write_text(raw,encoding='utf-8',newline='\n')
         cancel=self.scratch/(name+'-cancel');argv=[self.exe,'--worker',worker or self.worker,'--request',str(request),'--logs',str(case/'children')]
         if fault=='cancel':argv+=['--cancel-file',str(cancel)]
-        self.runner.log({'kind':'batch_started','name':name,'argv':argv,'request_sha256':sha(request),'fault':fault})
+        argv+=list(map(str,extra_args))
+        self.runner.log({'kind':'batch_started','name':name,'argv':argv,'request_sha256':sha(request),'fault':fault,'environment_override':env or {}})
         intervention=None;start=time.perf_counter_ns()
         with (case/'stdout.txt').open('wb') as stdout,(case/'stderr.txt').open('wb') as stderr:
-            process=subprocess.Popen(argv,stdout=stdout,stderr=stderr,stdin=subprocess.DEVNULL)
+            process=subprocess.Popen(argv,stdout=stdout,stderr=stderr,stdin=subprocess.DEVNULL,env={**os.environ,**(env or {})})
             try:
+                if after_spawn:intervention=after_spawn(process,case)
                 if fault in ('cancel','kill'):
                     deadline=time.monotonic()+30
                     while time.monotonic()<deadline:

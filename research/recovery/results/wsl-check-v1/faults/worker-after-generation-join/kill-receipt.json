@@ -1,0 +1,221 @@
+{
+  "name": "worker-after-generation-join",
+  "point": "worker-after-generation-join",
+  "control": false,
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-supervisor",
+    "--worker",
+    "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-worker",
+    "--request",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/faults/worker-after-generation-join/request.json",
+    "--logs",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/faults/worker-after-generation-join/children",
+    "--recover-state",
+    "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state"
+  ],
+  "binaries": {
+    "supervisor": {
+      "path": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-supervisor",
+      "sha256": "10cdbf16824fa9303a90620282261011a2482e5b5bd120173543e2db2fdd5791"
+    },
+    "worker": {
+      "path": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-worker",
+      "sha256": "fbf51d98e46b8b25b1384f7ce946b81aafb62e9d596c64e654bf9dbd9531b157"
+    }
+  },
+  "environment_override": {
+    "PBE_LIFETIME_PAUSE": "worker-after-generation-join",
+    "PBE_LIFETIME_MARKERS": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/faults/worker-after-generation-join/markers"
+  },
+  "request_sha256": "873e36fa6422627b4197333ab30cad6a6f406a788754d86eb0d432780845eeaa",
+  "observed_children": [
+    {
+      "pid": 506,
+      "create_time": 1796487853.14,
+      "exe": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-worker",
+      "parent_pid": 505
+    },
+    {
+      "pid": 507,
+      "create_time": 1796487853.15,
+      "exe": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-worker",
+      "parent_pid": 505
+    }
+  ],
+  "cleanup_used": false,
+  "parent": {
+    "pid": 505,
+    "create_time": 1796487853.13,
+    "exe": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-supervisor",
+    "parent_pid": 335
+  },
+  "markers": [
+    {
+      "point": "worker-after-generation-join",
+      "pid": 506
+    },
+    {
+      "point": "worker-after-generation-join",
+      "pid": 507
+    }
+  ],
+  "events_before_kill": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 5657,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state/generation",
+        "generation": 8,
+        "mechanism": "linux-pdeathsig-sigkill-parent-recheck"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 172332,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 2660271,
+      "event": "spawned",
+      "index": 0,
+      "pid": 506
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 2784187,
+      "event": "admitted",
+      "index": 1
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 5044686,
+      "event": "spawned",
+      "index": 1,
+      "pid": 507
+    }
+  ],
+  "parent_exit": -9,
+  "stop_observation_ns": 6456359,
+  "child_final_states": [
+    {
+      "pid": 506,
+      "state": "gone"
+    },
+    {
+      "pid": 507,
+      "state": "gone"
+    }
+  ],
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 5657,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state/generation",
+        "generation": 8,
+        "mechanism": "linux-pdeathsig-sigkill-parent-recheck"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 172332,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 2660271,
+      "event": "spawned",
+      "index": 0,
+      "pid": 506
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 2784187,
+      "event": "admitted",
+      "index": 1
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 5044686,
+      "event": "spawned",
+      "index": 1,
+      "pid": 507
+    }
+  ],
+  "stdout_sha256": "d9c641875b02906be18d7bae328be4b0a20a3ccdffd0ef9dd7d6b954c8a98abf",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "child_logs": {
+    "children/0.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/0.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/1.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/1.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "status": "pass"
+}

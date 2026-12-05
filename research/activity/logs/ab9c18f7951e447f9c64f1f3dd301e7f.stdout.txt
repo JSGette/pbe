@@ -1,0 +1,179 @@
+//! Finite trusted leaf-process admission; the cap is not process RSS.
+#[path = "../slice/budget.rs"] mod budget;
+use anyhow::{Context, Result, ensure};
+use budget::{Budget, Lease};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::collections::BTreeSet;
+use std::fs::{self, File};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::time::{Duration, Instant};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Job { db: PathBuf, context: String, label: String, out: PathBuf }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request { total_bytes: u64, record_bytes: u64, sqlite_bytes: u64, timeout_ms: u64, jobs: Vec<Job> }
+impl Request {
+    fn capacity(&self) -> Result<u64> {
+        ensure!(self.record_bytes > 0 && self.sqlite_bytes >= 65536 && self.sqlite_bytes <= i64::MAX as u64, "invalid worker partitions");
+        let capacity = self.record_bytes.checked_add(self.sqlite_bytes).context("worker capacity overflow")?;
+        ensure!(capacity <= self.total_bytes, "worker exceeds aggregate capacity");
+        ensure!(self.timeout_ms > 0 && self.timeout_ms <= 86_400_000, "invalid timeout");
+        ensure!(!self.jobs.is_empty() && self.jobs.len() <= 1024, "invalid finite job count");
+        Ok(capacity)
+    }
+    fn validate(&self) -> Result<u64> {
+        let capacity = self.capacity()?;
+        let mut outputs = BTreeSet::new();
+        for job in &self.jobs {
+            ensure!(job.db.is_absolute() && job.db.is_file(), "database must be an existing absolute file");
+            ensure!(!job.context.is_empty() && job.label.starts_with("//:"), "invalid job identity");
+            ensure!(job.out.is_absolute() && !job.out.exists(), "output must be fresh and absolute");
+            let parent = job.out.parent().context("output parent required")?.canonicalize()?;
+            let name = job.out.file_name().context("output name required")?;
+            ensure!(outputs.insert(parent.join(name)), "duplicate output");
+        }
+        Ok(capacity)
+    }
+}
+
+struct Events { start: Instant, budget: Budget }
+impl Events {
+    fn emit(&self, event: &str, mut value: Value) -> Result<()> {
+        value["event"] = json!(event);
+        value["elapsed_ns"] = json!(self.start.elapsed().as_nanos());
+        value["budget"] = json!(self.budget.snapshot());
+        let mut out = std::io::stdout().lock();
+        writeln!(out, "{value}")?;
+        out.flush()?;
+        Ok(())
+    }
+}
+
+struct Active { index: usize, child: Child, lease: Option<Lease>, start: Instant }
+impl Drop for Active {
+    fn drop(&mut self) {
+        if self.lease.is_some() {
+            // Never make credit reusable without a successful OS wait. This is
+            // an error-path guard; normal paths emit reap before releasing.
+            let _ = self.child.kill();
+            if self.child.wait().is_err() {
+                if let Some(lease) = self.lease.take() { std::mem::forget(lease); }
+            }
+        }
+    }
+}
+fn reap(mut active: Active, status: ExitStatus, cancelled: bool, events: &Events) -> Result<bool> {
+    let index = active.index;
+    let pid = active.child.id();
+    events.emit("reaped", json!({"index":index,"pid":pid,"success":status.success(),"exit_code":status.code(),"cancelled":cancelled,"worker_wall_ns":active.start.elapsed().as_nanos()}))?;
+    active.lease.take();
+    events.emit("released", json!({"index":index,"pid":pid}))?;
+    Ok(status.success())
+}
+
+fn supervise(request: &Request, worker: &Path, logs: &Path, cancel: Option<&Path>) -> Result<bool> {
+    let capacity = request.validate()?;
+    ensure!(worker.is_absolute() && worker.is_file(), "worker must be an existing absolute executable");
+    fs::create_dir(logs).context("logs directory must be fresh")?;
+    let events = Events { start: Instant::now(), budget: Budget::new(request.total_bytes)? };
+    let mut active: Vec<Active> = Vec::new();
+    let mut next = 0;
+    let mut spawned = 0;
+    let mut reaped = 0;
+    let mut successful = 0;
+    let mut peak_active = 0;
+    let mut failure: Option<String> = None;
+    events.emit("started", json!({"jobs":request.jobs.len(),"worker_capacity":capacity,"record_bytes":request.record_bytes,"sqlite_bytes":request.sqlite_bytes}))?;
+    loop {
+        if cancel.is_some_and(Path::exists) { failure = Some("cancelled".into()); }
+        if failure.is_some() { break; }
+        while next < request.jobs.len() {
+            let Some(lease) = events.budget.try_acquire(capacity)? else { break; };
+            let index = next;
+            let job = &request.jobs[index];
+            events.emit("admitted", json!({"index":index,"capacity":capacity}))?;
+            let launch = (|| -> Result<Child> {
+                // The consumer owns the atomic fresh-directory claim.
+                let stdout = File::create(logs.join(format!("{index}.stdout.txt")))?;
+                let stderr = File::create(logs.join(format!("{index}.stderr.txt")))?;
+                Ok(Command::new(worker).arg("consume-bounded")
+                    .arg("--db").arg(&job.db).arg("--context").arg(&job.context)
+                    .arg("--label").arg(&job.label).arg("--out").arg(&job.out)
+                    .arg("--memory-budget").arg(request.record_bytes.to_string())
+                    .arg("--sqlite-memory-budget").arg(request.sqlite_bytes.to_string())
+                    .arg("--common-memory-budget").arg(capacity.to_string())
+                    .arg("--cache-bytes").arg("131072").arg("--project-records")
+                    .stdin(Stdio::null()).stdout(stdout).stderr(stderr).spawn()?)
+            })();
+            match launch {
+                Ok(child) => {
+                    let pid = child.id();
+                    active.push(Active { index, child, lease: Some(lease), start: Instant::now() });
+                    spawned += 1; next += 1; peak_active = peak_active.max(active.len());
+                    events.emit("spawned", json!({"index":index,"pid":pid}))?;
+                },
+                Err(error) => {
+                    failure = Some(format!("spawn_failed: {error:#}"));
+                    events.emit("spawn_failed", json!({"index":index,"error":failure}))?;
+                    drop(lease);
+                    events.emit("released", json!({"index":index,"pid":null}))?;
+                    break;
+                }
+            }
+        }
+        if failure.is_some() { break; }
+        let mut index = 0;
+        while index < active.len() {
+            if let Some(status) = active[index].child.try_wait()? {
+                let child = active.remove(index);
+                let job = child.index;
+                let success = reap(child, status, false, &events)?;
+                reaped += 1; successful += usize::from(success);
+                if !success { failure = Some(format!("worker_failed: {job}")); break; }
+            } else if active[index].start.elapsed() >= Duration::from_millis(request.timeout_ms) {
+                failure = Some(format!("timeout: {}", active[index].index));
+                break;
+            } else { index += 1; }
+        }
+        if failure.is_some() || (next == request.jobs.le
+"""Immutable O3 supervisor build; reuse the previously qualified normal worker."""
+import argparse,json,os,shutil,subprocess,sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1]
+sys.path.insert(0,str(ROOT/'research/slice'))
+from check import source_snapshot
+from measure import sha
+
+def snapshot(out):
+    result=source_snapshot(out)
+    for path in [ROOT/'research/native/src/bin/pbe-workers.rs',*HERE.glob('*.py'),HERE/'PROTOCOL.md',HERE/'OUTPUT-AMENDMENT.md']:
+        digest=sha(path);dest=out/'sources'/digest/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());result[path.relative_to(ROOT).as_posix()]=digest
+    return result
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--output',required=True);p.add_argument('--bin-dir',required=True);p.add_argument('--prior-build',required=True);a=p.parse_args()
+    out=Path(a.output).resolve();out.mkdir(parents=True,exist_ok=False);bins=Path(a.bin_dir).resolve();bins.mkdir(parents=True,exist_ok=False)
+    prior=Path(a.prior_build).resolve();old=json.loads(prior.read_text(encoding='utf-8'));worker=Path(old['binaries']['normal']['path'])
+    assert old['status']=='pass' and sha(worker)==old['binaries']['normal']['sha256']
+    env={**os.environ,'RUSTFLAGS':'-C target-cpu=native','CFLAGS':'/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native'}
+    data={'sources':snapshot(out),'prior_build':str(prior),'prior_build_sha256':sha(prior),'worker':{'path':str(worker),'sha256':sha(worker)},'environment':{k:env[k] for k in ('RUSTFLAGS','CFLAGS')},'commands':[]}
+    def save(): (out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+    for name,argv in [('version',['rustc','--version','--verbose']),('unit',['cargo','test','--locked','--profile','perf','--manifest-path','research/native/Cargo.toml','--bin','pbe-workers']),('build',['cargo','rustc','--locked','--profile','perf','--manifest-path','research/native/Cargo.toml','--bin','pbe-workers','--','-A','dead_code'])]:
+        r=subprocess.run(argv,cwd=ROOT,env=env,capture_output=True)
+        for stream,value in [('stdout',r.stdout),('stderr',r.stderr)]: (out/f'{name}.{stream}.txt').write_bytes(value)
+        data['commands'].append({'name':name,'argv':argv,'exit_code':r.returncode,**{s+'_sha256':sha(out/f'{name}.{s}.txt') for s in ('stdout','stderr')}});save();r.check_returncode()
+        if name=='unit': assert b'test result: ok. 6 passed' in r.stdout
+        print(json.dumps({'step':name,'status':'pass'}),flush=True)
+    source=Path(env.get('CARGO_TARGET_DIR',ROOT/'research/native/target'))/'perf'/('pbe-workers.exe' if os.name=='nt' else 'pbe-workers')
+    dest=bins/source.name;shutil.copy2(source,dest);data['supervisor']={'path':str(dest),'sha256':sha(dest)};data['status']='pass';save()
+if __name__=='__main__':main()
+
+ M research/activity/actions.jsonl
+?? research/activity/logs/ab9c18f7951e447f9c64f1f3dd301e7f.stderr.txt
+?? research/activity/logs/ab9c18f7951e447f9c64f1f3dd301e7f.stdout.txt
+

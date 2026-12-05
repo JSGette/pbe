@@ -1,0 +1,311 @@
+{
+  "name": "worker-after-generation-join",
+  "point": "worker-after-generation-join",
+  "control": false,
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+    "--worker",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+    "--request",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\worker-after-generation-join\\request.json",
+    "--logs",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\worker-after-generation-join\\children",
+    "--recover-state",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state"
+  ],
+  "binaries": {
+    "supervisor": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+      "sha256": "ee47db15409634aa60137203b56621a823c49d54c776db6ed2f4f6714a601733"
+    },
+    "worker": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+      "sha256": "be67d1033693241c178e81cb3b3c09bb2a3e6cbe5ee6462ebc8a2fdf86277eb3"
+    }
+  },
+  "environment_override": {
+    "PBE_LIFETIME_PAUSE": "worker-after-generation-join",
+    "PBE_LIFETIME_MARKERS": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\worker-after-generation-join\\markers"
+  },
+  "request_sha256": "6fc3ee776e4cba1f3fdf883012130d6901b00f426682971c52fdf9e9abac8ce9",
+  "observed_children": [
+    {
+      "pid": 33428,
+      "create_time": 1796487858.0992203,
+      "exe": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+      "parent_pid": 14732
+    },
+    {
+      "pid": 6116,
+      "create_time": 1796487858.1038165,
+      "exe": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+      "parent_pid": 14732
+    }
+  ],
+  "cleanup_used": false,
+  "parent": {
+    "pid": 14732,
+    "create_time": 1796487858.0878043,
+    "exe": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+    "parent_pid": 23992
+  },
+  "markers": [
+    {
+      "point": "worker-after-generation-join",
+      "pid": 33428
+    },
+    {
+      "point": "worker-after-generation-join",
+      "pid": 6116
+    }
+  ],
+  "events_before_kill": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 10900,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "\\\\?\\C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state\\generation",
+        "generation": 8,
+        "mechanism": "windows-inherited-private-kill-on-close-job"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 82200,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 4762400,
+      "event": "spawned",
+      "index": 0,
+      "pid": 33428
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 4789800,
+      "event": "admitted",
+      "index": 1
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 9045700,
+      "event": "spawned",
+      "index": 1,
+      "pid": 6116
+    }
+  ],
+  "parent_exit": 1,
+  "stop_observation_ns": 5640500,
+  "child_final_states": [
+    {
+      "pid": 33428,
+      "state": "gone"
+    },
+    {
+      "pid": 6116,
+      "state": "gone"
+    }
+  ],
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 10900,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "\\\\?\\C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state\\generation",
+        "generation": 8,
+        "mechanism": "windows-inherited-private-kill-on-close-job"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 82200,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 4762400,
+      "event": "spawned",
+      "index": 0,
+      "pid": 33428
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 4789800,
+      "event": "admitted",
+      "index": 1
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 9045700,
+      "event": "spawned",
+      "index": 1,
+      "pid": 6116
+    }
+  ],
+  "stdout_sha256": "4414b9dcfbdee82f60a10e3bbd026ad232a302c719ce6bcc66b0023d0ed2378d",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "child_logs": {
+    "children/0.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/0.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/1.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/1.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "status": "pass",
+  "recovery": {
+    "gc": {
+      "kind": "finish",
+      "id": "fc52851fa576488da8c94f81d3df3210",
+      "argv": [
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+        "gc",
+        "--db",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\graph.db",
+        "--ack"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 19345000,
+      "observable_completion_ns": 18123500,
+      "observer_handshake_ns": 45100,
+      "observer_cpu_ns": 0,
+      "os_process_cpu_ns": 15625000,
+      "os_peak_rss_bytes_at_completion": 10727424,
+      "stdout": "{\"command\":\"gc\",\"gc_ns\":7511000,\"native_wall_ns\":9204000,\"open_ns\":1076900,\"reaped_leases\":0,\"removed_records\":0,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":3998808},\"before_close\":{\"connection_cache_bytes\":3674272,\"connection_schema_bytes\":4824,\"connection_statement_bytes\":0,\"current_bytes\":3766896,\"peak_bytes\":3998808,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+      "stderr": "",
+      "value": {
+        "command": "gc",
+        "gc_ns": 7511000,
+        "native_wall_ns": 9204000,
+        "open_ns": 1076900,
+        "reaped_leases": 0,
+        "removed_records": 0,
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 3998808
+          },
+          "before_close": {
+            "connection_cache_bytes": 3674272,
+            "connection_schema_bytes": 4824,
+            "connection_statement_bytes": 0,
+            "current_bytes": 3766896,
+            "peak_bytes": 3998808,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "counts": {
+      "kind": "finish",
+      "id": "6785e92e95dc42c7899ea294f889f5da",
+      "argv": [
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+        "counts",
+        "--db",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\graph.db",
+        "--ack"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 11524500,
+      "observable_completion_ns": 10358300,
+      "observer_handshake_ns": 43300,
+      "observer_cpu_ns": 15625000,
+      "os_process_cpu_ns": 0,
+      "os_peak_rss_bytes_at_completion": 8896512,
+      "stdout": "{\"bindings\":1,\"command\":\"counts\",\"edges\":7102,\"leases\":0,\"native_wall_ns\":3270000,\"open_ns\":1079300,\"records\":2081,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":2345040},\"before_close\":{\"connection_cache_bytes\":2268120,\"connection_schema_bytes\":4768,\"connection_statement_bytes\":0,\"current_bytes\":2344896,\"peak_bytes\":2344896,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+      "stderr": "",
+      "value": {
+        "bindings": 1,
+        "command": "counts",
+        "edges": 7102,
+        "leases": 0,
+        "native_wall_ns": 3270000,
+        "open_ns": 1079300,
+        "records": 2081,
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 2345040
+          },
+          "before_close": {
+            "connection_cache_bytes": 2268120,
+            "connection_schema_bytes": 4768,
+            "connection_statement_bytes": 0,
+            "current_bytes": 2344896,
+            "peak_bytes": 2344896,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "case": "worker-after-generation-join-replay"
+  }
+}

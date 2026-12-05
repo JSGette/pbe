@@ -1,0 +1,81 @@
+   Compiling pbe-research-native v0.1.0 (/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/native)
+warning: function `consume` is never used
+   --> src/bin/../slice/accounted.rs:224:8
+    |
+224 | ...fn consume(st...
+    |       ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `census` is never used
+   --> src/bin/../slice/accounted.rs:280:8
+    |
+280 | ...fn census(st...
+    |       ^^^^^^
+
+
+thread 'rustc' (474) panicked at /rustc-dev/4a4ef493e3a1488c6e321570238084b38948f6db/library/alloc/src/vec/mod.rs:2873:36:
+slice index starts at 16 but ends at 14
+stack backtrace:
+   0:     0x76f6d2c5c603 - <std::sys::backtrace::BacktraceLock::print::DisplayBacktrace as core::fmt::Display>::fmt::h93773fc827e3113d
+   1:     0x76f6d320e488 - core::fmt::write::hed7b5c73d82ecb7c
+   2:     0x76f6d46f8142 - std::io::Write::write_fmt::h6f0185aecf0ed75f
+   3:     0x76f6d2c29b65 - std::panicking::default_hook::{{closure}}::h2be84df4f189ae36
+   4:     0x76f6d2c29993 - std::panicking::default_hook::hf0ea8939246f43a9
+   5:     0x76f6d1c10aea - std[765ed69a96918746]::panicking::update_hook::<alloc[7a43974b6697a11c]::boxed::Box<rustc_driver_impl[252c3262fddb99f]::install_ice_hook::{closure#1}>>::{closure#0}
+   6:     0x76f6d2c29e92 - std::panicking::panic_with_hook::hb4bd9ac1123582a0
+   7:     0x76f6d2c29c28 - std::panicking::panic_handler::{{closure}}::hde00dd15f5637fe2
+   8:     0x76f6d2c23ac9 - std::sys::backtrace::__rust_end_short_backtrace::hb72197fa777c1785
+   9:     0x76f6d2c0448d - __rustc[4425a7e20b4c8619]::rust_begin_unwind
+  10:     0x76f6cf78e35c - core::panicking::panic_fmt::ha59b517dd231f4da
+  11:     0x76f6cf466c1d - core::slice::index::slice_index_fail::h172ece6e023ae9aa
+  12:     0x76f6d15697f5 - <annotate_snippets[6ed311536602540c]::renderer::styled_buffer::StyledBuffer>::replace
+  13:     0x76f6d45d5d67 - annotate_snippets[6ed311536602540c]::renderer::render::render
+  14:     0x76f6d45c9180 - <rustc_errors[45351c624685c6c4]::annotate_snippet_emitter_writer::AnnotateSnippetEmitter>::emit_messages_default
+  15:     0x76f6d47004a1 - <rustc_errors[45351c624685c6c4]::annotate_snippet_emitter_writer::AnnotateSnippetEmitter as rustc_errors[45351c624685c6c4]::emitter::Emitter>::emit_diagnostic
+  16:     0x76f6d4702cc0 - <rustc_errors[45351c624685c6c4]::json::Diagnostic>::from_errors_diagnostic
+  17:     0x76f6d47023ea - <rustc_errors[45351c624685c6c4]::json::JsonEmitter as rustc_errors[45351c624685c6c4]::emitter::Emitter>::emit_diagnostic
+  18:     0x76f6d46fc46a - <rustc_errors[45351c624685c6c4]::DiagCtxtInner>::emit_diagnostic::{closure#3}
+  19:     0x76f6d46f9eb3 - rustc_interface[c6a26c9f392246cf]::callbacks::track_diagnostic::<core[32850a7867c2faaf]::option::Option<rustc_span[56e001752d96add4]::ErrorGuaranteed>>
+  20:     0x76f6d46f8f3c - <rustc_errors[45351c624685c6c4]::DiagCtxtInner>::emit_diagnostic
+  21:     0x76f6d46f8ded - <rustc_errors[45351c624685c6c4]::DiagCtxtHandle>::emit_diagnostic
+  22:     0x76f6d46f8cab - <() as rustc_errors[45351c624685c6c4]::diagnostic::EmissionGuarantee>::emit_producing_guarantee
+  23:     0x76f6d416bd00 - rustc_middle[f9db403ed88df217]::lint::lint_level::lint_level_impl
+  24:     0x76f6d4171bc3 - <rustc_passes[ae81e2ef7691f27d]::dead::DeadVisitor>::lint_at_single_level
+  25:     0x76f6d381ba83 - <rustc_passes[ae81e2ef7691f27d]::dead::DeadVisitor>::warn_dead_code
+  26:     0x76f6d381cb82 - rustc_passes[ae81e2ef7691f27d]::dead::check_mod_deathness
+  27:     0x76f6d381bd63 - rustc_query_impl[d9e05d596e7fb2e4]::plumbing::__rust_begin_short_backtrace::<rustc_query_impl[d9e05d596e7fb2e4]::query_impl::check_mod_deathness::dynamic_query::{closure#2}::{closure#0}, rustc_middle[f9db403ed88df217]::query::erase::Erased<[u8; 0usize]>>
+  28:     0x76f6d41279eb - rustc_query_system[5bf9c757c7651d1c]::query::plumbing::try_execute_query::<rustc_query_impl[d9e05d596e7fb2e4]::DynamicConfig<rustc_query_system[5bf9c757c7651d1c]::query::caches::DefaultCache<rustc_span[56e001752d96add4]::def_id::LocalModDefId, rustc_middle[f9db403ed88df217]::query::erase::Erased<[u8; 0usize]>>, false, false, false>, rustc_query_impl[d9e05d596e7fb2e4]::plumbing::QueryCtxt, false>
+  29:     0x76f6d412728f - rustc_query_impl[d9e05d596e7fb2e4]::query_impl::check_mod_deathness::get_query_non_incr::__rust_end_short_backtrace
+  30:     0x76f6d4129575 - rustc_interface[c6a26c9f392246cf]::passes::analysis
+  31:     0x76f6d4128cf5 - rustc_query_impl[d9e05d596e7fb2e4]::plumbing::__rust_begin_short_backtrace::<rustc_query_impl[d9e05d596e7fb2e4]::query_impl::analysis::dynamic_query::{closure#2}::{closure#0}, rustc_middle[f9db403ed88df217]::query::erase::Erased<[u8; 0usize]>>
+  32:     0x76f6d43ff963 - rustc_query_system[5bf9c757c7651d1c]::query::plumbing::try_execute_query::<rustc_query_impl[d9e05d596e7fb2e4]::DynamicConfig<rustc_query_system[5bf9c757c7651d1c]::query::caches::SingleCache<rustc_middle[f9db403ed88df217]::query::erase::Erased<[u8; 0usize]>>, false, false, false>, rustc_query_impl[d9e05d596e7fb2e4]::plumbing::QueryCtxt, false>
+  33:     0x76f6d43ff74e - rustc_query_impl[d9e05d596e7fb2e4]::query_impl::analysis::get_query_non_incr::__rust_end_short_backtrace
+  34:     0x76f6d4590111 - <rustc_interface[c6a26c9f392246cf]::passes::create_and_enter_global_ctxt<core[32850a7867c2faaf]::option::Option<rustc_interface[c6a26c9f392246cf]::queries::Linker>, rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}::{closure#2}>::{closure#2} as core[32850a7867c2faaf]::ops::function::FnOnce<(&rustc_session[eab982bd009dcc5a]::session::Session, rustc_middle[f9db403ed88df217]::ty::context::CurrentGcx, alloc[7a43974b6697a11c]::sync::Arc<rustc_data_structures[721127a3047d6cb5]::jobserver::Proxy>, &std[765ed69a96918746]::sync::once_lock::OnceLock<rustc_middle[f9db403ed88df217]::ty::context::GlobalCtxt>, &rustc_data_structures[721127a3047d6cb5]::sync::worker_local::WorkerLocal<rustc_middle[f9db403ed88df217]::arena::Arena>, &rustc_data_structures[721127a3047d6cb5]::sync::worker_local::WorkerLocal<rustc_hir[41466cadac454391]::Arena>, rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}::{closure#2})>>::call_once::{shim:vtable#0}
+  35:     0x76f6d43810b4 - rustc_interface[c6a26c9f392246cf]::interface::run_compiler::<(), rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}>::{closure#1}
+  36:     0x76f6d4329b7a - std[765ed69a96918746]::sys::backtrace::__rust_begin_short_backtrace::<rustc_interface[c6a26c9f392246cf]::util::run_in_thread_with_globals<rustc_interface[c6a26c9f392246cf]::util::run_in_thread_pool_with_globals<rustc_interface[c6a26c9f392246cf]::interface::run_compiler<(), rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}>::{closure#1}, ()>::{closure#0}, ()>::{closure#0}::{closure#0}, ()>
+  37:     0x76f6d432993e - <std[765ed69a96918746]::thread::lifecycle::spawn_unchecked<rustc_interface[c6a26c9f392246cf]::util::run_in_thread_with_globals<rustc_interface[c6a26c9f392246cf]::util::run_in_thread_pool_with_globals<rustc_interface[c6a26c9f392246cf]::interface::run_compiler<(), rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}>::{closure#1}, ()>::{closure#0}, ()>::{closure#0}::{closure#0}, ()>::{closure#1} as core[32850a7867c2faaf]::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+  38:     0x76f6d432b702 - std::sys::thread::unix::Thread::new::thread_start::h982f9ea829d1b5fb
+  39:     0x76f6cdc9cb64 - <unknown>
+  40:     0x76f6cdd29e8c - <unknown>
+  41:                0x0 - <unknown>
+
+error: the compiler unexpectedly panicked. this is a bug.
+
+note: we would appreciate a bug report: https://github.com/rust-lang/rust/issues/new?labels=C-bug%2C+I-ICE%2C+T-compiler&template=ice.md
+
+note: rustc 1.94.0 (4a4ef493e 2026-03-02) running on x86_64-unknown-linux-gnu
+
+note: compiler flags: -C opt-level=3 -C lto=fat -C codegen-units=1 -C strip=debuginfo -C target-cpu=native
+
+note: some of the compiler flags provided by cargo are hidden
+
+query stack during panic:
+#0 [check_mod_deathness] checking deathness of variables in module `lifetime`
+#1 [analysis] running analysis passes on crate `pbe_slice`
+end of query stack
+warning: `pbe-research-native` (bin "pbe-slice" test) generated 2 warnings
+error: could not compile `pbe-research-native` (bin "pbe-slice" test); 2 warnings emitted
+
+Caused by:
+  process didn't exit successfully: `/var/tmp/pbe-m0-20261205/rustup/toolchains/1.94.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name pbe_slice --edition=2024 src/bin/pbe-slice.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --emit=dep-info,link -C opt-level=3 -C lto=fat -C codegen-units=1 --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("allocation-probe", "lifecycle-probe"))' -C metadata=36b095033ce189eb -C extra-filename=-0647ce1ee3d4e0c9 --out-dir /var/tmp/pbe-m0-20261205/native-target/perf/deps -C strip=debuginfo -L dependency=/var/tmp/pbe-m0-20261205/native-target/perf/deps --extern anyhow=/var/tmp/pbe-m0-20261205/native-target/perf/deps/libanyhow-8248cdfb3977912e.rlib --extern fs2=/var/tmp/pbe-m0-20261205/native-target/perf/deps/libfs2-7a029ad0cf62d62e.rlib --extern rusqlite=/var/tmp/pbe-m0-20261205/native-target/perf/deps/librusqlite-2642c116575fbc86.rlib --extern serde=/var/tmp/pbe-m0-20261205/native-target/perf/deps/libserde-a7345ecde393a3d1.rlib --extern serde_json=/var/tmp/pbe-m0-20261205/native-target/perf/deps/libserde_json-256d81cb954823fc.rlib --extern sha2=/var/tmp/pbe-m0-20261205/native-target/perf/deps/libsha2-70cc9086fb1e689a.rlib --extern starlark=/var/tmp/pbe-m0-20261205/native-target/perf/deps/libstarlark-dc1497ad53fa8bbf.rlib -C target-cpu=native -L native=/var/tmp/pbe-m0-20261205/native-target/perf/build/libsqlite3-sys-ae42df67ef0018c7/out -L native=/var/tmp/pbe-m0-20261205/native-target/perf/build/blake3-4e7947ad0e86d33a/out -L native=/var/tmp/pbe-m0-20261205/native-target/perf/build/blake3-4e7947ad0e86d33a/out` (exit status: 101)

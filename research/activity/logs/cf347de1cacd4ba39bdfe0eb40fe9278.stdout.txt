@@ -1,0 +1,57 @@
+AUTHORED_AND_V1_AUDIT_PASS 17
+ 
+ README.md                              |  3 +-
+ docs/architecture/RFC-001.md           | 49 ++++++++++++++++++++++++++--
+ research/REPORT.md                     |  4 ++-
+ research/activity/actions.jsonl        | 58 ++++++++++++++++++++++++++++++++++
+ research/native/Cargo.toml             |  1 +
+ research/native/src/bin/pbe-slice.rs   | 10 ++++++
+ research/native/src/bin/pbe-workers.rs | 23 ++++++++++----
+ research/workers/run.py                |  8 +++--
+ 8 files changed, 143 insertions(+), 13 deletions(-)
+
+7406eabf35e9d967aa6da.stderr.txt
+?? research/activity/logs/4167cbfd9ce7406eabf35e9d967aa6da.stdout.txt
+?? research/activity/logs/45fb835c9eb5481394d0c23764197d3a.stderr.txt
+?? research/activity/logs/45fb835c9eb5481394d0c23764197d3a.stdout.txt
+?? research/activity/logs/47eca1a3b7c14c46be7f9fb901f7700f.stderr.txt
+?? research/activity/logs/47eca1a3b7c14c46be7f9fb901f7700f.stdout.txt
+?? research/activity/logs/484211ec0ba5494b9508cbe99690d541.stderr.txt
+?? research/activity/logs/484211ec0ba5494b9508cbe99690d541.stdout.txt
+?? research/activity/logs/5fc517e654114684ab6ef176e0990b44.stderr.txt
+?? research/activity/logs/5fc517e654114684ab6ef176e0990b44.stdout.txt
+?? research/activity/logs/6f4561a26fdf4686b1f19e7d62a19e20.stderr.txt
+?? research/activity/logs/6f4561a26fdf4686b1f19e7d62a19e20.stdout.txt
+?? research/activity/logs/7a16534a3fcf40df928fb7b77decc867.stderr.txt
+?? research/activity/logs/7a16534a3fcf40df928fb7b77decc867.stdout.txt
+?? research/activity/logs/7c9641969927413a904c077c78006b8e.stderr.txt
+?? research/activity/logs/7c9641969927413a904c077c78006b8e.stdout.txt
+?? research/activity/logs/91c2dcb175584838b6d563d835d8a925.stderr.txt
+?? research/activity/logs/91c2dcb175584838b6d563d835d8a925.stdout.txt
+?? research/activity/logs/934a3c5dbbfd4543a01bd9e131232bd9.stderr.txt
+?? research/activity/logs/934a3c5dbbfd4543a01bd9e131232bd9.stdout.txt
+?? research/activity/logs/937749f3cf3b4aa9b07806089c2a4f2d.stderr.txt
+?? research/activity/logs/937749f3cf3b4aa9b07806089c2a4f2d.stdout.txt
+?? research/activity/logs/ab9c18f7951e447f9c64f1f3dd301e7f.stderr.txt
+?? research/activity/logs/ab9c18f7951e447f9c64f1f3dd301e7f.stdout.txt
+?? research/activity/logs/b3aeeeca96a4412da211e7b82c243766.stderr.txt
+?? research/activity/logs/b3aeeeca96a4412da211e7b82c243766.stdout.txt
+?? research/activity/logs/cf347de1cacd4ba39bdfe0eb40fe9278.stderr.txt
+?? research/activity/logs/cf347de1cacd4ba39bdfe0eb40fe9278.stdout.txt
+?? research/activity/logs/e184bf9f97814f1dbbf52e7faf4518d9.stderr.txt
+?? research/activity/logs/e184bf9f97814f1dbbf52e7faf4518d9.stdout.txt
+?? research/activity/logs/f5d85721775e4234bf9fc65b4cba287a.stderr.txt
+?? research/activity/logs/f5d85721775e4234bf9fc65b4cba287a.stdout.txt
+?? research/activity/logs/f84161372dcf4997977f7b12a49fa99e.stderr.txt
+?? research/activity/logs/f84161372dcf4997977f7b12a49fa99e.stdout.txt
+?? research/native/src/lifetime.rs
+?? research/recovery/
+
+| ОС | Protected parent kills | Наблюдаемых детей | Медиана stop observation, мс | Min–max, мс |
+|---|---:|---:|---:|---:|
+| windows | 7 | 11 | 10.118 | 1.065–10.976 |
+| wsl | 7 | 11 | 6.369 | 1.142–6.456 |
+| ОС | Legacy median, с | Legacy min–max, с | Protected median, с | Protected min–max, с | Медиана парного отношения | Изменение |
+|---|---:|---:|---:|---:|---:|---:|
+| windows | 5.461 | 5.427–5.498 | 5.464 | 5.451–5.493 | 1.0003 | +0.03% |
+| wsl | 7.281 | 7.230–7.367 | 7.253 | 7.233–7.327 | 1.0001 | +0.01% |

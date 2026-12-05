@@ -1,0 +1,221 @@
+{
+  "name": "cancel",
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-supervisor.exe",
+    "--worker",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+    "--request",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\cases\\cancel\\request.json",
+    "--logs",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\cases\\cancel\\children",
+    "--cancel-file",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\cancel-cancel",
+    "--recover-state",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\cancel-state"
+  ],
+  "exit_code": 1,
+  "process_wall_ns": 29292600,
+  "intervention": {
+    "kind": "cancel_file",
+    "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\cancel-cancel"
+  },
+  "request_sha256": "53ce0843718793e5617ee351c073152c5bf533b5a243f8000842830f65bba7a0",
+  "stdout_sha256": "98418ab86d2c918e5d20a7fcc4f4d78688b23075dce3e66c80fd7abbd182fab2",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 11900,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "\\\\?\\C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\cancel-state\\generation",
+        "generation": 1,
+        "mechanism": "windows-inherited-private-kill-on-close-job"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 109700,
+      "event": "admitted",
+      "index": 0
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "elapsed_ns": 4484100,
+      "event": "spawned",
+      "index": 0,
+      "pid": 24908
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 4506300,
+      "event": "admitted",
+      "index": 1
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 8757400,
+      "event": "spawned",
+      "index": 1,
+      "pid": 27908
+    },
+    {
+      "active": 2,
+      "budget": {
+        "denied": 2,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 13654100,
+      "event": "stopping",
+      "reason": "cancelled"
+    },
+    {
+      "budget": {
+        "denied": 2,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 13771800,
+      "event": "kill_requested",
+      "index": 0,
+      "kill_error": null,
+      "pid": 24908
+    },
+    {
+      "budget": {
+        "denied": 2,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "elapsed_ns": 13830900,
+      "event": "kill_requested",
+      "index": 1,
+      "kill_error": null,
+      "pid": 27908
+    },
+    {
+      "budget": {
+        "denied": 2,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 8388608
+      },
+      "cancelled": true,
+      "elapsed_ns": 18674300,
+      "event": "reaped",
+      "exit_code": 1,
+      "index": 0,
+      "pid": 24908,
+      "success": false,
+      "worker_wall_ns": 14190900
+    },
+    {
+      "budget": {
+        "denied": 2,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 4194304
+      },
+      "elapsed_ns": 18692200,
+      "event": "released",
+      "index": 0,
+      "pid": 24908
+    },
+    {
+      "budget": {
+        "denied": 2,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 4194304
+      },
+      "cancelled": true,
+      "elapsed_ns": 18766000,
+      "event": "reaped",
+      "exit_code": 1,
+      "index": 1,
+      "pid": 27908,
+      "success": false,
+      "worker_wall_ns": 10010500
+    },
+    {
+      "budget": {
+        "denied": 2,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 0
+      },
+      "elapsed_ns": 18770600,
+      "event": "released",
+      "index": 1,
+      "pid": 27908
+    },
+    {
+      "budget": {
+        "denied": 2,
+        "limit": 8388608,
+        "peak": 8388608,
+        "used": 0
+      },
+      "elapsed_ns": 18831900,
+      "event": "finished",
+      "failure": "cancelled",
+      "not_started": 2,
+      "peak_active": 2,
+      "reaped": 2,
+      "scope": "aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota",
+      "spawned": 2,
+      "status": "failed",
+      "successful": 0
+    }
+  ],
+  "children": [
+    {
+      "index": 0,
+      "success": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "index": 1,
+      "success": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "validated": true
+}

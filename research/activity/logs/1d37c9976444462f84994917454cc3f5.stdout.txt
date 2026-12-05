@@ -1,0 +1,32 @@
+   Compiling pbe-research-native v0.1.0 (/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/native)
+warning: function `consume` is never used
+   --> src/bin/../slice/accounted.rs:224:8
+    |
+224 | ...fn consume(st...
+    |       ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `census` is never used
+   --> src/bin/../slice/accounted.rs:280:8
+    |
+280 | ...fn census(st...
+    |       ^^^^^^
+
+
+thread 'rustc' (474) panicked at /rustc-dev/4a4ef493e3a1488c6e321570238084b38948f6db/library/alloc/src/vec/mod.rs:2873:36:
+slice index starts at 16 but ends at 14
+stack backtrace:
+   0:     0x76f6d2c5c603 - <std::sys::backtrace::BacktraceLock::print::DisplayBacktrace as core::fmt::Display>::fmt::h93773fc827e3113d
+   1:     0x76f6d320e488 - core::fmt::write::hed7b5c73d82ecb7c
+   2:     0x76f6d46f8142 - std::io::Write::write_fmt::h6f0185aecf0ed75f
+   3:     0x76f6d2c29b65 - std::panicking::default_hook::{{closure}}::h2be84df4f189ae36
+   4:     0x76f6d2c29993 - std::panicking::default_hook::hf0ea8939246f43a9
+   5:     0x76f6d1c10aea - std[765ed69a96918746]::panicking::update_hook::<alloc[7a43974b6697a11c]::boxed::Box<rustc_driver_impl[252c3262fddb99f]::install_ice_hook::{closure#1}>>::{closure#0}
+   6:     0x76f6d2c29e92 - std::panicking::panic_with_hook::hb4bd9ac1123582a0
+   7:     0x76f6d2c29c28 - std::panicking::panic_handler::{{closure}}::hde00dd15f5637fe2
+   8:     0x76f6d2c23ac9 - std::sys::backtrace::__rust_end_short_backtrace::hb72197fa777c1785
+   9:     0x76f6d2c0448d - __rustc[4425a7e20b4c8619]::rust_begin_unwind
+  10:     0x76f6cf78e35c - core::panicking::panic_fmt::ha59b517dd231f4da
+  11:     0x76f6cf466c1d - core::slice::index::slice_index_fail::h172ece6e023ae9aa
+  12:     0x76f6d15697f5 - <annotate_

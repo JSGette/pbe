@@ -1,4 +1,5 @@
 #[path="../slice/mod.rs"] mod slice;
+#[path="../lifetime.rs"] mod lifetime;
 use anyhow::{bail,Context,Result};
 use serde_json::{json,Value};
 use std::collections::BTreeMap;
@@ -13,6 +14,14 @@ fn run()->Result<()> {
     let total=Instant::now();let mut args=std::env::args().skip(1);let command=args.next().context("command required")?;
     let mut options=BTreeMap::new();let mut flags=Vec::new();
     while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded","--project-records"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
+    let generation=match (options.get("--generation-file"),options.get("--generation-id")) {
+        (None,None)=>None,
+        (Some(path),Some(id))=>{
+            anyhow::ensure!(["consume-bounded","census"].contains(&command.as_str()),"generation requires a bounded command");
+            Some(lifetime::GenerationLease::join(Path::new(path),id.parse()?)?)
+        },
+        _=>bail!("generation file and id must be supplied together"),
+    };
     let shared=match (options.get("--common-memory-budget"),options.get("--sqlite-memory-budget")) {
         (None,None)=>None,
         (Some(total),Some(sqlite))=>{
@@ -72,6 +81,7 @@ fn run()->Result<()> {
         let mut value=completed.map_err(|error|error.context(format!("shared_memory_cleanup={cleanup}")))?;
         value["shared_memory"]=cleanup;value
     }else{completed?};
+    if let Some(generation)=&generation {result["generation"]=json!(generation.id);}
     result["native_wall_ns"]=json!(total.elapsed().as_nanos());emit(&result)?;
     if flags.contains(&"--ack".into()) {ack()?;}
     Ok(())

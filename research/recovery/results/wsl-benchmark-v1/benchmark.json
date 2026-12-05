@@ -1,0 +1,74 @@
+{
+  "status": "pass",
+  "phase": "benchmark",
+  "cases": [
+    "pair-0-legacy",
+    "pair-0-protected",
+    "pair-1-protected",
+    "pair-1-legacy",
+    "pair-2-legacy",
+    "pair-2-protected",
+    "pair-3-protected",
+    "pair-3-legacy",
+    "pair-4-legacy",
+    "pair-4-protected"
+  ],
+  "pairs": [
+    {
+      "index": 0,
+      "order": [
+        "legacy",
+        "protected"
+      ],
+      "cases": {
+        "legacy": "pair-0-legacy",
+        "protected": "pair-0-protected"
+      }
+    },
+    {
+      "index": 1,
+      "order": [
+        "protected",
+        "legacy"
+      ],
+      "cases": {
+        "protected": "pair-1-protected",
+        "legacy": "pair-1-legacy"
+      }
+    },
+    {
+      "index": 2,
+      "order": [
+        "legacy",
+        "protected"
+      ],
+      "cases": {
+        "legacy": "pair-2-legacy",
+        "protected": "pair-2-protected"
+      }
+    },
+    {
+      "index": 3,
+      "order": [
+        "protected",
+        "legacy"
+      ],
+      "cases": {
+        "protected": "pair-3-protected",
+        "legacy": "pair-3-legacy"
+      }
+    },
+    {
+      "index": 4,
+      "order": [
+        "legacy",
+        "protected"
+      ],
+      "cases": {
+        "legacy": "pair-4-legacy",
+        "protected": "pair-4-protected"
+      }
+    }
+  ],
+  "correctness_sha256": "0a95748440d071a073568ea8ff7b51d9b6cc34b33fa0e363452b4e8eeca485b5"
+}

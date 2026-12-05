@@ -1,0 +1,133 @@
+{
+  "name": "parent-after-spawn",
+  "point": "parent-after-spawn",
+  "control": false,
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+    "--worker",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+    "--request",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\parent-after-spawn\\request.json",
+    "--logs",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\parent-after-spawn\\children",
+    "--recover-state",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state"
+  ],
+  "binaries": {
+    "supervisor": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+      "sha256": "ee47db15409634aa60137203b56621a823c49d54c776db6ed2f4f6714a601733"
+    },
+    "worker": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+      "sha256": "be67d1033693241c178e81cb3b3c09bb2a3e6cbe5ee6462ebc8a2fdf86277eb3"
+    }
+  },
+  "environment_override": {
+    "PBE_LIFETIME_PAUSE": "parent-after-spawn",
+    "PBE_LIFETIME_MARKERS": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\parent-after-spawn\\markers"
+  },
+  "request_sha256": "e4568907c4c4f6e18467a8c81d53338ddfdc23dd6cb580e96756424200bf0e0a",
+  "observed_children": [
+    {
+      "pid": 24128,
+      "create_time": 1796487845.4939475,
+      "exe": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+      "parent_pid": 26296
+    }
+  ],
+  "cleanup_used": false,
+  "parent": {
+    "pid": 26296,
+    "create_time": 1796487845.3652182,
+    "exe": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+    "parent_pid": 23992
+  },
+  "markers": [
+    {
+      "point": "parent-after-spawn",
+      "pid": 26296
+    }
+  ],
+  "events_before_kill": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 10800,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "\\\\?\\C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state\\generation",
+        "generation": 4,
+        "mechanism": "windows-inherited-private-kill-on-close-job"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 72400,
+      "event": "admitted",
+      "index": 0
+    }
+  ],
+  "parent_exit": 1,
+  "stop_observation_ns": 10975500,
+  "child_final_states": [
+    {
+      "pid": 24128,
+      "state": "gone"
+    }
+  ],
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 10800,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "\\\\?\\C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state\\generation",
+        "generation": 4,
+        "mechanism": "windows-inherited-private-kill-on-close-job"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 72400,
+      "event": "admitted",
+      "index": 0
+    }
+  ],
+  "stdout_sha256": "03471549a4bee36be7822c0a950b6a6f810cba19bdaa49ff4aa041695d496bce",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "child_logs": {
+    "children/0.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/0.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "status": "pass"
+}

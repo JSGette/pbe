@@ -1,0 +1,12 @@
+{"budget":{"denied":0,"limit":8388608,"peak":0,"used":0},"elapsed_ns":6810,"event":"started","jobs":4,"record_bytes":2097152,"recovery":{"file":"/var/tmp/pbe-m0-20261205/recovery/check-v1/spawn-failed-state/generation","generation":1,"mechanism":"linux-pdeathsig-sigkill-parent-recheck"},"sqlite_bytes":2097152,"worker_capacity":4194304}
+{"budget":{"denied":0,"limit":8388608,"peak":4194304,"used":4194304},"capacity":4194304,"elapsed_ns":323561,"event":"admitted","index":0}
+{"budget":{"denied":0,"limit":8388608,"peak":4194304,"used":4194304},"elapsed_ns":2936780,"event":"spawned","index":0,"pid":430}
+{"budget":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"capacity":4194304,"elapsed_ns":3086671,"event":"admitted","index":1}
+{"budget":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":5478569,"event":"spawned","index":1,"pid":431}
+{"budget":{"denied":15,"limit":8388608,"peak":8388608,"used":8388608},"cancelled":false,"elapsed_ns":34764262,"event":"reaped","exit_code":127,"index":0,"pid":430,"success":false,"worker_wall_ns":31828615}
+{"budget":{"denied":15,"limit":8388608,"peak":8388608,"used":4194304},"elapsed_ns":34899020,"event":"released","index":0,"pid":430}
+{"active":1,"budget":{"denied":15,"limit":8388608,"peak":8388608,"used":4194304},"elapsed_ns":35039963,"event":"stopping","reason":"worker_failed: 0"}
+{"budget":{"denied":15,"limit":8388608,"peak":8388608,"used":4194304},"elapsed_ns":35236993,"event":"kill_requested","index":1,"kill_error":null,"pid":431}
+{"budget":{"denied":15,"limit":8388608,"peak":8388608,"used":4194304},"cancelled":true,"elapsed_ns":35436259,"event":"reaped","exit_code":127,"index":1,"pid":431,"success":false,"worker_wall_ns":29958381}
+{"budget":{"denied":15,"limit":8388608,"peak":8388608,"used":0},"elapsed_ns":35555740,"event":"released","index":1,"pid":431}
+{"budget":{"denied":15,"limit":8388608,"peak":8388608,"used":0},"elapsed_ns":35665001,"event":"finished","failure":"worker_failed: 0","not_started":2,"peak_active":2,"reaped":2,"scope":"aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota","spawned":2,"status":"failed","successful":0}

@@ -1,0 +1,236 @@
+{
+  "status": "pass",
+  "phase": "check",
+  "cases": [
+    "cap-4",
+    "cap-8",
+    "cap-16",
+    "cap-10",
+    "zero-total",
+    "overflow",
+    "too-small",
+    "zero-record",
+    "tiny-sql",
+    "huge-sql",
+    "zero-timeout",
+    "empty",
+    "unknown",
+    "duplicate",
+    "existing",
+    "oversized",
+    "spawn-failed",
+    "child-failed",
+    "timeout",
+    "cancel",
+    "kill",
+    "recovery",
+    "unprotected-control-replay",
+    "parent-before-spawn-replay",
+    "parent-after-spawn-replay",
+    "worker-before-generation-join-replay",
+    "worker-after-generation-join-replay",
+    "delivery-0-replay",
+    "delivery-1-replay",
+    "delivery-2-replay",
+    "live-coordinator",
+    "generation-fence",
+    "corrupt-generation"
+  ],
+  "base": {
+    "recovery": {
+      "gc": {
+        "kind": "finish",
+        "id": "dc02d44d241749b5a2e494623289c0e7",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+          "gc",
+          "--db",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\graph.db",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 36385400,
+        "observable_completion_ns": 35046300,
+        "observer_handshake_ns": 88400,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 15625000,
+        "os_peak_rss_bytes_at_completion": 10735616,
+        "stdout": "{\"command\":\"gc\",\"gc_ns\":17239200,\"native_wall_ns\":27111600,\"open_ns\":8361500,\"reaped_leases\":4,\"removed_records\":0,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":3998808},\"before_close\":{\"connection_cache_bytes\":3674272,\"connection_schema_bytes\":4824,\"connection_statement_bytes\":0,\"current_bytes\":3766896,\"peak_bytes\":3998808,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+        "stderr": "",
+        "value": {
+          "command": "gc",
+          "gc_ns": 17239200,
+          "native_wall_ns": 27111600,
+          "open_ns": 8361500,
+          "reaped_leases": 4,
+          "removed_records": 0,
+          "source_host_access_attempts": 0,
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 3998808
+            },
+            "before_close": {
+              "connection_cache_bytes": 3674272,
+              "connection_schema_bytes": 4824,
+              "connection_statement_bytes": 0,
+              "current_bytes": 3766896,
+              "peak_bytes": 3998808,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          }
+        }
+      },
+      "counts": {
+        "kind": "finish",
+        "id": "3ae50d708ac0423a83188049b752b799",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+          "counts",
+          "--db",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\graph.db",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 11482500,
+        "observable_completion_ns": 10330000,
+        "observer_handshake_ns": 51800,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 15625000,
+        "os_peak_rss_bytes_at_completion": 8900608,
+        "stdout": "{\"bindings\":1,\"command\":\"counts\",\"edges\":7102,\"leases\":0,\"native_wall_ns\":3370600,\"open_ns\":1074400,\"records\":2081,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":2345040},\"before_close\":{\"connection_cache_bytes\":2268120,\"connection_schema_bytes\":4768,\"connection_statement_bytes\":0,\"current_bytes\":2344896,\"peak_bytes\":2344896,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+        "stderr": "",
+        "value": {
+          "bindings": 1,
+          "command": "counts",
+          "edges": 7102,
+          "leases": 0,
+          "native_wall_ns": 3370600,
+          "open_ns": 1074400,
+          "records": 2081,
+          "source_host_access_attempts": 0,
+          "sqlite_memory": {
+            "after_close": {
+              "current_bytes": 0,
+              "peak_bytes": 2345040
+            },
+            "before_close": {
+              "connection_cache_bytes": 2268120,
+              "connection_schema_bytes": 4768,
+              "connection_statement_bytes": 0,
+              "current_bytes": 2344896,
+              "peak_bytes": 2344896,
+              "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+            }
+          }
+        }
+      },
+      "case": "recovery"
+    }
+  },
+  "faults": [
+    "unprotected-control",
+    "parent-before-spawn",
+    "parent-after-spawn",
+    "worker-before-generation-join",
+    "worker-after-generation-join",
+    "delivery-0",
+    "delivery-1",
+    "delivery-2"
+  ],
+  "generation_invalid": [
+    {
+      "name": "stale",
+      "receipt": {
+        "kind": "finish",
+        "id": "c2954f8d51094a009bc55f4140490dd1",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+          "census",
+          "--db",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\stale-not-created.db",
+          "--memory-budget",
+          "2097152",
+          "--cache-bytes",
+          "131072",
+          "--generation-file",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state\\generation",
+          "--generation-id",
+          "15",
+          "--ack"
+        ],
+        "exit_code": 1,
+        "process_wall_ns": 9093700,
+        "observable_completion_ns": 8914100,
+        "observer_handshake_ns": 700,
+        "observer_cpu_ns": 15625000,
+        "os_process_cpu_ns": 0,
+        "os_peak_rss_bytes_at_completion": null,
+        "stdout": "",
+        "stderr": "stale worker generation\n",
+        "value": null
+      }
+    },
+    {
+      "name": "missing-id",
+      "receipt": {
+        "kind": "finish",
+        "id": "c69efe029bce4e29af5bb0ef8e76854e",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+          "census",
+          "--db",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\missing-id-not-created.db",
+          "--memory-budget",
+          "2097152",
+          "--cache-bytes",
+          "131072",
+          "--generation-file",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state\\generation",
+          "--ack"
+        ],
+        "exit_code": 1,
+        "process_wall_ns": 7660500,
+        "observable_completion_ns": 7477400,
+        "observer_handshake_ns": 400,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 15625000,
+        "os_peak_rss_bytes_at_completion": null,
+        "stdout": "",
+        "stderr": "generation file and id must be supplied together\n",
+        "value": null
+      }
+    },
+    {
+      "name": "missing-file",
+      "receipt": {
+        "kind": "finish",
+        "id": "48fbfe7b641b4e019483274bb948e477",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+          "census",
+          "--db",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\missing-file-not-created.db",
+          "--memory-budget",
+          "2097152",
+          "--cache-bytes",
+          "131072",
+          "--generation-id",
+          "15",
+          "--ack"
+        ],
+        "exit_code": 1,
+        "process_wall_ns": 7818800,
+        "observable_completion_ns": 7635900,
+        "observer_handshake_ns": 1300,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 0,
+        "os_peak_rss_bytes_at_completion": null,
+        "stdout": "",
+        "stderr": "generation file and id must be supplied together\n",
+        "value": null
+      }
+    }
+  ],
+  "fence_case": "generation-fence"
+}

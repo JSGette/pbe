@@ -1,0 +1,13 @@
+{"budget":{"denied":0,"limit":8388608,"peak":0,"used":0},"elapsed_ns":11400,"event":"started","jobs":4,"record_bytes":2097152,"recovery":{"file":"\\\\?\\C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\timeout-state\\generation","generation":1,"mechanism":"windows-inherited-private-kill-on-close-job"},"sqlite_bytes":2097152,"worker_capacity":4194304}
+{"budget":{"denied":0,"limit":8388608,"peak":4194304,"used":4194304},"capacity":4194304,"elapsed_ns":70000,"event":"admitted","index":0}
+{"budget":{"denied":0,"limit":8388608,"peak":4194304,"used":4194304},"elapsed_ns":4570800,"event":"spawned","index":0,"pid":33072}
+{"budget":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"capacity":4194304,"elapsed_ns":4594900,"event":"admitted","index":1}
+{"budget":{"denied":0,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":8672100,"event":"spawned","index":1,"pid":33168}
+{"active":2,"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":8690400,"event":"stopping","reason":"timeout: 0"}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":8759700,"event":"kill_requested","index":0,"kill_error":null,"pid":33072}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":8388608},"elapsed_ns":8798000,"event":"kill_requested","index":1,"kill_error":null,"pid":33168}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":8388608},"cancelled":true,"elapsed_ns":9594300,"event":"reaped","exit_code":1,"index":0,"pid":33072,"success":false,"worker_wall_ns":5025000}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":4194304},"elapsed_ns":9608600,"event":"released","index":0,"pid":33072}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":4194304},"cancelled":true,"elapsed_ns":9676200,"event":"reaped","exit_code":1,"index":1,"pid":33168,"success":false,"worker_wall_ns":1006000}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":0},"elapsed_ns":9680500,"event":"released","index":1,"pid":33168}
+{"budget":{"denied":1,"limit":8388608,"peak":8388608,"used":0},"elapsed_ns":9757600,"event":"finished","failure":"timeout: 0","not_started":2,"peak_active":2,"reaped":2,"scope":"aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota","spawned":2,"status":"failed","successful":0}

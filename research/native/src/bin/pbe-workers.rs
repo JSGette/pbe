@@ -1,5 +1,6 @@
 //! Finite trusted leaf-process admission; the cap is not process RSS.
 #[path = "../slice/budget.rs"] mod budget;
+#[path = "../lifetime.rs"] mod lifetime;
 use anyhow::{Context, Result, ensure};
 use budget::{Budget, Lease};
 use serde::Deserialize;
@@ -76,10 +77,12 @@ fn reap(mut active: Active, status: ExitStatus, cancelled: bool, events: &Events
     Ok(status.success())
 }
 
-fn supervise(request: &Request, worker: &Path, logs: &Path, cancel: Option<&Path>) -> Result<bool> {
+fn supervise(request: &Request, worker: &Path, logs: &Path, cancel: Option<&Path>, state: Option<&Path>) -> Result<bool> {
     let capacity = request.validate()?;
     ensure!(worker.is_absolute() && worker.is_file(), "worker must be an existing absolute executable");
     fs::create_dir(logs).context("logs directory must be fresh")?;
+    let recovery=state.map(lifetime::Recovery::open).transpose()?;
+    let containment=if recovery.is_some() {Some(lifetime::Containment::new()?)} else {None};
     let events = Events { start: Instant::now(), budget: Budget::new(request.total_bytes)? };
     let mut active: Vec<Active> = Vec::new();
     let mut next = 0;
@@ -88,7 +91,7 @@ fn supervise(request: &Request, worker: &Path, logs: &Path, cancel: Option<&Path
     let mut successful = 0;
     let mut peak_active = 0;
     let mut failure: Option<String> = None;
-    events.emit("started", json!({"jobs":request.jobs.len(),"worker_capacity":capacity,"record_bytes":request.record_bytes,"sqlite_bytes":request.sqlite_bytes}))?;
+    events.emit("started", json!({"jobs":request.jobs.len(),"worker_capacity":capacity,"record_bytes":request.record_bytes,"sqlite_bytes":request.sqlite_bytes,"recovery":recovery.as_ref().map(|r|json!({"generation":r.id,"file":r.path,"mechanism":containment.as_ref().unwrap().name()}))}))?;
     loop {
         if cancel.is_some_and(Path::exists) { failure = Some("cancelled".into()); }
         if failure.is_some() { break; }
@@ -97,23 +100,29 @@ fn supervise(request: &Request, worker: &Path, logs: &Path, cancel: Option<&Path
             let index = next;
             let job = &request.jobs[index];
             events.emit("admitted", json!({"index":index,"capacity":capacity}))?;
+            lifetime::pause("parent-before-spawn")?;
             let launch = (|| -> Result<Child> {
                 // The consumer owns the atomic fresh-directory claim.
                 let stdout = File::create(logs.join(format!("{index}.stdout.txt")))?;
                 let stderr = File::create(logs.join(format!("{index}.stderr.txt")))?;
-                Ok(Command::new(worker).arg("consume-bounded")
+                let mut command=Command::new(worker);
+                command.arg("consume-bounded")
                     .arg("--db").arg(&job.db).arg("--context").arg(&job.context)
                     .arg("--label").arg(&job.label).arg("--out").arg(&job.out)
                     .arg("--memory-budget").arg(request.record_bytes.to_string())
                     .arg("--sqlite-memory-budget").arg(request.sqlite_bytes.to_string())
                     .arg("--common-memory-budget").arg(capacity.to_string())
                     .arg("--cache-bytes").arg("131072").arg("--project-records")
-                    .stdin(Stdio::null()).stdout(stdout).stderr(stderr).spawn()?)
+                    .stdin(Stdio::null()).stdout(stdout).stderr(stderr);
+                if let Some(recovery)=&recovery {command.arg("--generation-file").arg(&recovery.path).arg("--generation-id").arg(recovery.id.to_string());}
+                if let Some(containment)=&containment {containment.prepare(&mut command);}
+                Ok(command.spawn()?)
             })();
             match launch {
                 Ok(child) => {
                     let pid = child.id();
                     active.push(Active { index, child, lease: Some(lease), start: Instant::now() });
+                    lifetime::pause("parent-after-spawn")?;
                     spawned += 1; next += 1; peak_active = peak_active.max(active.len());
                     events.emit("spawned", json!({"index":index,"pid":pid}))?;
                 },
@@ -158,16 +167,18 @@ fn supervise(request: &Request, worker: &Path, logs: &Path, cancel: Option<&Path
     }
     ensure!(events.budget.snapshot().used == 0 && spawned == reaped, "unreaped worker reservation");
     let pass = failure.is_none() && successful == request.jobs.len();
+    if let Some(containment)=containment {containment.finish()?;}
     events.emit("finished", json!({"status":if pass {"pass"} else {"failed"},"failure":failure,"spawned":spawned,"reaped":reaped,"successful":successful,"not_started":request.jobs.len()-spawned,"peak_active":peak_active,"scope":"aggregate reserved record/SQLite capacity of supervised trusted leaf processes; not RSS or host-wide quota"}))?;
     Ok(pass)
 }
 fn run() -> Result<bool> {
     let mut args = std::env::args_os().skip(1);
-    let mut worker = None; let mut request = None; let mut logs = None; let mut cancel = None;
+    let mut worker = None; let mut request = None; let mut logs = None; let mut cancel = None; let mut state = None;
     while let Some(key) = args.next() {
         let target = match key.to_str() {
             Some("--worker") => &mut worker, Some("--request") => &mut request,
             Some("--logs") => &mut logs, Some("--cancel-file") => &mut cancel,
+            Some("--recover-state") => &mut state,
             _ => anyhow::bail!("unknown option"),
         };
         ensure!(target.is_none(), "duplicate option");
@@ -177,7 +188,7 @@ fn run() -> Result<bool> {
     File::open(request.context("--request required")?)?.take(1_048_577).read_to_end(&mut bytes)?;
     ensure!(bytes.len() <= 1_048_576, "request exceeds 1MiB");
     let request: Request = serde_json::from_slice(&bytes)?;
-    supervise(&request, &worker.context("--worker required")?, &logs.context("--logs required")?, cancel.as_deref())
+    supervise(&request, &worker.context("--worker required")?, &logs.context("--logs required")?, cancel.as_deref(),state.as_deref())
 }
 fn main() {
     match run() {

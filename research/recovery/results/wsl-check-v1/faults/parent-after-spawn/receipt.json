@@ -1,0 +1,223 @@
+{
+  "name": "parent-after-spawn",
+  "point": "parent-after-spawn",
+  "control": false,
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-supervisor",
+    "--worker",
+    "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-worker",
+    "--request",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/faults/parent-after-spawn/request.json",
+    "--logs",
+    "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/faults/parent-after-spawn/children",
+    "--recover-state",
+    "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state"
+  ],
+  "binaries": {
+    "supervisor": {
+      "path": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-supervisor",
+      "sha256": "10cdbf16824fa9303a90620282261011a2482e5b5bd120173543e2db2fdd5791"
+    },
+    "worker": {
+      "path": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-worker",
+      "sha256": "fbf51d98e46b8b25b1384f7ce946b81aafb62e9d596c64e654bf9dbd9531b157"
+    }
+  },
+  "environment_override": {
+    "PBE_LIFETIME_PAUSE": "parent-after-spawn",
+    "PBE_LIFETIME_MARKERS": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/recovery/results/wsl-check-v1/faults/parent-after-spawn/markers"
+  },
+  "request_sha256": "9b564502b98c7164601f61d7aac3e3c3c172b801849c591d5baebc20711e81a0",
+  "observed_children": [
+    {
+      "pid": 479,
+      "create_time": 1796487837.56,
+      "exe": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-worker",
+      "parent_pid": 478
+    }
+  ],
+  "cleanup_used": false,
+  "parent": {
+    "pid": 478,
+    "create_time": 1796487837.54,
+    "exe": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-supervisor",
+    "parent_pid": 335
+  },
+  "markers": [
+    {
+      "point": "parent-after-spawn",
+      "pid": 478
+    }
+  ],
+  "events_before_kill": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 7853,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state/generation",
+        "generation": 4,
+        "mechanism": "linux-pdeathsig-sigkill-parent-recheck"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 219833,
+      "event": "admitted",
+      "index": 0
+    }
+  ],
+  "parent_exit": -9,
+  "stop_observation_ns": 6398853,
+  "child_final_states": [
+    {
+      "pid": 479,
+      "state": "gone"
+    }
+  ],
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 7853,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "/var/tmp/pbe-m0-20261205/recovery/check-v1/crash-recovery-state/generation",
+        "generation": 4,
+        "mechanism": "linux-pdeathsig-sigkill-parent-recheck"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 219833,
+      "event": "admitted",
+      "index": 0
+    }
+  ],
+  "stdout_sha256": "e76af245843275d9430239aad47c9e1b73256fe7a4a7f59492875efc52577e32",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "child_logs": {
+    "children/0.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "children/0.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "status": "pass",
+  "recovery": {
+    "gc": {
+      "kind": "finish",
+      "id": "83b0cde7bb0c4109bb85dcfa8ee80bc6",
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+        "gc",
+        "--db",
+        "/var/tmp/pbe-m0-20261205/recovery/check-v1/graph.db",
+        "--ack"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 11396606,
+      "observable_completion_ns": 10111235,
+      "observer_handshake_ns": 157057,
+      "observer_cpu_ns": 830350,
+      "os_process_cpu_ns": 7643999,
+      "os_peak_rss_bytes_at_completion": 10223616,
+      "stdout": "{\"command\":\"gc\",\"gc_ns\":7222055,\"native_wall_ns\":9067579,\"open_ns\":318844,\"reaped_leases\":1,\"removed_records\":0,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":3959480},\"before_close\":{\"connection_cache_bytes\":3635128,\"connection_schema_bytes\":4640,\"connection_statement_bytes\":0,\"current_bytes\":3727504,\"peak_bytes\":3959480,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+      "stderr": "",
+      "value": {
+        "command": "gc",
+        "gc_ns": 7222055,
+        "native_wall_ns": 9067579,
+        "open_ns": 318844,
+        "reaped_leases": 1,
+        "removed_records": 0,
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 3959480
+          },
+          "before_close": {
+            "connection_cache_bytes": 3635128,
+            "connection_schema_bytes": 4640,
+            "connection_statement_bytes": 0,
+            "current_bytes": 3727504,
+            "peak_bytes": 3959480,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "counts": {
+      "kind": "finish",
+      "id": "910a0a6dd3654c9fb5b40b622068fabf",
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+        "counts",
+        "--db",
+        "/var/tmp/pbe-m0-20261205/recovery/check-v1/graph.db",
+        "--ack"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 3590627,
+      "observable_completion_ns": 2318026,
+      "observer_handshake_ns": 153449,
+      "observer_cpu_ns": 867966,
+      "os_process_cpu_ns": 2267999,
+      "os_peak_rss_bytes_at_completion": 8650752,
+      "stdout": "{\"bindings\":1,\"command\":\"counts\",\"edges\":7102,\"leases\":0,\"native_wall_ns\":1166393,\"open_ns\":334601,\"records\":2081,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":2327272},\"before_close\":{\"connection_cache_bytes\":2250664,\"connection_schema_bytes\":4584,\"connection_statement_bytes\":0,\"current_bytes\":2327272,\"peak_bytes\":2327272,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+      "stderr": "",
+      "value": {
+        "bindings": 1,
+        "command": "counts",
+        "edges": 7102,
+        "leases": 0,
+        "native_wall_ns": 1166393,
+        "open_ns": 334601,
+        "records": 2081,
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 2327272
+          },
+          "before_close": {
+            "connection_cache_bytes": 2250664,
+            "connection_schema_bytes": 4584,
+            "connection_statement_bytes": 0,
+            "current_bytes": 2327272,
+            "peak_bytes": 2327272,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "case": "parent-after-spawn-replay"
+  }
+}

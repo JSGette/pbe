@@ -1,0 +1,14 @@
+   Compiling pbe-research-native v0.1.0 (C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\native)
+warning: field `id` is never read
+  --> src\bin\..\lifetime.rs:16:47
+   |
+16 | pub struct GenerationLease { _file: File, pub id: u64 }
+   |            ---------------                    ^^
+   |            |
+   |            field in this struct
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `pbe-research-native` (bin "pbe-workers" test) generated 1 warning
+    Finished `perf` profile [optimized] target(s) in 7.49s
+     Running unittests src\bin\pbe-workers.rs (research\native\target\perf\deps\pbe_workers-d5717d3a483f20f0.exe)

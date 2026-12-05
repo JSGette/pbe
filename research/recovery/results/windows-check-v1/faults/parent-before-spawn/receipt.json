@@ -1,0 +1,208 @@
+{
+  "name": "parent-before-spawn",
+  "point": "parent-before-spawn",
+  "control": false,
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+    "--worker",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+    "--request",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\parent-before-spawn\\request.json",
+    "--logs",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\parent-before-spawn\\children",
+    "--recover-state",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state"
+  ],
+  "binaries": {
+    "supervisor": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+      "sha256": "ee47db15409634aa60137203b56621a823c49d54c776db6ed2f4f6714a601733"
+    },
+    "worker": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+      "sha256": "be67d1033693241c178e81cb3b3c09bb2a3e6cbe5ee6462ebc8a2fdf86277eb3"
+    }
+  },
+  "environment_override": {
+    "PBE_LIFETIME_PAUSE": "parent-before-spawn",
+    "PBE_LIFETIME_MARKERS": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\recovery\\results\\windows-check-v1\\faults\\parent-before-spawn\\markers"
+  },
+  "request_sha256": "3bed676c2ce541df4317a69c96de56edfd8b3306356f713d5dc0f3aa0c61d707",
+  "observed_children": [],
+  "cleanup_used": false,
+  "parent": {
+    "pid": 28004,
+    "create_time": 1796487839.1246476,
+    "exe": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+    "parent_pid": 23992
+  },
+  "markers": [
+    {
+      "point": "parent-before-spawn",
+      "pid": 28004
+    }
+  ],
+  "events_before_kill": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 15100,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "\\\\?\\C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state\\generation",
+        "generation": 2,
+        "mechanism": "windows-inherited-private-kill-on-close-job"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 120800,
+      "event": "admitted",
+      "index": 0
+    }
+  ],
+  "parent_exit": 1,
+  "stop_observation_ns": 1065300,
+  "child_final_states": [],
+  "events": [
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 0,
+        "used": 0
+      },
+      "elapsed_ns": 15100,
+      "event": "started",
+      "jobs": 4,
+      "record_bytes": 2097152,
+      "recovery": {
+        "file": "\\\\?\\C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\crash-recovery-state\\generation",
+        "generation": 2,
+        "mechanism": "windows-inherited-private-kill-on-close-job"
+      },
+      "sqlite_bytes": 2097152,
+      "worker_capacity": 4194304
+    },
+    {
+      "budget": {
+        "denied": 0,
+        "limit": 8388608,
+        "peak": 4194304,
+        "used": 4194304
+      },
+      "capacity": 4194304,
+      "elapsed_ns": 120800,
+      "event": "admitted",
+      "index": 0
+    }
+  ],
+  "stdout_sha256": "21217892c6cbe94145995ff4a8bdf579b20a01c6f115718f41a97cfbf2481115",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "child_logs": {},
+  "status": "pass",
+  "recovery": {
+    "gc": {
+      "kind": "finish",
+      "id": "fc978e4b7539473ebf7e6fd6eaabe4b9",
+      "argv": [
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+        "gc",
+        "--db",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\graph.db",
+        "--ack"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 17118800,
+      "observable_completion_ns": 15785900,
+      "observer_handshake_ns": 63200,
+      "observer_cpu_ns": 15625000,
+      "os_process_cpu_ns": 0,
+      "os_peak_rss_bytes_at_completion": 10727424,
+      "stdout": "{\"command\":\"gc\",\"gc_ns\":7584600,\"native_wall_ns\":9415600,\"open_ns\":1246200,\"reaped_leases\":0,\"removed_records\":0,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":3998808},\"before_close\":{\"connection_cache_bytes\":3674272,\"connection_schema_bytes\":4824,\"connection_statement_bytes\":0,\"current_bytes\":3766896,\"peak_bytes\":3998808,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+      "stderr": "",
+      "value": {
+        "command": "gc",
+        "gc_ns": 7584600,
+        "native_wall_ns": 9415600,
+        "open_ns": 1246200,
+        "reaped_leases": 0,
+        "removed_records": 0,
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 3998808
+          },
+          "before_close": {
+            "connection_cache_bytes": 3674272,
+            "connection_schema_bytes": 4824,
+            "connection_statement_bytes": 0,
+            "current_bytes": 3766896,
+            "peak_bytes": 3998808,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "counts": {
+      "kind": "finish",
+      "id": "74b30c1960194cbbb3345ea351be77ca",
+      "argv": [
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+        "counts",
+        "--db",
+        "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-check-v1\\graph.db",
+        "--ack"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 10838600,
+      "observable_completion_ns": 9625400,
+      "observer_handshake_ns": 50600,
+      "observer_cpu_ns": 0,
+      "os_process_cpu_ns": 0,
+      "os_peak_rss_bytes_at_completion": 8904704,
+      "stdout": "{\"bindings\":1,\"command\":\"counts\",\"edges\":7102,\"leases\":0,\"native_wall_ns\":3406200,\"open_ns\":1082500,\"records\":2081,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":2345040},\"before_close\":{\"connection_cache_bytes\":2268120,\"connection_schema_bytes\":4768,\"connection_statement_bytes\":0,\"current_bytes\":2344896,\"peak_bytes\":2344896,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n",
+      "stderr": "",
+      "value": {
+        "bindings": 1,
+        "command": "counts",
+        "edges": 7102,
+        "leases": 0,
+        "native_wall_ns": 3406200,
+        "open_ns": 1082500,
+        "records": 2081,
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 2345040
+          },
+          "before_close": {
+            "connection_cache_bytes": 2268120,
+            "connection_schema_bytes": 4768,
+            "connection_statement_bytes": 0,
+            "current_bytes": 2344896,
+            "peak_bytes": 2344896,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "case": "parent-before-spawn-replay"
+  }
+}
