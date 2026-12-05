@@ -1,0 +1,274 @@
+{
+  "windows": {
+    "full_process_wall_ms": [
+      3346.773,
+      3447.3818
+    ],
+    "full_os_process_cpu_ms": [
+      945.3125,
+      1062.5
+    ],
+    "full_observer_cpu_ms": [
+      0.0,
+      31.25
+    ],
+    "full_observer_handshake_ms": [
+      0.1181,
+      0.1571
+    ],
+    "full_observable_completion_ms": [
+      3342.5685,
+      3443.4367
+    ],
+    "peak_native_MiB": [
+      17.6602,
+      17.6836
+    ],
+    "store_MiB": [
+      4.0781,
+      4.0781
+    ],
+    "producer_process_wall_ms": [
+      1454.048,
+      1528.6892
+    ],
+    "producer_os_process_cpu_ms": [
+      218.75,
+      281.25
+    ],
+    "producer_open_ms": [
+      7.3058,
+      7.652
+    ],
+    "consumer_process_wall_ms": [
+      1892.4974,
+      1918.6926
+    ],
+    "consumer_os_process_cpu_ms": [
+      781.25,
+      828.125
+    ],
+    "consumer_open_ms": [
+      1.0808,
+      1.3651
+    ],
+    "starlark_ms": [
+      3.2053,
+      3.2451
+    ],
+    "producer_ms": [
+      1434.8182,
+      1510.0335
+    ],
+    "hydration_ms": [
+      13.6853,
+      14.2172
+    ],
+    "materialization_ms": [
+      1861.0421,
+      1887.1163
+    ],
+    "fresh_exact_process_wall_ms": [
+      11.9925,
+      12.6183
+    ],
+    "fresh_exact_os_process_cpu_ms": [
+      0.0,
+      15.625
+    ],
+    "fresh_exact_open_ms": [
+      1.0949,
+      1.2446
+    ],
+    "fresh_exact_lookup_ms": [
+      2.048,
+      2.2634
+    ],
+    "fresh_exact_integrity_ms": [
+      0.0258,
+      0.0309
+    ],
+    "fresh_exact_release_ms": [
+      0.504,
+      0.5733
+    ],
+    "warm_exact_lookup_ms": [
+      1.172,
+      1.2961
+    ],
+    "warm_exact_integrity_ms": [
+      0.0103,
+      0.013
+    ],
+    "warm_exact_release_ms": [
+      0.4663,
+      0.5466
+    ]
+  },
+  "wsl": {
+    "full_process_wall_ms": [
+      2244.3043,
+      2305.4316
+    ],
+    "full_os_process_cpu_ms": [
+      233.1345,
+      238.325
+    ],
+    "full_observer_cpu_ms": [
+      1.5399,
+      1.785
+    ],
+    "full_observer_handshake_ms": [
+      0.3486,
+      0.3619
+    ],
+    "full_observable_completion_ms": [
+      2241.7564,
+      2302.8559
+    ],
+    "peak_native_MiB": [
+      17.4922,
+      17.7422
+    ],
+    "store_MiB": [
+      4.043,
+      4.043
+    ],
+    "producer_process_wall_ms": [
+      76.7515,
+      81.4153
+    ],
+    "producer_os_process_cpu_ms": [
+      58.5675,
+      59.807
+    ],
+    "producer_open_ms": [
+      13.3771,
+      14.4049
+    ],
+    "consumer_process_wall_ms": [
+      2169.931,
+      2236.8139
+    ],
+    "consumer_os_process_cpu_ms": [
+      175.6135,
+      178.518
+    ],
+    "consumer_open_ms": [
+      0.2819,
+      0.2971
+    ],
+    "starlark_ms": [
+      2.1566,
+      2.8322
+    ],
+    "producer_ms": [
+      60.8326,
+      65.4322
+    ],
+    "hydration_ms": [
+      9.2416,
+      9.8863
+    ],
+    "materialization_ms": [
+      2149.9656,
+      2216.6879
+    ],
+    "fresh_exact_process_wall_ms": [
+      8.2356,
+      8.9797
+    ],
+    "fresh_exact_os_process_cpu_ms": [
+      1.748,
+      1.935
+    ],
+    "fresh_exact_open_ms": [
+      0.2639,
+      0.3323
+    ],
+    "fresh_exact_lookup_ms": [
+      3.3516,
+      4.1178
+    ],
+    "fresh_exact_integrity_ms": [
+      0.0239,
+      0.0288
+    ],
+    "fresh_exact_release_ms": [
+      1.1198,
+      1.2094
+    ],
+    "warm_exact_lookup_ms": [
+      2.1502,
+      2.4197
+    ],
+    "warm_exact_integrity_ms": [
+      0.0106,
+      0.0146
+    ],
+    "warm_exact_release_ms": [
+      1.1014,
+      1.2093
+    ]
+  }
+}
+# Action journal
+
+`actions.jsonl` is the append-only campaign journal. Each command has a started
+and finished record linked by ID, exact argv/cwd, UTC time, exit code, timeout,
+wall duration and SHA-256 of retained stdout/stderr in `logs/`.
+
+File edits, source inspections, tool/API calls, methodological decisions and
+publications are recorded as notes with relevant paths and hashes. The logging
+operation itself is not recursively logged. Do not log credentials or unrelated
+private output. A failed/interrupted command remains evidence, not a row to delete.
+
+The owner requested per-action logging after RFC commit `2fe61b8`. Earlier actions
+are explicitly retrospective: their record creation time is known, their original
+execution time is not asserted. This is a research log, not an OS-wide audit trail.
+Commands on WSL may be launched by the Windows logger so capture is on one timeline.
+
+Some workers also append from WSL. Its UTC clock has measurable skew from Windows;
+the append order, command IDs and monotonic wall durations are authoritative.
+Never derive latency by subtracting timestamps from different clock domains.
+The publication receipt records the final evidence commit and push. A final audit
+commit may refer to a preceding push; a commit cannot contain its own resulting SHA.
+
+runtime validation.
+
+## 10. Pinned source links
+
+- [ByteBudget](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/ByteBudget.java)
+- [SQLite store](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/SqliteCompletionStore.java)
+- [Starlark provider codec](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/NativeStarlarkInfoCodec.java)
+- [Configured-target codec](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/NativeConfiguredTargetValueCodec.java)
+- [Causal native build tests](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/test/java/com/google/devtools/build/lib/buildtool/SkyWalkerBuildIntegrationTest.java)
+- [Benchmark harness](https://github.com/JSGette/bazel/tree/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/scripts/skywalker)
+- [Bazel 9.3.3 release](https://github.com/bazelbuild/bazel/releases/tag/9.3.3)
+
+## 11. Local diagnostic evidence and resulting requirements
+
+The 2026-12-05 [report](../../research/REPORT.md) and
+[protocols](../../research/PROTOCOL.md) record Windows/WSL screening of P00-P16.
+They do not close G0-G6. Five descriptive pairs, finite library subsets and
+Python reference models must not be substituted for the native integrated gates.
+See the report's S01-S20 coverage ledger for every unexecuted requirement.
+
+The million-node fixture exposed a missing inbound-reference index: SQLite
+foreign-key checks scanned `edges` for each record deletion. Index every inbound
+reference used by GC (`edges.child`, `bindings.value`, `pins.value`), and include
+maintenance/write/storage cost in the matched store trace. A query-plan check
+alone is insufficient; live-root and orphan reclamation require large fixtures.
+
+Durable root pins need an owner-recovery protocol. Killing an owner must neither
+prematurely collect reachable data nor retain an unbounded set of orphan leases.
+The current model retains the lease safely but leaks retention after owner crash;
+this blocks production lifecycle qualification. Do not repair it by indiscriminate
+startup deletion of pins, which could invalidate another live owner.
+
+**ADR-016 — No promotion from these diagnostics.** Keep SQLite and generated
+protobuf/standard OTel transport as references. Compact native layouts/codecs
+remain candidates, not selected engine replacements; own runtime and PageCatalog
+remain deferred without matched semantics, lifecycle parity and integrated wins.
+The original latency, scale, accounting and host requirements are unchanged.
+

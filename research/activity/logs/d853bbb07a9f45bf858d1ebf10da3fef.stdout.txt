@@ -1,0 +1,104 @@
+[package]
+name = "pbe-research-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde_json = "=1.0.154"
+sha2 = "=0.11.3"
+starlark = "=0.14.3"
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "pbe-native-probe"
+path = "src/main.rs"
+
+use starlark::environment::{Globals, Module};
+use starlark::eval::Evaluator;
+use starlark::syntax::{AstModule, Dialect};
+use std::io::{self, Read};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut source = String::new();
+    io::stdin().read_to_string(&mut source)?;
+    let ast = AstModule::parse("probe.star", source, &Dialect::Standard)
+        .map_err(|e| e.to_string())?;
+    let result: Result<String, String> = Module::with_temp_heap(|module| {
+        let mut evaluator = Evaluator::new(&module);
+        evaluator.eval_module(ast, &Globals::standard())
+            .map(|value| value.to_repr()).map_err(|e| e.to_string())
+    });
+    println!("{}", result?);
+    Ok(())
+}
+
+[('anyhow', '1.0.105'), ('serde', '1.0.229'), ('serde_json', '1.0.154'), ('sha2', '0.11.3')]
+
+The implementation must therefore supply positive **and negative** portability
+evidence before claiming that PBE's immutable representation removes these costs.
+
+## 4. Transfer decisions
+
+| Source in the pinned fork | Transfer to PBE | Required qualification |
+| --- | --- | --- |
+| `scripts/skywalker/benchmark.py`, `analyze.py`, tests | Reuse immutable manifests, deterministic fixtures, paired orders, failure retention and output/event oracle logic | Remove fixed 9.3.2 baseline assumptions; distinguish descriptive PSS from complete resource accounting |
+| `cgroup_accounting.py`, native timing v4/v5 | Reuse accounting vocabulary, reject incomplete captures and test ambiguous timing boundaries | Linux scope only; add Windows measurements; graph commit is not durable commit |
+| `ByteBudget.java` and tests | Port reservation-before-allocation, sub-budget borrowing and delayed release semantics | Include scratch/copies/library caches; counters do not measure total OS memory |
+| `SqliteCompletionStore.java` | Reuse transactional publication/fault scenarios and schema concepts | WAL/FULL, bounded cache, no mmap baseline; replace Java identities with canonical typed IDs |
+| `SkyWalkerActionValuePager` / package pager | Reuse hydration coalescing, pin/evict and late-consumer tests | No resident original value, interner or borrowed definition may hide a missing record |
+| Discovery catalog/directory functions | Reuse seekable cursor and explicit-label avoidance algorithms | Cursor binds immutable projection; package-boundary, glob and negative observations are mandatory |
+| `NativeStarlarkInfoCodec` | Transfer definition identity, omitted/None, supported depset/alias and rejection tests | Requalify native Rust runtime against 9.3.3; do not adopt Java serialization |
+| Runfiles/artifact/configuration codecs | Reuse semantic cases, canonical identity requirements and late-use tests | Cross-process fresh restoration, alias/order oracle and native-host vectors |
+| `MutableGenerationRegistry` | Transfer stale-callback fencing and independent lifetime tests | Keep generations in the operational plane; never use them as semantic validity |
+| `SkyWalkerBuildIntegrationTest` / discovery-order tests | Reuse causal latch oracle: cache-miss action completes while unrelated discovery is blocked | Same latch in both arms; release it for timing; do not call cached actions early execution |
+| Normalizer/edit/newcomer/wide scripts | Reuse workload descriptions and cache-state vocabulary | Fresh fixture lockfile and output oracle under 9.3.3; include ingest and post-return drain |
+
+Java objects, identity interners, weak-reference ownership workarounds, mutable
+generation-as-value semantics and native serializers are **not** PBE storage ABI.
+Algorithms may be ported with attribution; copied test/harness source retains its
+upstream license and revision. Production acceptance is never inherited from a
+ported test passing or from a historical benchmark ratio.
+
+## 5. New mandatory semantic-closure ledger
+
+Add a coverage ledger for source/repository observations, module definitions,
+configurations/transitions/toolchains, targets/aspects, provider constructors and
+fields, depsets/args, artifact owners, action definitions, action results, runfiles,
+claims, errors, and required event attachments. Each entry records:
+
+`family, schema, identity, retained roots, encoded bytes, decoded bytes,
+unsupported shape, publication boundary, restoration prerequisite, evidence`.
+
+For every claimed supported closure, destroy the producer process and its decoded
+objects, start a fresh consumer with only declared retained records/definitions,
+and exercise late reads, mixed restored/recomputed branches, edits and cancellation.
+Require 100% of required families to be recoverable or explicitly out of the
+declared test scope. Zero hidden lookups into the original graph and zero opaque
+pinned fallback are allowed for a **complete closure** claim. Count definition
+modules, interning, scratch, waits, queries and diagnostics in the memory scope.
+Physical availability failure yields a diagnosed miss/error, never a false hit.
+
+This adds a gate to P09/P11/P12; it does not replace P04's exact-hit invariant.
+Action-result eviction alone cannot satisfy it. A census of provider names is an
+inventory, not serialized contents or demonstrated recoverability.
+
+## 6. Adapted P00-P16 execution plan
+
+All original hypotheses, controls, matrices and numerical thresholds in v0.4
+section 15 remain recorded. The following order minimizes duplicated research.
+
+| PoC | Initial transfer/use | Evidence required before a positive full verdict |
+| --- | --- | --- |
+| P00 Observatory | Reuse harness validity tests and timing vocabulary | Exact counters, independent clocks/process accounting, SDK/OTLP receiver tests, retry/failure/calibration, overhead ablations |
+| P01 Immutable source | Reuse snapshot/seekable-discovery counterexamples | Persistent path-local edits vs independent map; old roots, projections, 10M inventory and retained-snapshot cost |
+| P02 VFS | Reuse source/remote-parent/overlay fixtures | Native Windows and WSL capability receipts now; remaining hosts deferred, races/confinement and watcher-loss handling explicit |
+| P03 Store | SQLite publication reference and graph-shaped traces | Same atomicity, durability, quota and pack schema across SQLite/RocksDB; actual lifecycle, recovery and write amplification |
+| P04 Exact hit | Reuse lifetime/admission counterexamples | Fresh-process hit at depth 1M with source trap and exact zero counters; corruption/revocation/conflicting binding/GC tests |
+| P05 Evaluator | Byte admission, continuation and pager lifecycle contracts | Streamable deep/wide graphs, disk-backed waits, cycles, cancellation, bounded memory including all owners |
+| P06 Reuse | Overlay negative/selector examples | 10k seeded mutation oracle, effect taint, ordered proof, producer+4/+10 economics including capture |
+| P07 Phase-free | Port causal latch oracle first | Actual uncached execution before unrelated discovery completion; late conflict/effect guards; separate unlatched timing |
+| P08 Actions | Independent producer/cancellation experiments | Correct ExecKey, private copies, process cleanup, changed-env separation and bidirectional REAPI oracle |
+| P09 Starlark | Transfer supported/rejected provider and identity cases | Runtime comparison plus frozen field/alias/order semantics and explicit API inventory; full closure ledger |

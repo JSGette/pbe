@@ -1,0 +1,134 @@
+# PBE — Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch — 2026-12-05
+
+- [Adapted RFC v0.6, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Full research report (Russian)](research/REPORT.md)
+- [P00–P16 diagnostic results and raw evidence](research/results/)
+- [Protocols](research/PROTOCOL.md), [supplemental faults/scale](research/SUPPLEMENT-PROTOCOL.md), [replay](research/REPLAY.md)
+- [Per-action journal](research/activity/README.md)
+- [Partial Bazel conformance lock](conformance/bazel-9.3.3.lock.json)
+
+This branch contains experimental probes and reference models. A diagnostic pass
+does not qualify M0 or establish Bazel compatibility. Full gates, scale gaps and
+the owner's deferred Mac/ARM validation are explicitly tracked in the report.
+
+"""Check retained receipts/hashes/links, independently of experiment assertions."""
+import hashlib
+import json
+from pathlib import Path
+import re
+
+ROOT=Path(__file__).resolve().parents[2]
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+rows=[json.loads(line) for line in (ROOT/"research/activity/actions.jsonl").read_text(encoding="utf-8").splitlines()]
+starts={};finished=set();checks=0
+for row in rows:
+    if row["kind"]=="command_started":
+        assert row["id"] not in starts;starts[row["id"]]=row
+    elif row["kind"]=="command_finished":
+        assert row["id"] in starts and row["id"] not in finished
+        finished.add(row["id"]);start=starts[row["id"]]
+        for stream in ("stdout","stderr"):
+            assert sha(ROOT/start[stream])==row[stream+"_sha256"],row["id"]
+            checks+=1
+summary=json.loads((ROOT/"research/results/summary.json").read_text())
+assert summary["qualification"]=="M0_INCOMPLETE"
+for host,value in summary["hosts"].items():
+    assert len(value["cases"])==17
+    for key,case in value["cases"].items():
+        raw=json.loads((ROOT/case["file"]).read_text(encoding="utf-8"))
+        assert key==raw["case"] and raw["status"]==case["status"]=="diagnostic_pass"
+        assert raw["m0_gate"]=="not_qualified"
+        for name,digest in {**raw["source_sha256"],"PROTOCOL.md":raw["protocol_sha256"]}.items():
+            assert sha(ROOT/"research/source-snapshots"/digest/name)==digest;checks+=1
+    extra=json.loads((ROOT/f"research/results/{host}-supplement.json").read_text())
+    assert extra["independent_seeds"]["data"]["checks"]==100000
+    assert extra["exact_scale"]["data"]["unrelated_collected"]==1000000
+    assert len(extra["crash"]["data"]["kill_points"])==4
+    for sample in extra["exact_scale"]["data"]["samples"]:
+        assert "edges" not in sample["access"]["table_reads"]
+        assert set(sample["access"]["table_writes"])<={"pins"}
+        assert sample["access"]["source_open_attempts"]==0 and not sample["extra_python_io_attempts"]
+        checks+=1
+lock=json.loads((ROOT/"conformance/bazel-9.3.3.lock.json").read_text())
+for host,key in (("windows","windows_x86_64_sha256"),("wsl","linux_x86_64_sha256")):
+    env=json.loads((ROOT/f"research/results/{host}-environment.json").read_text())
+    assert env["binaries"]["bazel"]["sha256"]==lock["oracle"][key];checks+=1
+assert sha(ROOT/"docs/architecture/sources/RFC-001-v0.4.pdf")=="f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0"
+for name in ("README.md","research/REPORT.md","research/REPLAY.md","docs/architecture/RFC-001.md"):
+    path=ROOT/name
+    for target in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding="utf-8")):
+        if target.startswith(("https:","http:","#")):continue
+        assert (path.parent/target.split("#",1)[0]).exists(),(name,target)
+        checks+=1
+pending=[starts[k]["action"] for k in starts.keys()-finished]
+assert all(x in ("verify-evidence",) for x in pending),pending
+print(json.dumps({"checks":checks,"journal_rows":len(rows),"completed_commands":len(finished),
+                  "pending_self_check":pending,"authoritative_diagnostics":34,"status":"evidence_verified","m0":"incomplete"}))
+
+"""Final authorized publication; its receipts live outside the commit they certify.
+
+No force push, no main/SkyWalker mutation. Every git action has start/end receipts.
+The immutable in-branch plan points to the user-facing external receipt; this
+avoids an infinite series of commits trying to include their own final push log.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import time
+
+ROOT=Path(__file__).resolve().parents[2]
+BRANCH="poc/m0-benchmarks-20261205"
+parser=argparse.ArgumentParser();parser.add_argument("--outputs",required=True);parser.add_argument("--resume",action="store_true");args=parser.parse_args()
+output=Path(args.outputs).resolve();output.mkdir(parents=True,exist_ok=True)
+receipt=output/"pbe-publication-actions.jsonl"
+if receipt.exists() and not args.resume:raise RuntimeError("use --resume to append to failed publication evidence")
+if (output/"pbe-publication.json").exists():raise RuntimeError("publication already completed; inspect receipt before any new action")
+def now():return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def append(row):
+    import os
+    with receipt.open("a",encoding="utf-8") as f:f.write(json.dumps(row,ensure_ascii=False)+"\n");f.flush();os.fsync(f.fileno())
+def command(argv):
+    append({"kind":"command_started","utc":now(),"cwd":str(ROOT),"argv":argv});start=time.perf_counter()
+    p=subprocess.run(argv,cwd=ROOT,capture_output=True,encoding="utf-8",errors="replace")
+    append({"kind":"command_finished","utc":now(),"argv":argv,"exit_code":p.returncode,
+            "wall_seconds":time.perf_counter()-start,"stdout":p.stdout,"stderr":p.stderr})
+    print(p.stdout);print(p.stderr);p.check_returncode();return p.stdout.strip()
+assert command(["git","branch","--show-current"])==BRANCH
+plan={"utc":now(),"branch":BRANCH,"receipt":str(receipt),"policy":"non-force push only; final receipt external to self-certified commit",
+    "commands":[["git","add","--",".gitattributes",".gitignore","README.md","docs","conformance","research"],
+                ["git","diff","--cached","--check","--",".gitignore","README.md","docs/architecture/RFC-001.md","conformance","research/harness","research/poc","research/native","research/REPORT.md","research/REPLAY.md","research/PROTOCOL.md","research/SUPPLEMENT-PROTOCOL.md"],
+                ["git","commit","-m","research: publish Windows and WSL M0 diagnostic evidence"],
+                ["git","push","--set-upstream","origin",BRANCH],
+                ["git","rev-parse","HEAD"],["git","ls-remote","origin","refs/heads/"+BRANCH],["git","status","--porcelain"]]}
+(ROOT/"research/activity/PUBLICATION_PLAN.json").write_text(json.dumps(plan,indent=2),encoding="utf-8")
+for argv in plan["commands"][:4]:command(argv)
+head=command(plan["commands"][4]);remote=command(plan["commands"][5]);status=command(plan["commands"][6])
+assert remote.split()[0]==head and not status
+result={"utc":now(),"commit":head,"remote_head":remote.split()[0],"worktree":"clean",
+        "branch_url":"https://github.com/JSGette/pbe/tree/"+BRANCH,
+        "report_url":"https://github.com/JSGette/pbe/blob/"+BRANCH+"/research/REPORT.md",
+        "journal_url":"https://github.com/JSGette/pbe/blob/"+BRANCH+"/research/activity/actions.jsonl",
+        "receipt_sha256":hashlib.sha256(receipt.read_bytes()).hexdigest(),"m0":"incomplete"}
+(output/"pbe-publication.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
+# Standalone local copy with GitHub links instead of broken relative links.
+import re
+report=(ROOT/"research/REPORT.md").read_text(encoding="utf-8")
+def link(match):
+    target=match.group(1)
+    if target.startswith(("http:","https:","#")):return match.group(0)
+    resolved=(ROOT/"research"/target).resolve().relative_to(ROOT).as_posix()
+    return "]("+"https://github.com/JSGette/pbe/blob/"+BRANCH+"/"+resolved+")"
+(output/"pbe-m0-report.md").write_text(re.sub(r'\]\(([^)]+)\)',link,report),encoding="utf-8")
+append({"kind":"deliverables_written","utc":now(),"files":["pbe-publication.json","pbe-m0-report.md"],"head":head})
+# Receipt digest is finalized after recording the deliverable action.
+result["receipt_sha256"]=hashlib.sha256(receipt.read_bytes()).hexdigest()
+(output/"pbe-publication.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
+print(json.dumps(result))
+

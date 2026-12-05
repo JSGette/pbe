@@ -1,0 +1,312 @@
+windows-check-v3
+[
+  {
+    "check": "old_new_context_isolation",
+    "data": {
+      "old": "c25b0e81b0ffbe4bc4e9d23d3c7986605dde41e16527ebcc8ff7c4b740f12d66",
+      "new": "2f4af459fc8ea7443a5bcd57b2d2ac5f59afa278a7bc4123740137ab12f5d1ad"
+    }
+  },
+  {
+    "check": "miss_revoke_and_corruption",
+    "data": {
+      "cases": 4,
+      "leaked_leases": 0
+    }
+  },
+  {
+    "check": "binding_identity_substitution_rejected",
+    "data": {}
+  },
+  {
+    "check": "missing_lease_file_fails_closed",
+    "data": {}
+  },
+  {
+    "check": "prepublication_orphan_lock_reclaimed",
+    "data": {}
+  },
+  {
+    "check": "explicit_rejection",
+    "data": {
+      "cases": [
+        "unknown_attribute",
+        "glob",
+        "cycle",
+        "missing",
+        "escape",
+        "duplicate",
+        "wrong_type",
+        "external",
+        "unknown_rule"
+      ]
+    }
+  },
+  {
+    "check": "atomic_after_record",
+    "data": {
+      "bindings": 0,
+      "command": "counts",
+      "edges": 0,
+      "leases": 0,
+      "native_wall_ns": 5244000,
+      "open_ns": 4190800,
+      "records": 0,
+      "source_host_access_attempts": 0
+    }
+  },
+  {
+    "check": "atomic_after_edges",
+    "data": {
+      "bindings": 0,
+      "command": "counts",
+      "edges": 0,
+      "leases": 0,
+      "native_wall_ns": 5685400,
+      "open_ns": 4224600,
+      "records": 0,
+      "source_host_access_attempts": 0
+    }
+  },
+  {
+    "check": "atomic_before_commit",
+    "data": {
+      "bindings": 0,
+      "command": "counts",
+      "edges": 0,
+      "leases": 0,
+      "native_wall_ns": 5441100,
+      "open_ns": 4301500,
+      "records": 0,
+      "source_host_access_attempts": 0
+    }
+  },
+  {
+    "check": "atomic_after_commit",
+    "data": {
+      "bindings": 1,
+      "command": "counts",
+      "edges": 64,
+      "leases": 0,
+      "native_wall_ns": 6206700,
+      "open_ns": 4875300,
+      "records": 34,
+      "source_host_access_attempts": 0
+    }
+  },
+  {
+    "check": "dead_owner_recovered_live_owner_preserved",
+    "data": {
+      "first": {
+        "command": "gc",
+        "gc_ns": 6609300,
+        "native_wall_ns": 7334600,
+        "open_ns": 639100,
+        "reaped_leases": 0,
+        "removed_records": 0,
+        "source_host_access_attempts": 0
+      },
+      "second": {
+        "command": "gc",
+        "gc_ns": 1095200,
+        "native_wall_ns": 1885200,
+        "open_ns": 708100,
+        "reaped_leases": 1,
+        "removed_records": 0,
+        "source_host_access_attempts": 0
+      },
+      "last": {
+        "command": "gc",
+        "gc_ns": 1803700,
+        "native_wall_ns": 3678600,
+        "open_ns": 1028200,
+        "reaped_leases": 0,
+        "removed_records": 34,
+        "source_host_access_attempts": 0
+      }
+    }
+  },
+  {
+    "check": "subsequent_owner_crash_reclaimed",
+    "data": {
+      "command": "gc",
+      "gc_ns": 1446900,
+      "native_wall_ns": 3567500,
+      "open_ns": 974200,
+      "reaped_leases": 1,
+      "removed_records": 34,
+      "source_host_access_attempts": 0
+    }
+  }
+]
+wsl-check-v1
+[
+  {
+    "check": "old_new_context_isolation",
+    "data": {
+      "old": "038a81cd04ac4852f90a60bc70b1ad464b737946327b78de9a5f9d43497ba591",
+      "new": "c859ea33b48387136c4ef9e7b802c3ab4ddb1f61fb85dedb6e8133bdd8145eba"
+    }
+  },
+  {
+    "check": "miss_revoke_and_corruption",
+    "data": {
+      "cases": 4,
+      "leaked_leases": 0
+    }
+  },
+  {
+    "check": "binding_identity_substitution_rejected",
+    "data": {}
+  },
+  {
+    "check": "missing_lease_file_fails_closed",
+    "data": {}
+  },
+  {
+    "check": "prepublication_orphan_lock_reclaimed",
+    "data": {}
+  },
+  {
+    "check": "explicit_rejection",
+    "data": {
+      "cases": [
+        "unknown_attribute",
+        "glob",
+        "cycle",
+        "missing",
+        "escape",
+        "duplicate",
+        "wrong_type",
+        "external",
+        "unknown_rule"
+      ]
+    }
+  },
+  {
+    "check": "atomic_after_record",
+    "data": {
+      "bindings": 0,
+      "command": "counts",
+      "edges": 0,
+      "leases": 0,
+      "native_wall_ns": 2469813,
+      "open_ns": 239755,
+      "records": 0,
+      "source_host_access_attempts": 0
+    }
+  },
+  {
+    "check": "atomic_after_edges",
+    "data": {
+      "bindings": 0,
+      "command": "counts",
+      "edges": 0,
+      "leases": 0,
+      "native_wall_ns": 2426411,
+      "open_ns": 217364,
+      "records": 0,
+      "source_host_access_attempts": 0
+    }
+  },
+  {
+    "check": "atomic_before_commit",
+    "data": {
+      "bindings": 0,
+      "command": "counts",
+      "edges": 0,
+      "leases": 0,
+      "native_wall_ns": 2337729,
+      "open_ns": 232764,
+      "records": 0,
+      "source_host_access_attempts": 0
+    }
+  },
+  {
+    "check": "atomic_after_commit",
+    "data": {
+      "bindings": 1,
+      "command": "counts",
+      "edges": 64,
+      "leases": 0,
+      "native_wall_ns": 2441001,
+      "open_ns": 240495,
+      "records": 34,
+      "source_host_access_attempts": 0
+    }
+  },
+  {
+    "check": "dead_owner_recovered_live_owner_preserved",
+    "data": {
+      "first": {
+        "command": "gc",
+        "gc_ns": 255795,
+        "native_wall_ns": 463379,
+        "open_ns": 189484,
+        "reaped_leases": 0,
+        "removed_records": 0,
+        "source_host_access_attempts": 0
+      },
+      "second": {
+        "command": "gc",
+        "gc_ns": 1584620,
+        "native_wall_ns": 1781415,
+        "open_ns": 174644,
+        "reaped_leases": 1,
+        "removed_records": 0,
+        "source_host_access_attempts": 0
+      },
+      "last": {
+        "command": "gc",
+        "gc_ns": 2695841,
+        "native_wall_ns": 4326678,
+        "open_ns": 330407,
+        "reaped_leases": 0,
+        "removed_records": 34,
+        "source_host_access_attempts": 0
+      }
+    }
+  },
+  {
+    "check": "subsequent_owner_crash_reclaimed",
+    "data": {
+      "command": "gc",
+      "gc_ns": 1670662,
+      "native_wall_ns": 3287823,
+      "open_ns": 250835,
+      "reaped_leases": 1,
+      "removed_records": 34,
+      "source_host_access_attempts": 0
+    }
+  }
+]
+/target/
+**/target/
+/work/
+__pycache__/
+*.pyc
+.venv/
+research/results/*/scratch/
+
+[package]
+name = "pbe-research-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde_json = "=1.0.154"
+sha2 = "=0.11.3"
+starlark = "=0.14.3"
+anyhow = "=1.0.105"
+serde = { version = "=1.0.229", features = ["derive"] }
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks"] }
+fs2 = "=0.4.3"
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "pbe-native-probe"
+path = "src/main.rs"
+

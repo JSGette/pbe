@@ -1,0 +1,32 @@
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:93:pub fn try_lock_exclusive(file: &File) -> Result<()> {
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:165:    use {FileExt, lock_contended_error};
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:187:        assert_eq!(file2.try_lock_exclusive().unwrap_err().raw_os_error(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:188:                   lock_contended_error().raw_os_error());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:205:        assert_eq!(file.try_lock_exclusive().unwrap_err().raw_os_error(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:206:                   lock_contended_error().raw_os_error());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:211:        assert_eq!(file.try_lock_exclusive().unwrap_err().raw_os_error(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:212:                   lock_contended_error().raw_os_error());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:227:        assert_eq!(file.try_lock_exclusive().unwrap_err().raw_os_error(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:228:                   lock_contended_error().raw_os_error());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:232:        assert_eq!(file.try_lock_exclusive().unwrap_err().raw_os_error(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:233:                   lock_contended_error().raw_os_error());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:237:        assert_eq!(file.try_lock_exclusive().unwrap_err().raw_os_error(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:238:                   lock_contended_error().raw_os_error());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:255:        assert_eq!(file2.try_lock_exclusive().unwrap_err().raw_os_error(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:256:                   lock_contended_error().raw_os_error());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:276:        assert_eq!(file2.try_lock_exclusive().unwrap_err().raw_os_error(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/windows.rs:277:                   lock_contended_error().raw_os_error());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:85:    /// currently locked (see `lock_contended_error`).
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:89:    /// currently locked (see `lock_contended_error`).
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:90:    fn try_lock_exclusive(&self) -> Result<()>;
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:115:    fn try_lock_exclusive(&self) -> Result<()> {
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:116:        sys::try_lock_exclusive(self)
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:125:pub fn lock_contended_error() -> Error {
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:246:        assert_eq!(file3.try_lock_exclusive().unwrap_err().kind(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:247:                   lock_contended_error().kind());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:249:        assert_eq!(file3.try_lock_exclusive().unwrap_err().kind(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:250:                   lock_contended_error().kind());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:267:        assert_eq!(file2.try_lock_exclusive().unwrap_err().kind(),
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:268:                   lock_contended_error().kind());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:270:                   lock_contended_error().kind());
+C:/Users/jgett/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3/src/lib.rs:287:                   lock_contended_error().kind());

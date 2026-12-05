@@ -1,0 +1,105 @@
+   Compiling pkg-config v0.3.34
+   Compiling vcpkg v0.2.15
+   Compiling winapi v0.3.9
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling fallible-iterator v0.3.0
+   Compiling libsqlite3-sys v0.40.0
+   Compiling fs2 v0.4.3
+   Compiling rusqlite v0.43.0
+   Compiling pbe-research-native v0.1.0 (C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\native)
+warning: unused import: `bail`
+ --> src\bin\..\slice\filegroup.rs:4:14
+  |
+4 | use anyhow::{bail, ensure, Context, Result};
+  |              ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0277]: the trait bound `Array<u8, UInt<UInt<UInt<UInt<..., ...>, ...>, ...>, ...>>: LowerHex` is not satisfied
+  --> src\bin\..\slice\store.rs:16:54
+   |
+16 | pub fn hash(data: &[u8]) -> String { format!("{:x}", Sha256::digest(data)) }
+   |                                               ----   ^^^^^^^^^^^^^^^^^^^^ the trait `LowerHex` is not implemented for `Array<u8, UInt<UInt<UInt<UInt<UInt<..., ...>, ...>, ...>, ...>, ...>>`
+   |                                               |
+   |                                               required by this formatting parameter
+   |
+   = help: the following other types implement trait `LowerHex`:
+             &T
+             &mut T
+             OpenFlags
+             PrepFlags
+             Saturating<T>
+             Wrapping<T>
+             fluent_uri::internal::Tag
+             i128
+           and 20 others
+   = note: the full name for the type has been written to 'C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\native\target\release\deps\pbe_slice.long-type-9759225637033104235.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the macro `format` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Array<u8, UInt<UInt<UInt<UInt<..., ...>, ...>, ...>, ...>>: LowerHex` is not satisfied
+  --> src\bin\..\slice\store.rs:23:20
+   |
+23 |     format!("{:x}",h.finalize())
+   |              ----  ^^^^^^^^^^^^ the trait `LowerHex` is not implemented for `Array<u8, UInt<UInt<UInt<UInt<UInt<..., ...>, ...>, ...>, ...>, ...>>`
+   |              |
+   |              required by this formatting parameter
+   |
+   = help: the following other types implement trait `LowerHex`:
+             &T
+             &mut T
+             OpenFlags
+             PrepFlags
+             Saturating<T>
+             Wrapping<T>
+             fluent_uri::internal::Tag
+             i128
+           and 20 others
+   = note: the full name for the type has been written to 'C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\native\target\release\deps\pbe_slice.long-type-9759225637033104235.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the macro `format` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `u64: ToSql` is not satisfied
+  --> src\bin\..\slice\store.rs:68:98
+   |
+68 |         for (i,r) in refs.iter().enumerate() {self.db.execute("INSERT INTO edges VALUES (?,?,?)",params![id,i as u64,r])?;}
+   |                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^ the trait `ToSql` is not implemented for `u64`
+   |
+   = help: the following other types implement trait `ToSql`:
+             f32
+             f64
+             i16
+             i32
+             i64
+             i8
+             isize
+             u16
+           and 2 others
+   = note: required for the cast from `&u64` to `&dyn ToSql`
+   = note: this error originates in the macro `params` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `u64: FromSql` is not satisfied
+   --> src\bin\..\slice\store.rs:180:168
+    |
+180 | ...ELECT count(*) FROM {table}"),[],|r|r.get(0))?;out.insert(table,n);}
+    |                                          ^^^ the trait `FromSql` is not implemented for `u64`
+    |
+    = help: the following other types implement trait `FromSql`:
+              f32
+              f64
+              i16
+              i32
+              i64
+              i8
+              isize
+              u16
+            and 2 others
+note: required by a bound in `Row::<'_>::get`
+   --> C:\Users\jgett\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rusqlite-0.43.0\src\row.rs:285:32
+    |
+285 |     pub fn get<I: RowIndex, T: FromSql>(&self, idx: I) -> Result<T> {
+    |                                ^^^^^^^ required by this bound in `Row::<'_>::get`
+
+For more information about this error, try `rustc --explain E0277`.
+warning: `pbe-research-native` (bin "pbe-slice") generated 1 warning
+error: could not compile `pbe-research-native` (bin "pbe-slice") due to 4 previous errors; 1 warning emitted

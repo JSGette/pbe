@@ -1,0 +1,338 @@
+"""Black-box native command receipts with OS accounting and explicit observer cost."""
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import threading
+import time
+import uuid
+import psutil
+
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+class Runner:
+    def __init__(self,exe,out):
+        self.exe=str(Path(exe).resolve());self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
+    def log(self,record):
+        record={"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),**record}
+        with (self.out/"commands.jsonl").open("a",encoding="utf-8") as f:
+            f.write(json.dumps(record,ensure_ascii=False)+"\n");f.flush();os.fsync(f.fileno())
+    def line(self,p,timeout=60):
+        q=queue.Queue();threading.Thread(target=lambda:q.put(p.stdout.readline()),daemon=True).start()
+        try:return q.get(timeout=timeout)
+        except queue.Empty:p.kill();p.wait();raise TimeoutError("native response deadline")
+    def call(self,command,*,expect=0,env=None):
+        ident=uuid.uuid4().hex;argv=[self.exe,*map(str,command),"--ack"]
+        self.log({"kind":"start","id":ident,"argv":argv,"environment_override":env or {}})
+        if os.name!="nt":
+            import resource
+            old=resource.getrusage(resource.RUSAGE_CHILDREN)
+        start=time.perf_counter_ns();observer=time.process_time_ns()
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={**os.environ,**(env or {})})
+        peak=None;line=self.line(p);ready=time.perf_counter_ns()
+        if line:
+            process=psutil.Process(p.pid)
+            if os.name=="nt":peak=process.memory_info().peak_wset
+            else:
+                status=Path(f"/proc/{p.pid}/status").read_text()
+                peak=int(next(x.split()[1] for x in status.splitlines() if x.startswith("VmHWM:")))*1024
+            p.stdin.write(b"\n");p.stdin.flush()
+        handed=time.perf_counter_ns();p.stdin.close();code=p.wait(timeout=60)
+        remaining=p.stdout.read();stderr=p.stderr.read().decode("utf-8",errors="replace")
+        wall=time.perf_counter_ns()-start;observer_cpu=time.process_time_ns()-observer
+        if os.name=="nt":
+            from ctypes.wintypes import FILETIME
+            creation,exit_time,kernel,user=FILETIME(),FILETIME(),FILETIME(),FILETIME()
+            fn=ctypes.WinDLL("kernel32",use_last_error=True).GetProcessTimes
+            fn.argtypes=[ctypes.c_void_p]+[ctypes.POINTER(FILETIME)]*4;fn.restype=ctypes.c_int
+            ok=fn(int(p._handle),ctypes.byref(creation),ctypes.byref(exit_time),ctypes.byref(kernel),ctypes.byref(user))
+            if not ok:raise ctypes.WinError(ctypes.get_last_error())
+            cpu=((kernel.dwHighDateTime<<32)+kernel.dwLowDateTime+(user.dwHighDateTime<<32)+user.dwLowDateTime)*100
+        else:
+            new=resource.getrusage(resource.RUSAGE_CHILDREN)
+            cpu=int(((new.ru_utime-old.ru_utime)+(new.ru_stime-old.ru_stime))*1e9)
+        row={"kind":"finish","id":ident,"argv":argv,"exit_code":code,"process_wall_ns":wall,
+             "observable_completion_ns":ready-start,"observer_handshake_ns":handed-ready,"observer_cpu_ns":observer_cpu,
+             "os_process_cpu_ns":cpu,"os_peak_rss_bytes_at_completion":peak,
+             "stdout":(line+remaining).decode("utf-8",errors="replace"),"stderr":stderr}
+        self.log(row)
+        assert code==expect,(argv,code,stderr)
+        row["value"]=json.loads(line) if code==0 else None
+        return row
+    def hold(self,db,context,label):
+        argv=[self.exe,"consume","--db",str(db),"--context",context,"--label",label,"--hold"]
+        ident=uuid.uuid4().hex;self.log({"kind":"hold_start","id":ident,"argv":argv})
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        line=self.line(p);assert line,(p.wait(),p.stderr.read())
+        receipt=json.loads(line);assert receipt["event"]=="lease_held"
+        self.log({"kind":"held","id":ident,"pid":p.pid,"receipt":receipt})
+        return p,ident
+    def finish_hold(self,held,kill=False):
+        p,ident=held
+        if kill:p.kill()
+        else:p.stdin.write(b"\n");p.stdin.flush()
+        p.stdin.close();p.wait(timeout=60);stdout=p.stdout.read().decode();stderr=p.stderr.read().decode(errors="replace")
+        self.log({"kind":"hold_finished","id":ident,"killed":kill,"exit_code":p.returncode,"stdout":stdout,"stderr":stderr})
+        if not kill:assert p.returncode==0,stderr
+        return json.loads(stdout) if stdout else None
+
+def fixture(source,dest):
+    import shutil
+    shutil.copytree(source,dest)
+    return dest
+
+def quarantine(workspace,root,log):
+    root=Path(root).resolve();workspace=Path(workspace).resolve();target=workspace.with_name(workspace.name+"-quarantined")
+    assert workspace.is_relative_to(root) and target.resolve().is_relative_to(root) and not target.exists()
+    log({"kind":"quarantine_source","source":str(workspace),"destination":str(target)})
+    workspace.rename(target)
+    assert not workspace.exists()
+    return target
+
+"""Real oracle + native fresh-process closure, crash and owner-lifetime checks."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+import traceback
+
+from measure import Runner,fixture,quarantine,sha
+from oracle import run_oracle
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+
+def source_snapshot(output):
+    files=list((ROOT/"research/native/src/slice").glob("*.rs"))+[ROOT/"research/native/src/bin/pbe-slice.rs",ROOT/"research/native/Cargo.toml",ROOT/"research/native/Cargo.lock",HERE/"PROTOCOL.md",HERE/"oracle.py",HERE/"oracle.bzl",HERE/"check.py",HERE/"measure.py"]
+    result={}
+    for path in files:
+        key=sha(path);dest=output/"sources"/key/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());result[str(path.relative_to(ROOT))]=key
+    return result
+
+def assert_exact(value):
+    assert value["source_host_access_attempts"]==0
+    for sample in value["samples"]:
+        access=sample["lookup"]["sql_access"]
+        assert access["denied"]==0 and "edges" not in access["reads"]
+        assert set(access["writes"])<={"leases"}
+
+def clone_db(source,dest):
+    with sqlite3.connect(source) as a,sqlite3.connect(dest) as b:a.backup(b)
+
+def check(args):
+    scratch=Path(args.scratch).resolve();scratch.mkdir(parents=True,exist_ok=False)
+    output=Path(args.output).resolve();output.mkdir(parents=True,exist_ok=False)
+    runner=Runner(args.exe,output);metadata={"binary_sha256":sha(args.exe),"oracle_sha256":sha(args.bazel),"source_sha256":source_snapshot(output)}
+    (output/"inputs.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
+    checks=[]
+    def passed(name,data):checks.append({"check":name,"data":data});runner.log({"kind":"check_passed","check":name,"data":data})
+    workspace=fixture(HERE/"fixture",scratch/"workspace")
+    with (workspace/"BUILD.bazel").open("a") as f:
+        f.write('\nfilegroup(name="left", srcs=[":leaf"])\nfilegroup(name="right", srcs=[":leaf",":single"])\nfilegroup(name="diamond", srcs=[":left",":right"], data=[":as_data"])\n')
+    targets=["leaf","single","empty","bundle","as_data","left","right","diamond"]
+    oracle=run_oracle(workspace,args.bazel,scratch/"bazel-root",targets)
+    (output/"oracle.json").write_text(json.dumps(oracle,indent=2),encoding="utf-8");assert oracle["exit_code"]==0,oracle["stderr"]
+    runner.log({"kind":"bazel_oracle","argv":oracle["argv"],"exit_code":0,"receipt":"oracle.json"})
+    expected_hashes={}
+    for target,provider in oracle["providers"].items():
+        expected_hashes[target]={a["path"]:sha(workspace/a["path"]) for field in ("files","default_runfiles","data_runfiles") for a in provider[field]}
+    db=scratch/"store.db";produce=runner.call(["produce","--db",db,"--workspace",workspace,"--targets",",".join(targets)])["value"]
+    context=produce["context"]
+    again=runner.call(["produce","--db",db,"--workspace",workspace,"--targets",",".join(targets)])["value"]
+    assert again["context"]==context and again["roots"]==produce["roots"]
+    old_workspace=quarantine(workspace,scratch,runner.log)
+    for target in targets:
+        out=scratch/("restored-"+target)
+        value=runner.call(["consume","--db",db,"--context",context,"--label","//:"+target,"--out",out])["value"]
+        assert_exact(value);assert value["result"]["provider"]==oracle["providers"][target],target
+        assert value["result"]["digests"]==expected_hashes[target] and value["result"]["source_reads"]==0
+        for field in ("files","default_runfiles","data_runfiles"):
+            for artifact in oracle["providers"][target][field]:
+                path=out/field/("_main/" if field!="files" else "")/artifact["path"]
+                assert sha(path)==expected_hashes[target][artifact["path"]]
+        passed("fresh_consumer_"+target,{"root":produce["roots"]["//:"+target],"artifact_count":value["result"]["artifact_count"]})
+    passed("deterministic_same_snapshot",{"context":context})
+    # Edited workspace is a new independent owned copy. Old context stays usable.
+    edited=fixture(HERE/"fixture",scratch/"edited")
+    (edited/"BUILD.bazel").write_bytes((old_workspace/"BUILD.bazel").read_bytes())
+    (edited/"inputs/a.txt").write_text("changed snapshot\n")
+    new=runner.call(["produce","--db",db,"--workspace",edited,"--targets",",".join(targets)])["value"]
+    assert new["context"]!=context
+    quarantine(edited,scratch,runner.log)
+    old=runner.call(["consume","--db",db,"--context",context,"--label","//:bundle"])["value"]
+    changed=runner.call(["consume","--db",db,"--context",new["context"],"--label","//:bundle"])["value"]
+    assert old["result"]["digests"]["inputs/a.txt"]!=changed["result"]["digests"]["inputs/a.txt"]
+    assert old["result"]["digests"]==expected_hashes["bundle"]
+    passed("old_new_context_isolation",{"old":context,"new":new["context"]})
+    runner.call(["exact","--db",db,"--context","wrong-context","--label","//:bundle"],expect=1)
+    revoked=scratch/"revoked.db";clone_db(db,revoked)
+    runner.call(["revoke","--db",revoked,"--context",context,"--label","//:bundle"])
+    runner.call(["exact","--db",revoked,"--context",context,"--label","//:bundle"],expect=1)
+    for kind in ("root","blob"):
+        damaged=scratch/(kind+"-corrupt.db");clone_db(db,damaged)
+        with sqlite3.connect(damaged) as conn:
+            if kind=="root":conn.execute("UPDATE records SET data=X'00' WHERE id=?",(produce["roots"]["//:bundle"],))
+            else:conn.execute("UPDATE records SET data=X'00' WHERE kind='blob'")
+        runner.call(["consume","--db",damaged,"--context",context,"--label","//:bundle"],expect=1)
+        assert runner.call(["counts","--db",damaged])["value"]["leases"]==0
+    passed("miss_revoke_and_corruption",{"cases":4,"leaked_leases":0})
+    wrong_binding=scratch/"wrong-binding.db";clone_db(db,wrong_binding)
+    with sqlite3.connect(wrong_binding) as conn:conn.execute("UPDATE bindings SET root=? WHERE context=? AND label='//:bundle'",(produce["roots"]["//:single"],context))
+    runner.call(["consume","--db",wrong_binding,"--context",context,"--label","//:bundle"],expect=1)
+    assert runner.call(["counts","--db",wrong_binding])["value"]["leases"]==0
+    passed("binding_identity_substitution_rejected",{})
+    missing_lock=scratch/"missing-lock.db";clone_db(db,missing_lock)
+    with sqlite3.connect(missing_lock) as conn:
+        conn.execute("DELETE FROM bindings");conn.execute("INSERT INTO leases VALUES (?,?)",("bad-0",produce["roots"]["//:bundle"]))
+    runner.call(["gc","--db",missing_lock],expect=1)
+    assert runner.call(["counts","--db",missing_lock])["value"]["records"]>0
+    passed("missing_lease_file_fails_closed",{})
+    orphan_db=scratch/"orphan-lock.db";clone_db(db,orphan_db)
+    runner.call(["exact","--db",orphan_db,"--context",context,"--label","//:bundle"],expect=70,env={"PBE_SLICE_FAILPOINT":"after_lockfile"})
+    assert len(list(orphan_db.with_suffix(".leases").iterdir()))==1
+    runner.call(["gc","--db",orphan_db]);assert not list(orphan_db.with_suffix(".leases").iterdir())
+    passed("prepublication_orphan_lock_reclaimed",{})
+    cases={
+        "unknown_attribute":'filegroup(name="bad", srcs=[], output_group="x")',
+        "glob":'filegroup(name="bad", srcs=glob(["*"]))',
+        "cycle":'filegroup(name="bad",srcs=[":other"])\nfilegroup(name="other",srcs=[":bad"])',
+        "missing":'filegroup(name="bad",srcs=["missing.txt"])',
+        "escape":'filegroup(name="bad",srcs=["../escape"])',
+        "duplicate":'filegroup(name="bad")\nfilegroup(name="bad")',
+        "wrong_type":'filegroup(name="bad",srcs="inputs/a.txt")',
+        "external":'filegroup(name="bad",srcs=["@other//:a"])',
+        "unknown_rule":'genrule(name="bad",outs=["o"],cmd="echo")',
+    }
+    for label,source in cases.items():
+        ws=scratch/("negative-"+label);ws.mkdir();(ws/"BUILD.bazel").write_text(source)
+        runner.call(["produce","--db",scratch/(label+".db"),"--workspace",ws,"--targets","bad"],expect=1)
+    passed("explicit_rejection",{"cases":list(cases)})
+    # Publication faults are real exits in Rust, without unwinding/rollback code.
+    for stage in ("after_record","after_edges","before_commit","after_commit"):
+        fault_db=scratch/(stage+".db")
+        runner.call(["produce","--db",fault_db,"--workspace",old_workspace,"--targets","bundle"],expect=71 if stage=="after_commit" else 70,env={"PBE_SLICE_FAILPOINT":stage})
+        counts=runner.call(["counts","--db",fault_db])["value"]
+        assert counts["bindings"]==(1 if stage=="after_commit" else 0)
+        if stage!="after_commit":assert counts["records"]==counts["edges"]==0
+        else:
+            with sqlite3.connect(fault_db) as conn:ctx=conn.execute("SELECT context FROM bindings").fetchone()[0]
+            value=runner.call(["consume","--db",fault_db,"--context",ctx,"--label","//:bundle"])["value"]
+            assert value["result"]["provider"]==oracle["providers"]["bundle"]
+        passed("atomic_"+stage,counts)
+    # Two independent process owners: recover one dead owner without touching live owner.
+    lease_db=scratch/"owners.db"
+    sealed=runner.call(["produce","--db",lease_db,"--workspace",old_workspace,"--targets","bundle"])["value"]
+    ctx=sealed["context"];a=runner.hold(lease_db,ctx,"//:bundle");b=runner.hold(lease_db,ctx,"//:bundle")
+    try:
+        runner.call(["unbind","--db",lease_db,"--context",ctx,"--label","//:bundle"])
+        first=runner.call(["gc","--db",lease_db])["value"];assert first["reaped_leases"]==first["removed_records"]==0
+        runner.finish_hold(a,kill=True);a=None
+        second=runner.call(["gc","--db",lease_db])["value"];assert second["reaped_leases"]==1 and second["removed_records"]==0
+        live=runner.finish_hold(b);b=None;assert live["result"]["provider"]==oracle["providers"]["bundle"]
+        final=runner.call(["gc","--db",lease_db])["value"];assert final["removed_records"]>0
+        assert runner.call(["counts","--db",lease_db])["value"]["records"]==0
+    finally:
+        if a is not None:runner.finish_hold(a,kill=True)
+        if b is not None:runner.finish_hold(b,kill=True)
+    passed("dead_owner_recovered_live_owner_preserved",{"first":first,"second":second,"last":final})
+    sealed=runner.call(["produce","--db",lease_db,"--workspace",old_workspace,"--targets","bundle"])["value"]
+    a=runner.hold(lease_db,sealed["context"],"//:bundle")
+    runner.call(["unbind","--db",lease_db,"--context",sealed["context"],"--label","//:bundle"])
+    runner.finish_hold(a,kill=True)
+    last=runner.call(["gc","--db",lease_db])["value"]
+    assert last["reaped_leases"]==1 and runner.call(["counts","--db",lease_db])["value"]["records"]==0
+    passed("subsequent_owner_crash_reclaimed",last)
+    with sqlite3.connect(db) as conn:
+        census=conn.execute("SELECT kind,count(*),sum(length(data)),sum(length(refs)) FROM records GROUP BY kind ORDER BY kind").fetchall()
+    result={"status":"pass","checks":checks,"record_census":census,"metadata":metadata,"scope":"declared DefaultInfo/filegroup closure only; full M0 remains incomplete"}
+    (output/"correctness.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
+    print(json.dumps({"status":"pass","checks":len(checks),"output":str(output)}))
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser();p.add_argument("--exe",required=True);p.add_argument("--bazel",required=True);p.add_argument("--scratch",required=True);p.add_argument("--output",required=True);args=p.parse_args()
+    try:check(args)
+    except Exception:
+        Path(args.output).mkdir(parents=True,exist_ok=True)
+        (Path(args.output)/"failure.txt").write_text(traceback.format_exc(),encoding="utf-8")
+        raise
+
+# Native filegroup vertical slice — protocol before execution
+
+This continues M0 in the existing PoC branch. It is an executable native slice,
+not a full Bazel implementation. User-authorized outcome: Rust producer commits
+the complete **declared DefaultInfo/filegroup closure**, exits, then a different
+Rust process consumes it with the original source workspace unavailable.
+
+## Admission and semantic oracle
+
+Run the same unmodified root-package BUILD.bazel through Bazel 9.3.3 and the
+starlark-rust 0.14.3 adapter. Admit only filegroup(name, srcs, data), source files
+and references to admitted filegroups in that package. Reject load/glob/select,
+other attributes/rules, external repositories, generated artifacts, symlinks,
+unsafe paths and missing/cyclic dependencies. Capture declarations using a small
+Starlark prelude; native Rust evaluates the rule semantics. This is a finite
+compatibility implementation, not execution of Bazel's Java rule in Rust.
+
+Compare a real Bazel aspect's DefaultInfo: files and runfiles iteration order,
+deduplication, source artifact owner/path, and singleton executable. Preserve
+artifact contents, stable IDs, provider identity, ordered depsets, definition
+bytes, runtime schema/configuration and dependencies. Coverage's
+InstrumentedFilesInfo and internal OutputGroupInfo are explicitly outside this
+DefaultInfo interface; no all-provider closure claim is made. Pin runfiles
+configuration flags after observing their exact upstream spelling/defaults.
+
+## Persistence and lifetime
+
+SQLite WAL/FULL, no mmap, bounded 8MiB page cache; one atomic publication.
+Indexed inbound references for all GC checks. Content identity uses tagged SHA256
+and canonical serialization. Exact lookup atomically admits and pins the root,
+checks its checksum, and must not read the edges table. Late hydration is measured
+separately and is allowed to read referenced records.
+
+Each lease has an exclusive OS file lock acquired **before** its durable row.
+Recovery holds the SQLite writer transaction and reaps only leases whose lock can
+be acquired; a live lock prevents collection. No PID-only identity or expiration
+heuristic. Missing/invalid lock files fail closed. Cooperative local filesystems
+only; no hostile same-user confinement or network filesystem claim.
+
+## Required correctness evidence on Windows and WSL
+
+- Multi-file, singleton, empty, nested and diamond filegroups, srcs/data runfiles.
+- Kill producer; move its owned source workspace to a quarantined path; a fresh
+  consumer receives only store/context/label and materializes identical contents.
+- Old/new immutable contexts across edits and unchanged-content identity.
+- Explicit rejection corpus, corrupt root/blob, revoked binding, wrong context.
+- Live consumer lease + unbind + GC preserves closure. Kill consumer then recovery
+  releases its stale lease and GC collects the orphan closure. Concurrent other
+  live owner remains protected; repeat with a subsequent new owner.
+- Actual process death at record/edge/binding precommit and after durable commit.
+- SQL authorizer denies graph traversal/writes outside pin registration during
+  exact lookup. Source availability is independently removed. Native source IO
+  counters are reported, with syscall-trace availability stated separately.
+
+## Measurements, fixed before running
+
+After correctness passes, ten complete fresh producer→fresh consumer runs per OS,
+serial Windows then WSL, on a fixed 1,000-file nested filegroup workload. Include
+ingest, Starlark evaluation, hashing, SQL publication, acquisition, hydration,
+materialization, lease release and process startup/exit. Report stage/whole wall,
+OS CPU and native process high-water memory where available; no Python-model
+timings are substituted. Compare outputs with the real oracle before timing.
+
+Additionally 50 fresh-process exact acquisitions and 50 same-process acquisitions
+on the same sealed store. Separate DB open, lookup+pin, integrity, lease release
+and late hydration. OS cache is not dropped. Empirical quantiles and raw samples
+are descriptive; no overall M0 latency/scale qualification from 1,000 files.
+Collector telemetry and a general scheduler remain outside this slice.
+
+Keep failed attempts and exact source/binary/input hashes. Publish implementation,
+closure ledger, full results and an updated report in the existing PoC branch.
+

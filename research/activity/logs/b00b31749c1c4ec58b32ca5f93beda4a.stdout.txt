@@ -1,0 +1,11 @@
+68:pub enum AuthAction<'c> {
+107:    Delete {
+138:    Insert {
+146:    Read {
+154:    Update {
+225:            (ffi::SQLITE_DELETE, Some(table_name), None) => Self::Delete { table_name },
+252:            (ffi::SQLITE_INSERT, Some(table_name), _) => Self::Insert { table_name },
+257:            (ffi::SQLITE_READ, Some(table_name), Some(column_name)) => Self::Read {
+265:            (ffi::SQLITE_UPDATE, Some(table_name), Some(column_name)) => Self::Update {
+450:    pub fn authorizer<F>(&mut self, hook: Option<F>) -> Result<()>
+880:            AuthAction::Read {

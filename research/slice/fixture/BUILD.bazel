@@ -1,0 +1,5 @@
+filegroup(name = "leaf", srcs = ["inputs/a.txt", "inputs/b.txt"], data = ["runtime/leaf.dat"])
+filegroup(name = "single", srcs = ["inputs/a.txt"])
+filegroup(name = "empty", srcs = [])
+filegroup(name = "bundle", srcs = [":leaf", ":single", "inputs/c.txt"], data = ["runtime/top.dat"])
+filegroup(name = "as_data", srcs = ["inputs/c.txt"], data = [":leaf"])

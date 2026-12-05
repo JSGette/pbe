@@ -1,0 +1,147 @@
+#[path="../slice/mod.rs"] mod slice;
+use anyhow::{bail,Context,Result};
+use serde_json::{json,Value};
+use std::collections::BTreeMap;
+use std::io::{self,Write};
+use std::path::Path;
+use std::time::Instant;
+use slice::{filegroup,store::Store};
+
+fn emit(value:&Value)->Result<()> {println!("{value}");io::stdout().flush()?;Ok(())}
+fn ack()->Result<()> {let mut s=String::new();io::stdin().read_line(&mut s)?;Ok(())}
+fn run()->Result<()> {
+    let total=Instant::now();let mut args=std::env::args().skip(1);let command=args.next().context("command required")?;
+    let mut options=BTreeMap::new();let mut flags=Vec::new();
+    while let Some(arg)=args.next() {if ["--ack","--hold"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
+    let db=options.get("--db").context("--db required")?;let opening=Instant::now();let mut store=Store::open(Path::new(db))?;let open_ns=opening.elapsed().as_nanos();
+    let mut result=match command.as_str() {
+        "produce"=>{
+            filegroup::enable_source_ingest();
+            let workspace=Path::new(options.get("--workspace").context("--workspace required")?);
+            let targets=options.get("--targets").context("--targets required")?.split(',').map(String::from).collect::<Vec<_>>();
+            filegroup::produce(&store,workspace,&targets)?
+        },
+        "consume"|"exact"|"warm"=>{
+            let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;
+            let n=if command=="warm" {options.get("--count").map(|x|x.parse::<usize>()).transpose()?.unwrap_or(50)}else{1};
+            let mut samples=Vec::new();let mut value=Value::Null;
+            for _ in 0..n {
+                let (lease,bytes,lookup)=store.acquire(context,label)?;
+                if flags.contains(&"--hold".into()) {emit(&json!({"event":"lease_held","root":lease.root}))?;ack()?;}
+                let restored=(||->Result<Value>{
+                    let root:filegroup::Root=serde_json::from_slice(&bytes)?;
+                    anyhow::ensure!(root.context==*context && root.label==*label,"binding identity mismatch");
+                    if command=="consume" {filegroup::consume(&store,&root,options.get("--out").map(Path::new))} else {Ok(json!({"root":lease.root,"source_reads":filegroup::source_attempts()}))}
+                })();
+                let release_ns=store.release(lease)?;
+                value=restored?;samples.push(json!({"lookup":lookup,"release_ns":release_ns}));
+            }
+            json!({"result":value,"samples":samples,"record_reads":store.reads.get()})
+        },
+        "gc"=>store.gc()?,
+        "unbind"|"revoke"=>{let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;json!({"changed":store.unbind(context,label,command=="revoke")?})},
+        "counts"=>store.counts()?,
+        _=>bail!("unknown command")
+    };
+    drop(store);result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
+    result["command"]=json!(command);result["source_host_access_attempts"]=json!(filegroup::source_attempts());emit(&result)?;
+    if flags.contains(&"--ack".into()) {ack()?;}
+    Ok(())
+}
+fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}
+
+"""Real oracle + native fresh-process closure, crash and owner-lifetime checks."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+import traceback
+
+from measure import Runner,fixture,quarantine,sha
+from oracle import run_oracle
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+
+def source_snapshot(output):
+    files=list((ROOT/"research/native/src/slice").glob("*.rs"))+[ROOT/"research/native/src/bin/pbe-slice.rs",ROOT/"research/native/Cargo.toml",ROOT/"research/native/Cargo.lock",HERE/"PROTOCOL.md",HERE/"oracle.py",HERE/"oracle.bzl",HERE/"check.py",HERE/"measure.py"]
+    result={}
+    for path in files:
+        key=sha(path);dest=output/"sources"/key/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());result[str(path.relative_to(ROOT))]=key
+    return result
+
+def assert_exact(value):
+    assert value["source_host_access_attempts"]==0
+    for sample in value["samples"]:
+        access=sample["lookup"]["sql_access"]
+        assert access["denied"]==0 and "edges" not in access["reads"]
+        assert set(access["writes"])<={"leases"}
+
+def clone_db(source,dest):
+    with sqlite3.connect(source) as a,sqlite3.connect(dest) as b:a.backup(b)
+
+def check(args):
+    scratch=Path(args.scratch).resolve();scratch.mkdir(parents=True,exist_ok=False)
+    output=Path(args.output).resolve();output.mkdir(parents=True,exist_ok=False)
+    runner=Runner(args.exe,output);metadata={"binary_sha256":sha(args.exe),"oracle_sha256":sha(args.bazel),"source_sha256":source_snapshot(output)}
+    (output/"inputs.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
+    checks=[]
+    def passed(name,data):checks.append({"check":name,"data":data});runner.log({"kind":"check_passed","check":name,"data":data})
+    workspace=fixture(HERE/"fixture",scratch/"workspace")
+    with (workspace/"BUILD.bazel").open("a") as f:
+        f.write('\nfilegroup(name="left", srcs=[":leaf"])\nfilegroup(name="right", srcs=[":leaf",":single"])\nfilegroup(name="diamond", srcs=[":left",":right"], data=[":as_data"])\n')
+    targets=["leaf","single","empty","bundle","as_data","left","right","diamond"]
+    oracle=run_oracle(workspace,args.bazel,scratch/"bazel-root",targets)
+    (output/"oracle.json").write_text(json.dumps(oracle,indent=2),encoding="utf-8");assert oracle["exit_code"]==0,oracle["stderr"]
+    runner.log({"kind":"bazel_oracle","argv":oracle["argv"],"exit_code":0,"receipt":"oracle.json"})
+    expected_hashes={}
+    for target,provider in oracle["providers"].items():
+        expected_hashes[target]={a["path"]:sha(workspace/a["path"]) for field in ("files","default_runfiles","data_runfiles") for a in provider[field]}
+    db=scratch/"store.db";produce=runner.call(["produce","--db",db,"--workspace",workspace,"--targets",",".join(targets)])["value"]
+    context=produce["context"]
+    again=runner.call(["produce","--db",db,"--workspace",workspace,"--targets",",".join(targets)])["value"]
+    assert again["context"]==context and again["roots"]==produce["roots"]
+    old_workspace=quarantine(workspace,scratch,runner.log)
+    for target in targets:
+        out=scratch/("restored-"+target)
+        value=runner.call(["consume","--db",db,"--context",context,"--label","//:"+target,"--out",out])["value"]
+        assert_exact(value);assert value["result"]["provider"]==oracle["providers"][target],target
+        assert value["result"]["digests"]==expected_hashes[target] and value["result"]["source_reads"]==0
+        for field in ("files","default_runfiles","data_runfiles"):
+            for artifact in oracle["providers"][target][field]:
+                path=out/field/("_main/" if field!="files" else "")/artifact["path"]
+                assert sha(path)==expected_hashes[target][artifact["path"]]
+        passed("fresh_consumer_"+target,{"root":produce["roots"]["//:"+target],"artifact_count":value["result"]["artifact_count"]})
+    passed("deterministic_same_snapshot",{"context":context})
+    # Edited workspace is a new independent owned copy. Old context stays usable.
+    edited=fixture(HERE/"fixture",scratch/"edited")
+    (edited/"BUILD.bazel").write_bytes((old_workspace/"BUILD.bazel").read_bytes())
+    (edited/"inputs/a.txt").write_text("changed snapshot\n")
+    new=runner.call(["produce","--db",db,"--workspace",edited,"--targets",",".join(targets)])["value"]
+    assert new["context"]!=context
+    quarantine(edited,scratch,runner.log)
+    old=runner.call(["consume","--db",db,"--context",context,"--label","//:bundle"])["value"]
+    changed=runner.call(["consume","--db",db,"--context",new["context"],"--label","//:bundle"])["value"]
+    assert old["result"]["digests"]["inputs/a.txt"]!=changed["result"]["digests"]["inputs/a.txt"]
+    assert old["result"]["digests"]==expected_hashes["bundle"]
+    passed("old_new_context_isolation",{"old":context,"new":new["context"]})
+    runner.call(["exact","--db",db,"--context","wrong-context","--label","//:bundle"],expect=1)
+    revoked=scratch/"revoked.db";clone_db(db,revoked)
+    runner.call(["revoke","--db",revoked,"--context",context,"--label","//:bundle"])
+    runner.call(["exact","--db",revoked,"--context",context,"--label","//:bundle"],expect=1)
+    for kind in ("root","blob"):
+        damaged=scratch/(kind+"-corrupt.db");clone_db(db,damaged)
+        with sqlite3.connect(damaged) as conn:
+            if kind=="root":conn.execute("UPDATE records SET data=X'00' WHERE id=?",(produce["roots"]["//:bundle"],))
+            else:conn.execute("UPDATE records SET data=X'00' WHERE kind='blob'")
+        runner.call(["consume","--db",damaged,"--context",context,"--label","//:bundle"],expect=1)
+        assert runner.call(["counts","--db",damaged])["value"]["leases"]==0
+    passed("miss_revoke_and_corruption",{"cases":4,"leaked_leases":0})
+    wrong_binding=scratch/"wrong-binding.db";clone_db(db,wrong_binding)
+    with sqlite3.connect(wrong_binding) as conn:conn.execute("UPDATE bindings SET root=? WHERE context=? AND label='//:bundle'",(produce["roots"]["//:single"],context))
+    runner.call(["consume","--db",wrong_binding,"--context",context,"--label","//:bundle"],expect=1)
+    assert runner.call(["c

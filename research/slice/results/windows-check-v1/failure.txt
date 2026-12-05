@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\check.py", line 149, in <module>
+    try:check(args)
+        ^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\check.py", line 51, in check
+    db=scratch/"store.db";produce=runner.call(["produce","--db",db,"--workspace",workspace,"--targets",",".join(targets)])["value"]
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\measure.py", line 63, in call
+    assert code==expect,(argv,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: (['C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe', 'produce', '--db', 'C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\native-check-win-v1\\store.db', '--workspace', 'C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\native-check-win-v1\\workspace', '--targets', 'leaf,single,empty,bundle,as_data,left,right,diamond', '--ack'], 1, 'error: * keyword-only-arguments is not allowed in this dialect\n --> BUILD.bazel:2:15\n  |\n2 | def filegroup(*, name, srcs = [], data = []):\n  |               ^\n  |\n\n')

@@ -1,0 +1,99 @@
+diff --git a/README.md b/README.md
+index 35ccd2d..a2e54bd 100644
+--- a/README.md
++++ b/README.md
+@@ -4,13 +4,16 @@ Architecture and research proposals are developed on dedicated branches before i
+ 
+ ## M0 research branch — 2026-12-05
+ 
+-- [Adapted RFC v0.6, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
++- [Adapted RFC v0.7, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
++- [Native Rust filegroup slice: full cost and crash recovery (Russian)](research/slice/REPORT.md)
++- [Native closure ledger](research/slice/CLOSURE.md) and [replay](research/slice/REPLAY.md)
+ - [Full research report (Russian)](research/REPORT.md)
+ - [P00–P16 diagnostic results and raw evidence](research/results/)
+ - [Protocols](research/PROTOCOL.md), [supplemental faults/scale](research/SUPPLEMENT-PROTOCOL.md), [replay](research/REPLAY.md)
+ - [Per-action journal](research/activity/README.md)
+ - [Partial Bazel conformance lock](conformance/bazel-9.3.3.lock.json)
+ 
+-This branch contains experimental probes and reference models. A diagnostic pass
++This branch contains experimental probes, reference models and a finite native
++filegroup producer/consumer slice verified against Bazel on Windows and WSL. A diagnostic pass
+ does not qualify M0 or establish Bazel compatibility. Full gates, scale gaps and
+ the owner's deferred Mac/ARM validation are explicitly tracked in the report.
+diff --git a/docs/architecture/RFC-001.md b/docs/architecture/RFC-001.md
+index 72c43c1..f02dc9a 100644
+--- a/docs/architecture/RFC-001.md
++++ b/docs/architecture/RFC-001.md
+@@ -1,4 +1,4 @@
+-# RFC-001 v0.6: PBE research plan with SkyWalker transfer
++# RFC-001 v0.7: PBE research plan with SkyWalker transfer
+ 
+ Status: research specification; no G0 approval or production implementation claim.
+ Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+@@ -12,7 +12,8 @@ document explicitly amends execution order or evidence handling. Its SHA-256 is
+ `f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+ The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+ the PDF for table columns and layout. There is no recovered v0.5 to silently
+-substitute or reconstruct. Version v0.6 records this identifiable adaptation.
++substitute or reconstruct. Version v0.6 records the identifiable adaptation;
++v0.7 adds the native slice evidence and requirements in section 12.
+ 
+ The requested current campaign runs on **native Windows x86_64 and Linux x86_64
+ under WSL2**. The owner explicitly deferred Mac validation on 2026-12-05. Linux
+@@ -266,3 +267,40 @@ protobuf/standard OTel transport as references. Compact native layouts/codecs
+ remain candidates, not selected engine replacements; own runtime and PageCatalog
+ remain deferred without matched semantics, lifecycle parity and integrated wins.
+ The original latency, scale, accounting and host requirements are unchanged.
++
++## 12. Native filegroup slice evidence (v0.7)
++
++The [native slice report](../../research/slice/REPORT.md),
++[declared closure ledger](../../research/slice/CLOSURE.md) and
++[pre-execution protocol](../../research/slice/PROTOCOL.md) record Rust producer /
++fresh-consumer execution against real Bazel 9.3.3 on Windows and WSL. The supported
++interface is precisely the listed DefaultInfo file lists and singleton executable,
++not every provider or the full Runfiles/FilesToRunProvider API.
++
++Within this interface, 21 correctness groups per host pass, including source-path
++quarantine, source API denial, real ordered provider parity, immutable edits,
++four publication-death points, corruption and owner recovery. Durable leases now
++use exclusive OS file locks acquired before their SQL rows. GC under a writer
++transaction reaps only provably dead owners and retains another live owner's
++closure. Missing lifetime evidence fails closed. This resolves the specific
++orphan-owner leak for the native slice; it does not retroactively qualify the
++earlier model or prove arbitrary concurrent/power-loss behavior.
++
++Ten 1,000-file complete cycles and 50 fresh + 50 same-process exact acquisitions
++per host retain native CPU/high-water memory, stage and whole process time, and
++observer costs. Exact reads one immutable root and never edges; integrity of used
++descendants is charged to late hydration. Private-copy materialization dominates
++consumer cost in this fixture. Do not compare these results with a baseline that
++omits durable pin/release or file synchronization.
++
++**ADR-017 — Keep the native slice as the next accounting fixture.** Extend the
++existing typed graph with decoded-byte charges, ByteBudget admission/eviction and
++concurrent owner traces before claiming bounded-memory behavior. Encoded byte
++counts and process RSS are not substitutes for decoded charges. Flat depsets,
++JSON references and SQL indexes remain included costs. The next store comparison
++must preserve this semantic/lifetime contract and include recovery/GC costs.
++
++No G0-G6 gate is closed by this finite slice. Larger native graph scale, general
++Starlark closure restoration, scheduler, full provider/action compatibility and
++the deferred host set remain required. Bazel serves as the semantic oracle here;
++no matched end-to-end speedup against Bazel has been established.
+diff --git a/research/native/Cargo.toml b/research/native/Cargo.toml
+index 253446e..0936de9 100644
+--- a/research/native/Cargo.toml
++++ b/research/native/Cargo.toml
+@@ -8,6 +8,10 @@ publish = false
+ serde_json = "=1.0.154"
+ sha2 = "=0.11.3"
+ starlark = "=0.14.3"
++anyhow = "=1.0.105"
++serde = { version = "=1.0.229", features = ["derive"] }
++rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks"] }
++fs2 = "=0.4.3"
+ 
+ [profile.release]
+ debug = 1

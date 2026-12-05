@@ -1,0 +1,88 @@
+[('quarantine_source', None, None), ('start', None, None), ('finish', None, 0), ('full_cycle_verified', 6, None), ('start', None, None)]
+lt,data:run_data}
+        } else {self.source(&name).with_context(||format!("unresolved source/target {name}"))?};
+        self.visiting.remove(&name);self.memo.insert(name,result.clone());Ok(result)
+    }
+}
+
+pub fn produce(store:&Store,workspace:&Path,targets:&[String])->Result<Value> {
+    let start=Instant::now();let physical=workspace.join("BUILD.bazel");
+    ensure!(!source_metadata(&physical,false)?.file_type().is_symlink(),"symlink BUILD rejected");
+    let source=String::from_utf8(source_bytes(&physical)?)?;ensure!(source.len()<=2*1024*1024,"BUILD too large");
+    let evaluated=Instant::now();let defs=definitions(&source)?;let starlark_ns=evaluated.elapsed().as_nanos();
+    let result=store.transaction(||{
+        let build_id=store.put("module",source.as_bytes(),&[])?;
+        let config=store.json("configuration",&json!({"oracle":"9.3.3","workspace_name":"_main","incompatible_filegroup_runfiles_for_data":true,"incompatible_always_include_files_in_data":true,"source_policy":"cooperating-regular-files/v1","os":std::env::consts::OS}),&[])?;
+        let mut builder=Builder{store,workspace,definitions:defs,memo:BTreeMap::new(),visiting:BTreeSet::new(),sources:BTreeMap::new(),case_keys:BTreeSet::new(),source_bytes:0,source_reads:1,build_id:build_id.clone(),config:config.clone()};
+        let mut built=BTreeMap::new();
+        for target in targets {let n=name(target)?;ensure!(builder.definitions.contains_key(&n),"requested target is not declared filegroup");built.insert(format!("//:{n}"),builder.eval(&n,0)?);}
+        let mut refs=vec![build_id.clone(),config.clone()];refs.extend(builder.sources.values().cloned());
+        let context=store.json("context",&json!({"schema":"sealed-source/v1","module":build_id,"configuration":config,"sources":builder.sources}),&refs)?;
+        let mut roots=BTreeMap::new();
+        for (label,built) in built {
+            let root=Root{schema:"filegroup-root/v1".into(),label:label.clone(),node:built.node.clone(),context:context.clone()};
+            let root_id=store.json("target",&root,&[built.node,context.clone()])?;
+            store.bind(&context,&label,&root_id)?;roots.insert(label,root_id);
+        }
+        fault("before_commit");
+        Ok(json!({"context":context,"roots":roots,"source_reads":builder.source_reads,"source_bytes":builder.source_bytes,"starlark_ns":starlark_ns}))
+    })?;
+    fault("after_commit");let mut result=result;result["producer_ns"]=json!(start.elapsed().as_nanos());result["counts"]=store.counts()?;Ok(result)
+}
+
+fn visible(a:&Artifact)->Value {json!({"path":a.path,"owner":a.owner,"source":a.source})}
+fn materialize(base:&Path,relative:&str,bytes:&[u8],executable:bool)->Result<()> {
+    logical(relative)?;let path=base.join(relative);fs::create_dir_all(path.parent().unwrap())?;
+    let mut file=OpenOptions::new().write(true).create_new(true).open(&path)?;file.write_all(bytes)?;file.sync_all()?;
+    #[cfg(unix)] {use std::os::unix::fs::PermissionsExt;file.set_permissions(fs::Permissions::from_mode(if executable {0o755}else{0o644}))?;}
+    #[cfg(not(unix))] let _=executable;
+    Ok(())
+}
+pub fn consume(store:&Store,root:&Root,out:Option<&Path>)->Result<Value> {
+    let start=Instant::now();let before=store.reads.get();
+    ensure!(root.schema=="filegroup-root/v1","unsupported root schema");
+    let node:Node=store.decode(&root.node,"configured-filegroup")?;ensure!(node.label==root.label,"label mismatch");
+    let context:Value=store.decode(&root.context,"context")?;ensure!(context["schema"]=="sealed-source/v1","unsupported context");
+    let definition:Value=store.decode(&node.definition,"definition")?;
+    let module=definition["build"].as_str().context("missing definition module")?;store.get(module,"module")?;
+    ensure!(definition["runtime"]==hash(include_str!("filegroup.rs").as_bytes()),"native definition version mismatch");
+    let config:Value=store.decode(&node.configuration,"configuration")?;
+    ensure!(config["workspace_name"]=="_main" && config["incompatible_filegroup_runfiles_for_data"]==true && config["incompatible_always_include_files_in_data"]==true,"unsupported configuration");
+    let provider:Provider=store.decode(&node.provider,"provider")?;
+    ensure!(provider.identity=="bazel9.3.3/DefaultInfo/native-filegroup/v1","provider identity mismatch");
+    let mut public=serde_json::Map::new();public.insert("label".into(),json!(node.label));public.insert("workspace_name".into(),json!("_main"));
+    let mut artifacts:BTreeMap<String,Artifact>=BTreeMap::new();let mut blobs:BTreeMap<String,Vec<u8>>=BTreeMap::new();let mut outputs=Vec::new();
+    for (field,id) in [("files",&provider.files),("default_runfiles",&provider.default_runfiles),("data_runfiles",&provider.data_runfiles)] {
+        let set:Depset=store.decode(id,"depset")?;ensure!(set.order=="default" && set.element_type=="Artifact","unsupported depset shape");
+        let mut seen=BTreeSet::new();let mut values=Vec::new();
+        for id in set.items {
+            ensure!(seen.insert(id.clone()),"duplicate sealed depset element");
+            if !artifacts.contains_key(&id) {
+                let artifact:Artifact=store.decode(&id,"artifact")?;logical(&artifact.path)?;
+                ensure!(artifact.source && artifact.owner==format!("//:{}",artifact.path),"unsupported artifact owner/kind");
+                let blob=store.get(&artifact.blob,"blob")?;ensure!(hash(&blob)==artifact.sha256,"artifact digest mismatch");
+                blobs.insert(id.clone(),blob);artifacts.insert(id.clone(),artifact);
+            }
+            let a=&artifacts[&id];values.push(visible(a));
+            let relative=if field=="files" {format!("files/{}",a.path)} else {format!("{field}/_main/{}",a.path)};
+            outputs.push((relative,id));
+        }
+        public.insert(field.into(),json!(values));
+    }
+    public.insert("executable".into(),match &provider.executable {Some(id)=>visible(artifacts.get(id).context("executable outside closure")?),None=>Value::Null});
+    let hydrate_ns=start.elapsed().as_nanos();let materialize_start=Instant::now();
+    if let Some(out)=out {fs::create_dir(out)?;for (relative,id) in &outputs {materialize(out,relative,&blobs[id],artifacts[id].unix_executable)?;}}
+    let digests:BTreeMap<String,String>=artifacts.values().map(|a|(a.path.clone(),a.sha256.clone())).collect();
+    Ok(json!({"provider":public,"digests":digests,"hydration_record_reads":store.reads.get()-before,"hydration_ns":hydrate_ns,"materialization_ns":materialize_start.elapsed().as_nanos(),"source_reads":source_attempts(),"artifact_count":artifacts.len(),"materialized_files":if out.is_some(){outputs.len()}else{0}}))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn consumer_source_gate_rejects_before_filesystem_access() {
+        let error=super::source_bytes(std::path::Path::new("this-source-is-intentionally-unavailable")).unwrap_err();
+        assert!(error.to_string().contains("source access forbidden"));
+        assert_eq!(super::source_attempts(),1);
+    }
+}
+

@@ -1,0 +1,14 @@
+rusqlite #sqlite #database #ffi
+Ergonomic wrapper for SQLite
+version: 0.43.0
+license: MIT
+rust-version: 1.89.0
+documentation: https://docs.rs/rusqlite/
+repository: https://github.com/rusqlite/rusqlite
+crates.io: https://crates.io/crates/rusqlite/0.43.0
+features:
+ +default                            = [cache, ffi-sqlite-wasm-rs]
+  cache                              = [hashlink]
+  ffi-sqlite-wasm-rs                 = [dep:sqlite-wasm-rs]
+  hashlink                           = [dep:hashlink]
+  47 deactivated features

@@ -4,13 +4,16 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
-- [Adapted RFC v0.6, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Adapted RFC v0.7, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Native Rust filegroup slice: full cost and crash recovery (Russian)](research/slice/REPORT.md)
+- [Native closure ledger](research/slice/CLOSURE.md) and [replay](research/slice/REPLAY.md)
 - [Full research report (Russian)](research/REPORT.md)
 - [P00–P16 diagnostic results and raw evidence](research/results/)
 - [Protocols](research/PROTOCOL.md), [supplemental faults/scale](research/SUPPLEMENT-PROTOCOL.md), [replay](research/REPLAY.md)
 - [Per-action journal](research/activity/README.md)
 - [Partial Bazel conformance lock](conformance/bazel-9.3.3.lock.json)
 
-This branch contains experimental probes and reference models. A diagnostic pass
+This branch contains experimental probes, reference models and a finite native
+filegroup producer/consumer slice verified against Bazel on Windows and WSL. A diagnostic pass
 does not qualify M0 or establish Bazel compatibility. Full gates, scale gaps and
 the owner's deferred Mac/ARM validation are explicitly tracked in the report.

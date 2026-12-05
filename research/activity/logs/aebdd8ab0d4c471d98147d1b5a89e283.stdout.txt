@@ -1,0 +1,88 @@
+def _label(label):
+    value = str(label)
+    return value[2:] if value.startswith("@@//") else value
+
+def _artifact(file):
+    return {"path": file.short_path, "owner": _label(file.owner), "source": file.is_source}
+
+def _impl(target, ctx):
+    if ctx.rule.kind != "filegroup":
+        fail("slice oracle only admits real native.filegroup")
+    info = target[DefaultInfo]
+    result = {
+        "label": _label(target.label),
+        "files": [_artifact(f) for f in info.files.to_list()],
+        "default_runfiles": [_artifact(f) for f in info.default_runfiles.files.to_list()],
+        "data_runfiles": [_artifact(f) for f in info.data_runfiles.files.to_list()],
+        "executable": _artifact(info.files_to_run.executable) if info.files_to_run.executable else None,
+        "workspace_name": ctx.workspace_name,
+    }
+    out = ctx.actions.declare_file(ctx.label.name + ".slice-oracle.json")
+    ctx.actions.write(out, json.encode(result))
+    return [OutputGroupInfo(slice_oracle = depset([out]))]
+
+export = aspect(implementation = _impl)
+
+//! Finite native.filegroup compatibility, informed by pinned Bazel Filegroup.java
+//! and Runfiles.java (Apache-2.0). No Java object or historical cache is retained.
+use super::store::{hash, fault, Store};
+use anyhow::{ensure, Context, Result};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use starlark::environment::{Globals, Module};
+use starlark::eval::Evaluator;
+use starlark::syntax::{AstModule,Dialect};
+use std::collections::{BTreeMap,BTreeSet};
+use std::fs::{self,OpenOptions};
+use std::io::Write;
+use std::path::Path;
+use std::time::Instant;
+use std::sync::atomic::{AtomicBool,AtomicU64,Ordering};
+
+static SOURCE_ALLOWED:AtomicBool=AtomicBool::new(false);
+static SOURCE_ATTEMPTS:AtomicU64=AtomicU64::new(0);
+pub fn enable_source_ingest() { SOURCE_ALLOWED.store(true,Ordering::Relaxed); }
+pub fn source_attempts()->u64 { SOURCE_ATTEMPTS.load(Ordering::Relaxed) }
+fn source_access()->Result<()> {
+    SOURCE_ATTEMPTS.fetch_add(1,Ordering::Relaxed);
+    ensure!(SOURCE_ALLOWED.load(Ordering::Relaxed),"source access forbidden in consumer");Ok(())
+}
+fn source_bytes(path:&Path)->Result<Vec<u8>> {source_access()?;Ok(fs::read(path)?)}
+fn source_metadata(path:&Path,follow:bool)->Result<fs::Metadata> {source_access()?;Ok(if follow{fs::metadata(path)?}else{fs::symlink_metadata(path)?})}
+
+const PRELUDE:&str="_pbe_rules = []\ndef filegroup(**attrs):\n    srcs = attrs.get(\"srcs\", [])\n    data = attrs.get(\"data\", [])\n    if type(srcs) != \"list\" or type(data) != \"list\":\n        fail(\"slice requires list-valued srcs/data\")\n    attrs[\"srcs\"] = list(srcs)\n    attrs[\"data\"] = list(data)\n    _pbe_rules.append(attrs)\n";
+#[derive(Clone,Deserialize,Serialize)]
+#[serde(deny_unknown_fields)]
+struct Rule { name:String,srcs:Vec<String>,data:Vec<String> }
+#[derive(Clone,Deserialize,Serialize)]
+pub struct Artifact { pub path:String,pub owner:String,pub source:bool,pub blob:String,pub sha256:String,pub unix_executable:bool }
+#[derive(Deserialize,Serialize)]
+struct Depset { order:String,element_type:String,items:Vec<String> }
+#[derive(Deserialize,Serialize)]
+struct Provider { identity:String,files:String,default_runfiles:String,data_runfiles:String,executable:Option<String> }
+#[derive(Deserialize,Serialize)]
+struct Node { label:String,provider:String,definition:String,dependencies:String,configuration:String }
+#[derive(Deserialize,Serialize)]
+pub stru
+# RFC-001 v0.6: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns and layout. There is no recovered v0.5 to silently
+substitute or reconstruct. Version v0.6 records this identifiable adaptation.
+
+The requested current campaign runs on **native Windows x86_64 and Linux x86_64
+under WSL2**. The owner explicitly deferred Mac validation on 2026-12-05. Linux
+ARM64 is also outside the available current host set. This changes this campaign's
+execution scope, not the four-native-host product requirement. WSL results must
+name their filesystem and kernel; WSL is not native Windows validation. An unrun
+host is `deferr

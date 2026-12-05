@@ -1,0 +1,168 @@
+//! Finite native.filegroup compatibility, informed by pinned Bazel Filegroup.java
+//! and Runfiles.java (Apache-2.0). No Java object or historical cache is retained.
+use super::store::{hash, fault, Store};
+use anyhow::{ensure, Context, Result};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use starlark::environment::{Globals, Module};
+use starlark::eval::Evaluator;
+use starlark::syntax::{AstModule,Dialect};
+use std::collections::{BTreeMap,BTreeSet};
+use std::fs::{self,OpenOptions};
+use std::io::Write;
+use std::path::Path;
+use std::time::Instant;
+use std::sync::atomic::{AtomicBool,AtomicU64,Ordering};
+
+static SOURCE_ALLOWED:AtomicBool=AtomicBool::new(false);
+static SOURCE_ATTEMPTS:AtomicU64=AtomicU64::new(0);
+pub fn enable_source_ingest() { SOURCE_ALLOWED.store(true,Ordering::Relaxed); }
+pub fn source_attempts()->u64 { SOURCE_ATTEMPTS.load(Ordering::Relaxed) }
+fn source_access()->Result<()> {
+    SOURCE_ATTEMPTS.fetch_add(1,Ordering::Relaxed);
+    ensure!(SOURCE_ALLOWED.load(Ordering::Relaxed),"source access forbidden in consumer");Ok(())
+}
+fn source_bytes(path:&Path)->Result<Vec<u8>> {source_access()?;Ok(fs::read(path)?)}
+fn source_metadata(path:&Path,follow:bool)->Result<fs::Metadata> {source_access()?;Ok(if follow{fs::metadata(path)?}else{fs::symlink_metadata(path)?})}
+
+const PRELUDE:&str="_pbe_rules = []\ndef filegroup(**attrs):\n    srcs = attrs.get(\"srcs\", [])\n    data = attrs.get(\"data\", [])\n    if type(srcs) != \"list\" or type(data) != \"list\":\n        fail(\"slice requires list-valued srcs/data\")\n    attrs[\"srcs\"] = list(srcs)\n    attrs[\"data\"] = list(data)\n    _pbe_rules.append(attrs)\n";
+#[derive(Clone,Deserialize,Serialize)]
+#[serde(deny_unknown_fields)]
+struct Rule { name:String,srcs:Vec<String>,data:Vec<String> }
+#[derive(Clone,Deserialize,Serialize)]
+pub struct Artifact { pub path:String,pub owner:String,pub source:bool,pub blob:String,pub sha256:String,pub unix_executable:bool }
+#[derive(Deserialize,Serialize)]
+struct Depset { order:String,element_type:String,items:Vec<String> }
+#[derive(Deserialize,Serialize)]
+struct Provider { identity:String,files:String,default_runfiles:String,data_runfiles:String,executable:Option<String> }
+#[derive(Deserialize,Serialize)]
+struct Node { label:String,provider:String,definition:String,dependencies:String,configuration:String }
+#[derive(Deserialize,Serialize)]
+pub struct Root { pub schema:String,pub label:String,pub node:String,pub context:String }
+#[derive(Clone)]
+struct Built { node:String, files:Vec<String>,default:Vec<String>,data:Vec<String> }
+
+pub fn logical(path:&str)->Result<()> {
+    ensure!(!path.is_empty() && path.split('/').all(|c|!c.is_empty() && c!="." && c!=".." && !c.ends_with(['.',' '])),"invalid logical path");
+    ensure!(!path.chars().any(|c|"\\:\0<>\"|?*".contains(c)),"unsupported path character");
+    for part in path.split('/') {
+        let name=part.split('.').next().unwrap().to_ascii_uppercase();
+        ensure!(!["CON","PRN","AUX","NUL"].contains(&name.as_str()) && !(name.len()==4 && (name.starts_with("COM")||name.starts_with("LPT")) && matches!(name.as_bytes()[3],b'1'..=b'9')),"reserved path");
+    }
+    Ok(())
+}
+fn name(label:&str)->Result<String> {
+    let s=label.strip_prefix("//:").or_else(||label.strip_prefix(':')).unwrap_or(label);
+    logical(s)?;Ok(s.into())
+}
+fn unique(parts:impl IntoIterator<Item=String>)->Vec<String> {
+    let mut seen=BTreeSet::new();parts.into_iter().filter(|x|seen.insert(x.clone())).collect()
+}
+fn definitions(source:&str)->Result<BTreeMap<String,Rule>> {
+    ensure!(!source.contains("_pbe_") && !source.contains("def filegroup"),"reserved adapter namespace");
+    let ast=AstModule::parse("BUILD.bazel",format!("{PRELUDE}\n{source}\n_pbe_rules\n"),&Dialect::Standard).map_err(|e|anyhow::anyhow!(e.to_string()))?;
+    let values:Result<Value>=Module::with_temp_heap(|module| {
+        let mut evaluator=Evaluator::new(&module);
+        let value=evaluator.eval_module(ast,&Globals::standard()).map_err(|e|anyhow::anyhow!(e.to_string()))?;
+        Ok(value.to_json_value()?)
+    });
+    let rows:Vec<Rule>=serde_json::from_value(values?)?;ensure!(rows.len()<=10_000,"slice rule limit exceeded");
+    let mut result=BTreeMap::new();
+    for rule in rows {logical(&rule.name)?;ensure!(result.insert(rule.name.clone(),rule).is_none(),"duplicate target declaration");}
+    Ok(result)
+}
+
+struct Builder<'a> {
+    store:&'a Store, workspace:&'a Path, definitions:BTreeMap<String,Rule>,memo:BTreeMap<String,Built>,visiting:BTreeSet<String>,
+    sources:BTreeMap<String,String>,case_keys:BTreeSet<String>,source_bytes:u64,source_reads:u64,build_id:String,config:String
+}
+impl Builder<'_> {
+    fn source(&mut self,path:&str)->Result<Built> {
+        ensure!(self.sources.len()<10_000,"slice source count limit exceeded");
+        ensure!(self.case_keys.insert(path.to_lowercase()),"case-aliased source path rejected");
+        let mut physical=self.workspace.to_path_buf();
+        for component in path.split('/') {physical.push(component);ensure!(!source_metadata(&physical,false)?.file_type().is_symlink(),"symlink source rejected");}
+        let before=source_metadata(&physical,true)?;ensure!(before.is_file() && before.len()<=16*1024*1024,"source not regular or too large");
+        let bytes=source_bytes(&physical)?;self.source_reads+=1;self.source_bytes+=bytes.len() as u64;
+        ensure!(self.source_bytes<=64*1024*1024,"slice total source byte limit exceeded");
+        let after=source_metadata(&physical,true)?;ensure!(before.len()==after.len() && before.modified()?==after.modified()? && bytes.len() as u64==after.len(),"source changed during ingest");
+        #[cfg(unix)] let executable={use std::os::unix::fs::PermissionsExt;before.permissions().mode()&0o111!=0};
+        #[cfg(not(unix))] let executable=false;
+        let blob=self.store.put("blob",&bytes,&[])?;
+        let artifact=Artifact{path:path.into(),owner:format!("//:{path}"),source:true,sha256:hash(&bytes),blob:blob.clone(),unix_executable:executable};
+        let id=self.store.json("artifact",&artifact,&[blob])?;self.sources.insert(path.into(),id.clone());
+        Ok(Built{node:id.clone(),files:vec![id.clone()],default:vec![],data:vec![id]})
+    }
+    fn depset(&self,items:&[String])->Result<String> {self.store.json("depset",&Depset{order:"default".into(),element_type:"Artifact".into(),items:items.into()},items)}
+    fn eval(&mut self,label:&str,depth:usize)->Result<Built> {
+        ensure!(depth<=128,"slice dependency depth limit exceeded");let name=name(label)?;
+        if let Some(value)=self.memo.get(&name) {return Ok(value.clone());}
+        ensure!(self.visiting.insert(name.clone()),"dependency cycle at {name}");
+        let result=if let Some(rule)=self.definitions.get(&name).cloned() {
+            let mut srcs=Vec::new();for label in &rule.srcs {srcs.push(self.eval(label,depth+1)?);}
+            let mut data=Vec::new();for label in &rule.data {data.push(self.eval(label,depth+1)?);}
+            let files=unique(srcs.iter().flat_map(|x|x.files.clone()));
+            // Pinned Bazel flags both true. Data deps contribute files + data runfiles;
+            // source-rule deps contribute their default or data runfiles respectively.
+            let data_deps=unique(data.iter().flat_map(|x|x.files.iter().chain(&x.data).cloned()));
+            let default=unique(data_deps.iter().cloned().chain(srcs.iter().flat_map(|x|x.default.clone())));
+            let run_data=unique(files.iter().cloned().chain(data_deps).chain(srcs.iter().flat_map(|x|x.data.clone())));
+            let provider=Provider{identity:"bazel9.3.3/DefaultInfo/native-filegroup/v1".into(),files:self.depset(&files)?,default_runfiles:self.depset(&default)?,data_runfiles:self.depset(&run_data)?,executable:if files.len()==1 {Some(files[0].clone())} else {None}};
+            let mut refs=vec![provider.files.clone(),provider.default_runfiles.clone(),provider.data_runfiles.clone()];refs.extend(provider.executable.clone());
+            let provider_id=self.store.json("provider",&provider,&refs)?;
+            let definition=self.store.json("definition",&json!({"rule":rule,"build":self.build_id,"runtime":hash(include_str!("filegroup.rs").as_bytes()),"prelude":PRELUDE}),&[self.build_id.clone()])?;
+            let dep_ids:Vec<String>=srcs.iter().chain(&data).map(|x|x.node.clone()).collect();
+            let dependencies=self.store.json("dependencies",&dep_ids,&dep_ids)?;
+            let node=Node{label:format!("//:{name}"),provider:provider_id.clone(),definition:definition.clone(),dependencies:dependencies.clone(),configuration:self.config.clone()};
+            let id=self.store.json("configured-filegroup",&node,&[provider_id,definition,dependencies,self.config.clone()])?;
+            Built{node:id,files,defau
+ases WHERE token>? ORDER BY token LIMIT 1",[&after],|r|r.get(0)).optional()?;
+            let Some(token)=row else {break};after=token.clone();
+            ensure!(!token.is_empty() && token.bytes().all(|c|c.is_ascii_hexdigit()||c==b'-'),"invalid lease token");
+            let path=self.locks.join(&token);ensure!(fs::symlink_metadata(&path)?.file_type().is_file(),"missing/invalid lease lock; fail closed");
+            let mut file=OpenOptions::new().read(true).write(true).open(&path)?;
+            match FileExt::try_lock_exclusive(&file) {
+                Ok(())=>{
+                    let mut contents=String::new();file.read_to_string(&mut contents)?;ensure!(contents==token,"lease identity mismatch");
+                    self.db.execute("DELETE FROM leases WHERE token=?",[&token])?;reaped+=1;
+                    // Keep the lock file: orphan-file cleanup happens after SQL commit.
+                },
+                Err(e) if e.raw_os_error()==fs2::lock_contended_error().raw_os_error()=>{},
+                Err(e)=>return Err(e.into())
+            }
+        }
+        Ok(reaped)
+    }
+    pub fn gc(&self)->Result<serde_json::Value> {
+        let start=Instant::now();let (reaped,removed)=self.transaction(||{
+            let reaped=self.recover()?;
+            self.db.execute_batch("CREATE TEMP TABLE live(id TEXT PRIMARY KEY) WITHOUT ROWID;
+                WITH RECURSIVE reach(id) AS (SELECT root FROM bindings UNION SELECT root FROM leases UNION SELECT child FROM edges JOIN reach ON parent=reach.id) INSERT INTO live SELECT id FROM reach;
+                DELETE FROM edges WHERE parent NOT IN (SELECT id FROM live);")?;
+            let removed=self.db.execute("DELETE FROM records WHERE id NOT IN (SELECT id FROM live)",[])?;
+            self.db.execute_batch("DROP TABLE live")?;Ok((reaped,removed))
+        })?;
+        // Serialize orphan-file cleanup with acquisitions. Never unlink a live inode.
+        self.transaction(||{
+            for entry in fs::read_dir(&self.locks)? {
+                let entry=entry?;let token=entry.file_name().to_string_lossy().to_string();
+                ensure!(entry.file_type()?.is_file(),"unexpected lease directory entry");
+                let exists:bool=self.db.query_row("SELECT EXISTS(SELECT 1 FROM leases WHERE token=?)",[&token],|r|r.get(0))?;
+                if exists {continue;}
+                let file=OpenOptions::new().read(true).write(true).open(entry.path())?;
+                match FileExt::try_lock_exclusive(&file) {
+                    Ok(())=>{drop(file);fs::remove_file(entry.path())?;},
+                    Err(e) if e.raw_os_error()==fs2::lock_contended_error().raw_os_error()=>{},
+                    Err(e)=>return Err(e.into())
+                }
+            }
+            Ok(())
+        })?;
+        Ok(serde_json::json!({"reaped_leases":reaped,"removed_records":removed,"gc_ns":start.elapsed().as_nanos()}))
+    }
+    pub fn counts(&self)->Result<serde_json::Value> {
+        let mut out=BTreeMap::new();for table in ["records","edges","bindings","leases"] {let n:i64=self.db.query_row(&format!("SELECT count(*) FROM {table}"),[],|r|r.get(0))?;out.insert(table,n);}
+        Ok(serde_json::to_value(out)?)
+    }
+}
+
