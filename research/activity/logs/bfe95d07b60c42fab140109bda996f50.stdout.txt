@@ -1,0 +1,91 @@
+"""Authorized non-force PoC publication; Git receipts stay outside their commit."""
+import argparse, datetime, hashlib, json, os, re, subprocess, time
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+BRANCH='poc/m0-benchmarks-20261205'
+p=argparse.ArgumentParser(); p.add_argument('--outputs',required=True); p.add_argument('--resume',action='store_true')
+a=p.parse_args(); out=Path(a.outputs).resolve(); out.mkdir(parents=True,exist_ok=True)
+receipt=out/'pbe-g2-publication-actions.jsonl'; result_path=out/'pbe-g2-publication.json'
+assert not result_path.exists()
+assert not receipt.exists() or a.resume
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def append(row):
+    with receipt.open('a',encoding='utf-8',newline='\n') as f:
+        f.write(json.dumps({'utc':now(),**row},ensure_ascii=False)+'\n'); f.flush(); os.fsync(f.fileno())
+def command(argv):
+    append({'kind':'command_started','cwd':str(ROOT),'argv':argv}); start=time.perf_counter()
+    r=subprocess.run(argv,cwd=ROOT,capture_output=True,encoding='utf-8',errors='replace')
+    append({'kind':'command_finished','argv':argv,'exit_code':r.returncode,'wall_seconds':time.perf_counter()-start,'stdout':r.stdout,'stderr':r.stderr})
+    print(r.stdout[-2000:]); print(r.stderr[-2000:]); r.check_returncode(); return r.stdout.strip()
+
+assert command(['git','branch','--show-current'])==BRANCH
+commands=[['git','add','--','README.md','docs/architecture/RFC-001.md','research'],
+    ['git','diff','--cached','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/g2/*.py','research/g2/*.md'],
+    ['git','commit','-m','research: measure native exact lookup at 100M inventory on SSD E'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+plan_path=ROOT/'research/activity/G2_PUBLICATION_PLAN.json'
+if plan_path.exists():
+    assert a.resume; plan=json.loads(plan_path.read_text(encoding='utf-8')); assert plan['commands']==commands
+    append({'kind':'publication_plan_resumed','sha256':sha(plan_path)})
+else:
+    plan={'utc':now(),'branch':BRANCH,'commands':commands,'external_receipt':str(receipt),
+        'policy':'authorized non-force PoC push; external Git receipts avoid self-reference'}
+    plan_path.write_text(json.dumps(plan,indent=2),encoding='utf-8',newline='\n')
+    append({'kind':'publication_plan_written','sha256':sha(plan_path)})
+for argv in commands[:4]: command(argv)
+head=command(commands[4]); remote=command(commands[5]); status=command(commands[6])
+assert head==remote.split()[0] and not status
+base='https://github.com/JSGette/pbe/blob/'+head+'/'
+for source_name,dest_name in [('research/g2/REPORT.md','pbe-g2-report.md'),('research/g2/REPLAY.md','pbe-g2-replay.md'),('research/M0-GATES.md','pbe-m0-gates.md')]:
+    source=ROOT/source_name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(('http:','https:','#')): return match.group(0)
+        return ']('+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+')'
+    dest=out/dest_name
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    append({'kind':'deliverable_written','path':str(dest),'sha256':sha(dest)})
+result={'utc':now(),'commit':head,'remote_head':remote.split()[0],'worktree':'clean',
+    'branch_url':'https://github.com/JSGette/pbe/tree/'+BRANCH,
+    'report_url':base+'research/g2/REPORT.md','rfc_url':base+'docs/architecture/RFC-001.md',
+    'journal_url':base+'research/activity/actions.jsonl','g2':'incomplete','m0':'incomplete',
+    'receipt_sha256':sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(result))
+
+# PBE — Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch — 2026-12-05
+
+- [Adapted RFC v0.16, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [M0 acceptance gates and remaining work (Russian)](research/M0-GATES.md)
+- [Native exact lookup: 1M depth and 100M unrelated records on SSD E (Russian)](research/g2/REPORT.md)
+- [CAS source Merkle snapshots, source-free execution and measured costs (Russian)](research/trees/REPORT.md)
+- [CAS-native executable DAG, default local AC and checkpoints (Russian)](research/actions/REPORT.md)
+- [Supervisor-death containment, fenced replay and cost (Russian)](research/recovery/REPORT.md)
+- [Aggregate worker admission, recovery and throughput (Russian)](research/workers/REPORT.md)
+- [Shared record/SQLite budget, OOM recovery and cost (Russian)](research/shared-memory/REPORT.md)
+- [PBE versus Bazel: time and process memory (Russian)](research/bazel-comparison/REPORT.md)
+- [Projected records, SQLite memory and 10,000-source validation (Russian)](research/projection/REPORT.md)
+- [Allocator-observed decoding and 5,000-source validation (Russian)](research/allocations/REPORT.md)
+- [Decoded ByteBudget, concurrent GC and O3/LTO results (Russian)](research/accounting/REPORT.md)
+- [Native Rust filegroup slice: full cost and crash recovery (Russian)](research/slice/REPORT.md)
+- [Native closure ledger](research/slice/CLOSURE.md) and [replay](research/slice/REPLAY.md)
+- [Full research report (Russian)](research/REPORT.md)
+- [P00–P16 diagnostic results and raw evidence](research/results/)
+- [Protocols](research/PROTOCOL.md), [supplemental faults/scale](research/SUPPLEMENT-PROTOCOL.md), [replay](research/REPLAY.md)
+- [Per-action journal](research/activity/README.md)
+- [Partial Bazel conformance lock](conformance/bazel-9.3.3.lock.json)
+
+This branch contains experimental probes, reference models and a finite native
+filegroup producer/consumer slice verified against Bazel on Windows and WSL. A diagnostic pass
+does not qualify M0 or establish Bazel compatibility. Full gates, scale gaps and
+the owner's deferred Mac/ARM validation are explicitly tracked in the report.
+
+['docs\\architecture\\RFC-001.md']
+['research\\M0-GATES.md', 'research\\PROTOCOL.md', 'research\\REPLAY.md', 'research\\REPORT.md', 'research\\SUPPLEMENT-PROTOCOL.md']

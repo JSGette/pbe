@@ -1,0 +1,164 @@
+[
+ {
+  "action": "build-lease-probe-wsl",
+  "argv": [
+   "wsl",
+   "-d",
+   "Ubuntu",
+   "--",
+   "bash",
+   "-lc",
+   "cd /mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe && export RUSTUP_HOME=/var/tmp/pbe-m0-20261205/rustup CARGO_HOME=/var/tmp/pbe-m0-20261205/cargo PATH=/var/tmp/pbe-m0-20261205/cargo/bin:/usr/bin:/bin && /var/tmp/pbe-m0-20261205/venv/bin/python research/lease-cost/build.py --target /var/tmp/pbe-m0-20261205/native-target --output research/lease-cost/results/wsl-build-v1 --bin-dir /var/tmp/pbe-m0-20261205/lease-cost/bin-v1"
+  ],
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+  "id": "4ce2ee8cb0f04fae8822fa5b7273bc20",
+  "kind": "command_started",
+  "started_at_utc": "2026-12-05T18:42:30.205860+00:00",
+  "stderr": "research/activity/logs/4ce2ee8cb0f04fae8822fa5b7273bc20.stderr.txt",
+  "stdout": "research/activity/logs/4ce2ee8cb0f04fae8822fa5b7273bc20.stdout.txt",
+  "timeout_seconds": 1200
+ },
+ {
+  "exit_code": 0,
+  "finished_at_utc": "2026-12-05T18:42:38.330998+00:00",
+  "id": "4ce2ee8cb0f04fae8822fa5b7273bc20",
+  "kind": "command_finished",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "a8c000935dd92923c1eb2deca4ad4af018e8a2888b1e072b568d875c4a387441",
+  "timed_out": false,
+  "wall_seconds": 8.12429340000017
+ },
+ {
+  "action": "build-lease-probe-windows",
+  "argv": [
+   "C:\\Users\\jgett\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+   "-X",
+   "utf8",
+   "research/lease-cost/build.py",
+   "--target",
+   "E:\\pbe-m0-20261205\\native-target",
+   "--output",
+   "research/lease-cost/results/windows-build-v1",
+   "--bin-dir",
+   "E:\\pbe-m0-20261205\\lease-cost\\bin-v1"
+  ],
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+  "id": "5df0c838a2774db0af99efe2e6e8769b",
+  "kind": "command_started",
+  "started_at_utc": "2026-12-05T18:42:38.600998+00:00",
+  "stderr": "research/activity/logs/5df0c838a2774db0af99efe2e6e8769b.stderr.txt",
+  "stdout": "research/activity/logs/5df0c838a2774db0af99efe2e6e8769b.stdout.txt",
+  "timeout_seconds": 1200
+ },
+ {
+  "exit_code": 0,
+  "finished_at_utc": "2026-12-05T18:42:47.875885+00:00",
+  "id": "5df0c838a2774db0af99efe2e6e8769b",
+  "kind": "command_finished",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "2818ccf4e5b5eb7a96a81395e43b404762f1edd3450d7b01f4e1e423ac05b093",
+  "timed_out": false,
+  "wall_seconds": 9.273832699997001
+ }
+]
+# Replay: native P04 scale on the selected SSD
+
+Use the [preregistered protocol](PROTOCOL.md). Keep Windows and WSL timing
+serial; both use the same physical E: NVMe. Full scratch directories must be
+new. The two retained databases/staging sets are not committed to Git.
+
+## Binary provenance
+
+The campaign reuses `normal.worker` from
+`research/recovery/results/{windows,wsl}-build-v2/build.json`. These are
+optimized, immutable pbe-slice builds. Each result includes a complete copy
+of its original build receipt/source snapshots and the binary SHA-256.
+`run.py` checks the binary hash, copies it into the new scratch directory,
+and checks it again. It does not silently use today's cargo target binary.
+
+On the original hosts, the receipt's binary path is still available. On a
+different host, restore that exact artifact or rebuild its **recorded source
+snapshot** with the recorded toolchain, flags and lockfile, retaining the
+new build receipt/hash and supplying it with `--build`. Adapt the artifact
+path in a new receipt; never edit a published historical receipt. A rebuilt
+artifact with a different hash is a new replication, not the original run.
+
+Python needs `psutil` for the existing ACK observer. The fixture generator
+uses Python's SQLite, independently of bundled SQLite in the Rust binary;
+its version is recorded and preparation is excluded from native timing.
+
+## Windows
+
+From the repository, using the existing benchmark venv Python:
+
+```powershell
+python research/g2/run.py --host windows `
+  --build research/recovery/results/windows-build-v2/build.json `
+  --scratch E:\pbe-m0-20261205\g2\windows-replay-NEW `
+  --output E:\pbe-m0-20261205\g2\receipts\windows-replay-NEW
+```
+
+Use `research/harness/run_logged.py` around campaign commands to preserve the
+top-level journal. `run.py` writes append-only preparation and native command
+receipts, plus a result file and source snapshots. A small `--pilot` run uses
+depths 1/10/1000, 1000 unrelated records and 3 samples; it is not qualification.
+
+## WSL
+
+Keep fixture paths on ext4. The original Ubuntu VHDX is on E:, not C:.
+Verify `findmnt -T` and physical VHDX placement on another machine.
+
+```sh
+/var/tmp/pbe-m0-20261205/venv/bin/python research/g2/run.py \
+  --host wsl --build research/recovery/results/wsl-build-v2/build.json \
+  --scratch /var/tmp/pbe-m0-20261205/g2/wsl-replay-NEW \
+  --output /var/tmp/pbe-m0-20261205/g2/receipts/wsl-replay-NEW
+```
+
+Before 100M staging, the harness requires 80 GiB free and retains an 8 GiB
+reserve. The original Ubuntu virtual capacity was increased from 256 GiB
+with `wsl --manage Ubuntu --resize 512GB`, after idle-process verification and
+WSL shutdown. That environment action is recorded; replay does not require
+resizing an already adequate disk.
+
+## Audit
+
+Copy completed receipt directories into new `research/g2/results/...`
+directories; leave graph/staging DBs on SSD. Run the independent audit:
+
+```sh
+python research/g2/verify.py \
+  --result research/g2/results/windows-scale-v1 \
+  --result research/g2/results/wsl-scale-v1 \
+  --output /path/to/NEW-audit.json
+```
+
+The output must not already exist. The verifier is read-only with respect to
+input receipts and needs no fixture DB or host binary. It verifies pinned
+source content and raw commands, exact matrix/counts/census, expected failure
+messages and statistics. It does not pretend that offline receipt verification
+is a fresh benchmark or a fresh database-integrity scan.
+
+`make_report.py` renders the original report from `results/summary.json`.
+Preserve original raw data and use new directories for every replication.
+True OS-cold behavior, large values and P03/P05 require separate protocols.
+
+ts"]
+        checks+=1
+lock=json.loads((ROOT/"conformance/bazel-9.3.3.lock.json").read_text())
+for host,key in (("windows","windows_x86_64_sha256"),("wsl","linux_x86_64_sha256")):
+    env=json.loads((ROOT/f"research/results/{host}-environment.json").read_text())
+    assert env["binaries"]["bazel"]["sha256"]==lock["oracle"][key];checks+=1
+assert sha(ROOT/"docs/architecture/sources/RFC-001-v0.4.pdf")=="f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0"
+for name in ("README.md","research/REPORT.md","research/REPLAY.md","docs/architecture/RFC-001.md"):
+    path=ROOT/name
+    for target in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding="utf-8")):
+        if target.startswith(("https:","http:","#")):continue
+        assert (path.parent/target.split("#",1)[0]).exists(),(name,target)
+        checks+=1
+pending=[starts[k]["action"] for k in starts.keys()-finished]
+assert all(x in ("verify-evidence",) for x in pending),pending
+print(json.dumps({"checks":checks,"journal_rows":len(rows),"completed_commands":sum(r["kind"]=="command_finished" for r in rows),
+                  "reconciled_commands":sum(r["kind"]=="command_reconciled" for r in rows),
+                  "pending_self_check":pending,"authoritative_diagnostics":34,"status":"evidence_verified","m0":"incomplete"}))
+

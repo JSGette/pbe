@@ -1,0 +1,17 @@
+audit_checks 20212
+[('windows', 9, 9), ('wsl', 0, 9)]
+[{'host': 'windows', 'unrelated': 0, 'depth': 1000000, 'arm': 'restart', 'lookup_p95_ms': 1.6149, 'rss_p50_bytes': 6680576.0, 'integrity_p50_ms': 0.0189, 'release_p50_ms': 0.33375}, {'host': 'windows', 'unrelated': 0, 'depth': 1000000, 'arm': 'warm', 'lookup_p95_ms': 0.8685, 'rss_p50_bytes': 7409664, 'integrity_p50_ms': 0.0079, 'release_p50_ms': 0.29045}, {'host': 'windows', 'unrelated': 100000000, 'depth': 1000000, 'arm': 'restart', 'lookup_p95_ms': 1.6437, 'rss_p50_bytes': 6680576.0, 'integrity_p50_ms': 0.0183, 'release_p50_ms': 0.34309999999999996}, {'host': 'windows', 'unrelated': 100000000, 'depth': 1000000, 'arm': 'warm', 'lookup_p95_ms': 0.909, 'rss_p50_bytes': 7409664, 'integrity_p50_ms': 0.0099, 'release_p50_ms': 0.33095}, {'host': 'wsl', 'unrelated': 0, 'depth': 1000000, 'arm': 'restart', 'lookup_p95_ms': 4.049587, 'rss_p50_bytes': 6291456.0, 'integrity_p50_ms': 0.011851500000000001, 'release_p50_ms': 1.192298}, {'host': 'wsl', 'unrelated': 0, 'depth': 1000000, 'arm': 'warm', 'lookup_p95_ms': 2.481098, 'rss_p50_bytes': 7077888, 'integrity_p50_ms': 0.009784, 'release_p50_ms': 1.1310185000000001}, {'host': 'wsl', 'unrelated': 100000000, 'depth': 1000000, 'arm': 'restart', 'lookup_p95_ms': 3.774727, 'rss_p50_bytes': 6291456.0, 'integrity_p50_ms': 0.012338499999999999, 'release_p50_ms': 1.1175545}, {'host': 'wsl', 'unrelated': 100000000, 'depth': 1000000, 'arm': 'warm', 'lookup_p95_ms': 2.400266, 'rss_p50_bytes': 6815744, 'integrity_p50_ms': 0.010237, 'release_p50_ms': 1.1151879999999998}]
+ет канонические native record identities и одинаковую схему SQLite WAL/FULL. Подготовка использует отдельные staging DB, дисковую сортировку и cache 256 MiB; измеряемый Store устанавливает собственный cache 8 MiB/mmap=0. Время подготовки не является результатом P03, а ее память не включена в RSS reader. Крупные БД и staging остаются на выбранном SSD; в Git публикуются генератор, протокол, исходные receipts и снимки исходников.
+
+Независимый read-only audit: **20,212 проверок**. Он связывает result.json с сырыми stdout/commands, проверяет frozen source hashes, census, ошибки и полноту матрицы. Пилот имеет отдельный [audit](results/pilot-audit.json).
+
+После завершения всех измерений потоково вычислены SHA-256 сохраненных БД: [Windows](results/windows-fixture.json), [WSL](results/wsl-fixture.json). Это идентификация физических файлов после теста; логическое равенство корней проверяется отдельно.
+
+## Что закрыто и что осталось
+
+Получено native-доказательство постоянного числа semantic/SQL обращений для маленького корня на глубине до 1M и при 100M unrelated inventory. Open/lookup не загружают весь граф. Это узкий структурный результат P04, не объявление pass всего P04 или G2.
+
+P04 еще требует применимые large/chunked-value, cold-cache, relocation и полную композицию lifetime/policy. Здесь не собраны физические DB page I/O counters и полная стоимость production-публикации: Python-подготовка их не заменяет. Отдельно нужны P03 lifecycle SQLite/RocksDB под равными семантикой и бюджетом, P05 sparse/deep/wide evaluator, cancellation/fairness и его учет памяти. Сохраняются другие G1/G4/G5/G6, решение G3, applicable stress, 24h soak и G0 review; см. [ведомость M0](../M0-GATES.md).
+
+[Протокол](PROTOCOL.md) · [Replay](REPLAY.md) · [Windows receipts](results/windows-scale-v1/result.json) · [WSL receipts](results/wsl-scale-v1/result.json) · [Журнал действий](../activity/actions.jsonl)
+

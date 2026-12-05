@@ -1,0 +1,84 @@
+{
+  "status": "pass",
+  "fixture_receipt_sha256": "ee994d1a0b61e864d370ea2ab38a93342017f9adec3e4dc240e8f9e854f65c40",
+  "build_receipt_sha256": "2b8677a910b4e54d0832ba52fa65dd5c436885066e3db29e1533eaa16ae1e45d",
+  "binary_sha256": "749a3aca8851932c5c7d54fccc089783880c7d0a73e3f06c65fd9afab80adefb",
+  "sources": {
+    "research/lease-cost/trace.py": "784fb30b737f8ac01c60ce95474b7961641b4a0672ec51c2792e12f823c69441",
+    "research/lease-cost/PROTOCOL.md": "81c49165883fad831fd21d54c4c9d650870a9e72e4144bb845906074c675ac8b"
+  },
+  "scratch": "/var/tmp/pbe-m0-20261205/lease-cost/large-v1",
+  "commands": [
+    {
+      "name": "before",
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+        "warm",
+        "--db",
+        "/var/tmp/pbe-m0-20261205/lease-cost/large-v1/graph.db",
+        "--context",
+        "3216d24ccb495ba9807f71236e50f6e9ed9571220bec25ecc4562ab91a42a409",
+        "--label",
+        "//:depth-1000000",
+        "--count",
+        "100"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 328551754,
+      "stdout_sha256": "af9c321e35f34de26e493b161451809c0fffe9db223ca4fc328bd6505ab658e2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "trace",
+      "argv": [
+        "strace",
+        "-f",
+        "-ttt",
+        "-T",
+        "-yy",
+        "-e",
+        "trace=fsync,fdatasync,openat,close,flock,fcntl,pwrite64,unlink,unlinkat",
+        "-o",
+        "/var/tmp/pbe-m0-20261205/lease-cost/receipts/large-trace-v1/syscalls.txt",
+        "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+        "warm",
+        "--db",
+        "/var/tmp/pbe-m0-20261205/lease-cost/large-v1/graph.db",
+        "--context",
+        "3216d24ccb495ba9807f71236e50f6e9ed9571220bec25ecc4562ab91a42a409",
+        "--label",
+        "//:depth-1000000",
+        "--count",
+        "100"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 706736072,
+      "stdout_sha256": "db93a095b4059be50b9903502f7d0359dd341bc846fcc18c626f1de7e659c177",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "after",
+      "argv": [
+        "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+        "warm",
+        "--db",
+        "/var/tmp/pbe-m0-20261205/lease-cost/large-v1/graph.db",
+        "--context",
+        "3216d24ccb495ba9807f71236e50f6e9ed9571220bec25ecc4562ab91a42a409",
+        "--label",
+        "//:depth-1000000",
+        "--count",
+        "100"
+      ],
+      "exit_code": 0,
+      "process_wall_ns": 331552463,
+      "stdout_sha256": "a6120c4ba50d5597be29714b9c24935bbb460a1bb195f2ef4ec4df875466e63d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "input_database_sha256": "40ac53f454cc5937f3450c211d4be0afc1e455160552154eac4f58bbf83bf505",
+  "strace_version_sha256": "9cbcd41c9492f2188db6a3fae935c7211b826b655fed03b41259cfdd22725da4",
+  "depth": 1000000,
+  "root": "676f1d3114717f3d6d7b14320a7fc46adf2330e0a2dcb269acd0ad7fa57d37b7",
+  "syscalls_sha256": "5e1c884a0060f9862212ce98bef86a711eb4e931868bf5b00b3dae954ed520af"
+}

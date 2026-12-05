@@ -1,0 +1,218 @@
+"""Independent raw-receipt audit, component accounting and observer comparison."""
+import argparse,hashlib,json,math,re,statistics
+from pathlib import Path
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def load(path):return json.loads(path.read_text(encoding='utf-8'))
+def q(values):
+    values=sorted(values);return {'n':len(values),'p50':statistics.median(values),'p95':values[math.ceil(.95*len(values))-1],'p99':values[math.ceil(.99*len(values))-1],'min':values[0],'max':values[-1]}
+checks=0
+def require(value):
+    global checks
+    assert value;checks+=1
+def audit(folder):
+    d=load(folder/'result.json');require(d['status']=='pass');require(len(d['rows'])==30 and len(d['misses'])==6)
+    build=load(folder/'build/build.json');require(sha(folder/'build/build.json')==d['build_sha256'])
+    require(build['status']=='pass' and build['binary']['sha256']==d['binaries']['probe'])
+    require(sha(folder/'original-build.json')==d['original_build_sha256'])
+    require(load(folder/'original-build.json')['normal']['worker']['sha256']==d['binaries']['original'])
+    for location,digest in build['sources'].items():require(sha(folder/'build/sources'/digest/Path(location).name)==digest)
+    for location,digest in d['sources'].items():require(sha(folder/'sources'/digest/Path(location).name)==digest)
+    commands=[json.loads(line) for line in (folder/'native/commands.jsonl').read_text(encoding='utf-8').splitlines()]
+    starts={x['id']:x for x in commands if x['kind']=='start'};finished={x['id']:x for x in commands if x['kind']=='finish'}
+    require(starts.keys()==finished.keys() and len(finished)==36)
+    for row in d['rows']+d['misses']:
+        raw=finished[row['id']];require(starts[row['id']]['argv']==raw['argv'])
+        require(all(raw[k]==v for k,v in row.items() if k not in ('shape','block','arm','value')))
+    stats=[];overheads=[];components=[]
+    for shape in ('small','large'):
+        fixture=load(folder/(shape+'-fixture.json'));f=d['fixtures'][shape]
+        require(sha(folder/(shape+'-fixture.json'))==f['fixture_sha256'])
+        require(f['depth']==(1000 if shape=='small' else 1000000))
+        require(f['root']==fixture['roots'][str(f['depth'])]['id'])
+        require(f['postcheck']=='leases empty; foreign_key_check passed')
+        for arm in ('original','control','probe'):
+            rows=[r for r in d['rows'] if r['shape']==shape and r['arm']==arm];require([r['block'] for r in rows]==list(range(5)))
+            samples=[];blocks=[]
+            for row in rows:
+                v=json.loads(finished[row['id']]['stdout']);require(v==row['value'])
+                require(v['result']['root']==f['root'] and v['record_reads']==100 and len(v['samples'])==100)
+                require(v['sqlite_memory']['after_close']['current_bytes']==0)
+                if arm=='original':require(v['source_host_access_attempts']==0)
+                for s in v['samples']:
+                    require(s['lookup']['sql_access']=={'denied':0,'reads':{'bindings':4,'records':5},'writes':{'leases':1}})
+                    if arm=='probe':
+                        for field,names,total in [('acquire_stages',{'begin','binding','file_create','file_lock','file_write','file_sync','lease_insert','record_get','commit'},s['lookup']['lookup_ns']),('release_stages',{'begin','lease_delete','commit','file_unlock','file_close','file_unlink'},s['release_ns'])]:
+                            require(set(s[field])==names);require(all(x[0]==1 for x in s[field].values()))
+                            require(sum(x[1] for x in s[field].values())<=total)
+                    elif arm=='control':require(s['acquire_stages']=={} and s['release_stages']=={})
+                samples+=v['samples']
+                blocks.append({'block':row['block'],'acquire_ms':q([s['lookup']['lookup_ns']/1e6 for s in v['samples']]),
+                    'cycle_ms':q([(s['lookup']['lookup_ns']+s['release_ns'])/1e6 for s in v['samples']])})
+            stats.append({'shape':shape,'arm':arm,'acquire_ms':q([s['lookup']['lookup_ns']/1e6 for s in samples]),
+                'release_ms':q([s['release_ns']/1e6 for s in samples]),'blocks':blocks,
+                'process_cpu_ms':q([r['os_process_cpu_ns']/1e6 for r in rows]),
+                'process_peak_rss_bytes':q([r['os_peak_rss_bytes_at_completion'] for r in rows])})
+            if arm=='probe':
+                acq_total=sum(s['lookup']['lookup_ns'] for s in samples);rel_total=sum(s['release_ns'] for s in samples)
+                for field,total in [('acquire_stages',acq_total),('release_stages',rel_total)]:
+                    for name in samples[0][field]:
+                        times=[s[field][name][1] for s in samples]
+                        components.append({'shape':shape,'operation':field,'stage':name,'ms':q([x/1e6 for x in times]),'share_of_total':sum(times)/total})
+        for numerator,denominator,name in [('probe','control','timer'),('control','original','wrapper')]:
+            rows={x['arm']:x for x in stats if x['shape']==shape}
+            ratios=[rows[numerator]['blocks'][i]['cycle_ms']['p50']/rows[denominator]['blocks'][i]['cycle_ms']['p50']-1 for i in range(5)]
+            overheads.append({'shape':shape,'kind':name,'paired_cycle_median_fraction':q(ratios)})
+        for row in [r for r in d['misses'] if r['shape']==shape]:
+            require(row['exit_code']==1 and 'exact miss' in row['stderr'] and not row['stdout'])
+        actual_order=[r['arm'] for r in d['rows'] if r['shape']==shape]
+        arms=['original','control','probe'];require(actual_order==sum([arms[i%3:]+arms[:i%3] for i in range(5)],[]))
+    return {'host':d['host'],'status':'pass','result_sha256':sha(folder/'result.json'),'commands_sha256':sha(folder/'native/commands.jsonl'),'stats':stats,'components':components,'overheads':overheads}
+def trace(folder):
+    d=load(folder/'result.json');require(d['status']=='pass');require(sha(folder/'syscalls.txt')==d['syscalls_sha256'])
+    require(sha(folder/'fixture.json')==d['fixture_receipt_sha256']);require(sha(folder/'build.json')==d['build_receipt_sha256'])
+    require(load(folder/'build.json')['normal']['worker']['sha256']==d['binary_sha256'])
+    for location,digest in d['sources'].items():require(sha(folder/'sources'/digest/Path(location).name)==digest)
+    timing={}
+    for row in d['commands']:
+        name=row['name']
+        for stream in ('stdout','stderr'):require(sha(folder/(name+'.'+stream+'.txt'))==row[stream+'_sha256'])
+        v=load(folder/(name+'.stdout.txt'));require(row['exit_code']==0 and v['record_reads']==100 and v['result']['root']==d['root'])
+        require(v['source_host_access_attempts']==0)
+        timing[name]={'native_ms':v['native_wall_ns']/1e6,'lookup_ms':q([s['lookup']['lookup_ns']/1e6 for s in v['samples']])}
+    groups={};pattern=re.compile(r'\b(fsync|fdatasync)\(\d+<([^>]+)>\)\s+=\s+0\s+<([0-9.]+)>$')
+    for line in (folder/'syscalls.txt').read_text(encoding='utf-8').splitlines():
+        m=pattern.search(line)
+        if not m:continue
+        path=m[2];kind='lease_file' if '/graph.leases/' in path else 'wal' if path.endswith('graph.db-wal') else 'db' if path.endswith('graph.db') else 'directory_or_other'
+        groups.setdefault(kind,[]).append(float(m[3])*1000)
+    require(len(groups['lease_file'])==100);require(len(groups['wal'])>=200)
+    return {'folder':folder.name,'depth':d['depth'],'syscalls_sha256':d['syscalls_sha256'],'timing':timing,
+        'sync_calls':{k:{'count':len(v),'sum_ms':sum(v),'duration_ms':q(v)} for k,v in groups.items()},
+        'scope':'traced full process including open/close; syscall durations are observer-affected'}
+p=argparse.ArgumentParser();p.add_argument('--matrix',action='append',required=True);p.add_argument('--trace',action='append',required=True);p.add_argument('--output',required=True);a=p.parse_args()
+out=Path(a.output);require(not out.exists())
+result={'matrices':[audit(Path(x)) for x in a.matrix],'traces':[trace(Path(x)) for x in a.trace]}
+result.update(status='pass',audit_checks=checks,scope='diagnostic attribution; no durability change or P04/G2 promotion')
+out.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n');print(json.dumps({k:v for k,v in result.items() if k not in ('matrices','traces')}))
+"""Authorized non-force PoC publication; Git receipts stay outside their commit."""
+import argparse, datetime, hashlib, json, os, re, subprocess, time
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+BRANCH='poc/m0-benchmarks-20261205'
+p=argparse.ArgumentParser(); p.add_argument('--outputs',required=True); p.add_argument('--resume',action='store_true')
+a=p.parse_args(); out=Path(a.outputs).resolve(); out.mkdir(parents=True,exist_ok=True)
+receipt=out/'pbe-g2-publication-actions.jsonl'; result_path=out/'pbe-g2-publication.json'
+assert not result_path.exists()
+assert not receipt.exists() or a.resume
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def append(row):
+    with receipt.open('a',encoding='utf-8',newline='\n') as f:
+        f.write(json.dumps({'utc':now(),**row},ensure_ascii=False)+'\n'); f.flush(); os.fsync(f.fileno())
+def command(argv):
+    append({'kind':'command_started','cwd':str(ROOT),'argv':argv}); start=time.perf_counter()
+    r=subprocess.run(argv,cwd=ROOT,capture_output=True,encoding='utf-8',errors='replace')
+    append({'kind':'command_finished','argv':argv,'exit_code':r.returncode,'wall_seconds':time.perf_counter()-start,'stdout':r.stdout,'stderr':r.stderr})
+    print(r.stdout[-2000:]); print(r.stderr[-2000:]); r.check_returncode(); return r.stdout.strip()
+
+assert command(['git','branch','--show-current'])==BRANCH
+commands=[['git','add','--','README.md','docs/architecture/RFC-001.md','research'],
+    ['git','diff','--cached','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/g2/*.py','research/g2/*.md'],
+    ['git','commit','-m','research: measure native exact lookup at 100M inventory on SSD E'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+plan_path=ROOT/'research/activity/G2_PUBLICATION_PLAN.json'
+if plan_path.exists():
+    assert a.resume; plan=json.loads(plan_path.read_text(encoding='utf-8')); assert plan['commands']==commands
+    append({'kind':'publication_plan_resumed','sha256':sha(plan_path)})
+else:
+    plan={'utc':now(),'branch':BRANCH,'commands':commands,'external_receipt':str(receipt),
+        'policy':'authorized non-force PoC push; external Git receipts avoid self-reference'}
+    plan_path.write_text(json.dumps(plan,indent=2),encoding='utf-8',newline='\n')
+    append({'kind':'publication_plan_written','sha256':sha(plan_path)})
+for argv in commands[:4]: command(argv)
+head=command(commands[4]); remote=command(commands[5]); status=command(commands[6])
+assert head==remote.split()[0] and not status
+base='https://github.com/JSGette/pbe/blob/'+head+'/'
+for source_name,dest_name in [('research/g2/REPORT.md','pbe-g2-report.md'),('research/g2/REPLAY.md','pbe-g2-replay.md'),('research/M0-GATES.md','pbe-m0-gates.md')]:
+    source=ROOT/source_name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(('http:','https:','#')): return match.group(0)
+        return ']('+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+')'
+    dest=out/dest_name
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    append({'kind':'deliverable_written','path':str(dest),'sha256':sha(dest)})
+result={'utc':now(),'commit':head,'remote_head':remote.split()[0],'worktree':'clean',
+    'branch_url':'https://github.com/JSGette/pbe/tree/'+BRANCH,
+    'report_url':base+'research/g2/REPORT.md','rfc_url':base+'docs/architecture/RFC-001.md',
+    'journal_url':base+'research/activity/actions.jsonl','g2':'incomplete','m0':'incomplete',
+    'receipt_sha256':sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(result))
+# M0: Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ° Ð¸ Ð¾ÑÑ‚Ð°Ð²ÑˆÐ°ÑÑÑ Ñ€Ð°Ð±Ð¾Ñ‚Ð°
+
+Ð¡Ð¾ÑÑ‚Ð¾ÑÐ½Ð¸Ðµ Ð½Ð° 2026-12-05. **M0 Ð½Ðµ Ð·Ð°Ð²ÐµÑ€ÑˆÐµÐ½; G0 Ð¾ÑÑ‚Ð°ÐµÑ‚ÑÑ NO-GO.**
+ÐžÑÐ½Ð¾Ð²Ð°Ð½Ð¸Ðµ â€” [Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ð¹ RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+Â§15.8 (Ð²Ð¾Ñ€Ð¾Ñ‚Ð° Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ¸) Ð¸ Â§16 (Ð³Ñ€Ð°Ð½Ð¸Ñ†Ñ‹ ÑÑ‚Ð°Ð¿Ð¾Ð²), Ñ ÑÐ²Ð½Ñ‹Ð¼Ð¸
+[Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸ÑÐ¼Ð¸ Ð²Ð»Ð°Ð´ÐµÐ»ÑŒÑ†Ð°](../docs/architecture/RFC-001.md).
+
+M0 â€” Ð¸ÑÑÐ»ÐµÐ´Ð¾Ð²Ð°Ð½Ð¸Ðµ Ñ Ð¼Ð¸Ð½Ð¸Ð¼Ð°Ð»ÑŒÐ½Ñ‹Ð¼Ð¸ Ð¾Ð´Ð½Ð¾Ñ€Ð°Ð·Ð¾Ð²Ñ‹Ð¼Ð¸ PoC, Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¾Ð¹ Ð³Ð¸Ð¿Ð¾Ñ‚ÐµÐ· Ð¸
+Ð²Ñ‹Ð±Ð¾Ñ€Ð¾Ð¼ ÐºÐ¾Ð¼Ð¿Ð¾Ð½ÐµÐ½Ñ‚Ð¾Ð². Production-Ñ€ÐµÐ°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ SourceFs Ð¸ evaluator Ð¾Ñ‚Ð½Ð¾ÑÐ¸Ñ‚ÑÑ
+Ðº M1/M2. ÐÐ°Ð»Ð¸Ñ‡Ð¸Ðµ Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ð¹ Ñƒ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ð°Ð»ÑŒÐ½Ð¾Ð³Ð¾ ÐºÐ¾Ð´Ð° ÑÐ°Ð¼Ð¾ Ð¿Ð¾ ÑÐµÐ±Ðµ Ð½Ðµ
+Ð¾Ð·Ð½Ð°Ñ‡Ð°ÐµÑ‚, Ñ‡Ñ‚Ð¾ Ð¸Ñ… Ð²ÑÐµ Ð½ÑƒÐ¶Ð½Ð¾ ÑƒÑÑ‚Ñ€Ð°Ð½Ð¸Ñ‚ÑŒ Ð´Ð¾ ÐºÐ¾Ð½Ñ†Ð° M0. ÐÐ¾ Ð½ÐµÐ¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð½Ñ‹Ð¹
+Ð¾Ð±ÑÐ·Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ð¹ ÐºÑ€Ð¸Ñ‚ÐµÑ€Ð¸Ð¹ Ð½ÐµÐ»ÑŒÐ·Ñ Ð·Ð°Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ ÑƒÑÐ¿ÐµÑˆÐ½Ñ‹Ð¼ ÑÐ¾ÑÐµÐ´Ð½Ð¸Ð¼ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ð¾Ð¼.
+
+Ð’ÑÐµ P00â€“P16 Ð¸Ð¼ÐµÑŽÑ‚ Ð¿ÐµÑ€Ð²Ð¾Ð½Ð°Ñ‡Ð°Ð»ÑŒÐ½Ñ‹Ð¹ Ð´Ð¸Ð°Ð³Ð½Ð¾ÑÑ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ð¹ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚ Ð½Ð° Windows Ð¸
+WSL. Ð­Ñ‚Ð¾ Ð½Ðµ 17 Ð·Ð°ÐºÑ€Ñ‹Ñ‚Ñ‹Ñ… ÐºÑ€Ð¸Ñ‚ÐµÑ€Ð¸ÐµÐ² Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ¸. ÐŸÐ¾ÑÐ»ÐµÐ´ÑƒÑŽÑ‰Ð¸Ðµ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ñ‹
+Ð¿Ñ€Ð¾Ð²ÐµÑ€Ð¸Ð»Ð¸ Ñ€ÐµÐ°Ð»ÑŒÐ½Ñ‹Ðµ Rust/Starlark/SQLite Ð¿ÑƒÑ‚Ð¸, ÑÑ€Ð°Ð²Ð½ÐµÐ½Ð¸Ðµ Ñ Bazel,
+ÑƒÑ‡ÐµÑ‚ Ð¿Ð°Ð¼ÑÑ‚Ð¸, Ð¿Ñ€Ð¾Ñ†ÐµÑÑÑ‹ Ð¸ Ð²Ð¾ÑÑÑ‚Ð°Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ðµ, CAS/AC Ð¸ ÑÐ½Ð¸Ð¼ÐºÐ¸ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¾Ð².
+ÐÐ¸ Ð¾Ð´Ð¸Ð½ Ð¿Ð°ÐºÐµÑ‚ Ð½Ð¸Ð¶Ðµ Ð½Ðµ Ð¾Ð±ÑŠÑÐ²Ð»ÐµÐ½ Ð¿Ð¾Ð»Ð½Ð¾ÑÑ‚ÑŒÑŽ Ð¿Ñ€Ð¾Ð¹Ð´ÐµÐ½Ð½Ñ‹Ð¼.
+
+## Ð’Ð¾Ñ€Ð¾Ñ‚Ð°
+
+| ÐŸÐ°ÐºÐµÑ‚ | Ð¢ÐµÐºÑƒÑ‰Ð¸Ðµ Ð´Ð¾ÐºÐ°Ð·Ð°Ñ‚ÐµÐ»ÑŒÑÑ‚Ð²Ð° | Ð§Ñ‚Ð¾ Ð½ÑƒÐ¶Ð½Ð¾ Ð´Ð»Ñ Ð·Ð°ÐºÑ€Ñ‹Ñ‚Ð¸Ñ |
+|---|---|---|
+| G1 / P01â€“P02 | ÐœÐ¾Ð´ÐµÐ»Ð¸ immutable forest Ð¸ SourceFs; [Ð½Ð°Ñ‚Ð¸Ð²Ð½Ñ‹Ðµ CAS-ÑÐ½Ð¸Ð¼ÐºÐ¸](trees/REPORT.md), Ñ‡Ñ‚ÐµÐ½Ð¸Ðµ Ð±ÐµÐ· workspace, ÑÑ‚Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ðµ Ð¾ÑˆÐ¸Ð±ÐºÐ¸/Ð¿ÑƒÑ‚Ð¸, Ð´Ð²Ðµ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ñ Ð¿Ñ€Ð¸ Ð·Ð°Ñ…Ð²Ð°Ñ‚Ðµ | ÐŸÐ¾Ð»Ð½Ð°Ñ Ð¼Ð°Ñ‚Ñ€Ð¸Ñ†Ð° sealed/live Ð¸ capabilities, Ð³Ð¾Ð½ÐºÐ¸/Ð½Ð°Ð±Ð»ÑŽÐ´ÐµÐ½Ð¸Ðµ Ð·Ð° Ð¤Ð¡, Ð¼Ð°ÑÑˆÑ‚Ð°Ð±Ñ‹ Ð¸ ÑÑ‚Ð¾Ð¸Ð¼Ð¾ÑÑ‚ÑŒ Ð·Ð°Ñ…Ð²Ð°Ñ‚Ð°. Ð”Ð²Ðµ Ð¾Ð´Ð¸Ð½Ð°ÐºÐ¾Ð²Ñ‹Ðµ Ð¿Ð¾Ð»Ð½Ñ‹Ðµ ÑÐºÐ°Ð½Ð¸Ñ€Ð¾Ð²ÐºÐ¸ Ð½Ðµ Ð´Ð¾ÐºÐ°Ð·Ñ‹Ð²Ð°ÑŽÑ‚ Ð°Ñ‚Ð¾Ð¼Ð°Ñ€Ð½Ð¾ÑÑ‚ÑŒ/ABA. ÐÐ°Ñ‚Ð¸Ð²Ð½Ñ‹Ðµ Mac/ARM Ð¾Ñ‚Ð»Ð¾Ð¶ÐµÐ½Ñ‹ Ð²Ð»Ð°Ð´ÐµÐ»ÑŒÑ†ÐµÐ¼ Ð¸ Ð½Ðµ ÑÑ‡Ð¸Ñ‚Ð°ÑŽÑ‚ÑÑ pass. |
+| G2 / P03â€“P05 | ÐœÐ¾Ð´ÐµÐ»Ð¸ store/scheduler; [Ð±ÑŽÐ´Ð¶ÐµÑ‚Ñ‹ SQLite/records](shared-memory/REPORT.md); native leases/GC; [Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾Ðµ Ð¸ÑÑÐ»ÐµÐ´Ð¾Ð²Ð°Ð½Ð¸Ðµ exact lookup](g2/REPORT.md) | P03: Ð¾Ð´Ð¸Ð½Ð°ÐºÐ¾Ð²Ñ‹Ðµ Ñ‚Ñ€Ð°Ð½Ð·Ð°ÐºÑ†Ð¸Ð¸/Ð´Ð¾Ð»Ð³Ð¾Ð²ÐµÑ‡Ð½Ð¾ÑÑ‚ÑŒ Ð¸ Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ Ð¶Ð¸Ð·Ð½ÐµÐ½Ð½Ñ‹Ð¹ Ñ†Ð¸ÐºÐ» SQLite/RocksDB Ð¿Ð¾Ð´ Ð±ÑŽÐ´Ð¶ÐµÑ‚Ð¾Ð¼, Ñ€ÐµÑˆÐµÐ½Ð¸Ðµ ADR-002. P04: Ð½ÐµÐ´Ð¾ÑÑ‚Ð°ÑŽÑ‰Ð¸Ðµ cold-cache/large-value/relocation arms. P05: sparse 1Mâ†’100M, demanded 1M chain/fan-in/fan-out, Ð¾Ñ‚Ð¼ÐµÐ½Ð°, fairness Ð¸ Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ ÑƒÑ‡ÐµÑ‚ Ð¾Ð¶Ð¸Ð´Ð°Ð½Ð¸Ð¹. Ð§Ñ‚ÐµÐ½Ð¸Ðµ Ð¾Ð´Ð½Ð¾Ð³Ð¾ ÐºÐ¾Ñ€Ð½Ñ Ð½Ðµ Ð´Ð¾ÐºÐ°Ð·Ñ‹Ð²Ð°ÐµÑ‚ Ð¼Ð°ÑÑˆÑ‚Ð°Ð± evaluator. |
+| G3 / P06, P11 | ÐœÐ¾Ð´ÐµÐ»ÑŒ dependency capture/reuse Ð¸ Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ðµ randomized schedules; Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ñ‹Ðµ Ñ‚Ð¾Ñ‡Ð½Ñ‹Ðµ Ð¿Ð¾Ð¿Ð°Ð´Ð°Ð½Ð¸Ñ AC | Ð ÐµÐ°Ð»ÑŒÐ½Ð°Ñ rule family Ð¸ Ð¿Ð¾Ð»Ð½Ð°Ñ ÑÑ‚Ð¾Ð¸Ð¼Ð¾ÑÑ‚ÑŒ producer+consumer Ð´Ð»Ñ Ð¼ÐµÐ¶ÐºÐ¾Ð½Ñ‚ÐµÐºÑÑ‚Ð½Ð¾Ð³Ð¾/remote reuse Ð»Ð¸Ð±Ð¾ ÑÐ²Ð½Ð¾Ðµ Ð¼Ð¾Ñ‚Ð¸Ð²Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ð¾Ðµ defer ÑÑ‚Ð¾Ð³Ð¾ Ð¾Ð±Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ñ. Ð”Ð¾Ð¿ÑƒÑÐºÐ°ÐµÑ‚ÑÑ Ð¾Ñ‚Ð»Ð¾Ð¶Ð¸Ñ‚ÑŒ G3; Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²Ð¸Ðµ Ñ€ÐµÑˆÐµÐ½Ð¸Ñ Ð½Ðµ Ñ€Ð°Ð²Ð½Ð¾ defer. |
+| G4 / P07â€“P08 | ÐŸÑ€Ð¸Ñ‡Ð¸Ð½Ð½Ñ‹Ðµ probes; [Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð½Ñ‹Ðµ Ð¿Ñ€Ð¾Ñ†ÐµÑÑÑ‹](workers/REPORT.md), [ÑÐ¼ÐµÑ€Ñ‚ÑŒ supervisor Ð¸ fencing](recovery/REPORT.md), [Ð½Ð°Ñ‚Ð¸Ð²Ð½Ñ‹Ðµ Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ñ/CAS/AC](actions/REPORT.md), Ñ€ÐµÐ°Ð»ÑŒÐ½Ñ‹Ðµ Bazel-Ð¾Ñ€Ð°ÐºÑƒÐ»Ñ‹ | Ð˜Ð½Ñ‚ÐµÐ³Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ð¾Ðµ Ð´Ð¾ÐºÐ°Ð·Ð°Ñ‚ÐµÐ»ÑŒÑÑ‚Ð²Ð¾ overlap, claims/errors/effects Ð¸ Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ñ… producer/cancel Ð½Ð° Ñ‚Ñ€ÐµÐ±ÑƒÐµÐ¼Ð¾Ð¼ Ð¼Ð°ÑÑˆÑ‚Ð°Ð±Ðµ; Ð¿Ñ€Ð¸Ð¼ÐµÐ½Ð¸Ð¼Ñ‹Ðµ execution/REAPI Ð¸ recovery cases. Ð£Ñ‡Ð¸Ñ‚Ñ‹Ð²Ð°Ñ‚ÑŒ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð½ÑƒÑŽ Ð²Ð»Ð°Ð´ÐµÐ»ÑŒÑ†ÐµÐ¼ Ð¼Ð¾Ð´ÐµÐ»ÑŒ Ð°Ñ€Ñ‚ÐµÑ„Ð°ÐºÑ‚Ð¾Ð². |
+| G5 / P09, P00, P10 | Ð ÐµÐ°Ð»ÑŒÐ½Ñ‹Ð¹ Starlark Ð¸ finite filegroup; Ð½Ð°Ñ‡Ð°Ð»ÑŒÐ½Ñ‹Ðµ OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | ÐŸÐ¾Ð»Ð½Ñ‹Ð¹ unsupported-API manifest/Ñ€ÐµÑˆÐµÐ½Ð¸Ðµ Ð¿Ð¾ dialect, lossless compatibility projection Ð¸ Ð·Ð°Ð´Ð°Ð½Ð½Ñ‹Ðµ Ð±ÑŽÐ´Ð¶ÐµÑ‚Ñ‹/Ð½Ð°Ð³Ñ€ÑƒÐ·ÐºÐ° Ð¸Ð½ÑÑ‚Ñ€ÑƒÐ¼ÐµÐ½Ñ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ. ÐÐµÐ±Ð¾Ð»ÑŒÑˆÐ¾Ð¹ filegroup Ð½Ðµ Ð´Ð¾ÐºÐ°Ð·Ñ‹Ð²Ð°ÐµÑ‚ Ð¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð»ÑŒÐ½Ñ‹Ðµ Bazel rules. |
+| G6 / P13â€“P16, Ñ€Ð°ÑÑˆÐ¸Ñ€ÐµÐ½Ð½Ñ‹Ð¹ P09 | Dependency ledger, Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ðµ ÑÑ€Ð°Ð²Ð½Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ðµ probes, O3/LTO, Ð¿Ð¾ÑÐ»ÐµÐ´ÑƒÑŽÑ‰Ð¸Ð¹ native accounting | ÐŸÐ¾Ð»Ð½Ñ‹Ð¹ component adopt/retain/defer Ñ tuned controls, Ð¸Ð½Ñ‚ÐµÐ³Ñ€Ð°Ñ†Ð¸Ð¾Ð½Ð½Ñ‹Ð¼Ð¸ receipts Ð¸ ÐºÑ€Ð¸Ñ‚ÐµÑ€Ð¸ÑÐ¼Ð¸ Â§10.9.4. Ð¡Ð¾Ñ…Ñ€Ð°Ð½Ð¸Ñ‚ÑŒ Ð·Ñ€ÐµÐ»Ñ‹Ð¹ reference backend Ð´Ð¾Ð¿ÑƒÑÑ‚Ð¸Ð¼Ð¾; Ð¿Ñ€Ð¾Ð¿ÑƒÑÑ‚Ð¸Ñ‚ÑŒ Ð¸Ð·Ð¼ÐµÑ€ÐµÐ½Ð¸Ðµ/Ñ€ÐµÑˆÐµÐ½Ð¸Ðµ â€” Ð½ÐµÑ‚. |
+| G0 / P12 + stress | Ð§Ð°ÑÑ‚ÑŒ Ð²ÐµÑ€Ñ‚Ð¸ÐºÐ°Ð»ÑŒÐ½Ñ‹Ñ… native ÑÑ†ÐµÐ½Ð°Ñ€Ð¸ÐµÐ² Ð¸ ÐºÐ¾Ð½ÐµÑ‡Ð½Ñ‹Ñ… randomized Ð¼Ð¾Ð´ÐµÐ»ÐµÐ¹ | G1/G2/G4/G5/G6 pass; G3 pass Ð¸Ð»Ð¸ Ð¼Ð¾Ñ‚Ð¸Ð²Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ð¾Ðµ defer; composition, Ð¿Ñ€Ð¸Ð¼ÐµÐ½Ð¸Ð¼Ñ‹Ðµ S01â€“S20, ADR/Ñ€Ð¸ÑÐºÐ¸ Ð¸ review. ÐŸÐ¾ÐºÐ° Ð½Ðµ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¾. |
+
+## ÐŸÐ¾Ñ€ÑÐ´Ð¾Ðº Ð·Ð°Ð²ÐµÑ€ÑˆÐµÐ½Ð¸Ñ
+
+1. Ð—Ð°ÐºÑ€Ñ‹Ð²Ð°Ñ‚ÑŒ G2 Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ñ‹Ð¼Ð¸ Ð´Ð¾ÐºÐ°Ð·Ð°Ñ‚ÐµÐ»ÑŒÑÑ‚Ð²Ð°Ð¼Ð¸ P04, P03, P05. Ð¡Ð½Ð°Ñ‡Ð°Ð»Ð° Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ñ‚ÑŒ
+   ÑÑƒÑ‰ÐµÑÑ‚Ð²ÑƒÑŽÑ‰Ð¸Ðµ native Ð¿ÑƒÑ‚Ð¸ Ð¸ Ð¼Ð¸Ð½Ð¸Ð¼Ð°Ð»ÑŒÐ½Ñ‹Ðµ ÑÐ¸Ð½Ñ‚ÐµÑ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ðµ probes. ÐžÑ‚Ñ€Ð¸Ñ†Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ðµ
+   Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚Ñ‹ Ð²Ð»Ð¸ÑÑŽÑ‚ Ð½Ð° Ñ€ÐµÑˆÐµÐ½Ð¸Ðµ Ð¿Ð¾ Ð°Ñ€Ñ…Ð¸Ñ‚ÐµÐºÑ‚ÑƒÑ€Ðµ, Ð° Ð½Ðµ ÑÐºÑ€Ñ‹Ð²Ð°ÑŽÑ‚ÑÑ Ð¾Ð¿Ñ‚Ð¸Ð¼Ð¸Ð·Ð°Ñ†Ð¸ÐµÐ¹
+   Ð¿Ð¾Ñ€Ð¾Ð³Ð° Ð¿Ð¾ÑÐ»Ðµ Ð¸Ð·Ð¼ÐµÑ€ÐµÐ½Ð¸Ð¹.
+2. Ð”Ð¾Ð²ÐµÑÑ‚Ð¸ G1/G4 Ð½Ð° Ð¼Ð¸Ð½Ð¸Ð¼Ð°Ð»ÑŒÐ½Ð¾Ð¹ ÐºÐ¾Ð¼Ð¿Ð¾Ð·Ð¸Ñ†Ð¸Ð¸ source snapshot â†’ demand â†’ action
+   â†’ CAS/AC â†’ fresh consumer, Ñ Ð¾ÑˆÐ¸Ð±ÐºÐ°Ð¼Ð¸, Ð¾Ñ‚Ð¼ÐµÐ½Ð¾Ð¹ Ð¸ Ð³Ð¾Ð½ÐºÐ°Ð¼Ð¸.
+3. Ð—Ð°Ð²ÐµÑ€ÑˆÐ¸Ñ‚ÑŒ Ñ€ÐµÑˆÐµÐ½Ð¸Ñ G5/G6 Ð¸ ÑÐ²Ð½Ð¾Ðµ Ñ€ÐµÑˆÐµÐ½Ð¸Ðµ G3. Ð£ ÐºÐ°Ð¶Ð´Ð¾Ð³Ð¾ Ð¿Ñ€Ð¸Ð¼ÐµÐ½Ð¸Ð¼Ð¾Ð³Ð¾ Ð¿ÑƒÐ½ÐºÑ‚Ð°
+   S01â€“S20 Ð´Ð¾Ð»Ð¶Ð½Ñ‹ Ð±Ñ‹Ñ‚ÑŒ receipt Ð¸ Ð²Ñ‹Ð²Ð¾Ð´; Ñƒ Ð½ÐµÐ¿Ñ€Ð¸Ð¼ÐµÐ½Ð¸Ð¼Ð¾Ð³Ð¾ â€” Ð¾Ð±Ð¾ÑÐ½Ð¾Ð²Ð°Ð½Ð¸Ðµ.
+4. Ð—Ð°Ñ„Ð¸ÐºÑÐ¸Ñ€Ð¾Ð²Ð°Ñ‚ÑŒ ÑÐ¾ÑÑ‚Ð°Ð² ÐºÐ¾Ð¼Ð¿Ð¾Ð·Ð¸Ñ†Ð¸Ð¸ Ð¸ Ð¿Ñ€Ð¾Ð²ÐµÑÑ‚Ð¸ S14 (Ð¿Ð¾ÑÐ»ÐµÐ´Ð¾Ð²Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ðµ edits/builds
+   Ð¸ 24 Ñ‡Ð°ÑÐ° soak). Ð—Ð°Ð¿ÑƒÑ‰ÐµÐ½Ð½Ñ‹Ð¹ Ð¿Ñ€Ð¾Ñ†ÐµÑÑ Ð¸Ð»Ð¸ ÐºÐ¾Ñ€Ð¾Ñ‚ÐºÐ¸Ð¹ smoke Ð½Ðµ Ð·Ð°ÐºÑ€Ñ‹Ð²Ð°ÐµÑ‚ 24 Ñ‡Ð°ÑÐ°.
+5. Ð¡Ð²ÐµÑÑ‚Ð¸ Ð¾Ñ‚Ñ‡ÐµÑ‚, Ð¿Ñ€Ð¾Ð²ÐµÑ€Ð¸Ñ‚ÑŒ Ð²Ð¾ÑÐ¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð´Ð¸Ð¼Ð¾ÑÑ‚ÑŒ Ð¸ Ð¿Ñ€Ð¾Ð¹Ñ‚Ð¸ G0 review. Mac/ARM Ð¾ÑÑ‚Ð°ÑŽÑ‚ÑÑ
+   Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ñ‹Ð¼ ÑÐ¾Ð³Ð»Ð°ÑÐ¾Ð²Ð°Ð½Ð½Ñ‹Ð¼ Ð¾Ñ‚Ð»Ð¾Ð¶ÐµÐ½Ð½Ñ‹Ð¼ Ð¿Ð°ÐºÐµÑ‚Ð¾Ð¼; Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ð°Ñ Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ° Ð½Ðµ Ð·Ð°Ð¼ÐµÐ½ÑÐµÑ‚
+   Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ Ñ‡ÐµÑ‚Ñ‹Ñ€ÐµÑ…Ð¿Ð»Ð°Ñ‚Ñ„Ð¾Ñ€Ð¼ÐµÐ½Ð½Ñ‹Ð¹ G0 Ð¸ÑÑ…Ð¾Ð´Ð½Ð¾Ð³Ð¾ RFC.
+
+## ÐžÐ³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ñ Ð¸Ð½Ñ‚ÐµÑ€Ð¿Ñ€ÐµÑ‚Ð°Ñ†Ð¸Ð¸
+
+CAS Ð¸ Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ñ‹Ð¹ AC Ð²ÐºÐ»ÑŽÑ‡ÐµÐ½Ñ‹ Ð¿Ð¾ ÑƒÐ¼Ð¾Ð»Ñ‡Ð°Ð½Ð¸ÑŽ. ÐŸÐ¾ÑÑ‚Ð¾ÑÐ½Ð½Ð¾Ð³Ð¾ output base Ð¸ Ð´ÐµÑ€ÐµÐ²Ð°
+Ð°Ñ€Ñ‚ÐµÑ„Ð°ÐºÑ‚Ð¾Ð² Ð½ÐµÑ‚. Ð¡Ñ‚Ð°Ñ€Ð¾Ðµ ÑÑ€Ð°Ð²Ð½ÐµÐ½Ð¸Ðµ Ð¼Ð°Ñ‚ÐµÑ€Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ð¸ Ñ Bazel â€” Ð¸ÑÑ‚Ð¾Ñ€Ð¸Ñ‡ÐµÑÐºÐ¸Ð¹
+ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚ Ñ ÑƒÐºÐ°Ð·Ð°Ð½Ð½Ñ‹Ð¼Ð¸ Ð³Ñ€Ð°Ð½Ð¸Ñ†Ð°Ð¼Ð¸, Ð½Ðµ Ñ‚ÐµÐºÑƒÑ‰Ð°Ñ Ð¾Ñ†ÐµÐ½ÐºÐ° CAS-only execution.
+Ð¡Ð½Ð¸Ð¼ÐºÐ¸ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¾Ð² Ð² CAS Ð·Ð°Ð´Ð°ÑŽÑ‚ Ð½Ð°Ð¿Ñ€Ð°Ð²Ð»ÐµÐ½Ð¸Ðµ Ð¼Ð¾Ð´ÐµÐ»Ð¸, Ð½Ð¾ Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð½Ñ‹Ð¹ scan
+Ð½Ðµ ÑÐ²Ð»ÑÐµÑ‚ÑÑ Ð´Ð¾ÐºÐ°Ð·Ð°Ñ‚ÐµÐ»ÑŒÑÑ‚Ð²Ð¾Ð¼ Ð±Ñ‹ÑÑ‚Ñ€Ð¾Ð³Ð¾ incremental seal.
+
+Ð¡Ð¼ÐµÐ½Ð° Ð´Ð¸ÑÐºÐ° Ð² Ñ‚ÐµÐºÑƒÑ‰ÐµÐ¼ P04 Ð¸ÑÑÐ»ÐµÐ´Ð¾Ð²Ð°Ð½Ð¸Ð¸ â€” Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾Ðµ ÑƒÑÐ»Ð¾Ð²Ð¸Ðµ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ð°:
+Windows NTFS Ð¸ WSL ext4 Ð½Ð°Ñ…Ð¾Ð´ÑÑ‚ÑÑ Ð½Ð° NVMe E:. Ð ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚Ñ‹ Ð½Ðµ ÑÐ»ÐµÐ´ÑƒÐµÑ‚
+Ð¿Ñ€Ð¸Ð¿Ð¸ÑÑ‹Ð²Ð°Ñ‚ÑŒ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸ÑÐ¼ Ð°Ð»Ð³Ð¾Ñ€Ð¸Ñ‚Ð¼Ð° Ð¾Ñ‚Ð½Ð¾ÑÐ¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾ Ð¿Ñ€ÐµÐ¶Ð½Ð¸Ñ… Ð¿Ñ€Ð¾Ð³Ð¾Ð½Ð¾Ð² Ð½Ð° C:.
+ÐŸÑ€Ð¾Ð²ÐµÑ€ÑÐµÐ¼Ñ‹Ð¹ native Ð±Ð¸Ð½Ð°Ñ€Ð½Ð¸Ðº ÑƒÐ¶Ðµ Ð±Ñ‹Ð» ÑÐ¾Ð±Ñ€Ð°Ð½ Ñ O3/LTO; Ð² ÑÑ‚Ð¾Ð¼ Ð¸ÑÑÐ»ÐµÐ´Ð¾Ð²Ð°Ð½Ð¸Ð¸
+ÐºÐ¾Ð´ Ð´Ð²Ð¸Ð¶ÐºÐ° Ð½Ðµ Ð¼ÐµÐ½ÑÐ»ÑÑ.
+
+Ð˜Ð· ÑÑ‚Ð¾Ð¹ Ð²ÐµÐ´Ð¾Ð¼Ð¾ÑÑ‚Ð¸ Ð½ÐµÐ»ÑŒÐ·Ñ Ñ‡ÐµÑÑ‚Ð½Ð¾ Ð¿Ð¾Ð»ÑƒÑ‡Ð¸Ñ‚ÑŒ Ð¿Ñ€Ð¾Ñ†ÐµÐ½Ñ‚ Ð³Ð¾Ñ‚Ð¾Ð²Ð½Ð¾ÑÑ‚Ð¸ Ð¸Ð»Ð¸ Ñ‚Ð¾Ñ‡Ð½Ñ‹Ð¹ ETA:
+Ð¾Ð±ÑÐ·Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ðµ Ð¿Ð°ÐºÐµÑ‚Ñ‹ Ñ€Ð°Ð·Ð»Ð¸Ñ‡Ð°ÑŽÑ‚ÑÑ Ð¿Ð¾ Ð¾Ð±ÑŠÐµÐ¼Ñƒ, Ð½ÐµÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹Ðµ Ð³Ð¸Ð¿Ð¾Ñ‚ÐµÐ·Ñ‹ Ð¼Ð¾Ð³ÑƒÑ‚ Ð´Ð°Ñ‚ÑŒ
+Ð¾Ñ‚Ñ€Ð¸Ñ†Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ð¹ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚. ÐœÐ¸Ð½Ð¸Ð¼Ð°Ð»ÑŒÐ½Ñ‹Ð¹ ÐºÐ°Ð»ÐµÐ½Ð´Ð°Ñ€Ð½Ñ‹Ð¹ Ð¾ÑÑ‚Ð°Ñ‚Ð¾Ðº Ð²ÐºÐ»ÑŽÑ‡Ð°ÐµÑ‚ Ð¿Ð¾Ð»Ð½Ñ‹Ð¹
+24-Ñ‡Ð°ÑÐ¾Ð²Ð¾Ð¹ soak Ð¿Ð¾ÑÐ»Ðµ Ñ„Ð¸ÐºÑÐ°Ñ†Ð¸Ð¸ Ð¿Ð¾Ð´Ñ…Ð¾Ð´ÑÑ‰ÐµÐ¹ ÐºÐ¾Ð¼Ð¿Ð¾Ð·Ð¸Ñ†Ð¸Ð¸.

@@ -1,0 +1,171 @@
+# RFC-001 v0.16: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends requirements, storage architecture, execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns and layout. There is no recovered v0.5 to silently
+substitute or reconstruct. Version v0.6 records the identifiable adaptation;
+v0.7 adds the native slice evidence in section 12; v0.8 adds explicit decoded
+accounting and compiler-profile evidence in section 13; v0.9 adds allocator
+observations and 5,000-source validation in section 14; v0.10 adds projected
+records, SQLite observation and a finite Bazel delivery comparison in section 15;
+v0.11 adds fixed shared record/SQLite admission in section 16; v0.12 adds finite
+supervised worker admission in section 17; v0.13 adds parent-death containment
+and generation-fenced replay in section 18; v0.14 establishes CAS-only artifacts,
+default local AC and the source-tree snapshot direction, with finite executable
+action/checkpoint evidence in section 19. These explicit owner amendments override
+conflicting output-tree assumptions in the PDF and historical delivery experiments.
+Version v0.15 adds the finite portable source-tree snapshot and view in section 20
+deliberately rejects unsupported
+names/semantics: non-ASCII names, case-fold collisions, Windows reserved names,
+ambiguous/unsafe paths, symlink/reparse entries and special files. Lookup is exact
+case-sensitive on both hosts. Unix preserves whether any execute bit is set;
+Windows records false rather than inventing a POSIX mode. Windows real symlink
+creation failed with WinError 1314 and is not qualified; directory-junction
+rejection passed. WSL symlink rejection and executable-bit changes passed.
+This profile does not amend away the product's broader platform/VFS obligations.
+
+Limits are 64 logical path components, 10,000 entries per complete scan, 4,096
+entries per directory, 128-byte portable names and 1MiB directory metadata.
+The JSON byte-read interface is capped at 1MiB; larger file blobs may be sealed
+and consumed by the existing streamed action path. These finite limits do not
+qualify a whole-engine ByteBudget or RSS bound.
+
+`pbe-actions --source-root ROOT --plan LOGICAL_PATH --tool LOGICAL_PATH` binds a
+v2 context using plan/tool/source bytes resolved from the snapshot. No workspace
+argument is accepted in that mode. Changed unrelated tree content changes root
+and ContextId but does not invalidate the custom fixture's byte-based action key;
+changed observable source bytes do. General compiler path/argv/attribute/platform
+contracts still require separate qualification. The original workspace/v1 path
+remains only as a research compatibility fixture. New coordinator binaries have
+replayed copies of actual v0.14 contexts/CAS with zero task executions; original
+records and evidence were not rewritten.
+
+Current qualification includes 121 source-tree requests, ten snapshot/legacy
+action integrations and the previous 78 action regression requests, plus four
+actual Bazel byte-oracle runs. Five serial 1,000-file cold/unchanged/edit cycles
+per host and source-free glob requests measure ingestion separately from use of
+an existing root. One file edit creates four objects in this shape and reuses
+unaffected subtrees. Unchanged ingestion creates no persistent objects but still
+scans the whole source tree twice and writes temporary incoming files; it is not
+incremental ingestion. Ready-root glob still walks directory nodes and updates
+CLI control metadata, so it is not exact-result zero-traversal lookup (§2.3).
+
+Next qualification work covers incremental ingestion with a sound freshness
+contract (watchers/mtime alone are insufficient), Starlark load/glob and dynamic
+observation integration, broader VFS semantics, GC/leases/repair, exact-root fast
+path, disk-primary general scheduling, native scale and aggregate memory.
+M0/G0-G6 and deferred Mac/ARM remain open. Section 19's flat-manifest limitation
+is superseded only for this explicitly qualified source-root path.
+
+## 21. M0 gate closure and native exact-reader qualification
+
+M0 remains the research/disposable-PoC milestone defined by original §16.
+Production SourceFs/evaluator implementation belongs to M1/M2. Qualification
+must target the mandatory gates in §15.8 rather than indefinitely expanding
+product features. The [M0 gate ledger](../../research/M0-GATES.md) maps current
+evidence, missing proof and the distinction between local Windows/WSL work and
+the owner's deferred native Mac/ARM validation. It does not relax a threshold.
+
+The [P04 protocol and report](../../research/g2/REPORT.md) use the already
+optimized immutable native pbe-slice reader, independently of the newer finite
+action/source-tree paths. Native schema fixtures contain a 1M dependency chain,
+roots at depths 1/1k/1M, and 0/10M/100M unrelated records. Final inventory is
+101,000,004 records. Each depth/inventory/host has 100 restarted-process reads
+and 100 warm reads, with exact SQL/API census, root identity oracle, negative
+admission/integrity cases, separate open/lease release and OS/SQLite memory.
+The canonical roots are compared across hosts. No engine feature was added.
+The recorded structural checks pass on both hosts. The unchanged warm p95
+proposal passes 9/9 Windows rows and fails 9/9 WSL rows; successful receipt
+verification must not be interpreted as latency-gate acceptance. The measured
+integrity/read component is small relative to leased acquisition; separating
+lease-file synchronization and SQLite commit is a next diagnostic step, not
+an already-established causal explanation.
+
+The owner requested another SSD for this work. Windows fixtures and copied
+binaries use E: NTFS on WD Blue SN570 NVMe. WSL fixtures use ext4 in the Ubuntu
+VHDX already located on E:; its capacity was increased with the supported WSL
+resize operation. Both hosts share the same physical SSD and run serially.
+This storage change is not an algorithmic speedup versus earlier C: results.
+
+Restart is not a controlled cold OS-page-cache arm. The report evaluates the
+original <=1 ms warm p95 proposal per row and preserves failures. SQL column
+access authorization is not physical page-I/O accounting. Python staged
+fixture preparation is not production publication or a P03 throughput result.
+One-root memory is not P05 evaluator memory. Large values, cold-cache,
+relocation/policy/lifetime composition and detailed page I/O remain separate
+proof obligations; P03 store selection and P05 scheduling remain independent.
+
+G1/G2/G4/G5/G6 must pass, G3 must pass or have an explicit justified defer,
+and P12 composition/applicable S01-S20/ADR review must support G0. A completed
+24-hour S14 soak cannot be replaced by a short smoke or a process merely being
+started. M0/G0-G6 are not promoted by this finite reader study.
+
+полнена |
+| S17 | 1M parked continuations | 10k disk wait rows;full runtime1M не выполнен |
+| S18 | 10M compact records | 10k codec/100k layout;10M/miri/sanitizers не выполнены |
+| S19 | Wire flood/parity | 1000 узких OTLP сообщений;BEP/REAPI/flood не выполнены |
+| S20 | Custom DB transaction/fault parity | Torn/corrupt rejection;durability/transactions/GC parity не выполнены |
+
+G1: immutable/VFS — модели и статические случаи, hostile-native policy открыт.
+G2: disk/evaluator — store механизмы проверены частично, полного evaluator нет.
+G3: reuse — модель проверена, реальная экономика/closure отложена.
+G4: phase/actions — причинные и cancellation probes, полного native execution нет.
+G5: language/telemetry — частичные реальные библиотеки, полного API/BEP нет.
+G6: dependency/implementation selection — ledger есть, полный integrated budget
+и паритет альтернатив не доказаны. **G0 = NO-GO для заявления о готовом M0.**
+
+Следующий необходимый этап — ограниченный native vertical slice с реальной
+filegroup semantic closure и fresh-process late consumer, затем тот же workload
+для store/runtime/codec сравнений, owner recovery/process containment и полный
+учет OS ресурсов. После этого — исходные масштабы и stress matrix; отдельно
+отложенные владельцем Mac/ARM. Прототипирование законченных product-функций до
+этого не следует из текущих результатов.
+
+## Как проверить отчет
+
+Все ссылки P00–P16 ведут к актуальным receipts. Первичные ошибки остаются в
+`windows-v1`; актуальные P09/P16 — в `windows-v2`, остальные — v1. WSL — v1.
+Supplemental receipts и phase journals находятся рядом. SHA исходников и протокола
+в каждом базовом результате сверены со снимками; исходный неудачный integration.py
+восстановлен по точному SHA и сохранен, а не заменен исправленным файлом.
+`summary.json` строится скриптом `summarize.py`, этот отчет — `report.py`.
+Полные размеры и output hashes доступны в журнале. Старые незавершенные логи
+не удалены ради чистой статистики. Ветки main и SkyWalker не изменялись.
+
+# M0: приемка и оставшаяся работа
+
+Состояние на 2026-12-05. **M0 не завершен; G0 остается NO-GO.**
+Основание — [исходный RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+§15.8 (ворота приемки) и §16 (границы этапов), с явными
+[изменениями владельца](../docs/architecture/RFC-001.md).
+
+M0 — исследование с минимальными одноразовыми PoC, проверкой гипотез и
+выбором компонентов. Production-реализация SourceFs и evaluator относится
+к M1/M2. Наличие ограничений у экспериментального кода само по себе не
+означает, что их все нужно устранить до конца M0. Но непроверенный
+обязательный критерий нельзя заменить успешным соседним экспериментом.
+
+Все P00–P16 имеют первоначальный диагностический результат на Windows и
+WSL. Это не 17 закрытых критериев приемки. Последующие эксперименты
+проверили реальные Rust/Starlark/SQLite пути, сравнение с Bazel,
+учет памяти, процессы и восстановление, CAS/AC и снимки исходников.
+Ни один пакет ниже не объявлен полностью пройденным.
+
+## Ворота
+
+| Пакет | Текущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
+| G2 / P03–P05 | Модели store/scheduler; [бюджеты SQLite/records](shared-memory/REPORT.md); native leases/GC; [отдельное исследование exact lookup](g2/REPORT.md) | P03: одинаковые транзакции/долговечность и полный жизненный цикл SQLite/RocksDB под бюджетом, решение ADR-002. P04: недостающие cold-cache/large-value/relocation arms. P05: sparse 1M→100M, demanded 1M chain/fan-in/fan-out, отмена, fairness и полный учет ожиданий. Чтение одного корня не доказывает масштаб evaluator. |
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+| G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы | Интегрированное доказательство overlap, claims/errors/effects и независимых producer/cancel на требуемом масштабе; применимые execution/REAPI и recovery cases. Учитывать измененную владельцем модель артефактов. |
+| G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольн

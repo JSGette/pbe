@@ -1,0 +1,45 @@
+{
+ "status": "pass",
+ "environment": {
+  "CARGO_TARGET_DIR": "E:\\pbe-m0-20261205\\native-target",
+  "RUSTFLAGS": "-C target-cpu=native",
+  "CFLAGS": "/O2 /Ob3 /arch:AVX2"
+ },
+ "binary": {
+  "path": "E:\\pbe-m0-20261205\\lease-cost\\bin-v1\\pbe-lease-cost.exe",
+  "sha256": "2afe1a5c85ffae39594af0924adfe0615faa753a701e5cc6721df7f1ccc11691"
+ }
+}
+ion-fenced replay in section 18; v0.14 establishes CAS-only artifacts,
+default local AC and the source-tree snapshot direction, with finite executable
+action/checkpoint evidence in section 19. These explicit owner amendments override
+conflicting output-tree assumptions in the PDF and historical delivery experiments.
+Version v0.15 adds the finite portable source-tree snapshot and view in section 20,
+including snapshot-only action plan/tool resolution and actual v0.14 context replay.
+Version v0.16 separates the remaining M0 acceptance work from production
+milestones and records native exact-reader scale qualification in section 21.
+
+The requested current campaign runs on **native Windows x86_64 and Linux x86_64
+under WSL2**. The owner explicitly deferred Mac validation on 2026-12-05. Linux
+ARM64 is also outside the available current host set. This changes this campaign's
+execution scope, n
+"""Stream a completed fixture digest after all timing; never load it into RAM."""
+import argparse, datetime, hashlib, json
+from pathlib import Path
+
+p=argparse.ArgumentParser(); p.add_argument('--result',required=True); p.add_argument('--output',required=True)
+a=p.parse_args(); result_path=Path(a.result); result=json.loads(result_path.read_text(encoding='utf-8'))
+assert result['status']=='pass' and not result['pilot']
+db=Path(result['scratch'])/'graph.db'; wal=db.with_name(db.name+'-wal')
+assert not wal.exists() or wal.stat().st_size==0
+before=db.stat()
+with db.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
+after=db.stat(); assert (before.st_size,before.st_mtime_ns)==(after.st_size,after.st_mtime_ns)
+out=Path(a.output); assert not out.exists()
+value={'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'host':result['host'],
+       'path':str(db),'bytes':after.st_size,'sha256':digest,
+       'result_sha256':hashlib.sha256(result_path.read_bytes()).hexdigest(),
+       'scope':'post-measurement retained database fingerprint, not another benchmark'}
+out.parent.mkdir(parents=True,exist_ok=True)
+out.write_text(json.dumps(value,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(value))
+

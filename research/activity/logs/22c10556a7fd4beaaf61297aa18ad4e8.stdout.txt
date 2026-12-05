@@ -1,0 +1,253 @@
+ M research/activity/actions.jsonl
+?? research/activity/logs/22c10556a7fd4beaaf61297aa18ad4e8.stderr.txt
+?? research/activity/logs/22c10556a7fd4beaaf61297aa18ad4e8.stdout.txt
+?? research/activity/logs/41c3bccf4a564df3bf60889a4fc203bd.stderr.txt
+?? research/activity/logs/41c3bccf4a564df3bf60889a4fc203bd.stdout.txt
+---
+name: investigate-first
+description: Diagnose ambiguous failures before editing. Use for unknown causes, intermittent behavior, performance regressions, or investigations needing evidence-ranked hypotheses.
+---
+
+# Investigate first
+
+Gather evidence before changing product code.
+
+- Separate observed symptom from inferred cause.
+- Trace inputs, state transitions, ownership boundaries, and failure output.
+- Rank hypotheses by evidence and cheap falsification value.
+- Do not edit until one credible mechanism explains evidence.
+- Stop exploration when evidence is sufficient to name cause or exact blocker.
+
+Report cause and proof. Make no fix unless task authorizes implementation.
+use anyhow::{bail, ensure, Context, Result};
+use fs2::FileExt;
+use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::cell::Cell;
+use std::collections::BTreeMap;
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+fn hex(data:&[u8])->String {const DIGITS:&[u8]=b"0123456789abcdef";let mut s=String::with_capacity(data.len()*2);for b in data {s.push(DIGITS[(b>>4) as usize] as char);s.push(DIGITS[(b&15) as usize] as char);}s}
+pub fn hash(data: &[u8]) -> String { hex(&Sha256::digest(data)) }
+fn remove_released_lock(path: &Path) -> Result<()> {
+    match fs::remove_file(path) { Ok(())=>Ok(()), Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(()), Err(e)=>Err(e.into()) }
+}
+pub fn identity(kind: &str, data: &[u8], refs: &[String]) -> String {
+    let mut h=Sha256::new();h.update(b"PBE/native-slice/record/v1\0");
+    h.update((kind.len() as u64).to_le_bytes());h.update(kind.as_bytes());
+    h.update((data.len() as u64).to_le_bytes());h.update(data);
+    h.update((refs.len() as u64).to_le_bytes());
+    for r in refs { h.update(r.as_bytes()); }
+    hex(&h.finalize())
+}
+pub fn fault(name: &str) {
+    if std::env::var("PBE_SLICE_FAILPOINT").ok().as_deref()==Some(name) {
+        std::process::exit(if name=="after_commit" {71} else {70});
+    }
+}
+
+pub struct Store { pub db: Connection, pub reads: Cell<u64>, locks: PathBuf }
+pub struct Lease { pub root: String, token: String, file: File }
+#[derive(Default, Debug, Serialize, Deserialize)]
+pub struct Access { pub reads: BTreeMap<String,u64>, pub writes: BTreeMap<String,u64>, pub denied: u64 }
+#[derive(Serialize)]
+pub struct Lookup { pub lookup_ns: u128, pub integrity_ns: u128, pub sql_access: Access }
+
+impl Store {
+    pub fn open(path: &Path) -> Result<Self> {
+        if let Some(parent)=path.parent() { fs::create_dir_all(parent)?; }
+        let locks=path.with_extension("leases");fs::create_dir_all(&locks)?;
+        ensure!(!fs::symlink_metadata(&locks)?.file_type().is_symlink(),"symlink lease directory");
+        let db=Connection::open(path)?;db.busy_timeout(Duration::from_secs(10))?;
+        db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA foreign_keys=ON;PRAGMA mmap_size=0;PRAGMA cache_size=-8192;
+            CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,data BLOB NOT NULL,refs BLOB NOT NULL) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS edges(parent TEXT NOT NULL REFERENCES records(id),ordinal INTEGER NOT NULL,child TEXT NOT NULL REFERENCES records(id),PRIMARY KEY(parent,ordinal)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS edges_child ON edges(child);
+            CREATE TABLE IF NOT EXISTS bindings(context TEXT NOT NULL,label TEXT NOT NULL,root TEXT NOT NULL REFERENCES records(id),admitted INTEGER NOT NULL,PRIMARY KEY(context,label)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS bindings_root ON bindings(root);
+            CREATE TABLE IF NOT EXISTS leases(token TEXT PRIMARY KEY,root TEXT NOT NULL REFERENCES records(id)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS leases_root ON leases(root);")?;
+        Ok(Self{db,locks,reads:Cell::new(0)})
+    }
+    pub fn transaction<T>(&self, f: impl FnOnce()->Result<T>) -> Result<T> {
+        self.db.execute_batch("BEGIN IMMEDIATE")?;
+        match f() {
+            Ok(value)=> { if let Err(e)=self.db.execute_batch("COMMIT") {let _=self.db.execute_batch("ROLLBACK");return Err(e.into());} Ok(value) },
+            Err(error)=> {let _=self.db.execute_batch("ROLLBACK");Err(error)}
+        }
+    }
+    pub fn put(&self, kind: &str, data: &[u8], refs: &[String]) -> Result<String> {
+        ensure!(!self.db.is_autocommit(),"publication requires transaction");
+        let id=identity(kind,data,refs);let encoded=serde_json::to_vec(refs)?;
+        let old: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[&id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        if let Some(old)=old {ensure!(old==(kind.to_owned(),data.to_vec(),encoded),"immutable record collision");return Ok(id);}
+        self.db.execute("INSERT INTO records VALUES (?,?,?,?)",params![id,kind,data,encoded])?;
+        if kind=="target" {fault("after_record");}
+        for (i,r) in refs.iter().enumerate() {self.db.execute("INSERT INTO edges VALUES (?,?,?)",params![id,i64::try_from(i)?,r])?;}
+        if kind=="target" {fault("after_edges");}
+        Ok(id)
+    }
+    pub fn json<T: Serialize>(&self, kind:&str, data:&T, refs:&[String])->Result<String> { self.put(kind,&serde_json::to_vec(data)?,refs) }
+    pub fn get(&self, id: &str, expected: &str)->Result<Vec<u8>> {
+        self.reads.set(self.reads.get()+1);
+        let row: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        let (kind,data,refs)=row.context("missing immutable record")?;
+        let refs:Vec<String>=serde_json::from_slice(&refs)?;
+        ensure!(kind==expected && identity(&kind,&data,&refs)==id,"record integrity/type mismatch");Ok(data)
+    }
+    pub fn decode<T: for<'a> Deserialize<'a>>(&self,id:&str,kind:&str)->Result<T> {Ok(serde_json::from_slice(&self.get(id,kind)?)?)}
+    pub fn bind(&self, context:&str,label:&str,root:&str)->Result<()> {
+        ensure!(!self.db.is_autocommit(),"binding requires transaction");
+        let old:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=?",params![context,label],|r|r.get(0)).optional()?;
+        ensure!(old.as_deref().is_none_or(|x|x==root),"conflicting exact binding");
+        self.db.execute("INSERT OR IGNORE INTO bindings VALUES (?,?,?,1)",params![context,label,root])?;Ok(())
+    }
+    fn new_lock(&self)->Result<(String,File)> {
+        static NEXT:AtomicU64=AtomicU64::new(0);
+        for _ in 0..100 {
+            let token=format!("{:x}-{:x}-{:x}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos(),NEXT.fetch_add(1,Ordering::Relaxed));
+            match OpenOptions::new().read(true).write(true).create_new(true).open(self.locks.join(&token)) {
+                Ok(mut file)=>{FileExt::try_lock_exclusive(&file)?;file.write_all(token.as_bytes())?;file.sync_all()?;return Ok((token,file));},
+                Err(e) if e.kind()==std::io::ErrorKind::AlreadyExists=>continue,
+                Err(e)=>return Err(e.into())
+            }
+        }
+        bail!("lease token collision limit")
+    }
+    pub fn acquire(&mut self,context:&str,label:&str)->Result<(Lease,Vec<u8>,Lookup)> {
+        let access=Arc::new(Mutex::new(Access::default()));let observed=access.clone();
+        self.db.authorizer(Some(move |ctx:AuthContext<'_>| {
+            let mut a=observed.lock().unwrap();let denied=match ctx.action {
+                AuthAction::Read{table_name,..}=>{*a.reads.entry(table_name.into()).or_default()+=1;!matches!(table_name,"records"|"bindings"|"leases")},
+                AuthAction::Insert{table_name}|AuthAction::Delete{table_name}|AuthAction::Update{table_name,..}=>{*a.writes.entry(table_name.into()).or_default()+=1;table_name!="leases"},
+                _=>false
+            };
+            if denied {a.denied+=1;Authorization::Deny} else {Authorization::Allow}
+        }))?;
+        let start=Instant::now();let mut token_to_clean=None;
+        let attempt=self.transaction(||{
+            let root:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=? AND admitted=1",params![context,label],|r|r.get(0)).optional()?;
+            let root=root.context("exact miss: absent/revoked context or label")?;
+            let (token,file)=self.new_lock()?;token_to_clean=Some(token.clone());
+            fault("after_lockfile");
+            self.db.execute("INSERT INTO leases VALUES (?,?)",params![token,root])?;
+            let integrity=Instant::now();let bytes=self.get(&root,"target")?;let integrity_ns=integrity.elapsed().as_nanos();
+            Ok((Lease{root,token,file},bytes,integrity_ns))
+        });
+        let elapsed=start.elapsed().as_nanos();
+        self.db.authorizer(None::<fn(AuthContext<'_>)->Authorization>)?;
+        match attempt {
+            Ok((lease,bytes,integrity_ns))=> { let sql_access=std::mem::take(&mut *access.lock().unwrap());Ok((lease,bytes,Lookup{lookup_ns:elapsed,integrity_ns,sql_access})) },
+            Err(e)=>{if let Some(token)=token_to_clean {let _=fs::remove_file(self.locks.join(token));}Err(e)}
+        }
+    }
+    pub fn release(&self,lease:Lease)->Result<u128> {
+        let start=Instant::now();self.transaction(||{self.db.execute("DELETE FROM leases WHERE token=?",[&lease.token])?;Ok(())})?;
+        FileExt::unlock(&lease.file)?;drop(lease.file);remove_released_lock(&self.locks.join(lease.token))?;Ok(start.elapsed().as_nanos())
+    }
+    pub fn unbind(&self,context:&str,label:&str,revoke:bool)->Result<usize> {
+        self.transaction(||Ok(self.db.execute(if revoke {"UPDATE bindings SET admitted=0 WHERE context=? AND label=?"} else {"DELETE FROM bindings WHERE context=? AND label=?"},params![context,label])?))
+    }
+    fn recover(&self)->Result<u64> {
+        let mut reaped=0;let mut after=String::new();
+        loop {
+            let row:Option<String>=self.db.query_row("SELECT token FROM leases WHERE token>? ORDER BY token LIMIT 1",[&after],|r|r.get(0)).optional()?;
+            let Some(token)=row else {break};after=token.clone();
+            ensure!(!token.is_empty() && token.bytes().all(|c|c.is_ascii_hexdigit()||c==b'-'),"invalid lease token");
+            let path=self.locks.join(&token);ensure!(fs::symlink_metadata(&path)?.file_type().is_file(),"missing/invalid lease lock; fail closed");
+            let mut file=OpenOptions::new().read(true).write(true).open(&path)?;
+            match FileExt::try_lock_exclusive(&file) {
+                Ok(())=>{
+                    let mut contents=String::new();file.read_to_string(&mut contents)?;ensure!(contents==token,"lease identity mismatch");
+                    self.db.execute("DELETE FROM leases WHERE token=?",[&token])?;reaped+=1;
+                    // Keep the lock file: orphan-file cleanup happens after SQL commit.
+                },
+                Err(e) if e.raw_os_error()==fs2::lock_contended_error().raw_os_error()=>{},
+                Err(e)=>return Err(e.into())
+            }
+        }
+        Ok(reaped)
+    }
+    pub fn gc(&self)->Result<serde_json::Value> {
+        let start=Instant::now();let (reaped,removed)=self.transaction(||{
+            let reaped=self.recover()?;
+            self.db.execute_batch("CREATE TEMP TABLE live(id TEXT PRIMARY KEY) WITHOUT ROWID;
+# G2 / P04 native exact lookup scale qualification
+
+Preregistered 2026-12-05, before new measurements. This is a disposable
+verification harness, not a new engine feature. Normative criteria remain
+RFC-001 v0.4 §§15.8, P03–P05. G2 is not closed by P04 results alone.
+
+## Fixed experiment
+
+Reuse the immutable normal `pbe-slice` binaries from recovery build-v2 on
+Windows and WSL. Verify their hashes and source receipts. Their Rust profile is
+O3, fat LTO, one codegen unit, native CPU; SQLite C uses the recorded optimized
+flags. No native source change is needed. The Python fixture generator is not
+the measured engine and its throughput is not a P03 result.
+
+Storage: Windows `E:\pbe-m0-20261205\g2`, NTFS on WD Blue SN570 NVMe;
+WSL `/var/tmp/pbe-m0-20261205/g2`, ext4 in `E:\WSL\Ubuntu\ext4.vhdx`,
+expanded with WSL's supported resize command to 512 GB. Both share the same
+physical SSD. Run hosts serially. Never treat a DrvFS run as the ext4 arm.
+
+Build native-schema immutable synthetic records using the exact native
+record identity framing and SHA-256. A chain has 1M nodes, with small target
+roots at depths 1, 1k and 1M. Each root also references a sealed synthetic
+context. Add 10M, then 100M total unrelated 32-byte records (final inventory
+101,000,004). Keep IDs, roots and the graph identical across hosts.
+Fixture construction may stage/sort records on disk with a 256 MiB SQLite
+cache; this is outside measurement, and not a bounded evaluator or write
+throughput claim. WAL/FULL, foreign keys, native WITHOUT ROWID schema.
+
+At each inventory, cycle depths for 100 fresh-process exact requests per
+depth, then run one fresh process per depth with 100 warm requests. Preserve
+every sample. Separately report store open, leased lookup, integrity, lease
+release, native process duration, external completion, CPU and peak RSS.
+The existing ACK observer runs after native timing. Primary metrics are
+native lookup p50/p95/p99 (nearest rank) and exact access counters. Reuse the
+existing observer without conflating external wall with uninstrumented wall.
+No OS cache flush: process restart / OS cache uncontrolled, NOT cold-cache
+qualification. Warm samples include the first lookup (conservative, explicit).
+
+Assert the expected target digest, one immutable record read per request,
+zero source access attempts, no SQL reads beyond records/bindings/leases,
+and writes only to leases. SQL authorizer denies edge/other-table access.
+These are complete API/SQL-path receipts, not an OS-wide filesystem trace.
+Map freshness/dirty/refcount absence only within this finite exact path;
+do not manufacture additional native counters.
+
+For each depth run a separate recursive SQL edge-walk control outside timing
+of exact hits and verify chain length. This control is not full semantic
+validation or Java graph rehydration. Independently validate root identities,
+sample unrelated identities, counts, SQLite quick_check and foreign keys.
+Exercise missing context/label, revoked binding, missing root, corrupt payload,
+wrong record type, and restored positive lookup. Fault mutations apply only
+to the campaign-owned database and are restored before the next case.
+
+Retain failures. A small pilot validates harness plumbing and is excluded
+from qualification. No performance threshold is changed after results.
+Warm p95 proposal remains <=1 ms; <=5 ms true cold lookup remains unqualified
+without controlled OS cache. Depth independence, not process startup, is
+the main structural claim. Failure of a proposal is reported as failure.
+
+## Bounds and outstanding criteria
+
+Require >=80 GiB free before 100M staging and >=8 GiB reserve during generation;
+record unavailable resource arms rather than relabel them passing. Fixture
+files stay on the selected SSD, source snapshots/receipts are published.
+No destructive cleanup of earlier evidence. Do not mix fixture construction
+or integrity scans with timing. Seed/import durations are preparation only.
+
+Still separate: P03 lifecycle SQLite/RocksDB comparison, full memory/IO
+accounting and store decision; P05 100M sparse inventory / 1M demanded
+evaluator with cancellation/fairness; P04 large chunked values, cold OS-cache,
+pack relocation and composition. Existing lease/GC schedules are reusable
+only within their original documented scope. No whole-G2 or G0 promotion.
