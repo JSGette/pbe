@@ -1,0 +1,14 @@
+mmands':[]}
+commands=[['cargo','generate-lockfile','--manifest-path',str(project/'Cargo.toml')],['cargo','fetch','--locked','--manifest-path',str(project/'Cargo.toml')]]
+if a.attempt>1:commands=[]
+if not a.fetch_only:commands.append(['cargo','build','--locked','--profile','perf','--manifest-path',str(project/'Cargo.toml')])
+for i,argv in enumerate(commands):
+    start=time.monotonic();r=subprocess.run(argv,env=env,cwd=ROOT,capture_output=True)
+    files={}
+    for name in ['stdout','stderr']:
+        value=getattr(r,name);(out/f'{i}.{name}.txt').write_bytes(value);files[name+'_sha256']=hashlib.sha256(value).hexdigest()
+    receipt['commands'].append({'argv':argv,'exit_code':r.returncode,'seconds':time.monotonic()-start,**files})
+    (out/'result.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8');print(json.dumps(receipt['commands'][-1]),flush=True)
+    if r.returncode:print(r.stderr.decode('utf-8','replace')[-6000:]);r.check_returncode()
+    if i==0 and os.name=='nt':shutil.copy2(project/'Cargo.lock',ROOT/'research/g2suite/native/Cargo.lock')
+

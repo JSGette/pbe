@@ -1,0 +1,163 @@
+# RFC-001 v0.19: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends requirements, storage architecture, execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns and layout. There is no recovered v0.5 to silently
+substitute or reconstruct. Version v0.6 records the identifiable adaptation;
+v0.7 adds the native slice evidence in section 12; v0.8 adds explicit decoded
+accounting and compiler-profile evidence in section 13; v0.9 adds allocator
+observations and 5,000-source validation in section 14; v0.10 adds projected
+records, SQLite observation and a finite Bazel delivery comparison in section 15;
+v0.11 adds fixed shared record/SQLite admission in section 16; v0.12 adds finite
+supervised worker admission in section 17; v0.13 adds parent-death containment
+and generation-fenced replay in section 18; v0.14 establishes CAS-only artifacts,
+default local AC and the sour
+P03 Store | SQLite publication reference and graph-shaped traces | Same atomicity, durability, quota and pack schema across SQLite/RocksDB; actual lifecycle, recovery and write amplification |
+| P04 Exact hit | Reuse lifetime/admission counterexamples | Fresh-process hit at depth 1M with source trap and exact zero counters; corruption/revocation/conflicting binding/GC tests |
+| P05 Evaluator | Byte admission, continuation and pager lifecycle contracts | Streamable deep/wide graphs, disk-backed waits, cycles, cancellation, bounded memory including all owners |
+| P06 Reuse | Overlay negative/selector examples | 10k seeded mutation oracle, effect taint, ordered proof, producer+4/+10 economics including capture |
+| P07 Phase-free | Port causal latch oracle first | Actual uncached execution before unrelated discovery completion; late conflict/effect guards; separate unlatched timing |
+| P08 Actions | Independent producer/cancellation experiments | Correct ExecKey, private copies, process cleanup, changed-env separation and bidirectional REAPI oracle |
+| P09 Starlark | Transfer supported/rejected provider and identity cases | Runtime comparison plus frozen field/alias/order semantics and explicit API inventory; full closure ledger |
+| P10 Telemetry | Transfer loss/overflow and boundary tests | Native typed facts, lossless required lane, BEP consumers, standard Collector, bounded flood, explicit profiling capability |
+| P11 Real bundle | Reuse genuine filegroup or selected Go closure | Execute unmodified real rules; restored definitions/actions/providers; fresh consumers and full producer/cohort costs |
+| P12 Composition | Compose selected independently tested pieces | Two then ten views, local edit/restart/cancel/crash, zero exact-hit traversal, closure ledger and applicable stress matrix |
+| P13 Runtime | Port budget/wake contracts; compare standard pool | Same semantic evaluator and work, no unbounded per-node futures; own scheduler only after matched integrated benefit |
+| P14 Compact data | Use observed record/field shapes | Checked offsets/codec/slab vs tuned controls, malformed inputs, scalar parity and integrated benefit; no automatic ASM |
+| P15 Wire/SDK | Reuse event inventory, not phase-shaped traces | Pinned protocol parity, presence/unknown fields, privacy, retries and required-event guarantees; retain proven transport |
+| P16 PageCatalog | SQLite remains authority/reference | Equal durable publication/GC/fencing; torn-root, full-disk and restart tests; no promotion from faster point reads alone |
+
+Stages: (A) freeze sources/protocols and P00; (B) P01/P03/P04 and P09 feasibility;
+(C) P02/P05/P06/P07/P08/P10 and independent P13-P16 comparisons; (D) real P11,
+then chosen P12 composition and S01-S20. A diagnostic scaled run can execute early
+but is labelled as such and cannot satisfy an omitted full-scale gate. Test all
+ideas as independently falsifiable mechanisms rather than implementing a product
+and retroactively assigning seventeen labels to it.
+
+## 7. Measurement amendments from SkyWalker
+
+Capture demand, cache resolution, queue admission, dispatch, worker start/end,
+result acceptance, durable publication, subscriber delivery and quiescence as
+distinct boundaries. Unknown clock alignment is unknown, not zero. OTel spans
+alone cannot establish OS CPU, physical producer counts or durable-ready timing.
+
+Pin source, protocol and inputs before a run; randomize balanced comparison order;
+retain every failure, timeout and invalid capture. Use at least ten paired repeats
+for median comparisons and 50-100 independent samples for p95 claims. Use batched
+timing below 10 ms and report bootstrap uncertainty where applicable. A confidence
+interval straddling a promotion threshold is inconclusive. An executable model or
+synthetic result is not a real Bazel implementation benchmark.
+
+Windows measures its own process/job CPU and private/commit/working-set scope.
+Linux records process CPU/RSS/PSS and cgroup anonymous/file/kernel scope where
+available; observer cost is separate. Neither sampled RSS nor tracked reservations
+alone proves the total-memory gate. WSL ext4 and Windows NTFS are separate storage
+arms; a WSL DB on DrvFS is not silently compared with ext4. No global cache flush,
+foreign daemon kill or destructive filesystem test outside owned scratch paths.
+
+Use the immutable source manifest and selected cache states: application-cold,
+graph-cold/action-cache-warm, process restart, resident no-op, local edit,
+shared-dependency edit and fresh newcomer. Explicit and recursive target selection
+have matched exclusions; minimal/toplevel materialization are separate arms.
+Historical Datadog outputs/ratios cannot stand in for a newly qualified 9.3.3 run.
+
+Each PoC verdict separates `correctness`, `measurement_validity`, `performance`,
+`scale`, `platforms` and `integration`. The aggregate verdict is not PASS when a
+required row is blocked, failed, deferred or unrun. G3 may be explicitly deferred;
+optional custom implementations may be rejected while retaining a qualified
+reference. This is a decision, not fictitious completion of missing experiments.
+
+## 8. M0 deliverables and publication
+
+- Original v0.4, this adaptation and pinned SkyWalker transfer audit.
+- Bazel 9.3.3 source/binary/protocol/flag inventory, with missing pieces visible.
+- Dependency ledger with exact versions/features/licenses and ownership.
+- Immutable preregistrations, deterministic fixtures and replayable test commands.
+- P00-P16 per-gate evidence, S01-S20 coverage and full raw receipts/checksums.
+- Full report including negative results, noise, unsupported shapes, deferred hosts
+  and decisions; no implied product compatibility or global speed claim.
+
+Publish these in `poc/m0-benchmarks-20261205`. Keep source, protocol and measurement
+commits distinct enough to recover what existed before measured runs. No forced
+update of `main`, RFC source branch or SkyWalker branch is authorized by this plan.
+
+## 9. Go/no-go and ADR additions
+
+G1-G6 and G0 remain as v0.4 section 15.8. The local campaign can complete its
+declared scope while overall four-host/scale/product gates remain open. No
+production implementation follows merely from successful local PoCs.
+
+**ADR-013 — Reuse contracts and evidence, not historical qualification.** Adopt
+SkyWalker's fixtures, byte-reservation/lifetime algorithms, transactional failure
+oracles and causal scheduling tests. Keep Bazel 9.3.3 as sole compatibility oracle.
+Reject transferring Java object identity, unbounded retention or old timing ratios.
+
+**ADR-014 — Semantic closure is a first-class acceptance dimension.** Require the
+ledger and fresh-process late-consumption proof above before claiming recoverable
+providers/configured targets/actions. A bounded cache and an action-result count
+cannot close this gate.
+
+**ADR-015 — Current host scope.** By the owner's explicit instruction, run native
+Windows x86_64 and WSL Linux x86_64 now; defer Mac and unavailable Linux ARM64.
+Do not weaken platform claims or disguise cross-compilation as runtime validation.
+
+## 10. Pinned source links
+
+- [ByteBudget](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/ByteBudget.java)
+- [SQLite store](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/SqliteCompletionStore.java)
+- [Starlark provider codec](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/NativeStarlarkInfoCodec.java)
+- [Configured-target codec](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/NativeConfiguredTargetValueCodec.java)
+- [Causal native build tests](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/test/java/com/google/devtools/build/lib/buildtool/
+False
+, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
+| G2 / P03–P05 | Модели store/scheduler; [бюджеты SQLite/records](shared-memory/REPORT.md); native leases/GC; [exact lookup](g2/REPORT.md); [lease/commit](lease-cost/REPORT.md); [один корень](session/REPORT.md); [пакет разных корней](multipin/REPORT.md) | P03: одинаковые транзакции/долговечность и полный жизненный цикл SQLite/RocksDB под бюджетом, решение ADR-002; значительная стоимость membership insert/reclaim на большой базе требует отдельного объяснения. P04: standalone WSL warm p95 >1 мс. Синтетические группы разных корней ускоряют весь пакет и задерживают первый ответ; real demand/пределы pinning и cold-cache/large-value/relocation arms открыты. P05: sparse 1M→100M, demanded 1M chain/fan-in/fan-out, отмена, fairness и полный учет ожиданий. Получение записей не доказывает масштаб evaluator. |
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+| G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы | Интегрированное доказательство overlap, claims/errors/effects и независимых producer/cancel на требуемом масштабе; применимые execution/REAPI и recovery cases. Учитывать измененную владельцем модель артефактов. |
+| G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
+| G6 / P13–P16, расширенный P09 | Dependency ledger, исходные сравнительные probes, O3/LTO, последующий native accounting | Полный component adopt/retain/defer с tuned controls, интеграционными receipts и критериями §10.9.4. Сохранить зрелый reference backend допустимо; пропустить измерение/решение — нет. |
+| G0 / P12 + stress | Часть вертикальных native сценариев и конечных randomized моделей | G1/G2/G4/G5/G6 pass; G3 pass или мотивированное defer; composition, применимые S01–S20, ADR/риски и review. Пока не выполнено. |
+
+## Порядок завершения
+
+1. Закрывать G2 отдельными доказательствами P04, P03, P05. Сначала использовать
+   существующие native пути и минимальные синтетические probes. Отрицательные
+   результаты влияют на решение по архитектуре, а не скрываются оптимизацией
+   порога после измерений.
+2. Довести G1/G4 на минимальной композиции source snapshot → demand → action
+   → CAS/AC → fresh consumer, с ошибками, отменой и гонками.
+3. Завершить решения G5/G6 и явное решение G3. У каждого применимого пункта
+   S01–S20 должны быть receipt и вывод; у неприменимого — обоснование.
+4. Зафиксировать состав композиции и провести S14 (последовательные edits/builds
+   и 24 часа soak). Запущенный процесс или короткий smoke не закрывает 24 часа.
+5. Свести отчет, проверить воспроизводимость и пройти G0 review. Mac/ARM остаются
+   отдельным согласованным отложенным пакетом; локальная приемка не заменяет
+   полный четырехплатформенный G0 исходного RFC.
+
+## Ограничения интерпретации
+
+CAS и локальный AC включены по умолчанию. Постоянного output base и дерева
+артефактов нет. Старое сравнение материализации с Bazel — исторический
+эксперимент с указанными границами, не текущая оценка CAS-only execution.
+Снимки исходников в CAS задают направление модели, но полный повторный scan
+не является доказательством быстрого incremental seal.
+
+Смена диска в текущем P04 исследовании — отдельное условие эксперимента:
+Windows NTFS и WSL ext4 находятся на NVMe E:. Результаты не следует
+приписывать изменениям алгоритма относительно прежних прогонов на C:.
+Проверяемый native бинарник уже был собран с O3/LTO; в этом исследовании
+код движка не менялся.
+
+Из этой ведомости нельзя честно получить процент готовности или точный ETA:
+обязательные пакеты различаются по объему, некоторые гипотезы могут дать
+отрицательный результат. Минимальный календарный остаток включает полный
+24-часовой soak после фиксации подходящей композиции.
+

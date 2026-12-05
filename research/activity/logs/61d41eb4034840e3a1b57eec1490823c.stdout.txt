@@ -1,0 +1,37 @@
+docs/architecture/RFC-001.md:151:This adds a gate to P09/P11/P12; it does not replace P04's exact-hit invariant.
+docs/architecture/RFC-001.md:165:| P03 Store | SQLite publication reference and graph-shaped traces | Same atomicity, durability, quota and pack schema across SQLite/RocksDB; actual lifecycle, recovery and write amplification |
+docs/architecture/RFC-001.md:166:| P04 Exact hit | Reuse lifetime/admission counterexamples | Fresh-process hit at depth 1M with source trap and exact zero counters; corruption/revocation/conflicting binding/GC tests |
+docs/architecture/RFC-001.md:167:| P05 Evaluator | Byte admission, continuation and pager lifecycle contracts | Streamable deep/wide graphs, disk-backed waits, cycles, cancellation, bounded memory including all owners |
+docs/architecture/RFC-001.md:180:Stages: (A) freeze sources/protocols and P00; (B) P01/P03/P04 and P09 feasibility;
+docs/architecture/RFC-001.md:181:(C) P02/P05/P06/P07/P08/P10 and independent P13-P16 comparisons; (D) real P11,
+docs/architecture/RFC-001.md:759:The [P04 protocol and report](../../research/g2/REPORT.md) use the already
+docs/architecture/RFC-001.md:783:fixture preparation is not production publication or a P03 throughput result.
+docs/architecture/RFC-001.md:784:One-root memory is not P05 evaluator memory. Large values, cold-cache,
+docs/architecture/RFC-001.md:786:proof obligations; P03 store selection and P05 scheduling remain independent.
+docs/architecture/RFC-001.md:826:The WSL <=1 ms warm p95 proposal remains unmet. P03/P05, remaining P04 arms and
+docs/architecture/RFC-001.md:867:constant total harness memory, or a passing standalone <=1 ms P04 lookup from
+docs/architecture/RFC-001.md:868:amortized numbers. Distinct-root lifetime composition and P03/P05 remain separate
+docs/architecture/RFC-001.md:917:demand scheduling and pinning budgets require P05/composition evidence; full
+docs/architecture/RFC-001.md:918:store lifecycle and alternative-backend selection remain P03 obligations. The
+docs/architecture/RFC-001.md:920:No arbitrary-build/Bazel speedup, standalone <=1ms P04 or M0/G0-G6 pass is claimed.
+docs/architecture/sources/RFC-001-v0.4.txt:754:immutable segment store для значений/длинных списков. Production backend выбирается по P03/
+docs/architecture/sources/RFC-001-v0.4.txt:788:M0/P03 сравнивает SQLite и RocksDB; P16 (§15.4) добавляет собственный специализированный
+docs/architecture/sources/RFC-001-v0.4.txt:789:каталог. P03 сравнивает зрелые варианты на одном trace-shaped KV/schema benchmark; если SQLite
+docs/architecture/sources/RFC-001-v0.4.txt:2077:P02/P05/P08 and stress matrix §15.5.
+docs/architecture/sources/RFC-001-v0.4.txt:2258:P03 remains the database economics baseline. P16 additionally tests a PageCatalog built for immutable
+docs/architecture/sources/RFC-001-v0.4.txt:2295:on recorded key/size/fanout/operation distributions from P00/P03/P09/P10, then integrated P12 and later
+docs/architecture/sources/RFC-001-v0.4.txt:3350: P03                              Disk-native metadata DB/pack   P00                           GraphStore, G2
+docs/architecture/sources/RFC-001-v0.4.txt:3353: P04                            Exact hit без semantic          P01/P03                         Central immutable contract,
+docs/architecture/sources/RFC-001-v0.4.txt:3356: P05                       Bounded evaluator:            P03/P04                 No graph-sized RAM, G2
+docs/architecture/sources/RFC-001-v0.4.txt:3360: P06                           Cross-snapshot dynamic        P01/P04                      Shared analysis, G3
+docs/architecture/sources/RFC-001-v0.4.txt:3363: P07                     No global phase barriers,       P05                               Early execution architecture,
+docs/architecture/sources/RFC-001-v0.4.txt:3366: P08                         Shared physical action          P02/P05                        Multiworktree/action
+docs/architecture/sources/RFC-001-v0.4.txt:3370: P09                           Frozen Starlark value           P01/P03                        Bazel dialect approach, G5
+docs/architecture/sources/RFC-001-v0.4.txt:3374: P10                           OTel + lossless BEP projection    P00; P05/P08 synthetic            OTel-first telemetry, G5
+docs/architecture/sources/RFC-001-v0.4.txt:3383: P13                            Lightweight scheduler/         P00/P05 interfaces           G6 runtime decision
+docs/architecture/sources/RFC-001-v0.4.txt:3386: P14                       Compact containers, arena,     P00/P03 interfaces           G6 data layout and
+docs/architecture/sources/RFC-001-v0.4.txt:3392: P16                              Specialized PageCatalog vs      P00/P03/P04 interfaces        G6 DB decision
+docs/architecture/sources/RFC-001-v0.4.txt:3395:P00/P01/P03/P09 standalone tracks can overlap after schemas/protocol freeze. P13–P16 are bounded
+research/harness\report.py:47:("P03","SQLite против RocksDB","Оба реальных движка; WAL включен, FULL/sync; одинаковые ключи/данные/батчи","Разные полные memory budgets; нет packs, 100M, full-disk/power-loss паритета. Оставить SQLite reference"),
+research/harness\report.py:48:("P04","Exact hit и root lease","Fresh process, SQL authorizer, IO traps; 100k и 1M; revoke/corrupt/GC","Порог задержки не квалифицирован; 100M посторонних и восстановление orphan lease отсутствуют"),
+research/harness\report.py:49:("P05","Дисковое состояние и byte budget","Цепочка 100k без рекурсии, 10k fan-in/waiters, вложенные leases","Модель, не полный typed evaluator; 1M waiters, fairness и общий лимит 512MiB не доказаны"),

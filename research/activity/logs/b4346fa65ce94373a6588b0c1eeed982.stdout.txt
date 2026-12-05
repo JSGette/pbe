@@ -1,0 +1,34 @@
+{"argv": ["rustc", "--version", "--verbose"], "exit_code": 0, "seconds": 0.011226345000011406, "stdout_sha256": "b75985398e5509a90a7d5d68f8ec6690675f703c5cfa11893b04fc9c3fceca69", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"argv": ["cargo", "build", "--offline", "--locked", "--profile", "perf", "--manifest-path", "/var/tmp/pbe-m0-20261205/g2suite/build-v3/source/Cargo.toml"], "exit_code": 101, "seconds": 2.608655954000028, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "735d054c18ff727f23f988ce6bab04adac9393ce3f1d670a0a61a06d1b9c91c1"}
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling pbe-g2-suite v0.1.0 (/var/tmp/pbe-m0-20261205/g2suite/build-v3/source)
+error[E0277]: the trait bound `Array<u8, ...>: LowerHex` is not satisfied
+  --> src/p04.rs:16:188
+   |
+16 | ...!("{:x}",digest.finalize()),"...
+   |       ----  ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |       |
+   |       required by this formatting parameter
+   |
+   = help: the trait `LowerHex` is not implemented for `Array<u8, ...>`
+   = help: the following other types implement trait `LowerHex`:
+             &...
+             &mut ...
+             OpenFlags
+             PrepFlags
+             Saturating<...>
+             Wrapping<...>
+             i128
+             i16
+           and 13 others
+   = note: the full name for the type has been written to '/var/tmp/pbe-m0-20261205/g2suite/target/perf/deps/pbe_g2_suite-cd6c155c1a024a78.long-type-2052031230915923919.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the macro `format` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `pbe-g2-suite` (bin "pbe-g2-suite") due to 1 previous error
+

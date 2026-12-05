@@ -1,0 +1,93 @@
+db.execute("UPDATE tickets SET state=3 WHERE state<2",[])?;self.db.execute("INSERT OR IGNORE INTO ready(id) SELECT id FROM tickets WHERE state=3",[])?;self.ready=self.db.query_row("SELECT count(*) FROM ready",[],|r|r.get(0))?;self.db.execute_batch("COMMIT")?;cycles+=1;continue;}
+    if let Some(t)=cancel_time{cancellation_ns=Some(t.elapsed().as_nanos()as u64);}break;
+   }
+  }
+  let roots:Vec<Value>=self.db.prepare("SELECT r.request,r.active,t.state,t.acc FROM roots r JOIN tickets t ON t.id=r.node ORDER BY r.request")?.query_map([],|r|Ok(json!({"request":r.get::<_,i64>(0)?,"active":r.get::<_,i64>(1)?,"state":r.get::<_,i64>(2)?,"value":r.get::<_,i64>(3)?})))?.collect::<rusqlite::Result<_>>()?;
+  let stored_waiting:i64=self.db.query_row("SELECT count(*) FROM waits",[],|r|r.get(0))?;let waiting=if self.fenced{0}else{stored_waiting};
+  ensure!(waiting==0,"terminal evaluation retained wait edges");
+  let mut late_rejected=false;let mut late_generation=None;if self.fenced{let pending:Option<i64>=self.db.query_row("SELECT id FROM tickets WHERE state<2 LIMIT 1",[],|r|r.get(0)).optional()?;
+   let id=match pending{Some(id)=>id,None=>self.db.query_row("SELECT node FROM roots ORDER BY request LIMIT 1",[],|r|r.get(0))?};let before=self.ticket(id)?;late_generation=Some(before.generation);let executions=self.executed;self.complete_at(id,1234567,1)?;late_rejected=self.ticket(id)?.acc==before.acc&&self.executed==executions;ensure!(late_rejected,"late completion bypassed epoch fence");}
+  Ok(json!({"wall_ns":start.elapsed().as_nanos()as u64,"events":self.events,"executed":self.executed,"tickets":self.created,"notifications":self.notifications,"max_ready_rows":self.max_ready,"max_wait_rows":self.max_waits,"cycles":cycles,"cancelled":cancelled,"cancellation_ns":cancellation_ns,"admitted_after_cancel":created_at_cancel.map(|n|self.created-n),"executed_after_cancel":executed_at_cancel.map(|n|self.executed-n),"remaining_waits":waiting,"stored_wait_rows":stored_waiting,"epoch_fenced":self.fenced,"late_completion_rejected":late_rejected,"late_probe_ticket_generation":late_generation,"roots":roots,"sqlite_peak":unsafe{rusqlite::ffi::sqlite3_memory_highwater(0)}}))
+ }
+}
+pub fn run(c:&Value)->Result<Value>{
+ let n=c["count"].as_i64().unwrap_or(1000);let shape=c["shape"].as_str().unwrap_or("chain");let requests=c["requests"].as_i64().unwrap_or(1);ensure!(n>0&&requests>0&&requests<=64,"invalid graph dimensions");
+ let mut e=Eval::open(Path::new(c["path"].as_str().unwrap()),c["ram"].as_bool().unwrap_or(false),c["budget_mib"].as_u64().unwrap_or(512),c["quantum"].as_u64().unwrap_or(1024))?;
+ e.epoch_cancel=c["cancel_mode"].as_str()==Some("epoch");
+ let preparation=Instant::now();e.db.execute_batch("BEGIN IMMEDIATE")?;
+ let mut root=0;let expected;
+ if let Some(graph)=c["graph"].as_str(){ensure!(shape=="chain"&&(n==1000||n==10000),"sparse inventory supports fixed 1k/10k chain");
+  e.db.execute("ATTACH DATABASE ? AS graph",[graph])?;e.db.execute_batch("CREATE TEMP VIEW nodes AS SELECT * FROM graph.nodes")?;root=10000-n;expected=n;
+ }else if let Some(nodes)=c["nodes"].as_array(){let mut add=e.db.prepare_cached("INSERT INTO nodes VALUES (?,?,?,?,?)")?;
+  for node in nodes{let v=node.as_array().ok_or_else(||anyhow::anyhow!("bad node"))?;ensure!(v.len()==5,"node arity");add.execute(params![v[0].as_i64().unwrap(),v[1].as_i64().unwrap(),v[2].as_i64().unwrap(),v[3].as_i64().unwrap(),v[4].as_i64().unwrap()])?;}
+  expected=c["expected"].as_i64().unwrap();
+ }else{let mut add=e.db.prepare_cached("INSERT INTO nodes VALUES (?,?,?,?,?)")?;
+  match shape{
+   "chain"=>{for i in 0..n{if i==n-1{add.execute(params![i,CONST,1,0,0])?;}else{add.execute(params![i,MAP,i+1,1,0])?;}}expected=n;},
+   "fanin"|"fanout"|"stream"=>{add.execute(params![0,if shape=="stream"{STREAM}else{JOIN},1,0,n])?;for i in 1..=n{add.execute(params![i,CONST,i,0,0])?;}expected=n*(n+1)/2;},
+   "hot"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,MAP,n+1,1,0])?;}add.execute(params![n+1,WAIT,1,0,n])?;expected=2*n;},
+   "cycle"=>{for i in 0..n{add.execute(params![i,MAP,(i+1)%n,1,0])?;}expected=-1;},
+   "branch"=>{add.execute(params![0,BRANCH,1,2,3])?;add.execute(params![1,CONST,n%2,0,0])?;add.execute(params![2,CONST,17,0,0])?;add.execute(params![3,CONST,23,0,0])?;expected=if n%2==0{17}else{23};},
+   "failure"=>{add.execute(params![0,JOIN,1,0,2])?;add.execute(params![1,FAIL,0,0,0])?;add.execute(params![2,CONST,1,0,0])?;expected=-1;},
+   "missing"=>{add.execute(params![0,MAP,1,0,0])?;expected=-1;},
+   _=>bail!("unknown graph shape {shape}")
+  }
+ }
+ for request in 0..requests{e.root(request,root)?;}e.db.execute_batch("COMMIT")?;let prepare_ns=preparation.elapsed().as_nanos()as u64;
+ let mut result=e.evaluate(c["cancel_at"].as_u64().unwrap_or(0),c["cancel_all"].as_bool().unwrap_or(false),requests)?;
+ for root in result["roots"].as_array().unwrap(){if root["active"]==1{if expected>=0{ensure!(root["state"]==2&&root["value"]==expected,"closed-form oracle mismatch: {root}, expected {expected}");}else{ensure!(root["state"]==3,"error oracle mismatch");}}}
+ result["expected"]=json!(expected);result["prepare_ns"]=json!(prepare_ns);result["shape"]=json!(shape);Ok(result)
+}
+
+pub fn reap(c:&Value)->Result<Value>{let mut db=Connection::open(c["path"].as_str().unwrap())?;db.execute_batch("PRAGMA synchronous=FULL;PRAGMA cache_size=-16384;PRAGMA mmap_size=0")?;
+ let active:i64=db.query_row("SELECT active FROM epoch WHERE id=1",[],|r|r.get(0))?;ensure!(active==0,"cannot reap live epoch");let start=Instant::now();let tx=db.transaction()?;let mut removed=serde_json::Map::new();
+ for table in ["waits","ready","deferred","tickets"]{let n=tx.execute(&format!("DELETE FROM {table}"),[])?;removed.insert(table.into(),json!(n));}tx.commit()?;db.execute_batch("PRAGMA wal_checkpoint(TRUNCATE)")?;
+ Ok(json!({"removed":removed,"reclaim_ns":start.elapsed().as_nanos()as u64,"scope":"physical row reclamation after epoch fence; DB file vacuum not included"}))
+}
+
+pub fn inspect(c:&Value)->Result<Value>{let db=Connection::open(c["path"].as_str().unwrap())?;let(active,generation):(i64,i64)=db.query_row("SELECT active,gen FROM epoch WHERE id=1",[],|r|Ok((r.get(0)?,r.get(1)?)))?;
+ let stored:i64=db.query_row("SELECT count(*) FROM waits",[],|r|r.get(0))?;let pending:i64=db.query_row("SELECT count(*) FROM tickets WHERE state<2",[],|r|r.get(0))?;
+ Ok(json!({"epoch_active":active,"epoch_generation":generation,"stored_wait_rows":stored,"active_wait_rows":if active==0{0}else{stored},"active_pending_tickets":if active==0{0}else{pending},"status_if_token_generation_1":if active==0||generation!=1{"Cancelled"}else{"Current"}}))}
+
+pub fn seed_inventory(c:&Value)->Result<Value>{
+ let path=Path::new(c["path"].as_str().unwrap());let mut db=Connection::open(path)?;db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA cache_size=-32768;PRAGMA mmap_size=0;CREATE TABLE IF NOT EXISTS nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER)")?;
+ let start=c["start"].as_i64().unwrap_or(0);let count=c["count"].as_i64().unwrap();let begin=Instant::now();let mut offset=start;
+ while offset<start+count{let tx=db.transaction()?;{let mut q=tx.prepare("INSERT INTO nodes VALUES (?,?,?,?,0)")?;for i in offset..(offset+4096).min(start+count){if i<9999{q.execute(params![i,MAP,i+1,1])?;}else{q.execute(params![i,CONST,1,0])?;}}}tx.commit()?;offset+=4096;}
+ Ok(json!({"nodes":count,"start":start,"wall_ns":begin.elapsed().as_nanos()as u64}))
+}
+
+"""Epoch cancellation correctness and separate physical reap measurement."""
+import argparse,json,random,shutil
+from pathlib import Path
+from runner import Runner
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);p.add_argument('--proof-only',action='store_true');a=p.parse_args()
+base=Path(a.root);out=base/('p05-epoch-proof-v7' if a.proof_only else 'p05-epoch-scale-v7');out.mkdir(exist_ok=False);shutil.copy2(__file__,out/'p05_epoch.py')
+build=json.loads((base/'build-v7/build.json').read_text());r=Runner(build['binary']['path'],out/'native');rows=[]
+# Finite randomized independent epoch model: admission/notification can never
+# resurrect a closed epoch or accept stale generations; one subscriber remains
+# sufficient to keep shared work eligible. This is a model, not native threads.
+checks=0
+if a.proof_only:
+    for seed in range(10000):
+        rng=random.Random(seed);subscribers={0,1,2};active=True;generation=1;committed=0
+        for _ in range(40):
+            operation=rng.randrange(4)
+            if operation==0:subscribers.discard(rng.randrange(3))
+            elif operation==1 and active:subscribers.add(rng.randrange(3))
+            if active and not subscribers:active=False;generation+=1
+            token=rng.choice([0,1,2]);accepted=active and token==generation
+            assert not accepted or (bool(subscribers) and token==1)
+            old=committed
+            if operation>=2 and accepted:committed+=1
+            if not active:assert committed==old
+            checks+=2
+    cases=[(shape,100,10,all_) for shape in ['chain','hot','fanin'] for all_ in [False,True]]
+else:
+    proof=json.loads((base/'p05-epoch-proof-v7/result.json').read_text());assert proof['status']=='pass' and proof['binary']==build['binary']
+    cases=[(shape,1000000,event,True) for block in range(5) for shape,event in [('chain',100000),('hot',100000),('hot',1900000)]]
+for i,(shape,count,event,all_) in enumerate(cases):
+    path=out/f'{i}-{shape}.db';cfg=dict(op='eval',path=str(path),shape=shape,count=count,requests=64,cancel_at=event,cancel_all=all_,cancel_mode='epoch')
+    row=r.call(cfg);v=row['value']['result'];assert v['epoch_fenced']==all_
+    if all_:
+        assert v['late_completion_rejected'] and v['late_probe_ticket_generation']==1 and v['admitted_after_cancel']==0 and v['executed_after_cancel']==0 and v['remaining_waits']==0
+        inspected=r.call(dict(op='inspect-eval',path=str(path)))['value']['result'];ass

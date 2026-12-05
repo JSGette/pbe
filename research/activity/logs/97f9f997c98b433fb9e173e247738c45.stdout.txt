@@ -1,0 +1,70 @@
+README.md:1:# PBE — Phase-free Build Engine
+README.md:5:## M0 research branch — 2026-12-05
+README.md:7:- [Adapted RFC v0.19, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+README.md:9:- [Distinct-root pin groups: full lifecycle gain and first-result cost (Russian)](research/multipin/REPORT.md)
+research/REPORT.md:1:> Этап от 2026-12-05: [pin-group разных корней: полный lifecycle, первый результат и восстановление](multipin/REPORT.md). RFC v0.19; 54 correctness-сценария и 44 440 ответов. Для 1000 разных корней большого fixture пакет ускорен в 11,17× / 50,24× Windows/WSL, но первый результат задержан до 51,20 / 28,60 мс. N=1 имеет отрицательный результат. Production batching policy, P03/P05 и M0 остаются открытыми.
+research/REPORT.md:3:> Предыдущий этап от 2026-12-05: [сессионный lease одного корня, GC/recovery и 44 440 запросов Windows/WSL](session/REPORT.md). RFC v0.18 фиксирует проверенный узкий вариант повторного доступа: 91,4× / 193,7× для пакета из 1000 чтений большого fixture с учетом первой публикации и release. Единичный запрос не получил устойчивого выигрыша. Это не ускорение произвольной сборки; первый доступ, P03/P05 и M0 остаются открытыми.
+research/REPORT.md:7:> Предыдущий этап от 2026-12-05: [native exact lookup, глубина 1M и 100M посторонних записей на SSD E](g2/REPORT.md); [ведомость приемки M0 и остаток работ](M0-GATES.md). RFC v0.16 уточняет границу M0/M1/M2. Измерение reader не закрывает P03/P05 или весь G2; M0 остается открытым. Таблица stress ниже — историческое состояние исходной диагностической кампании, уточняемое последующими отчетами.
+research/REPORT.md:21:# PBE: отчет о M0-диагностике и проверке идей P00–P16
+research/REPORT.md:32:## Что опубликовано
+research/REPORT.md:45:## SkyWalker: что переиспользовано
+research/REPORT.md:66:## Стенд и измерения
+research/REPORT.md:101:## Численные результаты
+research/REPORT.md:138:## Результаты всех идей и решения
+research/REPORT.md:147:| P03 SQLite против RocksDB | [Windows](results/windows-v1/P03.json) / [WSL](results/wsl-v1/P03.json) — diagnostic pass | Оба реальных движка; WAL включен, FULL/sync; одинаковые ключи/данные/батчи | Разные полные memory budgets; нет packs, 100M, full-disk/power-loss паритета. Оставить SQLite reference |
+research/REPORT.md:148:| P04 Exact hit и root lease | [Windows](results/windows-v1/P04.json) / [WSL](results/wsl-v1/P04.json) — diagnostic pass | Fresh process, SQL authorizer, IO traps; 100k и 1M; revoke/corrupt/GC | Порог задержки не квалифицирован; 100M посторонних и восстановление orphan lease отсутствуют |
+research/REPORT.md:149:| P05 Дисковое состояние и byte budget | [Windows](results/windows-v1/P05.json) / [WSL](results/wsl-v1/P05.json) — diagnostic pass | Цепочка 100k без рекурсии, 10k fan-in/waiters, вложенные leases | Модель, не полный typed evaluator; 1M waiters, fairness и общий лимит 512MiB не доказаны |
+research/REPORT.md:162:## Большой граф, crash и независимые seeds
+research/REPORT.md:186:## Ошибки, исправления и неподходящие варианты
+research/REPORT.md:210:## S01–S20 и незавершенная программа RFC
+research/REPORT.md:250:## Как проверить отчет
+research/M0-GATES.md:1:# M0: приемка и оставшаяся работа
+research/M0-GATES.md:20:## Ворота
+research/M0-GATES.md:25:| G2 / P03–P05 | Модели store/scheduler; [бюджеты SQLite/records](shared-memory/REPORT.md); native leases/GC; [exact lookup](g2/REPORT.md); [lease/commit](lease-cost/REPORT.md); [один корень](session/REPORT.md); [пакет разных корней](multipin/REPORT.md) | P03: одинаковые транзакции/долговечность и полный жизненный цикл SQLite/RocksDB под бюджетом, решение ADR-002; значительная стоимость membership insert/reclaim на большой базе требует отдельного объяснения. P04: standalone WSL warm p95 >1 мс. Синтетические группы разных корней ускоряют весь пакет и задерживают первый ответ; real demand/пределы pinning и cold-cache/large-value/relocation arms открыты. P05: sparse 1M→100M, demanded 1M chain/fan-in/fan-out, отмена, fairness и полный учет ожиданий. Получение записей не доказывает масштаб evaluator. |
+research/M0-GATES.md:32:## Порядок завершения
+research/M0-GATES.md:34:1. Закрывать G2 отдельными доказательствами P04, P03, P05. Сначала использовать
+research/M0-GATES.md:48:## Ограничения интерпретации
+research/M0-GATES.md:56:Смена диска в текущем P04 исследовании — отдельное условие эксперимента:
+docs/architecture/RFC-001.md:1:# RFC-001 v0.19: PBE research plan with SkyWalker transfer
+docs/architecture/RFC-001.md:6:## 1. Document authority and scope
+docs/architecture/RFC-001.md:34:Version v0.19 extends the evidence to bounded distinct-root pin groups in
+docs/architecture/RFC-001.md:50:## 2. Preserved architectural requirements
+docs/architecture/RFC-001.md:78:## 3. Pinned SkyWalker evidence and its limits
+docs/architecture/RFC-001.md:110:## 4. Transfer decisions
+docs/architecture/RFC-001.md:132:## 5. New mandatory semantic-closure ledger
+docs/architecture/RFC-001.md:151:This adds a gate to P09/P11/P12; it does not replace P04's exact-hit invariant.
+docs/architecture/RFC-001.md:155:## 6. Adapted P00-P16 execution plan
+docs/architecture/RFC-001.md:165:| P03 Store | SQLite publication reference and graph-shaped traces | Same atomicity, durability, quota and pack schema across SQLite/RocksDB; actual lifecycle, recovery and write amplification |
+docs/architecture/RFC-001.md:166:| P04 Exact hit | Reuse lifetime/admission counterexamples | Fresh-process hit at depth 1M with source trap and exact zero counters; corruption/revocation/conflicting binding/GC tests |
+docs/architecture/RFC-001.md:167:| P05 Evaluator | Byte admission, continuation and pager lifecycle contracts | Streamable deep/wide graphs, disk-backed waits, cycles, cancellation, bounded memory including all owners |
+docs/architecture/RFC-001.md:180:Stages: (A) freeze sources/protocols and P00; (B) P01/P03/P04 and P09 feasibility;
+docs/architecture/RFC-001.md:181:(C) P02/P05/P06/P07/P08/P10 and independent P13-P16 comparisons; (D) real P11,
+docs/architecture/RFC-001.md:187:## 7. Measurement amendments from SkyWalker
+docs/architecture/RFC-001.md:220:## 8. M0 deliverables and publication
+docs/architecture/RFC-001.md:234:## 9. Go/no-go and ADR additions
+docs/architecture/RFC-001.md:254:## 10. Pinned source links
+docs/architecture/RFC-001.md:264:## 11. Local diagnostic evidence and resulting requirements
+docs/architecture/RFC-001.md:290:## 12. Native filegroup slice evidence (v0.7)
+docs/architecture/RFC-001.md:327:## 13. Explicit decoded accounting and optimized builds (v0.8)
+docs/architecture/RFC-001.md:365:## 14. Allocator-observed decoding and the context admission ceiling (v0.9)
+docs/architecture/RFC-001.md:405:## 15. Projected records and matched Bazel delivery (v0.10)
+docs/architecture/RFC-001.md:461:## 16. Fixed record/SQLite partitions (v0.11)
+docs/architecture/RFC-001.md:504:## 17. Finite trusted worker admission (v0.12)
+docs/architecture/RFC-001.md:548:## 18. Parent death and generation-fenced full replay (v0.13)
+docs/architecture/RFC-001.md:592:## 19. CAS-native artifacts, default local AC and executable DAG (v0.14)
+docs/architecture/RFC-001.md:676:## 20. Immutable source-tree view over CAS (v0.15)
+docs/architecture/RFC-001.md:750:## 21. M0 gate closure and native exact-reader qualification
+docs/architecture/RFC-001.md:759:The [P04 protocol and report](../../research/g2/REPORT.md) use the already
+docs/architecture/RFC-001.md:783:fixture preparation is not production publication or a P03 throughput result.
+docs/architecture/RFC-001.md:784:One-root memory is not P05 evaluator memory. Large values, cold-cache,
+docs/architecture/RFC-001.md:786:proof obligations; P03 store selection and P05 scheduling remain independent.
+docs/architecture/RFC-001.md:793:## 22. Lease publication cost attribution (v0.17)
+docs/architecture/RFC-001.md:826:The WSL <=1 ms warm p95 proposal remains unmet. P03/P05, remaining P04 arms and
+docs/architecture/RFC-001.md:829:## 23. Scoped one-root read session (v0.18)
+docs/architecture/RFC-001.md:867:constant total harness memory, or a passing standalone <=1 ms P04 lookup from
+docs/architecture/RFC-001.md:868:amortized numbers. Distinct-root lifetime composition and P03/P05 remain separate
+docs/architecture/RFC-001.md:871:## 24. Bounded distinct-root pin groups (v0.19)
+docs/architecture/RFC-001.md:873:The [distinct-root study](../../research/multipin/REPORT.md) adds an experimental
+docs/architecture/RFC-001.md:917:demand scheduling and pinning budgets require P05/composition evidence; full
+docs/architecture/RFC-001.md:918:store lifecycle and alternative-backend selection remain P03 obligations. The
+docs/architecture/RFC-001.md:920:No arbitrary-build/Bazel speedup, standalone <=1ms P04 or M0/G0-G6 pass is claimed.

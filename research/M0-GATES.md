@@ -22,7 +22,7 @@ WSL. Это не 17 закрытых критериев приемки. Посл
 | Пакет | Текущие доказательства | Что нужно для закрытия |
 |---|---|---|
 | G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
-| G2 / P03–P05 | Модели store/scheduler; [бюджеты SQLite/records](shared-memory/REPORT.md); native leases/GC; [exact lookup](g2/REPORT.md); [lease/commit](lease-cost/REPORT.md); [один корень](session/REPORT.md); [пакет разных корней](multipin/REPORT.md) | P03: одинаковые транзакции/долговечность и полный жизненный цикл SQLite/RocksDB под бюджетом, решение ADR-002; значительная стоимость membership insert/reclaim на большой базе требует отдельного объяснения. P04: standalone WSL warm p95 >1 мс. Синтетические группы разных корней ускоряют весь пакет и задерживают первый ответ; real demand/пределы pinning и cold-cache/large-value/relocation arms открыты. P05: sparse 1M→100M, demanded 1M chain/fan-in/fan-out, отмена, fairness и полный учет ожиданий. Получение записей не доказывает масштаб evaluator. |
+| G2 / P03–P05 | [Native campaign и все результаты](g2suite/REPORT.md): SQLite/RocksDB+packs до100M, full lifecycle и [ADR-002](g2suite/ADR-002.md); 1MiB chunks/guest cold; sparse inventory1M→100M, demanded1M graphs,10M edges; durable epoch cancellation, fairness probes и реальные I/O workers; прежние [exact lookup](g2/REPORT.md) и [pin groups](multipin/REPORT.md) | [Подробная карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s и standalone P04 latency не закрыты. Окончательная256-bit CAS key/binding schema, owner-complete ByteBudget, полный cold/device/power-loss scope, scheduler disk quota/recovery/shared CAS composition и CPU-time fairness остаются неквалифицированными. Большие графы и исправление cancellation/relocation проверены; это не полный G2 pass. |
 | G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
 | G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы | Интегрированное доказательство overlap, claims/errors/effects и независимых producer/cancel на требуемом масштабе; применимые execution/REAPI и recovery cases. Учитывать измененную владельцем модель артефактов. |
 | G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
@@ -53,11 +53,13 @@ CAS и локальный AC включены по умолчанию. Пост�
 Снимки исходников в CAS задают направление модели, но полный повторный scan
 не является доказательством быстрого incremental seal.
 
-Смена диска в текущем P04 исследовании — отдельное условие эксперимента:
+Смена диска в раннем P04 исследовании — отдельное условие эксперимента:
 Windows NTFS и WSL ext4 находятся на NVMe E:. Результаты не следует
 приписывать изменениям алгоритма относительно прежних прогонов на C:.
-Проверяемый native бинарник уже был собран с O3/LTO; в этом исследовании
-код движка не менялся.
+В том P04 исследовании проверяемый native бинарник уже был собран с O3/LTO
+и не менялся. Последующая P03–P05 кампания использует отдельно версионированные
+native кандидаты с O3/LTO, включая исправления relocation и cancellation;
+старые timings не приписываются новой версии.
 
 Из этой ведомости нельзя честно получить процент готовности или точный ETA:
 обязательные пакеты различаются по объему, некоторые гипотезы могут дать

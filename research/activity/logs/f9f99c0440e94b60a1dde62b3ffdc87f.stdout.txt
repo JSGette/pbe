@@ -1,0 +1,200 @@
+3451: Seekable vs ordinal replay control with window 32/128/1024 on wide directories; replay fork fixture [F15].
+3452: 
+3453: Gate: 100% old-view bytes/projection oracle match under mutation, root equality for canonical equivalent
+3454: effective trees, no source FS access for previously sealed namespace read. Same edit at 1M→10M entries
+3455: must not trigger whole-tree walk or read of unaffected content; count actual path visits/changed pages and
+3456: show O(k×tree depth) index work plus changed byte cost. Proposed warm p95 single-small-edit seal ≤25 ms
+3457: 
+3458: 
+3459: 5 декабря 2026 · Проект для ревью                                                                           57 / 79
+3460: 
+3461: === PAGE 58 ===
+3462: PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+3463: 
+3464: on reference NVMe for ≤64 KiB changed bytes after initial import, excluding unrelated GC only if charged to
+3465: lifecycle; stress and slow hosts report separately. At fixed k=1, initial indexed tree, no >3× metadata page
+3466: visits for 10× inventory unless explained by page fanout/level change; report actual size amplification,
+3467: target <2× physical metadata bytes over unique canonical records in retained 100-snapshot low-overlap-
+3468: edit cohort, calibrate before protocol freeze. Do not equate cryptographic hash collision resistance to
+3469: mathematical injectivity; include collision/fault handling. Result: chosen tree format/projection definitions
+3470: or revise ADR-003/009. No untrusted live scan labelled immutable.
+3471: 
+3472: P02 — Portable VFS contract and filesystem traps
+3473: Hypothesis: SourceFs/ArtifactFs semantics can be implemented with ordinary host files on all four native
+3474: targets, with optional accelerators, no kernel mount. Implement narrow PAL and a test-only sealed
+3475: namespace/host ingress/materializer; differential suite with independent map oracle and pinned Bazel
+3476: filegroup/glob fixtures. Reuse fork overlay glob probes [F15], but compare native macOS/Windows directly,
+3477: not just WSL. Control: naive std::fs path join, eager enumerate + ordinal cursor, private full copy; unsafe
+3478: control only in isolated fixture, never production default. Compare correctness first, performance only for
+3479: correct candidates.
+3480: 
+3481: Matrix: platform capabilities + path corpus §10.6; case collisions, NFD/NFC, drive/UNC/long path, names
+3482: invalid on target OS, symlink/reparse loops, external/local override, missing parent, empty dirs, permission
+3483: denied, move/rename while handle open, hardlink alias, metadata changes, clone/copy isolation, sparse
+3484: file, executable bit, mount replacement; attacker simulator swaps child/parent links during open (no actual
+3485: privilege escalation); dropped watcher events, reorder/coalesce, watcher disabled, ignored dir symlink,
+3486: rename bursts and ABA. Huge directory test 4k/100k/1M logical entries and feasible 100k actual files; glob
+3487: with package-boundary edits, path lookup through virtual remote artifact directories. Capture sealed
+3488: immutable source and ordinary live source in distinct arms; live race oracle must assert known limits
+3489: (success with sound established observations or explicit retry/error), never require impossible global
+3490: snapshot from arbitrary writes. Test same source sealed once on portable profile, compare golden object
+3491: bytes and canonical logical IDs cross-host; host policy differences may legitimately produce different
+3492: ContextId.
+3493: 
+3494: Gate: zero incorrect bytes/alias/negative lookup, silent path truncation or unsafe root escape on supported
+3495: strict backends; explicit UnsupportedCapability for infeasible strict guarantee and documented fallback,
+3496: no silent insecure downgrade. Required functionality (sealed CAS + private materialization + source live
+3497: capture + conservative watcher fallback) on Linux x86_64/aarch64, macOS arm64, Windows x86_64 without
+3498: root/admin or optional mounts. No stale cursor used across root change; no prefix reread after sealed
+3499: cursor restart; fault injection forces LostJournal /rescan path. On supported same-FS clone, mutations in
+3500: sandbox must not modify CAS; compare copy performance before selecting accelerator. No platform-
+3501: specific file API above PAL, enforced by dependency lint/code review. Outputs: PAL capability matrix,
+3502: negative fixtures, fs-specific decision record; if Windows/macOS strict effect isolation unproven, remote
+3503: execution or explicit non-shareable mode per §13, not false hermeticity.
+3504: 
+3505: P03 — Metadata store: compare SQLite vs RocksDB with graph-shaped access
+3506: Hypothesis: persistent metadata/index/records cheaper than rehydrating a graph and small enough under
+3507: byte budget. Two adapters to StoreApi , no evaluator needed. Use SQLite WAL WITHOUT ROWID indexes +
+3508: packs and RocksDB column families + same pack codec/semantic contract. Optional LMDB read-heavy
+3509: baseline; simple in-memory map oracle and append-only flat store control. Compare same atomic write
+3510: unit, fsync/durability, data layout and constraints; not unsafe async SQLite vs sync RocksDB or cache size
+3511: mismatch. Record first-ingest CPU, bulk load, online update, open/recovery, GC, compaction, cache cold/
+3512: warm, actual read/write amp and OS page cache. Use synthetic trace generator (point reads, batch fanout,
+3513: dependency range, exact lookups, dynamic wait edges, insertion, publish, crash). Real trace-shaped
+3514: 
+3515: 
+3516: 
+3517: 5 декабря 2026 · Проект для ревью                                                                           58 / 79
+3518: 
+3519: === PAGE 59 ===
+3520: PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+3521: 
+3522: distribution from fork graph counts and public workload, not claim raw trace coverage unavailable; mark
+3523: synthetic vs actual.
+3524: 
+3525: Matrix: DB 1M/10M/100M node metadata, fanout 1/4/16/128/1k, Zipf hot key 0/0.8/1.2 and sequential,
+3526: values 32 B–64 KiB plus 1 MiB block chunks; 1/4/16/64 reader/writer submitters with global writer as
+3527: configured, 95/5 and 50/50 read/write mix, cache=32/96/256 MiB charged incl. all connections/memtable/
+3528: WAL/FFI, HDD/throttled IO as nonpromotion robustness arm, local NVMe as reference. Evict page pins;
+3529: 100k long cursor steps; deliberately stalled reader/compaction; ENOSPC and corrupt pack, kill around
+3530: durability boundaries. Baseline graph serialization/decoding from §1, if available recreate actual key/value
+3531: shape, not compare unrelated formats.
+3532: 
+3533: Gate: same logical transaction/oracle and crash outcome (committed reachable refs present or explicit
+3534: recoverable unavailable/corrupt, never wrong record); no full startup scan at 100M. Primary reference
+3535: NVMe goals ≥100k point reads/s and ≥20k node commits/s at 256 MiB budget for predeclared mixed-size/
+3536: atomic batch profile (§5.1); publish p50/p95/p99 and batching/fsync policy. P03 selects winner based on full
+3537: trace lifecycle under memory cap; if SQLite misses either bound or >20% worse full trace wall than RocksDB
+3538: at equal semantics and memory, revisit ADR-002, do not choose on raw get() throughput. If neither
+3539: candidate meets gates, redesign access granularity/paging/batching and repeat before production. Target
+3540: sustained write amplification ≤5× logical canonical writes in steady-state workload after bootstrap
+3541: (predeclare exact denominator and separately report packs/DB/WAL/GC), not a universal bound. No
+3542: memory growth with total index except charged pages. Artifact: database adapter API, trace generator/
+3543: measurements/recovery corpus; candidate can be discarded.
+3544: 
+3545: P04 — Exact sealed lookup and immutable lifetime
+3546: Hypothesis: same (ContextId, LogicalKey) lookup can yield correct immutable bundle after daemon
+3547: restart without semantic revalidation or traversal even with 1M transitive dependency edges. Minimal
+3548: writer builds chain/diamond synthetic records with sealed refs, exact mapping, context manifest, admission
+3549: check and root pin; reader loads only requested value and needed index pages. Control: recursive
+3550: validation of all witnesses and Java-style eager full graph rehydrate simulation; cached in-memory lookup
+3551: baseline for lower bound, no network. Separate semantic lookup from execution/materialization. Include
+3552: instrumented SealedFs trap which panics/fails if host source access attempted.
+3553: 
+3554: Matrix: 1/1k/1M chain, 10M unrelated records, 100M sparse store (P03 data), process restart + cold/warm
+3555: OS page cache separate arms, root value small vs chunked large value (measure bytes intentionally
+3556: demanded), unchanged snapshot, new unrelated root, different profile/config/trust/effect policy, revoked
+3557: producer, missing blob, corrupt index, lease/GC/pack relocation race, duplicate commit conflicting result
+3558: IDs. Mutate old live files after seal, retain source view; exact returned bytes unchanged. Simulate initial
+3559: publication and final user reads, not only read-side savings.
+3560: 
+3561: Gate: for successful exact metadata hit: exact receipt freshness_checks=0 , dep_edges_walked=0 ,
+3562: source_host_stat/read/readdir=0 , dirty_updates=0 , child_refcount_updates=0 at depths 1..1M,
+3563: checked also by instrumented trap and call census, not sampled spans. No positive hit on incorrect context,
+3564: revoked/missing/corrupt record or incompatible type. DB page reads and integrity/admission/lease work
+3565: remain measured; no artificial requirement to skip needed availability reads. Proposed p95 ≤5 ms cold
+3566: process/store-open excluded (report open separately) for small root on reference NVMe, ≤1 ms warm; main
+3567: gate depth independence of dependency visits and no O(depth) lookup growth. Full process restart plus
+3568: lookup measured separately. GC safety model (pins survive compaction; no refs to reclaimed record) passes
+3569: ≥10k randomized schedules. This is core go/no-go: if any freshness/edge walk is required by architecture
+3570: for same fully sealed context, redesign identity/store before implementing frontend.
+3571: 
+3572: 
+3573: 
+3574: 
+3575: 
+3576: 5 декабря 2026 · Проект для ревью                                                                           59 / 79
+3577: 
+3578: === PAGE 60 ===
+3579: PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+3580: 
+3581: P05 — Bounded evaluator, continuations and demand scheduler
+3582: Hypothesis: active memory follows resource windows, not number/depth of graph nodes or waiting
+3583: parents, while scheduling remains competitive. Implement minimal synthetic typed evaluator ( const , map ,
+3584: branch , join , concat_stream , fail , wait_io ) + resumable bytecode/frames, durable ready/wait index,
+3585: single-flight tickets, generation fencing, cancellation and cycle detection. In-memory evaluator with same
+3586: functions and work scheduling as reference, naive spill-of-values control that keeps wait edges resident
+3587: (failure mode of old sidecar). Use deterministic interpreter oracle for small cases and closed-form digest/
+3588: count oracle for massive synthetic graph. Model check small ticket state machine (queue/evict/wait/notify/
+3589: cancel/GC/commit races) before stress.
+3590: 
+3591: Matrix: graph inventory 1M/10M/100M stored with fixed demanded subgraph of 1k or 10k; demanded
+3592: chains 1M depth, star 1M fan-out and fan-in, diamonds, bipartite graph 10M edges, skewed hot child with
+3593: 1M waiting parents, sparse random branching, cycles of length 2/100k, dynamic selectors, repeated
+3594: wakeups, missing/failed child, 1/2/4/16/64 requests, memory caps 64/128/256/512 MiB, worker CPU slots
+3595: 1/4/8/16, I/O delay, eviction at every suspend/registration, cancellation of original producer subscriber and
+3596: all subscribers, oversized atomic value (terminal resource error), disk quota/backpressure. Separate total
+3597: resident requests vs active frames and charged bytes; hidden runtime futures/wakers, wake lists, interner,
+3598: DB cursors, page pins, ready queue, event buffers all sampled and counted. Test writer starvation,
+3599: exhausted reserve, high fanout wakeup chunking and fair service.
+3600: 
+3601: Gate: under 512 MiB profile and fixed sparse demand, 1M→100M graph measured engine resident growth
+3602: ≤10% in reference controlled host (OS cache accounted separately), bounded charged allocations <=
+3603: budget; no whole-graph startup/recursive native stack. For synthetic streamable 1M chain/fanin/fanout all
+3604: complete with correct digest, no arbitrary rejection to meet memory goal; intentionally indivisible oversize
+3605: value fails promptly with explicit diagnostic, not OOM. All waiting tickets terminate after cancellation/
+3606: failure; after last subscriber detaches, release within predeclared bounded grace (initial p99 ≤1 s for
+3607: synthetic in-process work, process termination P08 has own bound), no lost wakeups/deadlocks over ≥10k
+3608: seeds, exact producer execution count for deterministic shared operations. p95 latency of 10 tiny demand
+3609: jobs under huge build <=2× isolated normalized queue service at equal reserved slice, or ADR scheduler
+3610: review (predeclare fair-share baseline); report full CPU/I/O vs in-memory control; if sparse demand wall >2×
+3611: in-memory when in-memory fits, inspect per-record I/O and batch before advancing. Do not require disk-
+3612: backed deep workloads faster than RAM when entire graph fits; bound tradeoff explicitly. Artifact:
+3613: disposable scheduler + safety model + trace-shaped record access distributions feeding P03.
+3614: 
+3615: P06 — Cross-snapshot reuse and dynamic dependency footprints
+3616: Hypothesis: unchanged computation can reuse immutable bundles across changed contexts without re-
+3617: running all transitives, but only where exact projected inputs or correct ordered dependency proofs exist.
+3618: Implement three paths §6.4 (exact context, explicit input/projection key, candidate with validated dynamic
+3619: footprint). Toy rule language if exists(path) then glob/choose else read(other) , config select, repo/
+3620: env lookup and content/membership differences. Baseline always recompute from sealed view; recursive
+3621: witness replay (historical SkyCache-style control); reference slow interpreter captures actual reads and
+3622: evaluates no cache. Test full-context key only as safe but low-hit baseline. Cache proof budget, bounded
+3623: candidate selection, fail-closed effect classification and taint propagation. On any unknown read or missing
+3624: selector proof, fall back local; never grant a hit merely because previous result bytes matched or Git
+3625: commit/target label equal.
+3626: 
+3627: Matrix: 10k/1M function graph, edits to unrelated/related/conditionally selected path, absent→present,
+3628: membership and package boundaries, symlink retarget, env missing/value, repo mapping change, config
+3629: change/revert A/B/A, profile change, newly activated branch, invalid old candidate, identical output from
+3630: differing dependencies, nondeterministic/volatile pinned effect receipts, 100 snapshots + 8/16 callers,
+3631: candidate fanout/pathological disjoint views, cold restart and GC. Fuzz ≥10k randomized selectors/edit
+3632: 
+3633: 
+3634: 5 декабря 2026 · Проект для ревью                                                                           60 / 79
+3635: 
+3636: === PAGE 61 ===
+3637: PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+3638: 
+3639: sequences incl. negative mutations, compare observation sets/oracle. Count proof edges/pages, loaded/
+3640: decoded bytes, avoided work, write amplification, candidate miss and fallback cost. Test whole closure
+3641: proof worst case vs narrower explicit key; no hiding proof cost as filesystem ingest.
+3642: 
+3643: Gate: zero incorrect hit in oracle/fuzz; proof for formerly conditional branch must detect selector change
+3644: and discover new branch, pure taint contract; unsupported footprint cannot promote globally. Exact sealed
+3645: path still P04 zero. For unrelated edit where all required explicit projections identical, no recursive proof
+3646: and no reading unaffected subtrees beyond keyed page lookups; for dynamic proof path report actual
+3647: bound/work, do not promise constant cost. Selective reuse economics producer+4/+10 consumers must
+3648: beat recompute total wall and CPU on predeclared nontrivial fixture while ≤ RAM cap; if no gain, retain
+3649: exact local mode and postpone cross-context graphlet, not weaken validation. Artifact: proof format, effect
+3650: policy, reproducible counterexample corpus, eligibility cost model; P11 must validate real rule family before

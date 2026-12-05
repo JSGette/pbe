@@ -1,0 +1,261 @@
+impl Drop for WriteBufferManagerWrapper {
+    fn drop(&mut self) {
+        unsafe {
+            ffi::rocksdb_write_buffer_manager_destroy(self.inner.as_ptr());
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct WriteBufferManager(pub(crate) Arc<WriteBufferManagerWrapper>);
+
+impl WriteBufferManager {
+    /// <https://github.com/facebook/rocksdb/wiki/Write-Buffer-Manager>
+    /// Write buffer manager helps users control the total memory used by memtables across multiple column families and/or DB instances.
+    /// Users can enable this control by 2 ways:
+    ///
+    /// 1- Limit the total memtable usage across multiple column families and DBs under a threshold.
+    /// 2- Cost the memtable memory usage to block cache so that memory of RocksDB can be capped by the single limit.
+    /// The usage of a write buffer manager is similar to rate_limiter and sst_file_manager.
+    /// Users can create one write buffer manager object and pass it to all the options of column families or DBs whose memtable size they want to be controlled by this object.
+    ///
+    /// A memory limit is given when creating the write buffer manager object. RocksDB will try to limit the total memory to under this limit.
+    ///
+    /// a flush will be triggered on one column family of the DB you are inserting to,
+    ///
+    /// If mutable memtable size exceeds about 90% of the limit,
+    /// If the total memory is over the limit, more aggressive flush may also be triggered only if the mutable memtable size also exceeds 50% of the limit.
+    /// Both checks are needed because if already more than half memory is being flushed, triggering more flush may not help.
+    ///
+    /// The total memory is counted as total memory allocated in the arena, even if some of that may not yet be used by memtable.
+    ///
+    /// buffer_size: the memory limit in bytes.
+    /// allow_stall: If set true, it will enable stalling of all writers when memory usage exceeds buffer_size (soft limit).
+    ///             It will wait for flush to complete and memory usage to drop down
+    pub fn new_write_buffer_manager(buffer_size: size_t, allow_stall: bool) -> Self {
+        let inner = NonNull::new(unsafe {
+            ffi::rocksdb_write_buffer_manager_create(buffer_size, allow_stall)
+        })
+        .unwrap();
+        WriteBufferManager(Arc::new(WriteBufferManagerWrapper { inner }))
+    }
+
+    /// Users can set up RocksDB to cost memory used by memtables to block cache.
+    /// This can happen no matter whether you enable memtable memory limit or not.
+    /// This option is added to manage memory (memtables + block cache) under a single limit.
+    ///
+    /// buffer_size: the memory limit in bytes.
+    /// allow_stall: If set true, it will enable stalling of all writers when memory usage exceeds buffer_size (soft limit).
+    ///             It will wait for flush to complete and memory usage to drop down
+    /// cache: the block cache instance
+    pub fn new_write_buffer_manager_with_cache(
+        buffer_size: size_t,
+        allow_stall: bool,
+        cache: Cache,
+    ) -> Self {
+        let inner = NonNull::new(unsafe {
+            ffi::rocksdb_write_buffer_manager_create_with_cache(
+                buffer_size,
+                cache.0.inner.as_ptr(),
+                allow_stall,
+            )
+        })
+        .unwrap();
+        WriteBufferManager(Arc::new(WriteBufferManagerWrapper { inner }))
+    }
+
+    /// Returns the WriteBufferManager memory usage in bytes.
+    pub fn get_usage(&self) -> usize {
+        unsafe { ffi::rocksdb_write_buffer_manager_memory_usage(self.0.inner.as_ptr()) }
+    }
+
+    /// Returns the current buffer size in bytes.
+    pub fn get_buffer_size(&self) -> usize {
+        unsafe { ffi::rocksdb_write_buffer_manager_buffer_size(self.0.inner.as_ptr()) }
+    }
+
+    /// Set the buffer size in bytes.
+    pub fn set_buffer_size(&self, new_size: usize) {
+        unsafe {
+            ffi::rocksdb_write_buffer_manager_set_buffer_size(self.0.inner.as_ptr(), new_size);
+        }
+    }
+
+    /// Returns if WriteBufferManager is enabled.
+    pub fn enabled(&self) -> bool {
+
+impl Cache {
+    /// Creates an LRU cache with capacity in bytes.
+    pub fn new_lru_cache(capacity: size_t) -> Cache {
+        let inner = NonNull::new(unsafe { ffi::rocksdb_cache_create_lru(capacity) }).unwrap();
+        Cache(Arc::new(CacheWrapper { inner }))
+    }
+
+    /// Creates an LRU cache with custom options.
+    pub fn new_lru_cache_opts(opts: &LruCacheOptions) -> Cache {
+        let inner =
+            NonNull::new(unsafe { ffi::rocksdb_cache_create_lru_opts(opts.inner) }).unwrap();
+        Cache(Arc::new(CacheWrapper { inner }))
+    }
+
+    /// Creates a HyperClockCache with `capacity` in bytes.
+    ///
+    /// HyperClockCache is now generally recommended over LRUCache. See RocksDB's
+    /// [HyperClockCacheOptions in cache.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/cache.h)
+    /// for details.
+    ///
+    /// `estimated_entry_charge` is an optional parameter. When not provided
+    /// (== 0, recommended and default), an HCC variant with a
+    /// dynamically-growing table and generally good performance is used. This
+    /// variant depends on anonymous mmaps so might not be available on all
+    /// platforms.
+    ///
+    /// If the average "charge" (uncompressed block size) of block cache entries
+    /// is reasonably predicted and provided here, the most efficient variant of
+    /// HCC is used. Performance is degraded if the prediction is inaccurate.
+    /// Prediction could be difficult or impossible with cache-charging features
+    /// such as WriteBufferManager. The best parameter choice based on a cache
+    /// in use is roughly given by `cache.get_usage() / cache.get_occupancy_count()`,
+    /// though it is better to estimate toward the lower side than the higher
+    /// side when the ratio might vary.
+    pub fn new_hyper_clock_cache(capacity: size_t, estimated_entry_charge: size_t) -> Cache {
+        Cache(Arc::new(CacheWrapper {
+            inner: NonNull::new(unsafe {
+                ffi::rocksdb_cache_create_hyper_clock(capacity, estimated_entry_charge)
+            })
+            .unwrap(),
+        }))
+    }
+
+    /// Returns the cache memory usage in bytes.
+    pub fn get_usage(&self) -> usize {
+        unsafe { ffi::rocksdb_cache_get_usage(self.0.inner.as_ptr()) }
+    }
+
+    /// Returns the pinned memory usage in bytes.
+    pub fn get_pinned_usage(&self) -> usize {
+        unsafe { ffi::rocksdb_cache_get_pinned_usage(self.0.inner.as_ptr()) }
+    }
+
+    /// Sets cache capacity in bytes.
+    pub fn set_capacity(&mut self, capacity: size_t) {
+        unsafe {
+            ffi::rocksdb_cache_set_capacity(self.0.inner.as_ptr(), capacity);
+        }
+    }
+}
+
+/// Options that must outlive the DB, and may be shared between DBs. This is cloned and stored
+/// with every DB that is created from the options.
+#[derive(Default)]
+pub(crate) struct OptionsMustOutliveDB {
+    env: Option<Env>,
+    row_cache: Option<Cache>,
+    blob_cache: Option<Cache>,
+    block_based: Option<BlockBasedOptionsMustOutliveDB>,
+    write_buffer_manager: Option<WriteBufferManager>,
+    comparator: Option<Arc<OwnedComparator>>,
+    compaction_filter: Option<Arc<OwnedCompactionFilter>>,
+    logger_callback: Option<Arc<LoggerCallback>>,
+}
+
+impl OptionsMustOutliveDB {
+    pub(crate) fn clone(&self) -> Self {
+        Self {
+            env: self.env.clone(),
+            row_cache: self.row_cache.clone(),
+            blob_cache: self.blob_cache.clone(),
+            block_based: self
+                .block_based
+                .as_ref()
+                .map(BlockBasedOptionsMustOutliveDB::clone),
+            write_buffer_manager: self.write_buffer_manager.clone(),
+            comparator: self.comparator.clone(),
+            compaction_filter: self.compaction_filter.clone(),
+            logger_callback: self.logger_callback.clone(),
+        }
+    }
+}
+
+/// Stores a `rocksdb_comparator_t` and destroys it when dropped.
+///
+/// This has an unsafe implementation of Send and Sync because it wraps a RocksDB pointer that
+/// is safe to share between threads.
+struct OwnedComparator {
+    inner: NonNull<ffi::rocksdb_comparator_t>,
+}
+
+impl OwnedComparator {
+    fn new(inner: NonNull<ffi::rocksdb_comparator_t>) -> Self {
+        Self { inner }
+    }
+}
+
+impl Drop for OwnedComparator {
+    fn drop(&mut self) {
+//! SQLite allocator counters, separate from the Rust record domain and RSS.
+use anyhow::{ensure,Result};
+use rusqlite::{ffi,Connection};
+use serde_json::{json,Value};
+
+pub fn global()->Value {
+    // SAFETY: SQLite's process-wide status functions take no pointers; reset=0
+    // observes the existing highwater without changing another measurement.
+    let (current,peak)=unsafe {(ffi::sqlite3_memory_used(),ffi::sqlite3_memory_highwater(0))};
+    json!({"current_bytes":current,"peak_bytes":peak})
+}
+pub fn connection(db:&Connection)->Result<Value> {
+    fn status(db:&Connection,verb:i32)->Result<i32> {
+        let(mut current,mut highwater)=(0,0);
+        // SAFETY: handle belongs to the borrowed live connection. Output pointers
+        // are valid local i32s. No connection mutation or ownership transfer.
+        let code=unsafe {ffi::sqlite3_db_status(db.handle(),verb,&mut current,&mut highwater,0)};
+        ensure!(code==ffi::SQLITE_OK,"SQLite memory status unavailable: {code}");Ok(current)
+    }
+    let mut value=global();
+    value["connection_cache_bytes"]=json!(status(db,ffi::SQLITE_DBSTATUS_CACHE_USED)?);
+    value["connection_schema_bytes"]=json!(status(db,ffi::SQLITE_DBSTATUS_SCHEMA_USED)?);
+    value["connection_statement_bytes"]=json!(status(db,ffi::SQLITE_DBSTATUS_STMT_USED)?);
+    value["scope"]=json!("SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive");
+    Ok(value)
+}
+
+"""Black-box native command receipts with OS accounting and explicit observer cost."""
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import threading
+import time
+import uuid
+import psutil
+
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+class Runner:
+    def __init__(self,exe,out):
+        self.exe=str(Path(exe).resolve());self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
+    def log(self,record):
+        record={"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),**record}
+        with (self.out/"commands.jsonl").open("a",encoding="utf-8") as f:
+            f.write(json.dumps(record,ensure_ascii=False)+"\n");f.flush();os.fsync(f.fileno())
+    def line(self,p,timeout=60):
+        q=queue.Queue();threading.Thread(target=lambda:q.put(p.stdout.readline()),daemon=True).start()
+        try:return q.get(timeout=timeout)
+        except queue.Empty:p.kill();p.wait();raise TimeoutError("native response deadline")
+    def call(self,command,*,expect=0,env=None):
+        ident=uuid.uuid4().hex;argv=[self.exe,*map(str,command),"--ack"]
+        self.log({"kind":"start","id":ident,"argv":argv,"environment_override":env or {}})
+        if os.name!="nt":
+            import resource
+            old=resource.getrusage(resource.RUSAGE_CHILDREN)
+        start=time.perf_counter_ns();observer=time.process_time_ns()
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={**os.environ,**(env or {})})
+        # Drain stderr while waiting for the stdout/ACK protocol. A large error
+        # receipt can fill a Windows pipe before the child closes stdout.
+        error_chunks=[]
+        error_reader=threading.Thread(target=lam

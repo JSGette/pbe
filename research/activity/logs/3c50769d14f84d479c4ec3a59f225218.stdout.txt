@@ -1,0 +1,36 @@
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:85:    pub fn new_write_buffer_manager(buffer_size: size_t, allow_stall: bool) -> Self {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:101:    pub fn new_write_buffer_manager_with_cache(
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:623:    pub fn set_block_cache(&mut self, cache: &Cache) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:713:    pub fn set_cache_index_and_filter_blocks(&mut self, v: bool) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:728:    pub fn set_cache_index_and_filter_blocks_with_high_priority(&mut self, v: bool) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:792:    pub fn set_format_version(&mut self, version: i32) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:1998:    pub fn set_max_open_files(&mut self, nfiles: c_int) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:2692:    pub fn set_max_background_jobs(&mut self, jobs: c_int) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:2781:    pub fn set_disable_auto_compactions(&mut self, disable: bool) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:3089:    pub fn set_max_total_wal_size(&mut self, size: u64) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:3792:    pub fn set_write_buffer_manager(&mut self, write_buffer_manager: &WriteBufferManager) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:4228:    pub fn set_prefix_same_as_start(&mut self, v: bool) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:4241:    pub fn set_total_order_seek(&mut self, v: bool) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\perf.rs:126:pub struct PerfContext {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\perf.rs:171:pub struct MemoryUsageStats {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\perf.rs:183:pub struct MemoryUsage {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\perf.rs:220:pub struct MemoryUsageBuilder<'a> {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\perf.rs:291:pub fn get_memory_usage_stats(
+
+45:pub enum PerfMetric {
+118:pub fn set_perf_stats(lvl: PerfStatsLevel) {
+149:    pub fn reset(&mut self) {
+156:    pub fn report(&self, exclude_zero_counters: bool) -> String {
+165:    pub fn metric(&self, id: PerfMetric) -> u64 {
+197:    pub fn approximate_mem_table_total(&self) -> u64 {
+202:    pub fn approximate_mem_table_unflushed(&self) -> u64 {
+207:    pub fn approximate_mem_table_readers_total(&self) -> u64 {
+212:    pub fn approximate_cache_total(&self) -> u64 {
+242:    pub fn new() -> Result<Self, Error> {
+258:    pub fn add_tx_db<T: ThreadMode>(&mut self, db: &'a TransactionDB<T>) {
+268:    pub fn add_db<T: ThreadMode, D: DBInner>(&mut self, db: &'a DBCommon<T, D>) {
+275:    pub fn add_cache(&mut self, cache: &'a Cache) {
+282:    pub fn build(&self) -> Result<MemoryUsage, Error> {
+291:pub fn get_memory_usage_stats(
+

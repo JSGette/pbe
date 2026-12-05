@@ -1,0 +1,65 @@
+# P03–P05: native storage, selective reader и дисковый evaluator
+
+2026-12-05, Windows x86_64 и Linux x86_64 в WSL, SSD E:.
+Выполнена расширенная исследовательская кампания P03–P05: настоящие базы до
+100M записей, миллионные графы, 10M dependency edges, выборочные 1MiB chunks,
+отмена, lifetime/GC, I/O workers, сбои и независимые оракулы.
+**G2 не объявляется пройденным; M0 остается открытым.** Полная карта требований
+и непроверенных границ находится в [ACCEPTANCE](ACCEPTANCE.md).
+
+Главные решения: сохранить SQLite reference; не переносить в концепцию
+поштучное удаление всего графа как условие пользовательской отмены; проверять
+byte reservation до загрузки relocation batch. Положительные результаты
+могут обосновывать следующий прототип, но не снимают отрицательные пороги.
+
+## Что проверено и где лежат данные
+
+Архивы [Windows](evidence/windows-final.zip) и [WSL](evidence/wsl-final.zip), их manifests,
+[summary.json](summary.json), [audit.py](audit.py), [REPLAY](REPLAY.md) и
+[журнал каждого действия](../activity/actions.jsonl) включены в PoC ветку.
+Отдельный Python audit выполнил **1,473,897 проверок** и сверил
+**45,058 native process receipts**.
+Разделение по хостам: 22,546 / 22,512.
+Сохранены stdout, argv, exit codes, OS CPU/peak RSS/I/O, source hashes,
+compiler flags, версии и все попытки с отрицательным результатом.
+
+На каждом хосте выполнены 10 000 seeded typed DAG cases и еще 10 000 seeded
+сценариев с настоящими асинхронными потоками. Это **40 000 seed-host runs**,
+а не 40 000 различных seeds: одинаковые наборы повторены на двух платформах.
+Дополнительно — регрессии v4/v5/v8/v9, process-fault/lifetime/GC cases и
+10 000 seeds конечной epoch-модели (800 000 assertions на запуск).
+Модель не считается настоящей многопоточной гонкой или исчерпывающим proof.
+
+## Стенд и честная граница измерений
+
+Данные, сборки и tooling находятся на NVMe E:, WSL ext4 — в VHDX на E:.
+Основная серия timed workloads запускалась последовательно между хостами;
+correctness-only корпусы могли идти параллельно. Исходный P05 wrapper handoff
+имел перекрытие 2,78s, хотя native UTC показывал разрыв. Поэтому весь 117-row
+набор повторен с fresh fixtures на каждом хосте, строго после завершения
+предыдущей обертки; основной анализ использует `p05-scale-v4-recheck`.
+Старые 234 rows и первоначальные архивы сохранены, новый набор выбран по
+критерию протокола, а не по лучшим timings.
+Audit сохраняет 2 обратных UTC-шагов;
+длительности получены Rust Instant/Python perf_counter. Последовательность
+проверена по causal start/finish и Windows-host границам WSL launches.
+O3, fat LTO, один codegen unit, native CPU;
+MSVC `/O2 /Ob3 /arch:AVX2`, GCC `-O3 -march=native -mtune=native`.
+Rust1.94.0, rusqlite0.43.0/bundled SQLite, rocksdb0.25.0/librocksdb-sys0.19.0+11.8.1;
+точные зависимости и compiler output находятся в snapshots Cargo.lock/build.json
+и [dependency ledger](dependencies.json).
+RocksDB без compression; SQLite WAL/FULL/mmap0, Rocks WAL/sync=true.
+Все данные генерируются детерминированно, чтение проверяет checksum и bytes.
+
+Peak RSS относится к native процессу; page cache ОС и host/VHD cache WSL в
+него не входят. Rust allocation counters не включают C++ allocator overhead;
+SQLite/Rocks memory estimates частично перекрываются и не складываются в
+«точный общий бюджет». Измеренный RSS и полноценная ByteBudget — разные доказательства.
+Ниже timings относятся к указанным кандидатам, а не автоматически к текущему v9.
+
+## P03: одинаковый pack protocol, два backend
+
+v2 содержит 198 scale/lifecycle rows на хост. v6 добавляет 397 rows:
+100M baseline копируется с проверкой хешей; SST перестраиваются с Bloom10bit,
+partitioned filter и two-level index; backend order чередуется, warmup сохранен.
+Проверены uniform/sequential/Zipf .8/1.2, 1/4/16/64 настоящих submitter threads,

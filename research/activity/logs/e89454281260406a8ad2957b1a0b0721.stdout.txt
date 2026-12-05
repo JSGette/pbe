@@ -1,0 +1,55 @@
+[{"utc": "2026-12-05T20:31:24.760947+00:00", "kind": "finish", "id": "6c31ea2a80504644b8f61f8ded4aca9a", "argv": ["E:\\pbe-m0-20261205\\g2suite\\build-v4\\pbe-g2-suite.exe", "{\"op\":\"p04\",\"action\":\"read\",\"path\":\"E:\\\\pbe-m0-20261205\\\\g2suite\\\\p04-correctness-v4\\\\chunks.db\",\"indices\":[]}", "--ack"], "exit_code": 2, "process_wall_ns": 8795100, "observable_completion_ns": 8008900, "observer_handshake_ns": 24500, "observer_cpu_ns": 0, "os_process_cpu_ns": 15625000, "os_peak_rss_bytes_at_completion": 8732672, "stdout": "{\"allocation\":{\"rust_live_bytes\":715,\"rust_peak_bytes\":1450,\"rust_total_allocated\":4638,\"scope\":\"Rust requested bytes; excludes native DB allocations and allocator overhead\"},\"error\":\"exact miss: absent/revoked context or label\",\"native_ns\":907900,\"status\":\"error\"}\n", "stderr": ""}, {"utc": "2026-12-05T20:31:24.774264+00:00", "kind": "finish", "id": "5e29fb3ad468442ba77fed18e9903590", "argv": ["E:\\pbe-m0-20261205\\g2suite\\build-v4\\pbe-g2-suite.exe", "{\"op\":\"p04\",\"action\":\"gc\",\"path\":\"E:\\\\pbe-m0-20261205\\\\g2suite\\\\p04-correctness-v4\\\\chunks.db\"}", "--ack"], "exit_code": 0, "process_wall_ns": 11420100, "observable_completion_ns": 9812800, "observer_handshake_ns": 29200, "observer_cpu_ns": 0, "os_process_cpu_ns": 15625000, "os_peak_rss_bytes_at_completion": 9060352, "stdout": "{\"allocation\":{\"rust_live_bytes\":1337,\"rust_peak_bytes\":1987,\"rust_total_allocated\":5638,\"scope\":\"Rust requested bytes; excludes native DB allocations and allocator overhead\"},\"native_ns\":1378100,\"result\":{\"gc_ns\":533100,\"reaped_leases\":0,\"removed_records\":0},\"status\":\"pass\"}\n", "stderr": ""}, {"utc": "2026-12-05T20:31:24.786262+00:00", "kind": "finish", "id": "8913c0ed468e40339a960d22f2f54589", "argv": ["E:\\pbe-m0-20261205\\g2suite\\build-v4\\pbe-g2-suite.exe", "{\"op\":\"p04\",\"action\":\"counts\",\"path\":\"E:\\\\pbe-m0-20261205\\\\g2suite\\\\p04-correctness-v4\\\\chunks.db\"}", "--ack"], "exit_code": 0, "process_wall_ns": 9910800, "observable_completion_ns": 8386700, "observer_handshake_ns": 24000, "observer_cpu_ns": 0, "os_process_cpu_ns": 0, "os_peak_rss_bytes_at_completion": 8724480, "stdout": "{\"allocation\":{\"rust_live_bytes\":1330,\"rust_peak_bytes\":1977,\"rust_total_allocated\":5672,\"scope\":\"Rust requested bytes; excludes native DB allocations and allocator overhead\"},\"native_ns\":826900,\"result\":{\"bindings\":1,\"edges\":64,\"leases\":0,\"records\":65},\"status\":\"pass\"}\n", "stderr": ""}]
+    pub fn unbind(&self,context:&str,label:&str,revoke:bool)->Result<usize> {
+        self.transaction(||Ok(self.db.execute(if revoke {"UPDATE bindings SET admitted=0 WHERE context=? AND label=?"} else {"DELETE FROM bindings WHERE context=? AND label=?"},params![context,label])?))
+    }
+    fn recover(&self)->Result<u64> {
+        let mut reaped=0;let mut after=String::new();
+        loop {
+            let row:Option<String>=self.db.query_row("SELECT token FROM leases WHERE token>? ORDER BY token LIMIT 1",[&after],|r|r.get(0)).optional()?;
+            let Some(token)=row else {break};after=token.clone();
+            ensure!(!token.is_empty() && token.bytes().all(|c|c.is_ascii_hexdigit()||c==b'-'),"invalid lease token");
+            let path=self.locks.join(&token);ensure!(fs::symlink_metadata(&path)?.file_type().is_file(),"missing/invalid lease lock; fail closed");
+            let mut file=OpenOptions::new().read(true).write(true).open(&path)?;
+            match FileExt::try_lock_exclusive(&file) {
+                Ok(())=>{
+                    let mut contents=String::new();file.read_to_string(&mut contents)?;ensure!(contents==token,"lease identity mismatch");
+                    self.db.execute("DELETE FROM leases WHERE token=?",[&token])?;reaped+=1;
+                    // Keep the lock file: orphan-file cleanup happens after SQL commit.
+                },
+                Err(e) if e.raw_os_error()==fs2::lock_contended_error().raw_os_error()=>{},
+                Err(e)=>return Err(e.into())
+            }
+        }
+        Ok(reaped)
+    }
+    pub fn gc(&self)->Result<serde_json::Value> {
+        let start=Instant::now();let (reaped,removed)=self.transaction(||{
+            let reaped=self.recover()?;
+            self.db.execute_batch("CREATE TEMP TABLE live(id TEXT PRIMARY KEY) WITHOUT ROWID;
+                WITH RECURSIVE reach(id) AS (SELECT root FROM bindings UNION SELECT root FROM leases UNION SELECT child FROM edges JOIN reach ON parent=reach.id) INSERT INTO live SELECT id FROM reach;
+                DELETE FROM edges WHERE parent NOT IN (SELECT id FROM live);")?;
+            let removed=self.db.execute("DELETE FROM records WHERE id NOT IN (SELECT id FROM live)",[])?;
+            self.db.execute_batch("DROP TABLE live")?;Ok((reaped,removed))
+        })?;
+        // Serialize orphan-file cleanup with acquisitions. Never unlink a live inode.
+        self.transaction(||{
+            for entry in fs::read_dir(&self.locks)? {
+                let entry=entry?;let token=entry.file_name().to_string_lossy().to_string();
+                ensure!(entry.file_type()?.is_file(),"unexpected lease directory entry");
+                let exists:bool=self.db.query_row("SELECT EXISTS(SELECT 1 FROM leases WHERE token=?)",[&token],|r|r.get(0))?;
+                if exists {continue;}
+                let file=match OpenOptions::new().read(true).write(true).open(entry.path()) {
+                    Ok(file)=>file,Err(e) if e.kind()==std::io::ErrorKind::NotFound=>continue,Err(e)=>return Err(e.into())
+                };
+                match FileExt::try_lock_exclusive(&file) {
+                    Ok(())=>{drop(file);remove_released_lock(&entry.path())?;},
+                    Err(e) if e.raw_os_error()==fs2::lock_contended_error().raw_os_error()=>{},
+                    Err(e)=>return Err(e.into())
+                }
+            }
+            Ok(())
+        })?;
+        Ok(serde_json::json!({"reaped_leases":reaped,"removed_records":removed,"gc_ns":start.elapsed().as_nanos()}))
+    }
+    pub fn counts(&self)->Result<serde_json::Value> {
+        let mut out=BTreeMap::new();for table in ["records","edges","bindings","leases"] {let n:i64=self.db.query_row(&format!("SELECT count(*) FROM {table}"),[],|r|r.get(0))?;out.insert(table,n);}

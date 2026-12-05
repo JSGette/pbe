@@ -1,0 +1,32 @@
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:4800:pub enum BottommostLevelCompaction {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db_options.rs:4854:    pub fn set_bottommost_level_compaction(&mut self, lvl: BottommostLevelCompaction) {
+E:\pbe-m0-20261205\g2suite\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\rocksdb-0.25.0\src\db.rs:2026:    pub fn compact_range_cf_opt<S: AsRef<[u8]>, E: AsRef<[u8]>>(
+
+pub fn compact_range_cf_opt<S: AsRef<[u8]>, E: AsRef<[u8]>>(
+        &self,
+        cf: &impl AsColumnFamilyRef,
+        start: Option<S>,
+        end: Option<E>,
+        opts: &CompactOptions,
+    ) {
+        unsafe {
+            let start = start.as_ref().map(AsRef::as_ref);
+            let end = end.as_ref().map(AsRef::as_ref);
+
+            ffi::rocksdb_compact_range_cf_opt(
+                self.inner.inner(),
+                cf.inner(),
+                opts.inner,
+                opt_bytes_to_ptr(start),
+                start.map_or(0, <[u8]>::len) as size_t,
+                opt_bytes_to_ptr(end),
+                end.map_or(0, <[u8]>::len) as size_t,
+            );
+        }
+    }
+
+    /// Wait for all flush and compactions jobs to finish. Jobs to wait include the
+    /// unscheduled (queued, but not scheduled yet).
+    ///
+    /// NOTE: This may also never return if there's sufficient ongoing writes that
+    /// keeps flush and compaction going without stopping. The user would hav

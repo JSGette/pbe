@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/p03_boundaries.py", line 22, in <module>
+    row=r.call(dict(backend=kind,path=str(path),op='atomic',start=17),env={'PBE_ROCKS_BLOOM':'1','LD_PRELOAD':str(library),'PBE_ENOSPC_SUFFIX':suffix},expect=2)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/runner.py", line 13, in call
+    row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/slice/measure.py", line 70, in call
+    assert code==expect,(argv,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: (['/var/tmp/pbe-m0-20261205/g2suite/build-v9/pbe-g2-suite', '{"backend":"sqlite","path":"/var/tmp/pbe-m0-20261205/g2suite/p03-boundaries-v9/sqlite-enospc","op":"atomic","start":17}', '--ack'], 0, '')

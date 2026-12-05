@@ -1,0 +1,40 @@
+pub fn relocate(&mut self)->Result<Value>{
+  let old=self.generation;self.generation+=1;while self.dir.join(format!("pack-{:08}.dat",self.generation)).exists(){self.generation+=1;}
+  self.pack=OpenOptions::new().create_new(true).append(true).read(true).open(self.dir.join(format!("pack-{:08}.dat",self.generation)))?;self.pack_bytes=0;
+  let mut cursor=Vec::new();let mut count=0;
+  loop{let entries=self.backend.range(0,&cursor,128)?;if entries.is_empty(){break;}let mut rows=Vec::with_capacity(entries.len());for(k,loc)in &entries{rows.push((k.clone(),self.read_location(loc)?));}self.publish(&rows,&[])?;count+=rows.len();cursor=entries.last().unwrap().0.clone();cursor.push(0);fault("during_relocation");}
+  self.backend.apply(&[(3,b"active-pack".to_vec(),Some(self.generation.to_le_bytes().to_vec()))])?;
+  Ok(json!({"moved":count,"old_generation":old,"generation":self.generation,"old_pack_retained":true}))
+ }
+}
+pub fn key(id:u64)->Vec<u8>{id.to_be_bytes().to_vec()}
+pub fn payload(id:u64,size:usize,version:u64)->Vec<u8>{let mut out=vec![0u8;size.max(32)];out[..8].copy_from_slice(&id.to_le_bytes());out[8..16].copy_from_slice(&version.to_le_bytes());for(i,b)in out[16..].iter_mut().enumerate(){*b=(id.wrapping_mul(37).wrapping_add(i as u64).wrapping_add(version*11)%251)as u8;}out}
+
+;samples.push(t.elapsed().as_nanos()as u64);}for i in [start,start+count-1]{ensure!(store.get(&key(i))?.is_none(),"delete oracle");verified+=1;}},
+  "waits"=>{let fanout=number(c,"fanout",16);ensure!(fanout<=1000,"fanout");for parent in 0..count{let changes:Vec<_>=(0..fanout).map(|child|{let mut k=key(parent);k.extend(key(child));(2,k,Some(key(child)))}).collect();let t=Instant::now();store.backend.apply(&changes)?;samples.push(t.elapsed().as_nanos()as u64);}
+   for parent in [0,count-1]{let rows=store.backend.range(2,&key(parent),fanout as usize)?;ensure!(rows.len()==fanout as usize,"wait count");for(k,v)in rows{ensure!(k[..8]==key(parent)&&k[8..]==v,"wait oracle");verified+=1;}}
+  },
+  "atomic"=>{let value=payload(start,size(start,string(c,"sizes","32")),version);store.publish(&[(key(start),value)],&[(1,key(start),Some(key(start+1))),(3,key(start),Some(key(start)))])?;verified=1;},
+  "check-atomic"=>{let record=store.get(&key(start))?;let edge=store.backend.get(1,&key(start))?;let binding=store.backend.get(3,&key(start))?;
+   ensure!(record.is_some()==edge.is_some()&&edge.is_some()==binding.is_some(),"partial publication");if let Some(value)=record.as_ref(){ensure!(*value==payload(start,size(start,string(c,"sizes","32")),version),"wrong value");}result["present"]=json!(record.is_some());verified=1;},
+  "relocate"=>result=store.relocate()?,
+  "compact"=>store.backend.compact()?,
+  "gc"=>result=store.gc()?,
+  "submitters"=>result=crate::submitters::run(&mut store,c)?,
+  "inspect"=>{},
+  _=>bail!("unknown op {mode}")
+ }
+ let elapsed=wall.elapsed().as_nanos()as u64;let stats=store.stats()?;let close=Instant::now();drop(store);let close_ns=close.elapsed().as_nanos()as u64;
+ Ok(json!({"op":mode,"open_ns":open_ns,"wall_ns":elapsed,"close_ns":close_ns,"operations":count,"verified":verified,"latency":quantiles(samples),"stats":stats,"details":result}))
+}
+
+3156659400, "tiny_p95_ns": 1955900, "executed": 1000010}
+{"name": "3-chain-fifo", "wall_ns": 12817206200, "tiny_p95_ns": 1909800, "executed": 1000010}
+{"name": "3-hot-reserved", "wall_ns": 21631327900, "tiny_p95_ns": 4504200, "executed": 1000012}
+{"name": "3-hot-fifo", "wall_ns": 20466116900, "tiny_p95_ns": 4089400, "executed": 1000012}
+{"name": "4-isolated", "wall_ns": 853300, "tiny_p95_ns": 793400, "executed": 10}
+{"name": "4-chain-fifo", "wall_ns": 12828964100, "tiny_p95_ns": 1879600, "executed": 1000010}
+{"name": "4-chain-reserved", "wall_ns": 13113589100, "tiny_p95_ns": 1980900, "executed": 1000010}
+{"name": "4-hot-fifo", "wall_ns": 20520461700, "tiny_p95_ns": 4060700, "executed": 1000012}
+{"name": "4-hot-reserved", "wall_ns": 21493012500, "tiny_p95_ns": 4369500, "executed": 1000012}
+

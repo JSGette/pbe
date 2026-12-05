@@ -1,0 +1,102 @@
+"""Frozen native tuned RocksDB and bounded-submitter lifecycle campaign."""
+import argparse,hashlib,json,shutil,time
+from pathlib import Path
+from runner import Runner
+HERE=Path(__file__).resolve().parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+base=Path(a.root);out=base/'p03-tune-v6';out.mkdir(exist_ok=False);build=json.loads((base/'build-v6/build.json').read_text())
+proof=json.loads((base/'p03-lifetime-v6/result.json').read_text());recovery=json.loads((base/'correctness-v6-bloom/result.json').read_text());assert build['binary']==proof['binary']==recovery['binary']
+for path in [Path(__file__),HERE/'P03-TUNING-PROTOCOL.md',HERE/'runner.py']:shutil.copy2(path,out/path.name)
+r=Runner(build['binary']['path'],out/'native');rows=[]
+def sha(path):
+    h=hashlib.sha256()
+    with path.open('rb') as f:
+        while chunk:=f.read(8<<20):h.update(chunk)
+    return h.hexdigest()
+source=base/'scale-v2/rocks-inventory';tuned=out/'rocks-inventory';t=time.monotonic();shutil.copytree(source,tuned);copied=time.monotonic()-t
+manifest={}
+for path in source.rglob('*'):
+    if path.is_file():
+        rel=path.relative_to(source);digest=sha(path);assert sha(tuned/rel)==digest;manifest[rel.as_posix()]={'bytes':path.stat().st_size,'sha256':digest}
+(out/'copy.json').write_text(json.dumps({'seconds':copied,'source':str(source),'destination':str(tuned),'files':manifest},indent=2),encoding='utf-8')
+def call(name,kind,path,op,**kw):
+    cfg=dict(backend=kind,path=str(path),op=op,**kw);r.log({'kind':'stage','name':name,'config':cfg});row=r.call(cfg,env={'PBE_ROCKS_BLOOM':'1'});rows.append({'name':name,'config':cfg,**row})
+    with (out/'progress.jsonl').open('a')as f:f.write(json.dumps({'name':name,'backend':kind,'op':op,'wall_ns':row['value']['result']['wall_ns'],'rss':row['os_peak_rss_bytes_at_completion']})+'\n')
+    return row
+before={p.name for p in (tuned/'index.rocks').glob('*.sst')};call('filter-rebuild','rocks',tuned,'compact');after={p.name for p in (tuned/'index.rocks').glob('*.sst')};assert before!=after
+(out/'sst-rewrite.json').write_text(json.dumps({'before':sorted(before),'after':sorted(after)},indent=2),encoding='utf-8')
+for block in range(3):
+    for distribution in ['uniform','sequential','zipf08','zipf12']:
+        for kind in (['sqlite','rocks'] if block%2==0 else ['rocks','sqlite']):
+            path=base/'scale-v2/sqlite-inventory' if kind=='sqlite' else tuned
+            for warmup in [True,False]:call(f'read-{block}-{distribution}-warmup-{warmup}',kind,path,'read',count=20000,inventory=100000000,distribution=distribution,seed=42+block)
+for cap in [32,96,256]:
+    for submitters in [1,4,16,64]:
+        for pct in [5,50]:
+            for block in range(3):
+                for kind in (['sqlite','rocks'] if block%2==0 else ['rocks','sqlite']):
+                    name=f'mix-{cap}-{submitters}-{pct}-{block}-{kind}';path=out/name
+                    call(name+'-seed',kind,path,'ingest',count=10000,batch=1024,budget_mib=cap)
+                    call(name,kind,path,'submitters',count=1000,inventory=10000,submitters=submitters,write_pct=pct,budget_mib=cap)
+for block in range(3):
+    for kind in (['sqlite','rocks'] if block%2==0 else ['rocks','sqlite']):
+        path=out/f'lifecycle-{block}-{kind}';prefix=f'lifecycle-{block}'
+        for version in [0,1]:
+            call(prefix+f'-ingest-{version}',kind,path,'ingest',count=100000,batch=1024,sizes='mixed',version=version)
+            call(prefix+f'-read-{version}',kind,path,'read',count=100000,inventory=100000,distribution='sequential',sizes='mixed',version=version)
+        call(prefix+'-cursor',kind,path,'cursor',count=100000,batch=128)
+        call(prefix+'-delete',kind,path,'delete',start=50000,count=50000)
+        for op in ['relocate','gc','compact']:call(prefix+'-'+op,kind,path,op)
+        call(prefix+'-final-read',kind,path,'read',count=50000,inventory=50000,distribution='sequential',sizes='mixed',version=1)
+(out/'result.json').write_text(json.dumps({'status':'pass','host':a.host,'build':build,'rows':rows},indent=2),encoding='utf-8');print(json.dumps({'status':'pass','host':a.host,'rows':len(rows)}))
+# P03 tuned control and concurrent submitters
+
+Candidate v6; unchanged canonical payload/pack codec and synchronous atomic
+boundaries. Prerequisite: 20 lifetime/submitter cases per host plus original
+publication recovery corpus rerun on candidate with Bloom enabled.
+
+Copy the closed 100M RocksDB fixture; retain original baseline. Rebuild copied
+SSTs with 10-bit Bloom filters, partitioned filters/two-level index, all filter
+and index blocks charged to shared cache, no pinned L0 metadata. Force
+bottommost compaction; record copy cost separately, full rewrite wall/CPU/I/O
+and changed SST names. Read reference SQLite and tuned RocksDB in alternating
+order over three blocks, uniform/sequential/Zipf 0.8/1.2, 20k full values.
+Run the same trace once as a declared warmup before each measured row; retain
+warmup costs and receipts. This controls guest file-page reuse, not device cache.
+
+1/4/16/64 real submitter threads feed one declared database actor with bounded
+queue capacity equal to submitters. Three repetitions of 1000 operations at
+95/5 or 50/50 read/write, budgets 32/96/256 MiB, fresh 10k-record fixture for
+each arm. Every write is its own durable publication, intentionally distinct
+from primary 1024-node batched throughput. Expected versions are tracked by
+the actor independently of stored bytes. Include queue time in client p95.
+
+Three fresh mixed-size lifecycle repetitions per backend, same 100k shape,
+1024-node batches, updates/read/cursor/delete/relocate/reclaim/compact as v2.
+Compare full lifecycle and component cost, no choice based only on point get.
+OS RSS and all available native/Rust counters retained; profile violations
+remain failures. OS process file/storage I/O does not prove SSD device-level
+amplification or separate filesystem journal overhead.
+
+This adapter is a graph-shaped KV/pack economics probe with 8-byte logical
+catalog keys and 48-byte locators. It is not the final CAS schema with
+256-bit record-ID keys plus logical binding indirection. Its throughput must
+not be promoted as production CAS/AC throughput or used to close untested
+key-shape/integration cells. Original immutable Store P04 remains separate.
+{"exit_code": 0, "finished_at_utc": "2026-12-05T20:55:26.154683+00:00", "id": "ffa971d970de4dd8a079e2477be49d49", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "8c86e7a3b94e1bdcff9b1ca7d97a1b025e20522d553b0e65d04d139f6b84cb08", "timed_out": false, "wall_seconds": 0.6157956000024569}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T20:55:29.912295+00:00", "id": "5c7f29f65a94497bbc9e0c72bb4ba9fa", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "1c053499bdfcf1d5de52663cdfe9a0ab1b7ba39838a2cc71e822ab220c4102b5", "timed_out": false, "wall_seconds": 4.373282100001234}
+{"action": "p05-windows-epoch-scale-v7", "argv": ["C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\bench-venv\\Scripts\\python.exe", "-X", "utf8", "research/g2suite/p05_epoch.py", "--root", "E:/pbe-m0-20261205/g2suite", "--host", "windows"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "11423f10bc0b491387f40d16fc9b5c25", "kind": "command_started", "started_at_utc": "2026-12-05T20:55:45.089475+00:00", "stderr": "research/activity/logs/11423f10bc0b491387f40d16fc9b5c25.stderr.txt", "stdout": "research/activity/logs/11423f10bc0b491387f40d16fc9b5c25.stdout.txt", "timeout_seconds": 7200}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T20:56:42.363052+00:00", "id": "11423f10bc0b491387f40d16fc9b5c25", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "131cf54d498f3b3ed3532ed844bc20ecf2481f2fcdfa06665a7e54faa4656dae", "timed_out": false, "wall_seconds": 57.27892019999854}
+{"action": "observe-epoch-measurement-progress", "argv": ["C:\\Users\\jgett\\AppData\\Local\\Programs\\Python\\Python311\\python.exe", "-X", "utf8", "-c", "from pathlib import Path;p=Path('E:/pbe-m0-20261205/g2suite/p05-epoch-scale-v7/progress.jsonl');rows=p.read_text().splitlines();print('finished',len(rows));print('\\n'.join(rows[-3:]))"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "e3c38669170547958a707275c6a46508", "kind": "command_started", "started_at_utc": "2026-12-05T20:57:37.629688+00:00", "stderr": "research/activity/logs/e3c38669170547958a707275c6a46508.stderr.txt", "stdout": "research/activity/logs/e3c38669170547958a707275c6a46508.stdout.txt", "timeout_seconds": 60}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T20:57:37.667267+00:00", "id": "e3c38669170547958a707275c6a46508", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "1e63ecf6deb87d5961c1290ccfb1f3949131e4ece314d8b3fcb1782a2c330767", "timed_out": false, "wall_seconds": 0.03681689999939408}
+{"action": "p05-wsl-epoch-scale-v7", "argv": ["wsl", "-d", "Ubuntu", "--", "/var/tmp/pbe-m0-20261205/venv/bin/python", "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/p05_epoch.py", "--root", "/var/tmp/pbe-m0-20261205/g2suite", "--host", "wsl"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "06b9e51b58994f79ab7a2ab4fd8768b1", "kind": "command_started", "started_at_utc": "2026-12-05T20:58:09.242378+00:00", "stderr": "research/activity/logs/06b9e51b58994f79ab7a2ab4fd8768b1.stderr.txt", "stdout": "research/activity/logs/06b9e51b58994f79ab7a2ab4fd8768b1.stdout.txt", "timeout_seconds": 7200}
+{"action": "freeze-p03-tuned-full-lifecycle-protocol", "detail": "Preregistered forced Bloom SST rebuild on hash-verified independent 100M copy, alternating warmup/measured SQLite/RocksDB reads including true Zipf 0.8/1.2, full 32/96/256MiB x 1/4/16/64 submitters x 95/5,50/50 x three-block sweep and repeated full lifecycle. Explicit 8-byte logical catalog-key/48-byte locator limitation: this is KV/pack economics, not final 256-bit CAS binding schema or production throughput.", "file_sha256": {"research/g2suite/P03-TUNING-PROTOCOL.md": "b6e9e249d69f7057932646b694430b44b7e859f2e8935b8b9bde214a1c46f09a", "research/g2suite/p03_tune.py": "f10c5d6f5f122abec76a9ade326ef4d9ddb6e8e13fbda7390ac72e982fc5cabc"}, "id": "b15ab9b4783f45b6b144809f4159d680", "kind": "note", "recorded_at_utc": "2026-12-05T20:59:10.784912+00:00", "retrospective": false}
+{"exit_code": 0, "finished_at_utc": "2026-12-05T20:59:14.622523+00:00", "id": "06b9e51b58994f79ab7a2ab4fd8768b1", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "d8541449a6315e1f8789d564406034fe7acb8a99a8451b55c5ea158640ecd2a2", "timed_out": false, "wall_seconds": 65.3857852000001}
+{"action": "resume-g2suite-state", "argv": ["powershell", "-NoProfile", "-Command", "Get-Content -Encoding UTF8 research/g2suite/p03_tune.py; Get-Content -Encoding UTF8 research/g2suite/P03-TUNING-PROTOCOL.md; Get-Content -Encoding UTF8 research/activity/actions.jsonl -Tail 10; Get-ChildItem '\\\\wsl.localhost\\Ubuntu\\var\\tmp\\pbe-m0-20261205\\g2suite\\p05-epoch-v7' | Select-Object Name; Get-PSDrive C,E | Select-Object Name,Free"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "1ba3cc7d35fe4a86ab299232d83d97ee", "kind": "command_started", "started_at_utc": "2026-12-05T21:03:23.075990+00:00", "stderr": "research/activity/logs/1ba3cc7d35fe4a86ab299232d83d97ee.stderr.txt", "stdout": "research/activity/logs/1ba3cc7d35fe4a86ab299232d83d97ee.stdout.txt", "timeout_seconds": 120}
+
+Name         Free
+----         ----
+C     38554906624
+E    436879130624
+
+

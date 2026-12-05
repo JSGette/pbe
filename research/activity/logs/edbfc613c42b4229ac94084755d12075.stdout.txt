@@ -1,0 +1,40 @@
+import datetime,hashlib,json,os,subprocess,time
+from pathlib import Path
+repo=Path(r'C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe')
+out=Path(r'C:\Users\jgett\Documents\Codex\2026-12-05\https-github-com-jsgette-pbe-https\outputs')
+log=out/'pbe-lease-cost-post-publication-actions.jsonl';result_path=out/'pbe-lease-cost-verification.json'
+assert not log.exists() and not result_path.exists()
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def append(row):
+    with log.open('a',encoding='utf-8',newline='\n') as f:
+        f.write(json.dumps({'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),**row},ensure_ascii=False)+'\n');f.flush();os.fsync(f.fileno())
+def cmd(argv):
+    append({'kind':'command_started','argv':argv,'cwd':str(repo)});start=time.perf_counter()
+    r=subprocess.run(argv,cwd=repo,capture_output=True,encoding='utf-8',errors='replace')
+    append({'kind':'command_finished','argv':argv,'exit_code':r.returncode,'seconds':time.perf_counter()-start,'stdout':r.stdout,'stderr':r.stderr})
+    r.check_returncode();return r.stdout.strip()
+append({'kind':'verification_started','script':str(Path(__file__)),'script_sha256':sha(Path(__file__))})
+pub_path=out/'pbe-lease-cost-publication.json';pub=json.loads(pub_path.read_text(encoding='utf-8'))
+read_path=out/'pbe-lease-cost-github-readback.json';read=json.loads(read_path.read_text(encoding='utf-8'))
+append({'kind':'input_read','publication_sha256':sha(pub_path),'readback_sha256':sha(read_path),'plan_sha256':sha(out/'pbe-lease-cost-github-readback-plan.json')})
+assert sha(out/'pbe-lease-cost-publication-actions.jsonl')==pub['receipt_sha256']
+assert pub['commit']==read['commit']
+checks=[]
+for request,response in zip(read['requests'],read['results'],strict=True):
+    assert response['status']=='fulfilled' and not response['value'].get('isError')
+    api=response['value']['structuredContent'];local=cmd(['git','hash-object',request['path']])
+    assert local==api['sha'] and request['ref']==pub['commit']
+    checks.append({'path':request['path'],'sha':local,'github_url':api['display_url'],'match':True})
+head=cmd(['git','rev-parse','HEAD']);remote=cmd(['git','ls-remote','origin','refs/heads/poc/m0-benchmarks-20261205']).split()[0]
+assert head==remote==pub['commit'];assert not cmd(['git','status','--porcelain'])
+deliverables=[]
+for row in map(json.loads,(out/'pbe-lease-cost-publication-actions.jsonl').read_text(encoding='utf-8').splitlines()):
+    if row['kind']=='deliverable_written':
+        assert sha(Path(row['path']))==row['sha256'];deliverables.append(row)
+assert len(deliverables)==3
+append({'kind':'verification_completed','commit':head,'github_files':checks,'deliverables':deliverables,'worktree':'clean'})
+value={'status':'pass','commit':head,'remote_head':remote,'github_files':checks,'worktree':'clean',
+       'publication_receipt_unchanged':True,'post_publication_log_sha256':sha(log),'m0':'incomplete'}
+result_path.write_text(json.dumps(value,indent=2),encoding='utf-8',newline='\n')
+print(json.dumps(value))
+

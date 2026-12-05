@@ -1,0 +1,97 @@
+176
+{"name": "mix-96-4-5-0-rocks", "backend": "rocks", "op": "submitters", "wall_ns": 31386500, "rss": 13549568}
+{"name": "mix-96-4-5-1-rocks-seed", "backend": "rocks", "op": "ingest", "wall_ns": 9347300, "rss": 13082624}
+{"name": "mix-96-4-5-1-rocks", "backend": "rocks", "op": "submitters", "wall_ns": 32156900, "rss": 14008320}
+{"name": "mix-96-4-5-1-sqlite-seed", "backend": "sqlite", "op": "ingest", "wall_ns": 14590000, "rss": 9908224}
+"""Typed interpreter oracle/cancellation corpus; deterministic random DAGs."""
+import argparse,hashlib,json,random
+from pathlib import Path
+from runner import Runner
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--name',required=True);p.add_argument('--seeds',type=int,default=200);a=p.parse_args()
+base=Path(a.root);out=base/a.name;out.mkdir(exist_ok=False);build=json.loads((base/f'build-{a.version}/build.json').read_text());r=Runner(build['binary']['path'],out/'native');cases=[]
+(out/'p05_correctness.py').write_bytes(Path(__file__).read_bytes())
+def call(name,**kw):
+    row=r.call(dict(op='eval',path=str(out/(name+'.db')),**kw));v=row['value']['result'];assert v['remaining_waits']==0
+    cases.append({'case':name,'events':v['events'],'tickets':v['tickets'],'executed':v['executed'],'roots':v['roots'],'cancellation_ns':v['cancellation_ns']})
+    return v
+for ram in [False,True]:
+    for shape in ['chain','fanin','fanout','stream','hot','cycle','branch','failure','missing']:
+        v=call(f'{shape}-{ram}',shape=shape,count=31,ram=ram,requests=4,quantum=7)
+        if shape=='chain':assert v['executed']==31
+        if shape in ['fanin','fanout','stream']:assert v['executed']==32
+        if shape=='hot':assert v['executed']==33 and v['max_wait_rows']>=31
+        if shape=='branch':assert v['executed']==3
+    for shape in ['chain','fanin','hot']:
+        for all_ in [False,True]:
+            v=call(f'cancel-{shape}-{ram}-{all_}',shape=shape,count=31,ram=ram,requests=4,quantum=3,cancel_at=10,cancel_all=all_)
+            assert v['cancelled'] and v['roots'][0]['active']==0
+            assert all(x['active']==0 for x in v['roots']) if all_ else all(x['state']==2 for x in v['roots'][1:])
+            if all_:assert v['admitted_after_cancel']==0 and v['executed_after_cancel']==0
+for seed in range(a.seeds):
+    if seed%250==0:r=Runner(build['binary']['path'],out/f'fuzz-{seed//250:04}')
+    rng=random.Random(seed);n=rng.randrange(4,24);nodes=[];values={};demanded=set()
+    for i in reversed(range(n)):
+        op=rng.randrange(6) if i+2<n else 0
+        if op==0:a1,b,n1=rng.randrange(1,20),0,0;value=a1
+        elif op==1:a1,b,n1=rng.randrange(i+1,n),rng.randrange(4),0;value=None if values[a1] is None else values[a1]+b
+        elif op in [2,4]:a1,b,n1=rng.randrange(i+1,n-1),0,2;vv=[values[j] for j in range(a1,a1+2)];value=None if None in vv else sum(vv)
+        elif op==3:
+            a1,b,n1=[
+"""Authorized non-force PoC publication; Git receipts stay outside their commit."""
+import argparse, datetime, hashlib, json, os, re, subprocess, time
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+BRANCH='poc/m0-benchmarks-20261205'
+p=argparse.ArgumentParser(); p.add_argument('--outputs',required=True); p.add_argument('--resume',action='store_true')
+a=p.parse_args(); out=Path(a.outputs).resolve(); out.mkdir(parents=True,exist_ok=True)
+receipt=out/'pbe-multipin-publication-actions.jsonl'; result_path=out/'pbe-multipin-publication.json'
+assert not result_path.exists()
+assert not receipt.exists() or a.resume
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def append(row):
+    with receipt.open('a',encoding='utf-8',newline='\n') as f:
+        f.write(json.dumps({'utc':now(),**row},ensure_ascii=False)+'\n'); f.flush(); os.fsync(f.fileno())
+def command(argv):
+    append({'kind':'command_started','cwd':str(ROOT),'argv':argv}); start=time.perf_counter()
+    r=subprocess.run(argv,cwd=ROOT,capture_output=True,encoding='utf-8',errors='replace')
+    append({'kind':'command_finished','argv':argv,'exit_code':r.returncode,'wall_seconds':time.perf_counter()-start,'stdout':r.stdout,'stderr':r.stderr})
+    print(r.stdout[-2000:]); print(r.stderr[-2000:]); r.check_returncode(); return r.stdout.strip()
+
+assert command(['git','branch','--show-current'])==BRANCH
+commands=[['git','add','--','README.md','docs/architecture/RFC-001.md','research'],
+    ['git','diff','--cached','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/multipin/*.py','research/multipin/*.md','research/multipin/*.rs','research/native/src/bin/pbe-multipin.rs'],
+    ['git','commit','-m','research: test distinct-root pin groups and full lifecycle cost'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+plan_path=ROOT/'research/activity/MULTIPIN_PUBLICATION_PLAN.json'
+if plan_path.exists():
+    assert a.resume; plan=json.loads(plan_path.read_text(encoding='utf-8')); assert plan['commands']==commands
+    append({'kind':'publication_plan_resumed','sha256':sha(plan_path)})
+else:
+    plan={'utc':now(),'branch':BRANCH,'commands':commands,'external_receipt':str(receipt),
+        'policy':'authorized non-force PoC push; external Git receipts avoid self-reference'}
+    plan_path.write_text(json.dumps(plan,indent=2),encoding='utf-8',newline='\n')
+    append({'kind':'publication_plan_written','sha256':sha(plan_path)})
+for argv in commands[:4]: command(argv)
+head=command(commands[4]); remote=command(commands[5]); status=command(commands[6])
+assert head==remote.split()[0] and not status
+base='https://github.com/JSGette/pbe/blob/'+head+'/'
+for source_name,dest_name in [('research/multipin/REPORT.md','pbe-multipin-report.md'),('research/multipin/REPLAY.md','pbe-multipin-replay.md'),('research/M0-GATES.md','pbe-m0-gates-v019.md')]:
+    source=ROOT/source_name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(('http:','https:','#')): return match.group(0)
+        return ']('+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+')'
+    dest=out/dest_name
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    append({'kind':'deliverable_written','path':str(dest),'sha256':sha(dest)})
+result={'utc':now(),'commit':head,'remote_head':remote.split()[0],'worktree':'clean',
+    'branch_url':'https://github.com/JSGette/pbe/tree/'+BRANCH,
+    'report_url':base+'research/multipin/REPORT.md','rfc_url':base+'docs/architecture/RFC-001.md',
+    'journal_url':base+'research/activity/actions.jsonl','distinct_root_study':'complete','g2':'incomplete','m0':'incomplete',
+    'receipt_sha256':sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(result))
+

@@ -1,0 +1,62 @@
+{"argv": ["cargo", "generate-lockfile", "--manifest-path", "/var/tmp/pbe-m0-20261205/g2suite/bootstrap/Cargo.toml"], "exit_code": 0, "seconds": 1.317308944000004, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "087e29bcd84b3faf5e14930a46cd913ec7ddc0eea9035f9cb9c8bfad25a2d53d"}
+{"argv": ["cargo", "fetch", "--locked", "--manifest-path", "/var/tmp/pbe-m0-20261205/g2suite/bootstrap/Cargo.toml"], "exit_code": 0, "seconds": 0.6699465509999953, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "9fde6b5620bac9a889c5da6e38d91723e026800651a8f3daeb29408a0e524bc5"}
+{"argv": ["cargo", "build", "--locked", "--profile", "perf", "--manifest-path", "/var/tmp/pbe-m0-20261205/g2suite/bootstrap/Cargo.toml"], "exit_code": 101, "seconds": 29.233766474000006, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "d11ad94e0b92447353a74f549d7fc8b7a3b6addf26c37ff20d78f2ead333a7a1"}
+   Compiling libc v0.2.191
+   Compiling shlex v2.0.1
+   Compiling proc-macro2 v1.0.107
+   Compiling glob v0.3.4
+   Compiling find-msvc-tools v0.1.17
+   Compiling clang-sys v1.9.1
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.3
+   Compiling minimal-lexical v0.2.1
+   Compiling regex-syntax v0.8.12
+   Compiling nom v7.1.3
+   Compiling libloading v0.8.9
+   Compiling jobserver v0.1.35
+   Compiling either v1.19.0
+   Compiling cc v1.13.0
+   Compiling bindgen v0.72.1
+   Compiling itertools v0.13.0
+   Compiling regex-automata v0.4.19
+   Compiling cexpr v0.6.0
+   Compiling syn v2.0.119
+   Compiling shlex v1.3.0
+   Compiling rustc-hash v2.1.4
+   Compiling bitflags v2.13.2
+   Compiling typenum v1.20.1
+   Compiling regex v1.13.2
+   Compiling hybrid-array v0.4.15
+   Compiling rustflags v0.1.7
+   Compiling vcpkg v0.2.15
+   Compiling pkg-config v0.3.34
+   Compiling libsqlite3-sys v0.40.0
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling const-oid v0.10.3
+   Compiling serde_json v1.0.154
+   Compiling anyhow v1.0.105
+   Compiling digest v0.11.3
+   Compiling cpufeatures v0.3.1
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling smallvec v1.16.6
+   Compiling fallible-iterator v0.3.0
+   Compiling itoa v1.0.19
+   Compiling sha2 v0.11.3
+   Compiling librocksdb-sys v0.19.0+11.8.1
+error: failed to run custom build command for `librocksdb-sys v0.19.0+11.8.1`
+
+Caused by:
+  process didn't exit successfully: `/var/tmp/pbe-m0-20261205/g2suite/target/perf/build/librocksdb-sys-7e6974e37405a15a/build-script-build` (exit status: 101)
+  --- stderr
+  rocksdb/include/rocksdb/c.h:65:10: fatal error: 'stdbool.h' file not found
+
+  thread 'main' (1328) panicked at /var/tmp/pbe-m0-20261205/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/librocksdb-sys-0.19.0+11.8.1/build.rs:42:10:
+  unable to generate rocksdb bindings: ClangDiagnostic("rocksdb/include/rocksdb/c.h:65:10: fatal error: 'stdbool.h' file not found\n")
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+warning: build failed, waiting for other jobs to finish...
+

@@ -1,0 +1,20 @@
+[('E:\\pbe-m0-20261205\\g2suite', [(75988992, '{"allocation":{"rust_live_bytes":725,"rust_peak_bytes":67120541,"rust_total_allocated":67149683,"scope":"Rust requested bytes; excludes native DB allocations and allocator overhead"},"error":"ResourceExhausted: atomic batch exceeds budget window","native_ns":44599700,"status":"error"}\n')]), ('\\\\wsl.localhost\\Ubuntu\\var\\tmp\\pbe-m0-20261205\\g2suite', [(81264640, '{"allocation":{"rust_live_bytes":1273,"rust_peak_bytes":67121103,"rust_total_allocated":67140357,"scope":"Rust requested bytes; excludes native DB allocations and allocator overhead"},"error":"ResourceExhausted: atomic batch exceeds budget window","native_ns":59652071,"status":"error"}\n')])]
+pub fn read_location(&mut self,loc:&[u8])->Result<Vec<u8>>{
+  ensure!(loc.len()==48,"Corrupt: locator size");let generation=u32::from_le_bytes(loc[..4].try_into()?);let off=u64::from_le_bytes(loc[4..12].try_into()?);let len=u32::from_le_bytes(loc[12..16].try_into()?)as usize;
+  ensure!(len<=1<<20,"Corrupt: locator oversized");let other;
+  let file=if generation==self.generation{&self.pack}else{other=File::open(self.dir.join(format!("pack-{generation:08}.dat"))).context("Unavailable: pack")?;&other};
+  ensure!(off.checked_add(len as u64).is_some_and(|end|end<=file.metadata().map(|m|m.len()).unwrap_or(0)),"Corrupt: pack bounds");
+  let mut value=vec![0;len];let mut done=0;while done<len{
+   #[cfg(windows)] let n={use std::os::windows::fs::FileExt;file.seek_read(&mut value[done..],off+done as u64)?};
+   #[cfg(unix)] let n={use std::os::unix::fs::FileExt;file.read_at(&mut value[done..],off+done as u64)?};
+   ensure!(n>0,"Unavailable: short pack read");done+=n;
+  }self.pack_read_bytes+=len as u64;
+  ensure!(&Sha256::digest(&value)[..]==&loc[16..],"Corrupt: pack checksum");Ok(value)
+ }
+ pub fn get(&mut self,key:&[u8])->Result<Option<Vec<u8>>>{match self.backend.get(0,key)?{Some(loc)=>Ok(Some(self.read_location(&loc)?)),None=>Ok(None)}}
+ pub fn stats(&self)->Result<Value>{Ok(json!({"memory":self.backend.memory()?,"pack_written_bytes":self.pack_bytes,"pack_read_bytes":self.pack_read_bytes,"logical_canonical_bytes":self.logical_bytes,"commits":self.commits,"generation":self.generation}))}
+ pub fn gc(&mut self)->Result<Value>{
+  fs2::FileExt::unlock(&self.lifetime)?;
+  if fs2::FileExt::try_lock_exclusive(&self.lifetime).is_err(){fs2::FileExt::lock_shared(&self.lifetime)?;return Ok(json!({"pinned":true,"removed":0}));}
+  let operation=(||->Result<Value>{let mut used=std::collections::BTreeSet::new();used.insert(self.generation);let mut cursor=Vec::new();let mut scanned=0;
+   loop{let rows=self.backend.range(0,&cursor,1024)?;if rows.is_empty(){break;}for(_,v)in &rows{ensure!(v.

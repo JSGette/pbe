@@ -1,0 +1,82 @@
+
+[package]
+name = "pbe-research-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+allocation-probe = []
+lifecycle-probe = []
+
+[dependencies]
+serde_json = "=1.0.154"
+sha2 = "=0.11.3"
+starlark = "=0.14.3"
+anyhow = "=1.0.105"
+serde = { version = "=1.0.229", features = ["derive"] }
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks"] }
+fs2 = "=0.4.3"
+
+[profile.release]
+debug = 1
+
+# Host-tuned research runs. RUSTFLAGS/CFLAGS are set by accounting/build_perf.py.
+[profile.perf]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+incremental = false
+debug = false
+strip = "debuginfo"
+panic = "abort"
+
+[[bin]]
+name = "pbe-native-probe"
+path = "src/main.rs"
+
+research\harness\archive_sources.py
+research\harness\campaign.py
+research\harness\dependencies.py
+research\harness\environment.py
+research\harness\experiments.py
+research\harness\integration.py
+research\harness\publish.py
+research\harness\report.py
+research\harness\run_logged.py
+research\harness\summarize.py
+research\harness\supplement.py
+research\harness\verify_evidence.py
+research\native\src\actions.rs
+research\native\src\lifetime.rs
+research\native\src\main.rs
+research\native\src\source_tree.rs
+research\native\src\bin\layout.rs
+research\native\src\bin\pbe-action-tool.rs
+research\native\src\bin\pbe-actions.rs
+research\native\src\bin\pbe-lease-cost.rs
+research\native\src\bin\pbe-materialize.rs
+research\native\src\bin\pbe-multipin.rs
+research\native\src\bin\pbe-session.rs
+research\native\src\bin\pbe-slice.rs
+research\native\src\bin\pbe-tree.rs
+research\native\src\bin\pbe-workers.rs
+research\native\src\slice\accounted.rs
+research\native\src\slice\allocation_probe.rs
+research\native\src\slice\budget.rs
+research\native\src\slice\filegroup.rs
+research\native\src\slice\mod.rs
+research\native\src\slice\projection.rs
+research\native\src\slice\shared_memory.rs
+research\native\src\slice\sqlite_memory.rs
+research\native\src\slice\store.rs
+research/harness\experiments.py:125:def p03(scratch,config):
+research/harness\experiments.py:167:        "durability":"SQLite WAL FULL; RocksDB WAL enabled sync=true. No simulated power loss.",
+research/harness\experiments.py:168:        "cache":"SQLite 8MiB page cache; RocksDB 8MiB block + 2x8MiB write buffer; not equal total memory"}
+research/harness\experiments.py:225:def p05(scratch,config):
+research/harness\report.py:31:    ("RocksDB: те же чтения","storage.rocks.reads_per_s","операций/с"),
+research/harness\report.py:33:    ("RocksDB: те же коммиты","storage.rocks.sync_batches_per_s","коммитов/с"),
+research/harness\report.py:47:("P03","SQLite против RocksDB","Оба реальных движка; WAL включен, FULL/sync; одинаковые ключи/данные/батчи","Разные полные memory budgets; нет packs, 100M, full-disk/power-loss паритета. Оставить SQLite reference"),
+research/harness\report.py:179:У SQLite и RocksDB одинаковые данные, WAL и синхронные commit boundaries, но
+

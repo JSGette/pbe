@@ -1,0 +1,147 @@
+ README.md                       |   4 +-
+ docs/architecture/RFC-001.md    |  72 ++++++-
+ research/M0-GATES.md            |  10 +-
+ research/REPORT.md              |   2 +
+ research/activity/actions.jsonl | 405 ++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 487 insertions(+), 6 deletions(-)
+diff --git a/README.md b/README.md
+index 7c158ab..90970d0 100644
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,9 @@ Architecture and research proposals are developed on dedicated branches before i
+ 
+ ## M0 research branch — 2026-12-05
+ 
+-- [Adapted RFC v0.19, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
++- [Adapted RFC v0.20, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
++- [P03–P05 native storage/evaluator campaign, negative results and decisions (Russian)](research/g2suite/REPORT.md)
++- [P03–P05 acceptance ledger](research/g2suite/ACCEPTANCE.md), [ADR-002](research/g2suite/ADR-002.md), [replay](research/g2suite/REPLAY.md)
+ - [M0 acceptance gates and remaining work (Russian)](research/M0-GATES.md)
+ - [Distinct-root pin groups: full lifecycle gain and first-result cost (Russian)](research/multipin/REPORT.md)
+ - [One-root read session: GC/recovery tests and first/batch latency (Russian)](research/session/REPORT.md)
+diff --git a/docs/architecture/RFC-001.md b/docs/architecture/RFC-001.md
+index b8dffcb..63834f6 100644
+--- a/docs/architecture/RFC-001.md
++++ b/docs/architecture/RFC-001.md
+@@ -1,6 +1,12 @@
+-# RFC-001 v0.19: PBE research plan with SkyWalker transfer
++# RFC-001 v0.20: PBE research plan with SkyWalker transfer
+ 
+ Status: research specification; no G0 approval or production implementation claim.
++
++Version v0.20 adds the [native P03–P05 campaign](../../research/g2suite/REPORT.md),
++[per-requirement acceptance ledger](../../research/g2suite/ACCEPTANCE.md) and
++[ADR-002 storage review](../../research/g2suite/ADR-002.md). Section 25 records
++byte-bounded relocation, durable epoch cancellation and duplicate-safe worker
++completion requirements. Successful finite workloads do not close G2 or M0.
+ Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+ 
+ ## 1. Document authority and scope
+@@ -918,3 +924,67 @@ demand scheduling and pinning budgets require P05/composition evidence; full
+ store lifecycle and alternative-backend selection remain P03 obligations. The
+ one-root repeated-read and distinct-root gains describe different workloads.
+ No arbitrary-build/Bazel speedup, standalone <=1ms P04 or M0/G0-G6 pass is claimed.
++
++## 25. Native P03–P05 decisions and corrected boundaries (v0.20)
++
++The [campaign report](../../research/g2suite/REPORT.md),
++[acceptance ledger](../../research/g2suite/ACCEPTANCE.md),
++[audited measurements](../../research/g2suite/summary.json) and
++[replay guide](../../research/g2suite/REPLAY.md) distinguish completed finite
++experiments from unmet or unqualified gates. Preserve all negative candidates.
++Windows and WSL fixtures/builds use SSD E:; native Mac/ARM remain owner-deferred.
++
++**Storage decision, ADR-002.** Retain SQLite as the reference after matched
++native pack/publication/recovery and full lifecycle comparison against RocksDB.
++The tuned alternative includes shared cache/memtable charges, a forced Bloom
++SST rebuild and separately reported copy/rebuild costs. Do not select a backend
++from an isolated write/get result. The adapter's 8-byte logical keys and
++48-byte locators are an economics probe, not the final 256-bit CAS identity and
++binding schema. Default CAS/local AC and absence of an output base remain
++unchanged. No P03 production throughput claim follows from this key shape.
++
++**Byte reservation must precede materialization.** A fixed number of records
++does not bound bytes: the old relocation window loaded 64MiB before rejecting
++it under a 32MiB profile. Inspect bounded locator metadata and reserve payload,
++duplicate publication buffer and native index ownership before reading. The
++repaired candidate uses a budget/16 payload window and validates 1MiB records
++at 32/96/256MiB profiles. This local repair does not replace complete shared
++ByteBudget enforcement. Allocation after a failed reservation is a gate failure.
++
++**Selective access has logical and physical dimensions.** The immutable reader
++loads a manifest and only requested chunks, checks their type/digest and releases
++the lease on error. Exact semantic/source/edge-work counters remain required.
++Also report bytes/pages read: zero logical child traversal does not prove a
++payload-heavy database layout avoided unrelated physical I/O. Fresh process,
++verified WSL guest-page-cache cold and host/device cold are distinct conditions.
++
++**Cancellation is a durable logical transition, followed by physical reclaim.**
++Stop admitting work when the last subscriber detaches. Per-edge recursive or
++iterative cleanup is not the user-visible cancellation boundary: the measured
++eager sweep exceeded the one-second proposal on large waiting graphs. A scoped
++epoch may atomically become inactive with a new generation; old tickets and
++late worker results then have no authority to publish. Shared work remains
++live while any independent subscriber still owns demand. Report fence latency,
++worker termination, retained old-generation rows, row reap, checkpoint and file
++vacuum separately. Constant-time logical cancellation must not be presented as
++constant-time disk-space reclamation. Multi-epoch integration is still required.
++
++**Completion is idempotent and generation-scoped.** Both successful and failing
++external completions check active epoch, ticket generation and unresolved state.
++Repeated notifications cannot increment producer executions or resurrect a
++cancelled ticket. The finite candidate uses bounded pending/completed queues
++and real 1/4/8/16 I/O worker threads; 10k seeded schedules per host exercise
++shared demand, cancellation and repeated completions. A thread-count sweep is
++not proof of parallel metadata transactions or restartable external effects.
++
++**Fairness requires an explicit resource denominator.** Keep isolated tiny-job
++baseline and full background completion cost alongside latency. A one-in-eight
++event reservation is diagnostic; heterogeneous event costs do not establish
++one-eighth CPU time. The production policy must bound time/bytes and compose
++with disk quota, pinning, backpressure and durable restart. Do not infer this
++from successful million-node completion or a small number of tail samples.
++
++P03–P05 results support these reference decisions and repairs. G2 remains open
++for numerical misses, complete ownership/accounting and the unqualified cells
++enumerated in the acceptance ledger. They do not close G0, the composition
++stress suite or 24-hour soak, and do not establish a new Bazel build-speed ratio.
+diff --git a/research/M0-GATES.md b/research/M0-GATES.md
+index 246151d..cbe0237 100644
+--- a/research/M0-GATES.md
++++ b/research/M0-GATES.md
+@@ -22,7 +22,7 @@ WSL. Это не 17 закрытых критериев приемки. Посл
+ | Пакет | Текущие доказательства | Что нужно для закрытия |
+ |---|---|---|
+ | G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
+-| G2 / P03–P05 | Модели store/scheduler; [бюджеты SQLite/records](shared-memory/REPORT.md); native leases/GC; [exact lookup](g2/REPORT.md); [lease/commit](lease-cost/REPORT.md); [один корень](session/REPORT.md); [пакет разных корней](multipin/REPORT.md) | P03: одинаковые транзакции/долговечность и полный жизненный цикл SQLite/RocksDB под бюджетом, решение ADR-002; значительная стоимость membership insert/reclaim на большой базе требует отдельного объяснения. P04: standalone WSL warm p95 >1 мс. Синтетические группы разных корней ускоряют весь пакет и задерживают первый ответ; real demand/пределы pinning и cold-cache/large-value/relocation arms открыты. P05: sparse 1M→100M, demanded 1M chain/fan-in/fan-out, отмена, fairness и полный учет ожиданий. Получение записей не доказывает масштаб evaluator. |
++| G2 / P03–P05 | [Native campaign и все результаты](g2suite/REPORT.md): SQLite/RocksDB+packs до100M, full lifecycle и [ADR-002](g2suite/ADR-002.md); 1MiB chunks/guest cold; sparse inventory1M→100M, demanded1M graphs,10M edges; durable epoch cancellation, fairness probes и реальные I/O workers; прежние [exact lookup](g2/REPORT.md) и [pin groups](multipin/REPORT.md) | [Подробная карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s и standalone P04 latency не закрыты. Окончательная256-bit CAS key/binding schema, owner-complete ByteBudget, полный cold/device/power-loss scope, scheduler disk quota/recovery/shared CAS composition и CPU-time fairness остаются неквалифицированными. Большие графы и исправление cancellation/relocation проверены; это не полный G2 pass. |
+ | G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+ | G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы | Интегрированное доказательство overlap, claims/errors/effects и независимых producer/cancel на требуемом масштабе; применимые execution/REAPI и recovery cases. Учитывать измененную владельцем модель артефактов. |
+ | G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
+@@ -53,11 +53,13 @@ CAS и локальный AC включены по умолчанию. Пост
+ Снимки исходников в CAS задают направление модели, но полный повторный scan
+ не является доказательством быстрого incremental seal.
+ 
+-Смена диска в текущем P04 исследовании — отдельное условие эксперимента:
++Смена диска в раннем P04 исследовании — отдельное условие эксперимента:
+ Windows NTFS и WSL ext4 находятся на NVMe E:. Результаты не следует
+ приписывать изменениям алгоритма относительно прежних прогонов на C:.
+-Проверяемый native бинарник уже был собран с O3/LTO; в этом исследовании
+-код движка не менялся.
++В том P04 исследовании проверяемый native бинарник уже был собран с O3/LTO
++и не менялся. Последующая P03–P05 кампания использует отдельно версионированные
++native кандидаты с O3/LTO, включая исправления relocation и cancellation;
++старые timings не приписываются новой версии.
+ 
+ Из этой ведомости нельзя честно получить процент готовности или точный ETA:
+ обязательные пакеты различаются по объему, некоторые гипотезы могут дать
+diff --git a/research/REPORT.md b/research/REPORT.md
+index ee67911..1164f61 100644
+--- a/research/REPORT.md
++++ b/research/REPORT.md
+@@ -1,3 +1,5 @@
++> Новый этап от 2026-12-05: [P03–P05: native storage до 100M, миллионные графы, 40 000 seeded прогонов Windows/WSL, selective chunks, отмена и I/O workers](g2suite/REPORT.md). RFC v0.20; [полная карта приемки](g2suite/ACCEPTANCE.md) и [ADR-002](g2suite/ADR-002.md). Исправлены relocation byte admission и cancellation; отрицательные результаты, повторный strict-serial набор и ограничения сохранены. G2 и M0 остаются открытыми.
++
+ > Этап от 2026-12-05: [pin-group разных корней: полный lifecycle, первый результат и восстановление](multipin/REPORT.md). RFC v0.19; 54 correctness-сценария и 44 440 ответов. Для 1000 разных корней большого fixture пакет ускорен в 11,17× / 50,24× Windows/WSL, но первый результат задержан до 51,20 / 28,60 мс. N=1 имеет отрицательный результат. Production batching policy, P03/P05 и M0 остаются открытыми.
+ 
+ > Предыдущий этап от 2026-12-05: [сессионный lease одного корня, GC/recovery и 44 440 запросов Windows/WSL](session/REPORT.md). RFC v0.18 фиксирует проверенный узкий вариант повторного доступа: 91,4× / 193,7× для пакета из 1000 чтений большого fixture с учетом первой публикации и release. Единичный запрос не получил устойчивого выигрыша. Это не ускорение произвольной сборки; первый доступ, P03/P05 и M0 остаются открытыми.

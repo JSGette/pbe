@@ -1,0 +1,75 @@
+pub fn acquire(&mut self,context:&str,label:&str)->Result<(Lease,Vec<u8>,Lookup)> {
+        let access=Arc::new(Mutex::new(Access::default()));let observed=access.clone();
+        self.db.authorizer(Some(move |ctx:AuthContext<'_>| {
+            let mut a=observed.lock().unwrap();let denied=match ctx.action {
+                AuthAction::Read{table_name,..}=>{*a.reads.entry(table_name.into()).or_default()+=1;!matches!(table_name,"records"|"bindings"|"leases")},
+                AuthAction::Insert{table_name}|AuthAction::Delete{table_name}|AuthAction::Update{table_name,..}=>{*a.writes.entry(table_name.into()).or_default()+=1;table_name!="leases"},
+                _=>false
+            };
+            if denied {a.denied+=1;Authorization::Deny} else {Authorization::Allow}
+        }))?;
+        let start=Instant::now();let mut token_to_clean=None;
+        let attempt=self.transaction(||{
+            let root:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=? AND admitted=1",params![context,label],|r|r.get(0)).optional()?;
+            let root=root.context("exact miss: absent/revoked context or label")?;
+            let (token,file)=self.new_lock()?;token_to_clean=Some(token.clone());
+            fault("after_lockfile");
+            self.db.execute("INSERT INTO leases VALUES (?,?)",params![token,root])?;
+            let integrity=Instant::now();let bytes=self.get(&root,"target")?;let integrity_ns=integrity.elapsed().as_nanos();
+            Ok((Lease{root,token,file},bytes,integrity_ns))
+        });
+        let elapsed=start.elapsed().as_nanos();
+        self.db.authorizer(None::<fn(AuthContext<'_>)->Authorization>)?;
+        match attempt {
+            Ok((lease,bytes,integrity_ns))=> { let sql_access=std::mem::take(&mut *access.lock().unwrap());Ok((lease,bytes,Lookup{lookup_ns:elapsed,integrity_ns,sql_access})) },
+            Err(e)=>{if let Some(token)=token_to_clean {let _=fs::remove_file(self.locks.join(token));}Err(e)}
+        }
+    }
+    pub fn release(&self,lease:Lease)->Result<u128> {
+        let start=Instant::now();self.transaction(||{self.db.execute("DELETE FROM leases WHERE token=?",[&lease.token])?;Ok(())})?;
+        FileExt::unlock(&lease.file)?;drop(lease.file);remove_released_lock(&self.locks.join(lease.token))?;Ok(start.elapsed().as_nanos())
+    }
+    pub fn unbind(&self,context:&str,label:&str,revoke:bool)->Result<usize> {
+        self.transaction(||Ok(self.db.execute(if revoke {"UPDATE bindings SET admitted=0 WHERE context=? AND label=?"} else {"DELETE FROM bindings WHERE context=? AND label=?"},params![context,label])?))
+    }
+    fn recover(&self)->Result<u64> {
+        let mut reaped=0;let mut after=String::new();
+        loop {
+            let row:Option<String>=self.db.query_row("SELECT token FROM leases WHERE token>? ORDER BY token LIMIT 1",[&after],|r|r.get(0)).optional()?;
+            let Some(token)=row else {break};after=token.clone();
+            ensure!(!token.is_empty() && token.bytes().all(|c|c.is_ascii_hexdigit()||c==b'-'),"invalid lease token");
+            let path=self.locks.join(&token);ensure!(fs::symlink_metadata(&path)?.file_type().is_file(),"missing/invalid lease lock; fail closed");
+            let mut file=OpenOptions::new().read(true).write(true).open(&path)?;
+            match FileExt::try_lock_exclusive(&file) {
+                Ok(())=>{
+                    let mut contents=String::new();file.read_to_string(&mut contents)?;ensure!(contents==token,"lease identity mismatch");
+                    self.db.execute("DELETE FROM leases WHERE token=?",[&token])?;reaped+=1;
+                    // Keep the lock file: orphan-file cleanup happens after SQL commit.
+                },
+                Err(e) if e.raw_os_error()==fs2::lock_contended_error().raw_os_error()=>{},
+                Err(e)=>return Err(e.into())
+            }
+        }
+        Ok(reaped)
+    }
+    pub fn gc(&self)->Result<serde_json::Value> {
+        let start=Instant::now();let (reaped,removed)=self.transaction(||{
+            let reaped=self.recover()?;
+            self.db.execute_batch("CREATE TEMP TABLE live(id TEXT PRIMARY KEY) WITHOUT ROWID;
+                WITH RECURSIVE reach(id) AS (SELECT root FROM bindings UNION SELECT root FROM leases UNION SELECT child FROM edges JOIN reach ON parent=reach.id) INSERT INTO live SELECT id FROM reach;
+                DELETE FROM edges WHERE parent NOT IN (SELECT id FROM live);")?;
+            let removed=self.db.execute("DELETE FROM records WHERE id NOT IN (SELECT id FROM live)",[])?;
+            self.db.execute_batch("DROP TABLE live")?;Ok((reaped,removed))
+        })?;
+        // Serialize orphan-file cleanup with acquisitions. Never unlink a live inode.
+        self.transaction(||{
+            for entry in fs::read_dir(&self.locks)? {
+                let entry=entry?;let token=entry.file_name().to_string_lossy().to_string();
+                ensure!(entry.file_type()?.is_file(),"unexpected lease directory entry");
+              
+ "op": "submitters", "wall_ns": 127058053, "rss": 14680064}
+{"name": "mix-32-4-5-0-rocks-seed", "backend": "rocks", "op": "ingest", "wall_ns": 24503884, "rss": 15728640}
+{"name": "mix-32-4-5-0-rocks", "backend": "rocks", "op": "submitters", "wall_ns": 128788318, "rss": 15990784}
+{"name": "mix-32-4-5-1-rocks-seed", "backend": "rocks", "op": "ingest", "wall_ns": 24443613, "rss": 15466496}
+{"name": "mix-32-4-5-1-rocks", "backend": "rocks", "op": "submitters", "wall_ns": 145004105, "rss": 15990784}
+

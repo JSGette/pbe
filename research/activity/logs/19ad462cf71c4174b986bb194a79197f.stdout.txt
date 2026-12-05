@@ -1,0 +1,69 @@
+use anyhow::{bail,ensure,Result};
+use serde_json::{json,Value};
+use std::{path::Path,time::Instant};
+use crate::storage::{key,payload,Store};
+fn number(c:&Value,k:&str,d:u64)->u64{c[k].as_u64().unwrap_or(d)}
+fn string<'a>(c:&'a Value,k:&str,d:&'a str)->&'a str{c[k].as_str().unwrap_or(d)}
+fn quantiles(mut ns:Vec<u64>)->Value{ns.sort_unstable();if ns.is_empty(){return json!({});}let n=ns.len();json!({"n":n,"p50_ns":ns[(n-1)/2],"p95_ns":ns[((n as f64*0.95).ceil()as usize).saturating_sub(1)],"p99_ns":ns[((n as f64*0.99).ceil()as usize).saturating_sub(1)],"max_ns":ns[n-1]})}
+fn size(id:u64,mode:&str)->usize{if mode=="mixed"{match id%100{0=>65536,1..=9=>1024,10..=29=>128,_=>32}}else{mode.parse().unwrap_or(32)}}
+fn uniform(rng:&mut u64)->f64{*rng=rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);((*rng>>11)as f64+0.5)/((1u64<<53)as f64)}
+// Rejection sample discrete k^-s using integrated power-law bins as proposal.
+fn zipf(rng:&mut u64,n:u64,s:f64)->u64{if n<=1{return 0;}let power=1.0-s;let top=((n+1)as f64).powf(power);let first=(2.0f64.powf(power)-1.0)/power;
+ loop{let x=(1.0+uniform(rng)*(top-1.0)).powf(1.0/power);let k=(x.floor()as u64).clamp(1,n);let kf=k as f64;let mass=((kf+1.0).powf(power)-kf.powf(power))/power;
+  if uniform(rng)<=kf.powf(-s)*first/mass{return k-1;}}
+}
+pub fn run(c:&Value)->Result<Value>{
+ let mode=string(c,"op","read");let budget=number(c,"budget_mib",256)<<20;let count=number(c,"count",1000);let start=number(c,"start",0);let version=number(c,"version",0);
+ if mode=="pin-file"{use std::{fs::OpenOptions,io::{Read,Write}};let dir=Path::new(string(c,"path",""));let pin=OpenOptions::new().read(true).write(true).open(dir.join("gc.lock"))?;fs2::FileExt::lock_shared(&pin)?;
+  let mut old=std::fs::File::open(dir.join("pack-00000000.dat"))?;let mut expected=[0u8;32];old.read_exact(&mut expected)?;println!("{}",json!({"event":"pin-held"}));std::io::stdout().flush()?;let mut command=String::new();std::io::stdin().read_line(&mut command)?;
+  use std::io::{Seek,SeekFrom};old.seek(SeekFrom::Start(0))?;let mut actual=[0u8;32];old.read_exact(&mut actual)?;ensure!(actual==expected,"relocation changed pinned bytes");return Ok(json!({"pinned_bytes_unchanged":true}));
+ }
+ let open=Instant::now();let mut store=Store::open(string(c,"backend","sqlite"),Path::new(string(c,"path","")),budget,number(c,"quota",u64::MAX))?;let open_ns=open.elapsed().as_nanos()as u64;
+ let wall=Instant::now();let mut samples=Vec::new();let mut verified=0u64;let mut result=json!({});
+ match mode{
+  "ingest"=>{let batch=number(c,"batch",1024);ensure!(batch>0&&batch<=4096,"invalid batch");let profile=string(c,"sizes","32");let mut i=start;
+   while i<start+count{let rows:Vec<_>=(i..(i+batch).min(start+count)).map(|id|(key(id),payload(id,size(id,profile),version))).collect();
+    let t=Instant::now();store.publish(&rows,&[])?;samples.push(t.elapsed().as_nanos()as u64);i+=rows.len()as u64;}
+   for id in [start,start+count/2,start+count-1]{ensure!(store.get(&key(id))?==Some(payload(id,size(id,profile),version)),"ingest oracle mismatch");verified+=1;}
+  },
+  "read"|"index-read"=>{let inventory=number(c,"inventory",count);let profile=string(c,"sizes","32");let distribution=string(c,"distribution","uniform");let mut rng=number(c,"seed",42);let mut check=0u64;
+   for i in 0..count{rng=rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+    let id=match distribution{"sequential"=>i%inventory,"zipf08"=>zipf(&mut rng,inventory,0.8),"
+"""Selective original Store reads; verified WSL guest page-cache eviction."""
+import argparse,ctypes,hashlib,json,mmap,os,shutil,sqlite3
+from pathlib import Path
+from runner import Runner
+HERE=Path(__file__).resolve().parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+base=Path(a.root);out=base/'p04-scale-v4';out.mkdir(exist_ok=False);build=json.loads((base/'build-v4/build.json').read_text());proof=json.loads((base/'p04-correctness-v4b/result.json').read_text());assert build['binary']==proof['binary']
+for path in [Path(__file__),HERE/'P04-CHUNK-PROTOCOL.md']:shutil.copy2(path,out/path.name)
+r=Runner(build['binary']['path'],out/'native');db=out/'chunks.db';rows=[]
+def call(action,**kw):
+    row=r.call(dict(op='p04',action=action,path=str(db),**kw));rows.append({'action':action,'config':kw,**row});return row
+call('seed',count=64)
+for block in range(5):
+    for indices in [[],[0],[0,31,63],list(range(64))]:
+        row=call('read',indices=indices);v=row['value']['result'];assert v['record_reads']==1+len(indices) and v['loaded_payload_bytes']==len(indices)*(1<<20)
+cold=[]
+if os.name!='nt':
+    con=sqlite3.connect(db);con.execute('PRAGMA wal_checkpoint(TRUNCATE)');con.close()
+    libc=ctypes.CDLL(None,use_errno=True);libc.mincore.argtypes=[ctypes.c_void_p,ctypes.c_size_t,ctypes.c_void_p];libc.mincore.restype=ctypes.c_int
+    def evict(path):
+        size=path.stat().st_size
+        if not size:return {'file':path.name,'bytes':0,'resident_pages':0}
+        with path.open('rb') as f:
+            os.fsync(f.fileno());os.posix_fadvise(f.fileno(),0,0,os.POSIX_FADV_DONTNEED)
+            mm=mmap.mmap(f.fileno(),0,flags=mmap.MAP_PRIVATE,prot=mmap.PROT_READ|mmap.PROT_WRITE)
+            ptr=ctypes.addressof(ctypes.c_char.from_buffer(mm));pages=(size+mmap.PAGESIZE-1)//mmap.PAGESIZE;vec=(ctypes.c_ubyte*pages)()
+            code=libc.mincore(ptr,size,vec);assert code==0,ctypes.get_errno();resident=sum(x&1 for x in vec);mm.close()
+        return {'file':path.name,'bytes':size,'pages':pages,'resident_pages':resident}
+    for block in range(5):
+        for indices in [[],[0]]:
+            receipts=[evict(p) for p in [db,Path(str(db)+'-wal')] if p.exists()]
+            qualified=all(x['resident_pages']==0 for x in receipts);r.log({'kind':'guest_cache_eviction','receipts':receipts,'qualified':qualified})
+            row=call('read',indices=indices);cold.append({'block':block,'indices':indices,'qualified':qualified,'eviction':receipts,'row_id':row['id']})
+result={'status':'pass','host':a.host,'build':build,'rows':rows,'cold':cold,'windows_os_cold':'unqualified' if os.name=='nt' else 'not applicable','guest_cold_scope':'WSL guest page cache only; host VHD and device cache not controlled'}
+(out/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8');print(json.dumps({'status':'pass','rows':len(rows),'cold_qualified':sum(x['qualified'] for x in cold)}))
+
+dict_keys(['status', 'host', 'build', 'proof', 'rows', 'protocol_sha256'])
+{"name": "sparse-1000000-1000-1-0", "config": {"op": "eval", "path": "E:\\pbe-m0-20261205\\g2suite\\p05-scale-v4\\002-sparse-1000000-1000-1-0.db", "graph": "E:\\pbe-m0-20261205\\g2suite\\p05-scale-v4\\inventory.db", "shape": "chain", "count": 1000, "requests": 1}, "kind": "finish", "id": "271b9327e7654a69b7915fb097fb344b", "argv": ["E:\\pbe-m0-20261205\\g2suite\\build-v4\\pbe-g2-suite.exe", "{\"op\":\"eval\",\"path\":\"E:\\\\pbe-m0-20261205\\\\g2suite\\\\p05-scale-v4\\\\002-sparse-1000000-1000-1-0.db\",\"graph\":\"E:\\\\pbe-m0-20261205\\\\g2suite\\\\p05-scale-v4\\\\inventory.db\",\"shape\":\"chain\",\"count\":1000,\"requests\":1}", "--ack"], "exit_code": 0, "process_wall_ns": 43262900, "observable_completion_ns": 41569900, "observer_handshake_ns": 25600, "observer_cpu_ns": 0, "os_process_cpu_ns": 31250000, "os_peak_rss_bytes_at_completion": 9183232, "stdout": "{\"allocation\":{\"rust_live_bytes\":3508,\"rust_peak_bytes\":7501,\"rust_total_allocated\":1901240,\"scope\":\"Rust requested bytes; excludes native DB allocations and allocator overhead\"},\"native_ns\":33381400,\"result\":{\"cancellation_ns\":null,\"cancelled\":false,\"cycles\":0,\"events\":2999,\"executed\":1000,\"expected\":1000,\"max_ready_rows\":1,\"max_wait_rows\":999,\"notifications\":999,\"prepare_ns\":850700,\"remaining_waits\":0,\"roots\":[{\"active\":1,\"request\":0,\"state\":2,\"value\":1000}],\"shape\":\"chain\",\"sqlite_peak\":490904,\"tickets\":1000,\"wall_ns\":27611500},\"status\":\"pass\"}\n", "stderr": "", "value": {"allocation": {"rust_live_bytes": 3508, "rust_peak_bytes": 7501, "rust_total_allocated": 1901240, "scope": "Rust requested bytes; excludes native DB allocations and allocator overhead"}, "native_ns": 33381400, "result": {"cancellation_ns": null, "cancelled": false, "cycles": 0, "events": 2999, "executed": 1000, "expected": 1000, "max_ready_rows": 1, "max_wait_rows": 999, "notifications": 999, "prepare_ns": 850700, "remaining_waits": 0, "roots": [{"active": 1, "request": 0, "state": 2, "value": 1000}], "shape": "chain", "sqlite_peak": 490904, "tickets": 1000, "wall_ns": 27611500}, "status": "pass"}, "os_io": {"read_count": 35, "write_count": 163, "read_bytes": 118900, "write_bytes": 371406, "other_count": 174, "other_bytes": 1772}}

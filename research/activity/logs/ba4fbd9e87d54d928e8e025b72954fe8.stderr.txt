@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\audit.py", line 158, in <module>
+    if last:check(interval[0]>=last[1],f'timed native processes overlap: {last[2:]} / {interval[2:]}')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\audit.py", line 7, in check
+    assert condition,message;checks+=1
+           ^^^^^^^^^
+AssertionError: timed native processes overlap: ('wsl', 'scale-v2', '8dabdb5469ff471c8c53515e42bc38a1') / ('wsl', 'scale-v2', 'bec4b76becdd4d658fe375cb5757e8d1')

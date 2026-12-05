@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/bootstrap.py", line 26, in <module>
+    if r.returncode:print(r.stderr.decode('utf-8','replace')[-6000:]);r.check_returncode()
+                                                                      ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['cargo', 'build', '--locked', '--profile', 'perf', '--manifest-path', '/var/tmp/pbe-m0-20261205/g2suite/bootstrap/Cargo.toml']' returned non-zero exit status 101.

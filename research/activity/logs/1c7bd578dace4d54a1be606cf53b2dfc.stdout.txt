@@ -1,0 +1,24 @@
+[('sqlite', 'read-0-uniform-warmup-False', 193448), ('rocks', 'read-0-uniform-warmup-False', 11547), ('rocks', 'read-1-uniform-warmup-False', 11679), ('sqlite', 'read-1-uniform-warmup-False', 191736), ('sqlite', 'read-2-uniform-warmup-False', 185936), ('rocks', 'read-2-uniform-warmup-False', 11983)]
+[('sqlite', 7.891339625), ('rocks', 8.43233361)]
+pub fn get(&self, id: &str, expected: &str)->Result<Vec<u8>> {
+        self.reads.set(self.reads.get()+1);
+        let row: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        let (kind,data,refs)=row.context("missing immutable record")?;
+        let refs:Vec<String>=serde_json::from_slice(&refs)?;
+        ensure!(kind==expected && identity(&kind,&data,&refs)==id,"record integrity/type mismatch");Ok(data)
+    }
+    pub fn decode<T: for<'a> Deserialize<'a>>(&self,id:&str,kind:&str)->Result<T> {Ok(serde_json::from_slice(&self.get(id,kind)?)?)}
+    pub fn bind(&self, context:&str,label:&str,root:&str)->Result<()> {
+        ensure!(!self.db.is_autocommit(),"binding requires transaction");
+        let old:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=?",params![context,label],|r|r.get(0)).optional()?;
+        ensure!(old.as_deref().is_none_or(|x|x==root),"conflicting exact binding");
+        self.db.execute("INSERT OR IGNORE INTO bindings VALUES (?,?,?,1)",params![context,label,root])?;Ok(())
+    }
+    fn new_lock(&self)->Result<(String,File)> {
+        static NEXT:AtomicU64=AtomicU64::new(0);
+        for _ in 0..100 {
+            let token=format!("{:x}-{:x}-{:x}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos(),NEXT.fetch_add(1,Ordering::Relaxed));
+            match OpenOptions::new().read(true).write(true).create_new(true).open(self.locks.join(&token)) {
+                Ok(mut file)=>{FileExt::try_lock_exclusive(&file)?;file.write_all(token.as_bytes())?;file.sync_all()?;return Ok((token,file));},
+                Err(e) if e.kind()==std::io::ErrorKind::AlreadyExists=>continue,
+                Err

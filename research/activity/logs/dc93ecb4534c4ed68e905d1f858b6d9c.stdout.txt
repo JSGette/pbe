@@ -1,0 +1,28 @@
+research/harness\environment.py
+research/harness\verify_evidence.py
+research/harness\dependencies.py
+research/harness\campaign.py
+research/harness\build-linux.sh
+research/harness\supplement.py
+research/harness\archive_sources.py
+research/harness\summarize.py
+research/harness\setup-linux.sh
+research/harness\run_logged.py
+research/harness\report.py
+research/harness\publish.py
+research/harness\integration.py
+research/harness\experiments.py
+# P03–P05: ведомость доказательств и решений
+
+Это ведомость исследовательской кампании, а не утверждение о прохождении G2.
+Успешное завершение процесса означает совпадение с его оракулом. Численные
+пороги, полнота архитектуры и платформенная квалификация проверяются отдельно.
+Нормативные требования: [v0.4](../../docs/architecture/sources/RFC-001-v0.4.txt),
+разделы P03–P05; изменения владельца сохранены в [RFC](../../docs/architecture/RFC-001.md).
+Все значения, включая неудачные варианты, приведены в [отчете](REPORT.md) и
+[машинной сводке](summary.json). Порядок воспроизведения: [REPLAY](REPLAY.md).
+
+| Требование / идея | Доказательство | Решение и граница |
+|---|---|---|
+| P03: native SQLite WAL/WITHOUT ROWID против RocksDB CF | `scale-v2`, `p03-tune-v6`; одинаковые 4 семейства, pack codec, FULL/sync, pack-before-index | Сохранить SQLite reference. Смена на RocksDB не обоснована полным lifecycle. |
+| 1M / 10M / 100M фактических записей | Поэтапная публикация в обе базы, чтение настоящих значений и 100k cursor | Проверено для 8-байтного логического ключа и 48-байтного locator. Не квалифицирует окончательную CAS-схему с 256-битными ID и binding indirection. |

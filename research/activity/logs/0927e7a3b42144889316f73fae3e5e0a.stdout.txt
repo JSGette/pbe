@@ -1,0 +1,187 @@
+def p03(scratch,config):
+    from rocksdict import Rdict, Options, WriteBatch, WriteOptions, BlockBasedOptions, Cache
+    n=10000;batch=100;value=b"v"*128;keys=[i.to_bytes(8,"big") for i in range(n)]
+    order=list(range(n));random.Random(1).shuffle(order)
+    rows=[]
+    for pair in range(5):
+        row={"pair":pair,"order":"sqlite-rocks" if pair%2==0 else "rocks-sqlite"}
+        for kind in ("sqlite","rocks") if pair%2==0 else ("rocks","sqlite"):
+            path=scratch/f"{kind}{pair}"
+            if kind=="sqlite":
+                db=sqlite3.connect(path,isolation_level=None)
+                db.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA mmap_size=0;PRAGMA cache_size=-8192;CREATE TABLE kv(k BLOB PRIMARY KEY,v BLOB) WITHOUT ROWID;")
+                def write():
+                    for start in range(0,n,batch):
+                        db.execute("BEGIN IMMEDIATE")
+                        db.executemany("INSERT INTO kv VALUES (?,?)",((k,value) for k in keys[start:start+batch]))
+                        db.execute("COMMIT")
+                def read():
+                    for i in order: assert db.execute("SELECT v FROM kv WHERE k=?",(keys[i],)).fetchone()[0]==value
+            else:
+                options=Options(raw_mode=True);options.create_if_missing(True)
+                options.set_write_buffer_size(8*1024*1024);options.set_max_write_buffer_number(2)
+                table=BlockBasedOptions();table.set_block_cache(Cache(8*1024*1024));options.set_block_based_table_factory(table)
+                db=Rdict(str(path),options);wo=WriteOptions();wo.sync=True;wo.disable_wal=False
+                def write():
+                    for start in range(0,n,batch):
+                        wb=WriteBatch(raw_mode=True)
+                        for k in keys[start:start+batch]: wb.put(k,value)
+                        db.write(wb,wo)
+                def read():
+                    for i in order: assert db[keys[i]]==value
+            wr,_=timed(write);rd,_=timed(read);db.close()
+            if kind=="sqlite":
+                db=sqlite3.connect(path);assert db.execute("SELECT count(*) FROM kv").fetchone()[0]==n
+            else:
+                db=Rdict(str(path),options);assert db[keys[-1]]==value
+            db.close()
+            size=sum(p.stat().st_size for p in path.rglob("*") if p.is_file()) if path.is_dir() else path.stat().st_size
+            row[kind]={"write":wr,"read":rd,"bytes_after_reopen":size,"logical_bytes":n*(128+8),
+                "read_ops_s":n/(rd["wall_ns"]/1e9),"sync_batch_commits_s":(n/batch)/(wr["wall_ns"]/1e9)}
+        rows.append(row)
+    return {"records":n,"batch":batch,"samples":rows,
+        "durability":"SQLite WAL FULL; RocksDB WAL enabled sync=true. No simulated power loss.",
+        "cache":"SQLite 8MiB page cache; RocksDB 8MiB block + 2x8MiB write buffer; not equal total memory"}
+
+def p05(scratch,config):
+    db=sqlite3.connect(scratch/"queue.db",isolation_level=None)
+    db.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA cache_size=-8192;CREATE TABLE done(id INTEGER PRIMARY KEY,v INTEGER);CREATE TABLE waiters(id INTEGER PRIMARY KEY,producer INTEGER);CREATE TABLE frontier(id INTEGER PRIMARY KEY);")
+    db.execute("INSERT INTO frontier VALUES (0)");n=100000;last=0;max_frontier=0
+    def chain():
+        nonlocal last,max_frontier
+        for base in range(0,n,1000):
+            db.execute("BEGIN IMMEDIATE")
+            for _ in range(1000):
+                (node,)=db.execute("SELECT id FROM frontier ORDER BY id LIMIT 1").fetchone()
+                max_frontier=max(max_frontier,1)
+                db.execute("DELETE FROM frontier WHERE id=?",(node,));last+=1
+                db.execute("INSERT INTO done VALUES (?,?)",(node,last))
+                if node+1<n:db.execute("INSERT INTO frontier VALUES (?)",(node+1,))
+            db.execute("COMMIT")
+    chain_t,_=timed(chain);assert last==n
+    db.execute("BEGIN IMMEDIATE");db.executemany("INSERT INTO waiters VALUES (?,?)",((i,1) for i in range(10000)));db.execute("COMMIT")
+    def fanin():
+        total=0
+        cur=db.execute("SELECT v FROM done LIMIT 10000")
+        while chunk:=cur.fetchmany(128):total+=sum(v for (v,) in chunk)
+        return total
+    fan_t,total=timed(fanin);assert total==10000*10001//2
+    waiter_count=db.execute("SELECT count(*) FROM waiters").fetchone()[0];db.close()
+    b=Budget(4096);errors=[]
+    def borrow():
+        try:
+            for _ in range(100):
+                lease=b.acquire(128)
+                if lease:lease.close()
+        except Exception as e:errors.append(str(e))
+    threads=[threading.Thread(target=borrow) for _ in range(64)]
+    for t in threads:t.start()
+    for t in threads:t.join()
+    assert not errors and b.used==0 and b.peak<=b.limit
+    return {"chain_nodes":n,"chain":chain_t,"frontier_peak_rows":max_frontier,"fanin":fan_t,
+        "disk_waiters":waiter_count,"budget_peak":b.peak,"scope":"iterative disk-state model, not typed production evaluator"}
+
+
+def _evaluate(state):
+    branch=state["selector"];keys=["selector","env",branch]
+    matches=sorted(k for k in state if k.startswith("glob/"));keys+=matches
+    observed={k:state.get(k) for k in keys};observed["@glob"]=matches
+    observed["absent"]=state.get("absent")
+    value=digest("value",canonical(observed))
+    return value,observed
+//! Explicit byte-domain admission, following SkyWalker ByteBudget's ownership
+//! contract (Apache-2.0). This does not measure allocator or process RSS.
+use anyhow::{ensure, Result};
+use serde::Serialize;
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::Duration;
+
+#[derive(Default)]
+struct RootState { epoch: u64 }
+struct Root { state: Mutex<RootState>, changed: Condvar }
+#[derive(Default)]
+struct Usage { used: u64, peak: u64, denied: u64 }
+struct Inner {
+    limit: u64,
+    root: Arc<Root>,
+    usage: Mutex<Usage>,
+    backing: Option<Arc<Reservation>>,
+}
+struct Reservation {
+    owner: Arc<Inner>,
+    state: Mutex<ReservationState>,
+}
+struct ReservationState {
+    bytes: u64, closed: bool, released: bool, assigned: u64, borrowed: u64,
+}
+#[derive(Clone)]
+pub struct Budget { inner: Arc<Inner> }
+pub struct Lease { inner: Arc<Reservation> }
+#[derive(Debug, Serialize)]
+pub struct Snapshot { pub limit: u64, pub used: u64, pub peak: u64, pub denied: u64 }
+
+// Every operation takes root.state first; inner mutexes are never held while
+// recursing to ancestors. No callbacks run under the authority's root lock.
+fn closed(reservation: &Reservation) -> bool {
+    reservation.state.lock().unwrap().closed
+        || reservation.owner.backing.as_ref().is_some_and(|p| closed(p))
+}
+fn release_closed(reservation: &Reservation) {
+    let bytes = {
+        let mut state = reservation.state.lock().unwrap();
+        if !state.closed || state.released || state.borrowed != 0 { return; }
+        state.released = true;
+        state.bytes
+    };
+    reservation.owner.usage.lock().unwrap().used -= bytes;
+    if let Some(parent) = &reservation.owner.backing {
+        parent.state.lock().unwrap().borrowed -= bytes;
+        release_closed(parent);
+    }
+}
+
+impl Budget {
+    pub fn new(limit: u64) -> Result<Self> {
+        ensure!(limit > 0, "budget limit must be positive");
+        Ok(Self { inner: Arc::new(Inner { limit,
+            root: Arc::new(Root { state: Mutex::new(RootState::default()), changed: Condvar::new() }),
+            usage: Mutex::new(Usage::default()), backing: None }) })
+    }
+    pub fn try_acquire(&self, bytes: u64) -> Result<Option<Lease>> {
+        let _authority = self.inner.root.state.lock().unwrap();
+        ensure!(bytes > 0 && bytes <= self.inner.limit, "request exceeds byte-domain limit");
+        ensure!(!self.inner.backing.as_ref().is_some_and(|p| closed(p)), "parent admission closed");
+        let mut usage = self.inner.usage.lock().unwrap();
+        if bytes > self.inner.limit - usage.used { usage.denied += 1; return Ok(None); }
+        usage.used += bytes; usage.peak = usage.peak.max(usage.used);
+        if let Some(parent) = &self.inner.backing { parent.state.lock().unwrap().borrowed += bytes; }
+        Ok(Some(Lease { inner: Arc::new(Reservation { owner: self.inner.clone(),
+            state: Mutex::new(ReservationState { bytes, closed: false, released: false, assigned: 0, borrowed: 0 }) }) }))
+    }
+    pub fn snapshot(&self) -> Sna
+"""Host-tuned distinct-root baseline/group binary with immutable receipts."""
+import argparse,hashlib,json,os,shutil,subprocess
+from pathlib import Path
+HERE=Path(__file__).resolve().parent; ROOT=HERE.parents[1]
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+p=argparse.ArgumentParser();p.add_argument('--output',required=True);p.add_argument('--bin-dir',required=True);p.add_argument('--target',required=True);a=p.parse_args()
+out=Path(a.output).resolve();out.mkdir(parents=True,exist_ok=False)
+bins=Path(a.bin_dir).resolve();bins.mkdir(parents=True,exist_ok=False)
+target=Path(a.target).resolve();assert os.name!='nt' or target.drive.upper()=='E:'
+env={**os.environ,'CARGO_TARGET_DIR':str(target),'RUSTFLAGS':'-C target-cpu=native',
+     'CFLAGS':'/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native'}
+data={'status':'running','sources':{},'environment':{k:env[k] for k in ('CARGO_TARGET_DIR','RUSTFLAGS','CFLAGS')},'commands':[]}
+files=[ROOT/'research/native/Cargo.toml',ROOT/'research/native/Cargo.lock',ROOT/'research/native/src/bin/pbe-multipin.rs',
+       ROOT/'research/native/src/slice/store.rs',ROOT/'research/native/src/slice/sqlite_memory.rs',*HERE.glob('*.py'),HERE/'PROTOCOL.md',HERE/'group.rs']
+for path in files:
+    digest=sha(path);dest=out/'sources'/digest/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());data['sources'][path.relative_to(ROOT).as_posix()]=digest
+def save(): (out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+save()
+for name,argv in [('version',['rustc','--version','--verbose']),('build',['cargo','rustc','--offline','--locked','--profile','perf','--manifest-path','research/native/Cargo.toml','--bin','pbe-multipin','--','-A','dead_code'])]:
+    r=subprocess.run(argv,cwd=ROOT,env=env,capture_output=True)
+    for stream,value in [('stdout',r.stdout),('stderr',r.stderr)]: (out/(name+'.'+stream+'.txt')).write_bytes(value)
+    data['commands'].append({'name':name,'argv':argv,'exit_code':r.returncode,**{s+'_sha256':sha(out/(name+'.'+s+'.txt')) for s in ('stdout','stderr')}});save();r.check_returncode()
+    if name=='version': assert b'rustc 1.94.0' in r.stdout
+extension='.exe' if os.name=='nt' else '';source=target/'perf'/('pbe-multipin'+extension);dest=bins/source.name
+shutil.copy2(source,dest);data['binary']={'path':str(dest),'sha256':sha(dest)};data['status']='pass';save();print(json.dumps(data['binary']))
+

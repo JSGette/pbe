@@ -1,0 +1,58 @@
+3487: with package-boundary edits, path lookup through virtual remote artifact directories. Capture sealed
+3488: immutable source and ordinary live source in distinct arms; live race oracle must assert known limits
+3489: (success with sound established observations or explicit retry/error), never require impossible global
+3490: snapshot from arbitrary writes. Test same source sealed once on portable profile, compare golden object
+3491: bytes and canonical logical IDs cross-host; host policy differences may legitimately produce different
+3492: ContextId.
+3493: 
+3494: Gate: zero incorrect bytes/alias/negative lookup, silent path truncation or unsafe root escape on supported
+3495: strict backends; explicit UnsupportedCapability for infeasible strict guarantee and documented fallback,
+3496: no silent insecure downgrade. Required functionality (sealed CAS + private materialization + source live
+3497: capture + conservative watcher fallback) on Linux x86_64/aarch64, macOS arm64, Windows x86_64 without
+3498: root/admin or optional mounts. No stale cursor used across root change; no prefix reread after sealed
+3499: cursor restart; fault injection forces LostJournal /rescan path. On supported same-FS clone, mutations in
+3500: sandbox must not modify CAS; compare copy performance before selecting accelerator. No platform-
+3501: specific file API above PAL, enforced by dependency lint/code review. Outputs: PAL capability matrix,
+3502: negative fixtures, fs-specific decision record; if Windows/macOS strict effect isolation unproven, remote
+3503: execution or explicit non-shareable mode per §13, not false hermeticity.
+3504: 
+3505: P03 — Metadata store: compare SQLite vs RocksDB with graph-shaped access
+3506: Hypothesis: persistent metadata/index/records cheaper than rehydrating a graph and small enough under
+3507: byte budget. Two adapters to StoreApi , no evaluator needed. Use SQLite WAL WITHOUT ROWID indexes +
+3508: packs and RocksDB column families + same pack codec/semantic contract. Optional LMDB read-heavy
+3509: baseline; simple in-memory map oracle and append-only flat store control. Compare same atomic write
+3510: unit, fsync/durability, data layout and constraints; not unsafe async SQLite vs sync RocksDB or cache size
+3511: mismatch. Record first-ingest CPU, bulk load, online update, open/recovery, GC, compaction, cache cold/
+3512: warm, actual read/write amp and OS page cache. Use synthetic trace generator (point reads, batch fanout,
+3513: dependency range, exact lookups, dynamic wait edges, insertion, publish, crash). Real trace-shaped
+3514: 
+3515: 
+3516: 
+3517: 5 декабря 2026 · Проект для ревью                                                                           58 / 79
+3518: 
+3519: === PAGE 59 ===
+3520: PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+3521: 
+3522: distribution from fork graph counts and public workload, not claim raw trace coverage unavailable; mark
+3523: synthetic vs actual.
+3524: 
+3525: Matrix: DB 1M/10M/100M node metadata, fanout 1/4/16/128/1k, Zipf hot key 0/0.8/1.2 and sequential,
+3526: values 32 B–64 KiB plus 1 MiB block chunks; 1/4/16/64 reader/writer submitters with global writer as
+3527: configured, 95/5 and 50/50 read/write mix, cache=32/96/256 MiB charged incl. all connections/memtable/
+3528: WAL/FFI, HDD/throttled IO as nonpromotion robustness arm, local NVMe as reference. Evict page pins;
+3529: 100k long cursor steps; deliberately stalled reader/compaction; ENOSPC and corrupt pack, kill around
+3530: durability boundaries. Baseline graph serialization/decoding from §1, if available recreate actual key/value
+3531: shape, not compare unrelated formats.
+3532: 
+3533: Gate: same logical transaction/oracle and crash outcome (committed reachable refs present or explicit
+3534: recoverable unavailable/corrupt, never wrong record); no full startup scan at 100M. Primary reference
+3535: NVMe goals ≥100k point reads/s and ≥20k node commits/s at 256 MiB budget for predeclared mixed-size/
+3536: atomic batch profile (§5.1); publish p50/p95/p99 and batching/fsync policy. P03 selects winner based on full
+3537: trace lifecycle under memory cap; if SQLite misses either bound or >20% worse full trace wall than RocksDB
+3538: at equal semantics and memory, revisit ADR-002, do not choose on raw get() throughput. If neither
+3539: candidate meets gates, redesign access granularity/paging/batching and repeat before production. Target
+3540: sustained write amplification ≤5× logical canonical writes in steady-state workload after bootstrap
+3541: (predeclare exact denominator and separately report packs/DB/WAL/GC), not a universal bound. No
+3542: memory growth with total index except charged pages. Artifact: database adapter API, trace generator/
+3543: measurements/recovery corpus; candidate can be discarded.
+3544: 

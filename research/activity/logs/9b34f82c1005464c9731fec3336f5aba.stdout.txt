@@ -1,0 +1,99 @@
+{"argv": ["rustc", "--version", "--verbose"], "exit_code": 0, "seconds": 0.06300000000192085, "stdout_sha256": "e8b20add2bc8286eed0085fbff1207c7d4bed09b98c2dae58cff89dff7d43a99", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"argv": ["cargo", "build", "--offline", "--locked", "--profile", "perf", "--manifest-path", "E:\\pbe-m0-20261205\\g2suite\\build-v1\\source\\Cargo.toml"], "exit_code": 101, "seconds": 0.3279999999940628, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "b9e60d8d39d3c3163bfedac74be53e62eb1ad2b7db6438033a39026fd4c40036"}
+as f64*.95).ceil()as usize).saturating_sub(1)],"p99_ns":ns[((n as f64*.99)...
+  |                                                                   ^^^
+  |
+help: must have an integer part
+  |
+7 | fn quantiles(mut ns:Vec<u64>)->Value{ns.sort_unstable();if ns.is_empty(){return json!({});}let n=ns.len();json!({"n":n,"p50_ns":ns[(n-1)/2],"p95_ns":ns[((n as f64*0.95).ceil()as usize).saturating_sub(1)],"p99_ns":ns[((n as f64*.99).ceil()as usize).saturating_sub(1)],"max_ns":ns[n-1]})}
+  |                                                                                                                                                                    +
+
+error: float literals must have an integer part
+ --> src\workloads.rs:7:227
+  |
+7 | ....95).ceil()as usize).saturating_sub(1)],"p99_ns":ns[((n as f64*.99).ceil()as usize).saturating_sub(1)],"max_ns":ns[n-1]})}
+  |                                                                   ^^^
+  |
+help: must have an integer part
+  |
+7 | fn quantiles(mut ns:Vec<u64>)->Value{ns.sort_unstable();if ns.is_empty(){return json!({});}let n=ns.len();json!({"n":n,"p50_ns":ns[(n-1)/2],"p95_ns":ns[((n as f64*.95).ceil()as usize).saturating_sub(1)],"p99_ns":ns[((n as f64*0.99).ceil()as usize).saturating_sub(1)],"max_ns":ns[n-1]})}
+  |                                                                                                                                                                                                                                   +
+
+error[E0599]: no method named `prepare_cached` found for reference `&Connection` in the current scope
+  --> src\storage.rs:33:21
+   |
+33 |   Self::Sql(db)=>db.prepare_cached(&format!("SELECT v FROM {} WHERE k=?",key_sql(cf)?))?.query_row([key],|r|r.get(0)).optional()?,
+   |                     ^^^^^^^^^^^^^^
+   |
+help: there is a method `prepare` with a similar name
+   |
+33 -   Self::Sql(db)=>db.prepare_cached(&format!("SELECT v FROM {} WHERE k=?",key_sql(cf)?))?.query_row([key],|r|r.get(0)).optional()?,
+33 +   Self::Sql(db)=>db.prepare(&format!("SELECT v FROM {} WHERE k=?",key_sql(cf)?))?.query_row([key],|r|r.get(0)).optional()?,
+   |
+
+error[E0282]: type annotations needed
+  --> src\storage.rs:33:107
+   |
+33 |   Self::Sql(db)=>db.prepare_cached(&format!("SELECT v FROM {} WHERE k=?",key_sql(cf)?))?.query_row([key],|r|r.get(0)).optional()?,
+   |                                                                                                           ^ - type must be known at this point
+   |
+help: consider giving this closure parameter an explicit type
+   |
+33 |   Self::Sql(db)=>db.prepare_cached(&format!("SELECT v FROM {} WHERE k=?",key_sql(cf)?))?.query_row([key],|r: /* Type */|r.get(0)).optional()?,
+   |                                                                                                            ++++++++++++
+
+error[E0599]: no method named `prepare_cached` found for struct `rusqlite::Transaction<'_>` in the current scope
+  --> src\storage.rs:38:118
+   |
+38 | ...)in rows{let name=key_sql(*cf)?;match value{Some(v)=>{tx.prepare_cached(&format!("INSERT INTO {name}(k,v) VALUES (?,?) ON CONFLIC...
+   |                                                             ^^^^^^^^^^^^^^
+   |
+help: there is a method `prepare` with a similar name
+   |
+38 -    Self::Sql(db)=>{let tx=db.transaction()?;for(cf,key,value)in rows{let name=key_sql(*cf)?;match value{Some(v)=>{tx.prepare_cached(&format!("INSERT INTO {name}(k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v"))?.execute(params![key,v])?;},None=>{tx.prepare_cached(&format!("DELETE FROM {name} WHERE k=?"))?.execute([key])?;}}}fault("before_index_commit");tx.commit()?;},
+38 +    Self::Sql(db)=>{let tx=db.transaction()?;for(cf,key,value)in rows{let name=key_sql(*cf)?;match value{Some(v)=>{tx.prepare(&format!("INSERT INTO {name}(k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v"))?.execute(params![key,v])?;},None=>{tx.prepare_cached(&format!("DELETE FROM {name} WHERE k=?"))?.execute([key])?;}}}fault("before_index_commit");tx.commit()?;},
+   |
+
+error[E0599]: no method named `prepare_cached` found for struct `rusqlite::Transaction<'_>` in the current scope
+  --> src\storage.rs:38:263
+   |
+38 | ...ET v=excluded.v"))?.execute(params![key,v])?;},None=>{tx.prepare_cached(&format!("DELETE FROM {name} WHERE k=?"))?.execute([key])...
+   |                                                             ^^^^^^^^^^^^^^
+   |
+help: there is a method `prepare` with a similar name
+   |
+38 -    Self::Sql(db)=>{let tx=db.transaction()?;for(cf,key,value)in rows{let name=key_sql(*cf)?;match value{Some(v)=>{tx.prepare_cached(&format!("INSERT INTO {name}(k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v"))?.execute(params![key,v])?;},None=>{tx.prepare_cached(&format!("DELETE FROM {name} WHERE k=?"))?.execute([key])?;}}}fault("before_index_commit");tx.commit()?;},
+38 +    Self::Sql(db)=>{let tx=db.transaction()?;for(cf,key,value)in rows{let name=key_sql(*cf)?;match value{Some(v)=>{tx.prepare_cached(&format!("INSERT INTO {name}(k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v"))?.execute(params![key,v])?;},None=>{tx.prepare(&format!("DELETE FROM {name} WHERE k=?"))?.execute([key])?;}}}fault("before_index_commit");tx.commit()?;},
+   |
+
+error[E0599]: no method named `prepare_cached` found for reference `&Connection` in the current scope
+  --> src\storage.rs:45:33
+   |
+45 |    Self::Sql(db)=>{let mut q=db.prepare_cached(&format!("SELECT k,v FROM {} WHERE k>=? ORDER BY k LIMIT ?",key_sql(cf)?))?;let mut r...
+   |                                 ^^^^^^^^^^^^^^
+   |
+help: there is a method `prepare` with a similar name
+   |
+45 -    Self::Sql(db)=>{let mut q=db.prepare_cached(&format!("SELECT k,v FROM {} WHERE k>=? ORDER BY k LIMIT ?",key_sql(cf)?))?;let mut rows=q.query(params![start,limit as i64])?;while let Some(r)=rows.next()?{out.push((r.get(0)?,r.get(1)?));}},
+45 +    Self::Sql(db)=>{let mut q=db.prepare(&format!("SELECT k,v FROM {} WHERE k>=? ORDER BY k LIMIT ?",key_sql(cf)?))?;let mut rows=q.query(params![start,limit as i64])?;while let Some(r)=rows.next()?{out.push((r.get(0)?,r.get(1)?));}},
+   |
+
+error[E0282]: type annotations needed
+  --> src\storage.rs:45:216
+   |
+45 | ...mit as i64])?;while let Some(r)=rows.next()?{out.push((r.get(0)?,r.get(1)?));}},
+   |                                                           ^ cannot infer type
+
+warning: unused import: `Read`
+ --> src\storage.rs:7:66
+  |
+7 | use std::{collections::BTreeMap,fs::{self,File,OpenOptions},io::{Read,Write},path::{Path,PathBuf}};
+  |                                                                  ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+Some errors have detailed explanations: E0282, E0599.
+For more information about an error, try `rustc --explain E0282`.
+warning: `pbe-g2-suite` (bin "pbe-g2-suite") generated 1 warning
+error: could not compile `pbe-g2-suite` (bin "pbe-g2-suite") due to 8 previous errors; 1 warning emitted
+

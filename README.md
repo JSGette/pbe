@@ -4,7 +4,9 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
-- [Adapted RFC v0.19, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Adapted RFC v0.20, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [P03–P05 native storage/evaluator campaign, negative results and decisions (Russian)](research/g2suite/REPORT.md)
+- [P03–P05 acceptance ledger](research/g2suite/ACCEPTANCE.md), [ADR-002](research/g2suite/ADR-002.md), [replay](research/g2suite/REPLAY.md)
 - [M0 acceptance gates and remaining work (Russian)](research/M0-GATES.md)
 - [Distinct-root pin groups: full lifecycle gain and first-result cost (Russian)](research/multipin/REPORT.md)
 - [One-root read session: GC/recovery tests and first/batch latency (Russian)](research/session/REPORT.md)

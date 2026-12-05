@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\audit.py", line 182, in <module>
+    if last:check(envelope[0]>=last[1],f'host-clock campaign overlap: {last[2:]} / {envelope[2:]}')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\audit.py", line 7, in check
+    assert condition,message;checks+=1
+           ^^^^^^^^^
+AssertionError: host-clock campaign overlap: ('windows', 'p05-scale-v4', 'dc952f2dbd234cc1af50a4d8fd3b6f9a') / ('wsl', 'p05-scale-v4', 'a4db7b9d1f9c45a4b7f4ed1cea66d4ae')

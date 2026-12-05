@@ -1,0 +1,100 @@
+# PBE — Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch — 2026-12-05
+
+- [Adapted RFC v0.19, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [M0 acceptance gates and remaining work (Russian)](research/M0-GATES.md)
+- [Distinct-root pin groups: full lifecycle gain and first-result cost (Russian)](research/multipin/REPORT.md)
+- [One-root read session: GC/recovery tests and first/batch latency (Russian)](research/session/REPORT.md)
+- [Exact lookup: lease sync and SQLite commit cost, controlled Windows/WSL diagnosis (Russian)](research/lease-cost/REPORT.md)
+- [Native exact lookup: 1M depth and 100M unrelated records on SSD E (Russian)](research/g2/REPORT.md)
+- [CAS source Merkle snapshots, source-free execution and measured costs (Russian)](research/trees/REPORT.md)
+- [CAS-native executable DAG, default local AC and checkpoints (Russian)](research/actions/REPORT.md)
+- [Supervisor-death containment, fenced replay and cost (Russian)](research/recovery/REPORT.md)
+- [Aggregate worker admission, recovery and throughput (Russian)](research/workers/REPORT.md)
+- [Shared record/SQLite budget, OOM recovery and cost (Russian)](research/shared-memory/REPORT.md)
+- [PBE versus Bazel: time and process memory (Russian)](research/bazel-comparison/REPORT.md)
+- [Projected records, SQLite memory and 10,000-source validation (Russian)](research/projection/REPORT.md)
+- [Allocator-observed decoding and 5,000-source validation (Russian)](research/allocations/REPORT.md)
+- [Decoded ByteBudget, concurrent GC and O3/LTO results (Russian)](research/accounting/REPORT.md)
+- [Native Rust filegroup slice: full cost and crash recovery (Russian)](research/slice/REPORT.md)
+- [Native closure ledger](research/slice/CLOSURE.md) and [replay](research/slice/REPLAY.md)
+- [Full research report (Russian)](research/REPORT.md)
+- [P00–P16 diagnostic results and raw evidence](research/results/)
+- [Protocols](research/PROTOCOL.md), [supplemental faults/scale](research/SUPPLEMENT-PROTOCOL.md), [replay](research/REPLAY.md)
+- [Per-action journal](research/activity/README.md)
+- [Partial Bazel conformance lock](conformance/bazel-9.3.3.lock.json)
+
+This branch contains experimental probes, reference models and a finite native
+filegroup producer/consumer slice verified against Bazel on Windows and WSL. A diagnostic pass
+does not qualify M0 or establish Bazel compatibility. Full gates, scale gaps and
+the owner's deferred Mac/ARM validation are explicitly tracked in the report.
+
+# M0: приемка и оставшаяся работа
+
+Состояние на 2026-12-05. **M0 не завершен; G0 остается NO-GO.**
+Основание — [исходный RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+§15.8 (ворота приемки) и §16 (границы этапов), с явными
+[изменениями владельца](../docs/architecture/RFC-001.md).
+
+M0 — исследование с минимальными одноразовыми PoC, проверкой гипотез и
+выбором компонентов. Production-реализация SourceFs и evaluator относится
+к M1/M2. Наличие ограничений у экспериментального кода само по себе не
+означает, что их все нужно устранить до конца M0. Но непроверенный
+обязательный критерий нельзя заменить успешным соседним экспериментом.
+
+Все P00–P16 имеют первоначальный диагностический результат на Windows и
+WSL. Это не 17 закрытых критериев приемки. Последующие эксперименты
+проверили реальные Rust/Starlark/SQLite пути, сравнение с Bazel,
+учет памяти, процессы и восстановление, CAS/AC и снимки исходников.
+Ни один пакет ниже не объявлен полностью пройденным.
+
+## Ворота
+
+| Пакет | Текущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
+| G2 / P03–P05 | Модели store/scheduler; [бюджеты SQLite/records](shared-memory/REPORT.md); native leases/GC; [exact lookup](g2/REPORT.md); [lease/commit](lease-cost/REPORT.md); [один корень](session/REPORT.md); [пакет разных корней](multipin/REPORT.md) | P03: одинаковые транзакции/долговечность и полный жизненный цикл SQLite/RocksDB под бюджетом, решение ADR-002; значительная стоимость membership insert/reclaim на большой базе требует отдельного объяснения. P04: standalone WSL warm p95 >1 мс. Синтетические группы разных корней ускоряют весь пакет и задерживают первый ответ; real demand/пределы pinning и cold-cache/large-value/relocation arms открыты. P05: sparse 1M→100M, demanded 1M chain/fan-in/fan-out, отмена, fairness и полный учет ожиданий. Получение записей не доказывает масштаб evaluator. |
+| G3 / P06, P11 | Модель depende
+"""Fetch/build isolated pinned native dependencies, retaining every receipt."""
+import argparse,hashlib,json,os,shutil,subprocess,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--fetch-only',action='store_true');p.add_argument('--attempt',type=int,default=1);a=p.parse_args()
+base=Path(a.root).resolve();base.mkdir(parents=True,exist_ok=True)
+out=base/('bootstrap-receipts' if a.attempt==1 else f'bootstrap-receipts-v{a.attempt}');out.mkdir(exist_ok=False)
+project=base/'bootstrap'
+if a.attempt==1:shutil.copytree(ROOT/'research/g2suite/native',project)
+env=dict(os.environ)
+if os.name=='nt':
+    assert base.drive.upper()=='E:'
+    env['CARGO_HOME']=str(base/'cargo')
+env.update(CARGO_TARGET_DIR=str(base/'target'),LIBCLANG_PATH=str(base/'tooling/clang/native'),
+           RUSTFLAGS='-C target-cpu=native',CFLAGS='/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native',
+           CXXFLAGS='/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native',CARGO_BUILD_JOBS='4')
+if os.name!='nt':env['BINDGEN_EXTRA_CLANG_ARGS']='-isystem /usr/lib/gcc/x86_64-linux-gnu/13/include'
+receipt={'environment':{k:env.get(k) for k in ['CARGO_HOME','CARGO_TARGET_DIR','LIBCLANG_PATH','RUSTFLAGS','CFLAGS','CXXFLAGS','CARGO_BUILD_JOBS','BINDGEN_EXTRA_CLANG_ARGS']},'commands':[]}
+commands=[['cargo','generate-lockfile','--manifest-path',str(project/'Cargo.toml')],['ca
+ not in sample["access"]["table_reads"]
+        assert set(sample["access"]["table_writes"])<={"pins"}
+        assert sample["access"]["source_open_attempts"]==0 and not sample["extra_python_io_attempts"]
+        checks+=1
+lock=json.loads((ROOT/"conformance/bazel-9.3.3.lock.json").read_text())
+for host,key in (("windows","windows_x86_64_sha256"),("wsl","linux_x86_64_sha256")):
+    env=json.loads((ROOT/f"research/results/{host}-environment.json").read_text())
+    assert env["binaries"]["bazel"]["sha256"]==lock["oracle"][key];checks+=1
+assert sha(ROOT/"docs/architecture/sources/RFC-001-v0.4.pdf")=="f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0"
+for name in ("README.md","research/REPORT.md","research/REPLAY.md","docs/architecture/RFC-001.md"):
+    path=ROOT/name
+    for target in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding="utf-8")):
+        if target.startswith(("https:","http:","#")):continue
+        assert (path.parent/target.split("#",1)[0]).exists(),(name,target)
+        checks+=1
+pending=[starts[k]["action"] for k in starts.keys()-finished]
+assert all(x in ("verify-evidence",) for x in pending),pending
+print(json.dumps({"checks":checks,"journal_rows":len(rows),"completed_commands":sum(r["kind"]=="command_finished" for r in rows),
+                  "reconciled_commands":sum(r["kind"]=="command_reconciled" for r in rows),
+                  "pending_self_check":pending,"authoritative_diagnostics":34,"status":"evidence_verified","m0":"incomplete"}))
+

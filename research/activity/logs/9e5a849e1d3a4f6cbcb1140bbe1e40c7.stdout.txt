@@ -1,0 +1,70 @@
+95/5 и 50/50 read/write, caps32/96/256MiB, три fresh lifecycle repeats.
+Submitters обслуживаются одним bounded DB actor; это не 64 одновременных writer.
+
+Медианы, uniform100M full reads; lifecycle — сумма process wall полного
+сценария одного повторения, включая open/close и compaction. Смешанные writes
+содержат 70%32B/20%128B/9%1KiB/1%64KiB, batch1024; единица — nodes/s.
+
+| Хост | Backend | v2 reads/s | v6 reads/s | mixed nodes/s | lifecycle s | v6 uniform RSS MiB |
+|---|---|---|---|---|---|---|
+| windows | sqlite | 74 469 | 76 531 | 373 681 | 3.02 | 150.40 |
+| windows | rocks | 16 965 | 5 191 | 474 042 | 3.04 | 167.98 |
+| wsl | sqlite | 197 684 | 191 736 | 235 497 | 2.64 | 146.50 |
+| wsl | rocks | 64 125 | 11 679 | 259 125 | 2.82 | 159.96 |
+
+
+SQLite/Rocks lifecycle ratio: Windows **0.993**,
+WSL **0.936**. Это не обосновывает смену
+reference backend по правилу >20% в пользу RocksDB. См. [ADR-002](ADR-002.md).
+Windows full uniform read не достиг ≥100k/s; WSL SQLite достиг его в этом
+профиле. Mixed writes превышают ≥20k nodes/s. Падение tuned RocksDB сохранено:
+неудачная настройка не замещает baseline и не доказывает, что RocksDB вообще медленный.
+Причина регрессии partitioned/Bloom-конфигурации отдельно не установлена.
+
+Количество RSS observations выше заданного профиля в baseline+tuned:
+Windows **0**, WSL **0**.
+Список конкретных arms сохранен в summary. Главная граница: adapter использует
+8-byte logical key → 48-byte locator. Это исследование экономики KV+pack,
+не production CAS с 256-bit RecordId и отдельным logical binding.
+
+### Ошибки, publication, reader pins и крупные записи
+
+Faults после pack write/sync и до/после DB commit проверяют all-or-nothing
+record/edge/binding в свежем процессе. Сохраняются corrupt/missing pack,
+quota, interrupted relocation/retry. Два реальных reader pin удерживают старый
+pack через relocation; GC удаляет его только после последнего close/death.
+Это coarse shared store epoch, не окончательная per-root GC policy.
+
+1MiB boundary обнаружил настоящий дефект v6: relocation сначала загружал
+64MiB payload, затем проверял атомарный batch. При профиле 32MiB RSS достиг
+72,47MiB Windows / 77,50MiB WSL и операция завершилась ResourceExhausted.
+v9 проверяет размеры locators до чтения и ограничивает payload window budget/16.
+Обе платформы прошли 1MiB relocation на caps32/96/256MiB с RSS внутри профиля.
+После изменения повторены все store publication/recovery/lifetime regressions.
+
+В WSL test-only libc shim вернул ENOSPC при записи metadata после нового
+pack write+fsync: старая публикация сохранилась, новая отсутствовала у обоих
+backend. Это настоящее прохождение error path с errno, но не заполнение
+тома и не power-cut test. Quota адаптера ограничивает pack, не весь storage.
+
+### Записанные байты, отдельно от скорости
+
+Отдельные 12 WSL traced operations: ingest/update/delete/relocate/GC/compact.
+Все successful write-family syscall return bytes классифицированы по файлам;
+тексты traces сжаты и сохранены. Их timings не включены в latency comparison.
+
+| Backend | Компонент | Записано MiB |
+|---|---|---|
+| sqlite | other_metadata | 0.00 |
+| sqlite | sqlite_db | 23.31 |
+| sqlite | sqlite_wal | 31.20 |
+| sqlite | pack | 189.67 |
+| rocks | other_metadata | 0.71 |
+| rocks | rocks_manifest | 0.00 |
+| rocks | pack | 189.67 |
+| rocks | rocks_wal | 14.84 |
+| rocks | rocks_sst | 21.55 |
+
+
+Суммарные syscall writes / canonical key+payload двух ingestions:
+SQLite **1.59×**,

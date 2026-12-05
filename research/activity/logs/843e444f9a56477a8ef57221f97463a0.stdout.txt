@@ -1,0 +1,17 @@
+research/g2suite/correctness.py:10:def call(kind,path,op,**kw):return r.call(dict(backend=kind,path=str(path),op=op,**kw))
+research/g2suite/correctness.py:29:        r.call(dict(backend=kind,path=str(path),op='atomic',start=17),env={'PBE_FAULT':point},expect=86)
+research/g2suite/correctness.py:36:    row=r.call(dict(backend=kind,path=str(path),op='atomic',start=1,quota=31),expect=2)
+research/g2suite/correctness.py:42:    row=r.call(dict(backend=kind,path=str(path),op='read',count=1,inventory=1),expect=2);assert 'checksum' in row['value']['error']
+research/g2suite/correctness.py:46:    row=r.call(dict(backend=kind,path=str(path),op='read',count=1,inventory=1),expect=2);assert 'pack bounds' in row['value']['error']
+research/g2suite/correctness.py:49:    r.call(dict(backend=kind,path=str(path),op='relocate'),env={'PBE_FAULT':'during_relocation'},expect=86)
+research/slice/measure.py:28:    def call(self,command,*,expect=0,env=None):
+research/slice/measure.py:70:        assert code==expect,(argv,code,stderr)
+research/g2suite/p05_async.py:10:def call(name,**kw):
+research/g2suite/p05_async.py:11:    cfg=dict(op='eval',path=str(out/(name+'.db')),io_path=str(input_),budget_mib=64,**kw);row=r.call(cfg);v=row['value']['result'];assert v['remaining_waits']==0
+research/g2suite/p05_async.py:16:    elif not cfg.get('expect_io_error'):
+research/g2suite/p05_async.py:17:        expected_io=1 if cfg['shape']=='hot-io' else cfg['count'];assert v['io_completed']==v['worker_completed']==expected_io and v['io_errors']==0
+research/g2suite/p05_async.py:33:        row=call(name,shape='io',count=4,workers=4,expect_io_error=True);assert row['value']['result']['io_errors']>0
+research/g2suite/p05_async.py:35:    small=r.call(dict(op='eval',path=str(out/'atomic-small.db'),shape='atomic',count=1<<20,budget_mib=64));assert small['value']['result']['roots'][0]['value']==17*(1<<20)
+research/g2suite/p05_async.py:36:    large=r.call(dict(op='eval',path=str(out/'atomic-oversize.db'),shape='atomic',count=128<<20,budget_mib=64),expect=2);assert 'ResourceExhausted' in large['value']['error'] and large['os_peak_rss_bytes_at_completion']<64<<20
+research/g2suite/p05_async.py:45:                row=call(f'{block}-{cap}-{workers}',**cfg,budget_mib=cap)
+research/g2suite/p05_async.py:47:    call('million-hot-io',shape='hot-io',count=1000000,requests=64,workers=16,io_delay_ms=10,budget_mib=256)

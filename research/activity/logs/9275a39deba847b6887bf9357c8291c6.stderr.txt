@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/p03_boundaries.py", line 13, in <module>
+    call(kind,path,'relocate',budget_mib=cap);call(kind,path,'gc',budget_mib=cap);call(kind,path,'read',count=64,inventory=64,distribution='sequential',sizes='1048576',budget_mib=cap)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/p03_boundaries.py", line 8, in call
+    def call(kind,path,op,**kw):return r.call(dict(backend=kind,path=str(path),op=op,**kw),env={'PBE_ROCKS_BLOOM':'1'})
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/runner.py", line 13, in call
+    row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/slice/measure.py", line 70, in call
+    assert code==expect,(argv,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: (['/var/tmp/pbe-m0-20261205/g2suite/build-v6/pbe-g2-suite', '{"backend":"sqlite","path":"/var/tmp/pbe-m0-20261205/g2suite/p03-boundaries-v6/sqlite-32","op":"relocate","budget_mib":32}', '--ack'], 2, '')

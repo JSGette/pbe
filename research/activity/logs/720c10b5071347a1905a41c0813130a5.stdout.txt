@@ -1,0 +1,33 @@
+{"argv": ["rustc", "--version", "--verbose"], "exit_code": 0, "seconds": 0.046999999998661224, "stdout_sha256": "e8b20add2bc8286eed0085fbff1207c7d4bed09b98c2dae58cff89dff7d43a99", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"argv": ["cargo", "build", "--offline", "--locked", "--profile", "perf", "--manifest-path", "E:\\pbe-m0-20261205\\g2suite\\build-v3\\source\\Cargo.toml"], "exit_code": 101, "seconds": 3.3589999999967404, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "12baed744ea17a2343e8b2ad2bfbb301bf0f7e8f5df6952ae0017ad64da172e9"}
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling pbe-g2-suite v0.1.0 (E:\pbe-m0-20261205\g2suite\build-v3\source)
+error[E0277]: the trait bound `Array<u8, UInt<UInt<UInt<UInt<..., ...>, ...>, ...>, ...>>: LowerHex` is not satisfied
+  --> src\p04.rs:16:188
+   |
+16 | ...reads":store.reads.get(),"digest":format!("{:x}",digest.finalize()),"chunk_ns":per_chunk}))})();
+   |                                               ----  ^^^^^^^^^^^^^^^^^ the trait `LowerHex` is not implemented for `Array<u8, UInt<UInt<UInt<UInt<UInt<..., ...>, ...>, ...>, ...>, ...>>`
+   |                                               |
+   |                                               required by this formatting parameter
+   |
+   = help: the following other types implement trait `LowerHex`:
+             &T
+             &mut T
+             OpenFlags
+             PrepFlags
+             Saturating<T>
+             Wrapping<T>
+             i128
+             i16
+           and 13 others
+   = note: the full name for the type has been written to 'E:\pbe-m0-20261205\g2suite\target\perf\deps\pbe_g2_suite.long-type-16275118967295945162.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the macro `format` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `pbe-g2-suite` (bin "pbe-g2-suite") due to 1 previous error
+
