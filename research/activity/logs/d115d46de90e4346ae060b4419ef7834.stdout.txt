@@ -1,0 +1,148 @@
+176: ideas as independently falsifiable mechanisms rather than implementing a product
+177: and retroactively assigning seventeen labels to it.
+178: 
+179: ## 7. Measurement amendments from SkyWalker
+180: 
+181: Capture demand, cache resolution, queue admission, dispatch, worker start/end,
+182: result acceptance, durable publication, subscriber delivery and quiescence as
+183: distinct boundaries. Unknown clock alignment is unknown, not zero. OTel spans
+184: alone cannot establish OS CPU, physical producer counts or durable-ready timing.
+185: 
+186: Pin source, protocol and inputs before a run; randomize balanced comparison order;
+187: retain every failure, timeout and invalid capture. Use at least ten paired repeats
+188: for median comparisons and 50-100 independent samples for p95 claims. Use batched
+189: timing below 10 ms and report bootstrap uncertainty where applicable. A confidence
+190: interval straddling a promotion threshold is inconclusive. An executable model or
+191: synthetic result is not a real Bazel implementation benchmark.
+192: 
+193: Windows measures its own process/job CPU and private/commit/working-set scope.
+194: Linux records process CPU/RSS/PSS and cgroup anonymous/file/kernel scope where
+195: available; observer cost is separate. Neither sampled RSS nor tracked reservations
+196: alone proves the total-memory gate. WSL ext4 and Windows NTFS are separate storage
+197: arms; a WSL DB on DrvFS is not silently compared with ext4. No global cache flush,
+198: foreign daemon kill or destructive filesystem test outside owned scratch paths.
+199: 
+200: Use the immutable source manifest and selected cache states: application-cold,
+201: graph-cold/action-cache-warm, process restart, resident no-op, local edit,
+202: shared-dependency edit and fresh newcomer. Explicit and recursive target selection
+203: have matched exclusions; minimal/toplevel materialization are separate arms.
+204: Historical Datadog outputs/ratios cannot stand in for a newly qualified 9.3.3 run.
+205: 
+206: Each PoC verdict separates `correctness`, `measurement_validity`, `performance`,
+207: `scale`, `platforms` and `integration`. The aggregate verdict is not PASS when a
+208: required row is blocked, failed, deferred or unrun. G3 may be explicitly deferred;
+209: optional custom implementations may be rejected while retaining a qualified
+210: reference. This is a decision, not fictitious completion of missing experiments.
+211: 
+212: ## 8. M0 deliverables and publication
+213: 
+214: - Original v0.4, this adaptation and pinned SkyWalker transfer audit.
+215: - Bazel 9.3.3 source/binary/protocol/flag inventory, with missing pieces visible.
+216: - Dependency ledger with exact versions/features/licenses and ownership.
+217: - Immutable preregistrations, deterministic fixtures and replayable test commands.
+218: - P00-P16 per-gate evidence, S01-S20 coverage and full raw receipts/checksums.
+219: - Full report including negative results, noise, unsupported shapes, deferred hosts
+220:   and decisions; no implied product compatibility or global speed claim.
+221: 
+222: Publish these in `poc/m0-benchmarks-20261205`. Keep source, protocol and measurement
+223: commits distinct enough to recover what existed before measured runs. No forced
+224: update of `main`, RFC source branch or SkyWalker branch is authorized by this plan.
+225: 
+226: ## 9. Go/no-go and ADR additions
+227: 
+228: G1-G6 and G0 remain as v0.4 section 15.8. The local campaign can complete its
+229: declared scope while overall four-host/scale/product gates remain open. No
+230: production implementation follows merely from successful local PoCs.
+231: 
+232: **ADR-013 — Reuse contracts and evidence, not historical qualification.** Adopt
+233: SkyWalker's fixtures, byte-reservation/lifetime algorithms, transactional failure
+234: oracles and causal scheduling tests. Keep Bazel 9.3.3 as sole compatibility oracle.
+235: Reject transferring Java object identity, unbounded retention or old timing ratios.
+236: 
+184: 3. Windows v1 P09 неверно ожидал отказа lambda. Независимый Bazel oracle
+185:    подтвердил поддержку; corpus исправлен, исходный failure сохранен.
+186: 4. Windows v1 P16: fsync read-only descriptor дал EBADF. Публикация теперь
+187:    выполняет write/flush/fsync на одном writable descriptor. Это исправление
+188:    переносимости, а не доказательство Windows directory durability.
+189: 5. Большой Windows GC выявил `SCAN edges` на каждом FK-check удаления. Прогон
+190:    остановлен на 217,153 с total wall; его результат не засчитан. Добавлены индексы
+191:    edges.child/bindings.value/pins.value. Повторный 1M GC завершился; старые query
+192:    plans, команда остановки проверенного task-owned PID и лог сохранены.
+193: 6. `/tmp`-содержимое WSL исчезло между вызовами после успешной установки;
+194:    точная внешняя причина не установлена. Рабочие данные перенесены в `/var/tmp`.
+195: 7. Отдельно сохранены ошибки cp1252/UTF-8 в выводе/metadata, shell quoting,
+196:    отсутствующий Get-FileHash, offline Cargo metadata и диагностический rowid
+197:    запрос к WITHOUT ROWID. Они не засчитываются как дефекты сравниваемых движков.
+198: 8. Ручной OTLP encoder проиграл generated protobuf в данном узком Python
+199:    измерении; general transport не заменяется. Custom catalog не имеет parity
+200:    восстановления/транзакций/GC, поэтому откладывается независимо от скорости.
+201: 
+202: ## S01–S20 и незавершенная программа RFC
+203: 
+204: | Stress | Требование | Фактическое покрытие |
+205: |---|---|---|
+206: | S01 | Sparse inventory 100M | 100k/1M unrelated exact fixture; 100M не выполнен |
+207: | S02 | Deep 1M | 1M store dependency chain/leased GC выполнены; evaluator только 100k |
+208: | S03 | Wide fan-in/out 1M | 10k fan-in; 1M и fan-out не выполнены |
+209: | S04 | Diamond 1M | Не выполнен |
+210: | S05 | Overlay 1M/10M, 100/1k snapshots | 1k/10k ключей и 100 снимков; полная шкала не выполнена |
+211: | S06 | 10k selector edits | 10k edits +100k проверок в 10k независимых schedules модели; native capture не выполнен |
+212: | S07 | FS policy/races/watch overflow | Статические paths/copies/capabilities; races/overflow не выполнены |
+213: | S08 | 64-view cohorts | 64 подписчика одного subprocess; native graph/REAPI cohort не выполнен |
+214: | S09 | 100k early actions | Один child + latch +5 timing pairs;100k не выполнен |
+215: | S10 | Store 100M/quota/full-disk | 10k comparative writes;2M store records supplemental;full-disk не выполнен |
+216: | S11 | Crash/recovery | 4 real process-kill publication points;power-loss/orphan-owner recovery не выполнены |
+217: | S12 | Remote chaos | Не выполнен |
+218: | S13 | 100M telemetry flood | 100k local facts,1000 required events,503 retry;100M/16MiB не выполнены |
+219: | S14 | 24h soak | Не выполнен |
+220: | S15 | Unsupported semantics | 2 native language errors,4 model provider rejections; полный inventory не выполнен |
+221: | S16 | Real Datadog/Go bundle | Bazel filegroup baseline;полная PBE semantic closure не выполнена |
+222: | S17 | 1M parked continuations | 10k disk wait rows;full runtime1M не выполнен |
+223: | S18 | 10M compact records | 10k codec/100k layout;10M/miri/sanitizers не выполнены |
+224: | S19 | Wire flood/parity | 1000 узких OTLP сообщений;BEP/REAPI/flood не выполнены |
+225: | S20 | Custom DB transaction/fault parity | Torn/corrupt rejection;durability/transactions/GC parity не выполнены |
+226: 
+227: G1: immutable/VFS — модели и статические случаи, hostile-native policy открыт.
+228: G2: disk/evaluator — store механизмы проверены частично, полного evaluator нет.
+229: G3: reuse — модель проверена, реальная экономика/closure отложена.
+230: G4: phase/actions — причинные и cancellation probes, полного native execution нет.
+231: G5: language/telemetry — частичные реальные библиотеки, полного API/BEP нет.
+232: G6: dependency/implementation selection — ledger есть, полный integrated budget
+233: и паритет альтернатив не доказаны. **G0 = NO-GO для заявления о готовом M0.**
+234: 
+235: Следующий необходимый этап — ограниченный native vertical slice с реальной
+236: filegroup semantic closure и fresh-process late consumer, затем тот же workload
+237: для store/runtime/codec сравнений, owner recovery/process containment и полный
+238: учет OS ресурсов. После этого — исходные масштабы и stress matrix; отдельно
+239: отложенные владельцем Mac/ARM. Прототипирование законченных product-функций до
+111:    development (§15.4–15.8, §16).
+197:   • Research before product. M0 включает P00–P16 и G0: проверка независимых гипотез и
+399:  C15                                  Production development gated by       P00–P16, G0 (§15.8); mandatory G1/
+475: M0 freezes conformance/bazel-9.3.3.lock with tag/SHA, verified official binary SHA-256 per native host,
+513: required M0 deliverable and is not claimed complete in this RFC.
+753: Референсный движок для M0 — SQLite (C, embedded, WAL) для транзакционного индекса и
+788: M0/P03 сравнивает SQLite и RocksDB; P16 (§15.4) добавляет собственный специализированный
+801: содержанию и индексам, а конкретный SQL уточняется M0.
+1757: and RE). Define minimum OS/kernel/SDK versions in M0 after dependency audit and CI availability.
+2230:                                  bounded adapter                     HPACK/HTTP2/TLS/crypto stack in M0.
+2314: Recommended default after M0: specialized immutable graph data model, scheduler, record codecs,
+4203: 15.8. Go/no-go investment decision before M1
+4207:  G1 — Immutable source & portable     P01/P02 correctness, actual four        Redesign source model/backend. No
+4212:  G2 — Disk & demand core             P03/P04/P05 store selection, zero       Redesign identity, paging or store; do
+4217:  G3 — Shared metadata economy       P06/P11 correctness + complete         Stop/defer generalized cross-context/
+4223:  G4 — Phase-free execution & shared    P07/P08 causal overlap, claims/errors/   Redesign ownership/guards. No
+4227:  G5 — Native language & OTel          P09 dialect feasibility/unsupported       Revise runtime/schema/export design;
+4233:  G6 — Lightweight dependency         P13–P16 and expanded P09 receipts;   Do not promote unsafe or
+4239:  G0 — Integrated decision             P12 composition, S01–S20 applicable   No product implementation. Choose
+4261: These are engineering milestones, not runtime build phases. M0 is the research program, not
+4263: starts only after reviewed G0 (§15.8). M1/M2/M3 then harden the proven contracts in production-grade
+4269:  M0 — Research, evidence + contracts    Freeze Bazel 9.3.3 oracle and         G0 review: G1/G2/G4/G5/G6 pass; G3
+4275:  M1 — Immutable source, portable VFS   Production Merkle forest, edit API,       G0; I01–I08 mutation/crash model;
+4286:  M3 — Shared metadata hardening          If G3 passed: production support for    Repeat P06/P11 oracle and
+4330: M0/P00–P16 are independent pre-development de-risking experiments; M1/M2/M3 repeat and harden the
+4337: calendar/effort estimate without API inventory, team size and M0/M3 results.
+4417:  DEP-001                               Freeze deps/ledger.toml , minimal      G6; P13–P16 decisions, no unintended
+4425:  PERF-001                          Harden research harness P00 and all   M0 evidence; exact counters, OTel
+4495:                                product PoC and G0 go/no-go   before risky assumptions       economics gates, preserve
+4538:                                                               input-index fast path; M0/M2 compare DB engines and in-
+4820: proto/flag extraction and all candidate dependency manifests are M0 work, not completed audits. No

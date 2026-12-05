@@ -1,0 +1,107 @@
+{"utc": "2026-12-05T18:03:01.028963+00:00", "action": "chain_batch", "completed": 310000}
+{"utc": "2026-12-05T18:03:06.411045+00:00", "action": "chain_batch", "completed": 410000}
+{"utc": "2026-12-05T18:03:12.725344+00:00", "action": "chain_batch", "completed": 510000}
+{"utc": "2026-12-05T18:03:19.900454+00:00", "action": "chain_batch", "completed": 610000}
+{
+  "command": "exact",
+  "native_wall_ns": 3670100,
+  "open_ns": 726300,
+  "record_reads": 1,
+  "result": {
+    "root": "68584bd68162f13e739d1c8c445ef05753856980fe9c8b391555dbe3495b5c7a",
+    "source_reads": 0
+  },
+  "samples": [
+    {
+      "lookup": {
+        "integrity_ns": 35400,
+        "lookup_ns": 1652900,
+        "sql_access": {
+          "denied": 0,
+          "reads": {
+            "bindings": 4,
+            "records": 5
+          },
+          "writes": {
+            "leases": 1
+          }
+        }
+      },
+      "release_ns": 513500
+    }
+  ],
+  "source_host_access_attempts": 0,
+  "sqlite_memory": {
+    "after_close": {
+      "current_bytes": 0,
+      "peak_bytes": 158768
+    },
+    "before_close": {
+      "connection_cache_bytes": 35416,
+      "connection_schema_bytes": 4800,
+      "connection_statement_bytes": 0,
+      "current_bytes": 158704,
+      "peak_bytes": 158744,
+      "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+    }
+  }
+}
+[
+  {
+    "case": "missing_context",
+    "row": {
+      "kind": "finish",
+      "id": "1207035dc6fa4683b703806dfb2c7da6",
+      "argv": [
+        "E:\\pbe-m0-20261205\\g2\\windows-pilot-v1\\normal-worker.exe",
+        "exact",
+        "--db",
+        "E:\\pbe-m0-20261205\\g2\\windows-pilot-v1\\graph.db",
+        "--context",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "--label",
+        "//:depth-1000",
+        "--ack"
+      ],
+      "exit_code": 1,
+      "process_wall_ns": 8580900,
+      "observable_completion_ns": 8319100,
+      "observer_handshake_ns": 400,
+      "observer_cpu_ns": 15625000,
+      "os_process_cpu_ns": 0,
+      "os_peak_rss_bytes_at_completion": null,
+      "stdout": "",
+      "stderr": "sqlite_cleanup={\"after_close\":{\"current_bytes\":0,\"peak_bytes\":156232},\"before_close\":{\"connection_cache_bytes\":13656,\"connection_schema_bytes\":4776,\"connection_statement_bytes\":0,\"current_bytes\":154584,\"peak_bytes\":156232,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}: exact miss: absent/revoked context or label\n",
+      "value": null
+    }
+  },
+  {
+    "case": "missing_label",
+    "row": {
+      "kind": "finish",
+      "id": "c34551b1b4464fc1aa8f3f7234fc5086",
+      "argv": [
+        "E:\\pbe-m0-20261205\\g2\\windows-pilot-v1\\normal-worker.exe",
+        "exact",
+        "--db",
+        "E:\\pbe-m0-20261205\\g2\\windows-pilot-v1\\graph.db",
+        "--context",
+        "3216d24ccb495ba9807f71236e50f6e9ed9571220bec25ecc4562ab91a42a409",
+        "--label",
+        "//:absent",
+        "--ack"
+      ],
+      "exit_code": 1,
+      "process_wall_ns": 8131600,
+      "observable_completion_ns": 7876800,
+      "observer_handshake_ns": 200,
+      "observer_cpu_ns": 0,
+      "os_process_cpu_ns": 0,
+      "os_peak_rss_bytes_at_completion": null,
+      "stdout": "",
+      "stderr": "sqlite_cleanup={\"after_close\":{\"current_bytes\":0,\"peak_bytes\":156232},\"before_close\":{\"connection_cache_bytes\":13656,\"connection_schema_bytes\":4776,\"connection_statement_bytes\":0,\"current_bytes\":154584,\"peak_bytes\":156232,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}: exact miss: absent/revoked context or label\n",
+      "value": null
+    }
+  },
+  {
+    "case": "revoke

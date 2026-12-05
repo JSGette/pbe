@@ -1,0 +1,141 @@
+use anyhow::{bail, ensure, Context, Result};
+use fs2::FileExt;
+use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::cell::Cell;
+use std::collections::BTreeMap;
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+fn hex(data:&[u8])->String {const DIGITS:&[u8]=b"0123456789abcdef";let mut s=String::with_capacity(data.len()*2);for b in data {s.push(DIGITS[(b>>4) as usize] as char);s.push(DIGITS[(b&15) as usize] as char);}s}
+pub fn hash(data: &[u8]) -> String { hex(&Sha256::digest(data)) }
+fn remove_released_lock(path: &Path) -> Result<()> {
+    match fs::remove_file(path) { Ok(())=>Ok(()), Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(()), Err(e)=>Err(e.into()) }
+}
+pub fn identity(kind: &str, data: &[u8], refs: &[String]) -> String {
+    let mut h=Sha256::new();h.update(b"PBE/native-slice/record/v1\0");
+    h.update((kind.len() as u64).to_le_bytes());h.update(kind.as_bytes());
+    h.update((data.len() as u64).to_le_bytes());h.update(data);
+    h.update((refs.len() as u64).to_le_bytes());
+    for r in refs { h.update(r.as_bytes()); }
+    hex(&h.finalize())
+}
+pub fn fault(name: &str) {
+    if std::env::var("PBE_SLICE_FAILPOINT").ok().as_deref()==Some(name) {
+        std::process::exit(if name=="after_commit" {71} else {70});
+    }
+}
+
+pub struct Store { pub db: Connection, pub reads: Cell<u64>, locks: PathBuf }
+pub struct Lease { pub root: String, token: String, file: File }
+#[derive(Default, Debug, Serialize, Deserialize)]
+pub struct Access { pub reads: BTreeMap<String,u64>, pub writes: BTreeMap<String,u64>, pub denied: u64 }
+#[derive(Serialize)]
+pub struct Lookup { pub lookup_ns: u128, pub integrity_ns: u128, pub sql_access: Access }
+
+impl Store {
+    pub fn open(path: &Path) -> Result<Self> {
+        if let Some(parent)=path.parent() { fs::create_dir_all(parent)?; }
+        let locks=path.with_extension("leases");fs::create_dir_all(&locks)?;
+        ensure!(!fs::symlink_metadata(&locks)?.file_type().is_symlink(),"symlink lease directory");
+        let db=Connection::open(path)?;db.busy_timeout(Duration::from_secs(10))?;
+        db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA foreign_keys=ON;PRAGMA mmap_size=0;PRAGMA cache_size=-8192;
+            CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,data BLOB NOT NULL,refs BLOB NOT NULL) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS edges(parent TEXT NOT NULL REFERENCES records(id),ordinal INTEGER NOT NULL,child TEXT NOT NULL REFERENCES records(id),PRIMARY KEY(parent,ordinal)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS edges_child ON edges(child);
+            CREATE TABLE IF NOT EXISTS bindings(context TEXT NOT NULL,label TEXT NOT NULL,root TEXT NOT NULL REFERENCES records(id),admitted INTEGER NOT NULL,PRIMARY KEY(context,label)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS bindings_root ON bindings(root);
+            CREATE TABLE IF NOT EXISTS leases(token TEXT PRIMARY KEY,root TEXT NOT NULL REFERENCES records(id)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS leases_root ON leases(root);")?;
+        Ok(Self{db,locks,reads:Cell::new(0)})
+    }
+    pub fn transaction<T>(&self, f: impl FnOnce()->Result<T>) -> Result<T> {
+        self.db.execute_batch("BEGIN IMMEDIATE")?;
+        match f() {
+            Ok(value)=> { if let Err(e)=self.db.execute_batch("COMMIT") {let _=self.db.execute_batch("ROLLBACK");return Err(e.into());} Ok(value) },
+            Err(error)=> {let _=self.db.execute_batch("ROLLBACK");Err(error)}
+        }
+    }
+    pub fn put(&self, kind: &str, data: &[u8], refs: &[String]) -> Result<String> {
+        ensure!(!self.db.is_autocommit(),"publication requires transaction");
+        let id=identity(kind,data,refs);let encoded=serde_json::to_vec(refs)?;
+        let old: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[&id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        if let Some(old)=old {ensure!(old==(kind.to_owned(),data.to_vec(),encoded),"immutable record collision");return Ok(id);}
+        self.db.execute("INSERT INTO records VALUES (?,?,?,?)",params![id,kind,data,encoded])?;
+        if kind=="target" {fault("after_record");}
+        for (i,r) in refs.iter().enumerate() {self.db.execute("INSERT INTO edges VALUES (?,?,?)",params![id,i64::try_from(i)?,r])?;}
+        if kind=="target" {fault("after_edges");}
+        Ok(id)
+    }
+    pub fn json<T: Serialize>(&self, kind:&str, data:&T, refs:&[String])->Result<String> { self.put(kind,&serde_json::to_vec(data)?,refs) }
+    pub fn get(&self, id: &str, expected: &str)->Result<Vec<u8>> {
+        self.reads.set(self.reads.get()+1);
+        let row: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        let (kind,data,refs)=row.context("missing immutable record")?;
+        let refs:Vec<String>=serde_json::from_slice(&refs)?;
+
+#[path="../slice/mod.rs"] mod slice;
+#[path="../lifetime.rs"] mod lifetime;
+use anyhow::{bail,Context,Result};
+use serde_json::{json,Value};
+use std::collections::BTreeMap;
+use std::io::{self,Write};
+use std::path::Path;
+use std::time::Instant;
+use slice::{accounted,filegroup,store::Store};
+
+fn emit(value:&Value)->Result<()> {println!("{value}");io::stdout().flush()?;Ok(())}
+fn ack()->Result<()> {let mut s=String::new();io::stdin().read_line(&mut s)?;Ok(())}
+fn run()->Result<()> {
+    let total=Instant::now();let mut args=std::env::args().skip(1);let command=args.next().context("command required")?;
+    let mut options=BTreeMap::new();let mut flags=Vec::new();
+    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded","--project-records"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
+    let generation=match (options.get("--generation-file"),options.get("--generation-id")) {
+        (None,None)=>None,
+        (Some(path),Some(id))=>{
+            anyhow::ensure!(["consume-bounded","census"].contains(&command.as_str()),"generation requires a bounded command");
+            Some(lifetime::GenerationLease::join(Path::new(path),id.parse()?)?)
+        },
+        _=>bail!("generation file and id must be supplied together"),
+    };
+    let shared=match (options.get("--common-memory-budget"),options.get("--sqlite-memory-budget")) {
+        (None,None)=>None,
+        (Some(total),Some(sqlite))=>{
+            anyhow::ensure!(["consume-bounded","census"].contains(&command.as_str()),"common memory is supported only for bounded consumer/census");
+            Some(slice::shared_memory::SharedMemory::new(total.parse()?,options.get("--memory-budget").context("--memory-budget required")?.parse()?,sqlite.parse()?)?)
+        },
+        _=>bail!("common and SQLite memory budgets must be supplied together"),
+    };
+    let completed=(||->Result<Value>{
+    let db=options.get("--db").context("--db required")?;let opening=Instant::now();let mut store=Store::open(Path::new(db))?;let open_ns=opening.elapsed().as_nanos();
+    if let Some(shared)=&shared {shared.configure_connection(&store.db)?;}
+    let operation=(||->Result<Value> {Ok(match command.as_str() {
+        "produce"=>{
+            filegroup::enable_source_ingest();
+            let workspace=Path::new(options.get("--workspace").context("--workspace required")?);
+            let targets=options.get("--targets").context("--targets required")?.split(',').map(String::from).collect::<Vec<_>>();
+            filegroup::produce(&store,workspace,&targets)?
+        },
+        "consume"|"consume-bounded"|"exact"|"warm"=>{
+            let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;
+            let n=if command=="warm" {options.get("--count").map(|x|x.parse::<usize>()).transpose()?.unwrap_or(50)}else{1};
+            let mut samples=Vec::new();let mut value=Value::Null;
+            for _ in 0..n {
+                let (lease,bytes,lookup)=store.acquire(context,label)?;
+                if flags.contains(&"--hold".into()) {emit(&json!({"event":"lease_held","root":lease.root}))?;ack()?;}
+                let restored=(||->Result<Value>{
+                    let root:filegroup::Root=serde_json::from_slice(&bytes)?;
+                    anyhow::ensure!(root.context==*context && root.label==*label,"binding identity mismatch");
+                    if command=="consume-bounded" {
+                        let domain=match &shared {Some(s)=>s.records(),None=>slice::budget::Budget::new(options.get("--memory-budget").context("--memory-budget required")?.parse()?)?};
+                        accounted::consume_in_domain(&store,&lease.root,Path::new(options.get("--out").context("--out required")?),domain,
+                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()),flags.contains(&"--project-records".into()))
+                    } else if command=="consume" {filegroup::consume(&store,&root,options.get("--out").map(Path::new))} else {Ok(json!({"root":lease.root,"source_reads":filegroup::source_attempts()}))}
+                })();
+                let release_ns=store.release(

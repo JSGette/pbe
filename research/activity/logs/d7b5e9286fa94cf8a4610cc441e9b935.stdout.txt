@@ -1,0 +1,174 @@
+research/native/src/bin/pbe-slice.rs:20:            anyhow::ensure!(["consume-bounded","census"].contains(&command.as_str()),"generation requires a bounded command");
+research/native/src/bin/pbe-slice.rs:28:            anyhow::ensure!(["consume-bounded","census"].contains(&command.as_str()),"common memory is supported only for bounded consumer/census");
+research/native/src/bin/pbe-slice.rs:43:        "consume"|"consume-bounded"|"exact"|"warm"=>{
+research/native/src/bin/pbe-slice.rs:49:                if flags.contains(&"--hold".into()) {emit(&json!({"event":"lease_held","root":lease.root}))?;ack()?;}
+research/native/src/bin/pbe-slice.rs:51:                    let root:filegroup::Root=serde_json::from_slice(&bytes)?;
+research/native/src/bin/pbe-slice.rs:52:                    anyhow::ensure!(root.context==*context && root.label==*label,"binding identity mismatch");
+research/native/src/bin/pbe-slice.rs:55:                        accounted::consume_in_domain(&store,&lease.root,Path::new(options.get("--out").context("--out required")?),domain,
+research/native/src/bin/pbe-slice.rs:57:                    } else if command=="consume" {filegroup::consume(&store,&root,options.get("--out").map(Path::new))} else {Ok(json!({"root":lease.root,"source_reads":filegroup::source_attempts()}))}
+research/native/src/bin/pbe-slice.rs:65:        "census"=>{
+research/native/src/bin/pbe-slice.rs:67:            accounted::census_in_domain(&store,domain,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--project-records".into()))?
+research/native/src/slice/store.rs:36:pub struct Lease { pub root: String, token: String, file: File }
+research/native/src/slice/store.rs:48:        db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA foreign_keys=ON;PRAGMA mmap_size=0;PRAGMA cache_size=-8192;
+research/native/src/slice/store.rs:52:            CREATE TABLE IF NOT EXISTS bindings(context TEXT NOT NULL,label TEXT NOT NULL,root TEXT NOT NULL REFERENCES records(id),admitted INTEGER NOT NULL,PRIMARY KEY(context,label)) WITHOUT ROWID;
+research/native/src/slice/store.rs:53:            CREATE INDEX IF NOT EXISTS bindings_root ON bindings(root);
+research/native/src/slice/store.rs:54:            CREATE TABLE IF NOT EXISTS leases(token TEXT PRIMARY KEY,root TEXT NOT NULL REFERENCES records(id)) WITHOUT ROWID;
+research/native/src/slice/store.rs:55:            CREATE INDEX IF NOT EXISTS leases_root ON leases(root);")?;
+research/native/src/slice/store.rs:85:    pub fn bind(&self, context:&str,label:&str,root:&str)->Result<()> {
+research/native/src/slice/store.rs:87:        let old:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=?",params![context,label],|r|r.get(0)).optional()?;
+research/native/src/slice/store.rs:88:        ensure!(old.as_deref().is_none_or(|x|x==root),"conflicting exact binding");
+research/native/src/slice/store.rs:89:        self.db.execute("INSERT OR IGNORE INTO bindings VALUES (?,?,?,1)",params![context,label,root])?;Ok(())
+research/native/src/slice/store.rs:105:        self.db.authorizer(Some(move |ctx:AuthContext<'_>| {
+research/native/src/slice/store.rs:115:            let root:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=? AND admitted=1",params![context,label],|r|r.get(0)).optional()?;
+research/native/src/slice/store.rs:116:            let root=root.context("exact miss: absent/revoked context or label")?;
+research/native/src/slice/store.rs:119:            self.db.execute("INSERT INTO leases VALUES (?,?)",params![token,root])?;
+research/native/src/slice/store.rs:120:            let integrity=Instant::now();let bytes=self.get(&root,"target")?;let integrity_ns=integrity.elapsed().as_nanos();
+research/native/src/slice/store.rs:121:            Ok((Lease{root,token,file},bytes,integrity_ns))
+research/native/src/slice/store.rs:124:        self.db.authorizer(None::<fn(AuthContext<'_>)->Authorization>)?;
+research/native/src/slice/store.rs:161:                WITH RECURSIVE reach(id) AS (SELECT root FROM bindings UNION SELECT root FROM leases UNION SELECT child FROM edges JOIN reach ON parent=reach.id) INSERT INTO live SELECT id FROM reach;
+research/native/src/slice/shared_memory.rs:8:    root:Budget, records:Budget, record_lease:Option<Lease>, sqlite_lease:Option<Lease>, sqlite_limit:u64,
+research/native/src/slice/shared_memory.rs:14:        let root=Budget::new(total)?;
+research/native/src/slice/shared_memory.rs:15:        let sql=root.try_acquire(sqlite)?.context("SQLite partition admission failed")?;
+research/native/src/slice/shared_memory.rs:16:        let record=root.try_acquire(records)?.context("record partition admission failed")?;
+research/native/src/slice/shared_memory.rs:18:        Ok(Self{root,records:domain,record_lease:Some(record),sqlite_lease:Some(sql),sqlite_limit:sqlite})
+research/native/src/slice/shared_memory.rs:28:            ensure!(ffi::sqlite3_config(ffi::SQLITE_CONFIG_MEMSTATUS,1_i32)==ffi::SQLITE_OK,"SQLite memory status must be configured before initialization");
+research/native/src/slice/shared_memory.rs:29:            ensure!(ffi::sqlite3_config(ffi::SQLITE_CONFIG_PAGECACHE,std::ptr::null_mut::<std::ffi::c_void>(),0_i32,0_i32)==ffi::SQLITE_OK,"SQLite page cache must use accounted heap");
+research/native/src/slice/shared_memory.rs:31:            let previous_hard=ffi::sqlite3_hard_heap_limit64(limit as i64);
+research/native/src/slice/shared_memory.rs:34:            ensure!(ffi::sqlite3_hard_heap_limit64(-1)==limit as i64,"SQLite hard limit mismatch");
+research/native/src/slice/shared_memory.rs:43:            unsafe {ffi::sqlite3_hard_heap_limit64(self.previous_hard);ffi::sqlite3_soft_heap_limit64(self.previous_soft);}
+research/native/src/slice/shared_memory.rs:60:        db.pragma_update(None,"cache_size",target)?;
+research/native/src/slice/shared_memory.rs:61:        let effective:i64=db.pragma_query_value(None,"cache_size",|row|row.get(0))?;
+research/native/src/slice/shared_memory.rs:66:        let (current,peak,active)=unsafe {(ffi::sqlite3_memory_used(),ffi::sqlite3_memory_highwater(0),ffi::sqlite3_hard_heap_limit64(-1))};
+research/native/src/slice/shared_memory.rs:67:        let before=self.parts.root.snapshot();let records=self.parts.records.snapshot();
+research/native/src/slice/shared_memory.rs:69:        let after=self.parts.root.snapshot();
+research/native/src/slice/shared_memory.rs:70:        let result=json!({"root_before_release":before,"root_after_release":after,"records_after_close":records,
+research/native/src/slice/shared_memory.rs:72:            "restored_hard_limit":unsafe{ffi::sqlite3_hard_heap_limit64(-1)},
+research/native/src/slice/shared_memory.rs:91:        let root=parts.root.clone();let buffer=parts.records.try_acquire(40).unwrap().unwrap();
+research/native/src/slice/shared_memory.rs:92:        assert_eq!(root.snapshot().used,65636);assert!(root.try_acquire(1).unwrap().is_none());
+research/native/src/slice/shared_memory.rs:93:        parts.close();assert_eq!(root.snapshot().used,100);assert!(parts.records.try_acquire(1).is_err());
+research/native/src/slice/shared_memory.rs:94:        drop(buffer);assert_eq!(root.snapshot().used,0);
+research/harness\archive_sources.py:1:"""Preserve the exact source revisions named by immutable results."""
+research/harness\archive_sources.py:33:source=source.replace('        stage=self.path/"next"\n        with stage.open("wb") as f:f.write(canonical(root));f.flush();os.fsync(f.fileno())',
+research/harness\archive_sources.py:34:                      '        stage=self.path/"next";stage.write_bytes(canonical(root))\n        with stage.open("rb") as f:os.fsync(f.fileno())')
+research/harness\campaign.py:13:import traceback
+research/harness\campaign.py:50:        result["status"]="diagnostic_fail";result["error"]=traceback.format_exc()
+research/harness\build-linux.sh:3:taskroot=/var/tmp/pbe-m0-20261205
+research/harness\build-linux.sh:4:export RUSTUP_HOME="$taskroot/rustup" CARGO_HOME="$taskroot/cargo"
+research/harness\build-linux.sh:6:export CARGO_TARGET_DIR="$taskroot/native-target"
+research/harness\build-linux.sh:8:cp /mnt/c/Users/jgett/Documents/Codex/2026-12-05/https-github-com-jsgette-pbe-https/work/tools/bazel-9.3.3-linux-x86_64 "$taskroot/bazel-9.3.3"
+research/harness\build-linux.sh:9:chmod +x "$taskroot/bazel-9.3.3"
+research/harness\build-linux.sh:11:"$taskroot/venv/bin/python" "$repo/research/poc/test_primitives.py"
+research/harness\integration.py:28:    command=[config["bazel"],"--ignore_all_rc_files","--output_user_root="+str(scratch/"bazel-root"),"--batch","build","//:all",
+research/harness\integration.py:77:    from opentelemetry.sdk.trace import TracerProvider
+research/harness\integration.py:78:    from opentelemetry.sdk.trace.sampling import ALWAYS_OFF
+research/harness\integration.py:79:    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+research/harness\integration.py:80:    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+research/harness\integration.py:81:    from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
+research/harness\integration.py:94:    provider=TracerProvider();exporter=OTLPSpanExporter(endpoint=f"http://127.0.0.1:{server.server_port}/v1/traces",timeout=10)
+research/harness\integration.py:96:    with provider.get_tracer("pbe-test").start_as_current_span("action.completed") as span:span.set_attribute("action.id",7)
+research/harness\integration.py:99:    off=TracerProvider(sampler=ALWAYS_OFF);tracer=off.get_tracer("required-events")
+research/harness\integration.py:103:        with tracer.start_as_current_span("sampled-off") as span:assert not span.is_recording()
+research/harness\integration.py:116:    argv=[config["bazel"],"--ignore_all_rc_files","--output_user_root="+str(scratch/"bazel-root"),"--batch","cquery","deps(//:all)","--output=label","--noshow_progress","--color=no","--lockfile_mode=off"]
+research/harness\integration.py:125:    path=scratch/"composition.db";s=Store(path);m=MerkleMap(s);root=None
+research/harness\integration.py:127:        for i in range(1000):root=m.edit(root,f"pkg/{i}",str(i))
+research/harness\integration.py:128:        s.bind("view-a","tree",root)
+research/harness\integration.py:129:        other=m.edit(root,"pkg/4","changed");s.bind("view-b","tree",other)
+research/harness\integration.py:130:        event=s.put("otel-fact",canonical({"event":"view.sealed","views":[root,other]}),[root,other])
+research/harness\integration.py:133:    with s.exact("view-a","tree","map") as value:assert value is not None
+research/harness\integration.py:134:    assert m.lookup(root,"pkg/4")=="4" and m.lookup(other,"pkg/4")=="changed"
+research/harness\integration.py:135:    with s.exact("view-a","tree"):
+research/harness\integration.py:136:        s.db.execute("DELETE FROM bindings WHERE context='view-a'");s.gc();assert m.lookup(root,"pkg/4")=="4"
+research/harness\integration.py:188:        root={"id":ident,"offset":offset,"length":len(data)}
+research/harness\integration.py:190:        with stage.open("wb") as f:f.write(canonical(root));f.flush();os.fsync(f.fileno())
+research/harness\integration.py:194:        return root
+research/harness\integration.py:196:        root=json.loads((self.path/"manifest").read_bytes())
+research/harness\integration.py:197:        if root["offset"]<0 or root["length"]<0:raise ValueError("bad range")
+research/harness\integration.py:198:        with (self.path/"pack").open("rb") as f:f.seek(root["offset"]);data=f.read(root["length"])
+research/harness\integration.py:199:        if len(data)!=root["length"] or hashlib.sha256(data).hexdigest()!=root["id"]:raise ValueError("checksum mismatch")
+research/harness\integration.py:219:        "decision":"defer custom catalog; no fallback root, transactions, operational state or concurrent GC parity",
+research/harness\verify_evidence.py:38:    assert extra["exact_scale"]["data"]["unrelated_collected"]==1000000
+research/harness\verify_evidence.py:40:    for sample in extra["exact_scale"]["data"]["samples"]:
+research/harness\experiments.py:67:        store=Store(scratch/f"map{n}.db"); m=MerkleMap(store); root=None
+research/harness\experiments.py:71:            for k,v in reference.items(): root=m.edit(root,k,v)
+research/harness\experiments.py:73:        original=root; visits=[]; snapshots=[]
+research/harness\experiments.py:76:            with store.transaction(): root=m.edit(root,f"p/{i:08}","edited")
+research/harness\experiments.py:77:            snapshots.append(root); visits.append(store.reads-before)
+research/harness\experiments.py:79:        assert m.lookup(root,"p/00000000")=="edited"
+research/harness\experiments.py:80:        cursor=list(itertools.islice(m.items(root,after="p/00000095"),10))
+research/harness\experiments.py:96:        results.append({"keys":n,"build_ns":build_ns,"snapshot_roots":len(snapshots),
+research/harness\experiments.py:136:                db.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA mmap_size=0;PRAGMA cache_size=-8192;CREATE TABLE kv(k BLOB PRIMARY KEY,v BLOB) WITHOUT ROWID;")
+research/harness\experiments.py:171:def exact_child(path):
+research/harness\experiments.py:175:    def authorizer(action,a,b,c,d):
+research/harness\experiments.py:176:        if action==sqlite3.SQLITE_READ:
+research/harness\experiments.py:178:            if a in forbidden:return sqlite3.SQLITE_DENY
+research/harness\experiments.py:179:        if action in (sqlite3.SQLITE_UPDATE,sqlite3.SQLITE_INSERT,sqlite3.SQLITE_DELETE):
+research/harness\experiments.py:181:            if a!="pins":return sqlite3.SQLITE_DENY
+research/harness\experiments.py:182:        return sqlite3.SQLITE_OK
+research/harness\experiments.py:183:    s.db.set_authorizer(authorizer)
+research/harness\experiments.py:190:        assert value==b"root"
+research/harness\experiments.py:194:        "scope":"SQL authorizer checks access classes; Python open trap, not native syscall tracing"}
+research/harness\experiments.py:198:    with s.exact("sealed","root","root") as value:return value
+research/harness\experiments.py:202:    path=scratch/"exact.db";s=Store(path);n=100000
+research/harness\experiments.py:214:        root=s.put("root",b"root",[child]);s.bind("sealed","root",root)
+research/harness\experiments.py:220:        cp=subprocess.run([sys.executable,str(Path(__file__)),"exact-child",str(path)],capture_output=True,text=True,check=True)
+research/harness\experiments.py:227:    db.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA cache_size=-8192;CREATE TABLE done(id INTEGER PRIMARY KEY,v INTEGER);CREATE TABLE waiters(id INTEGER PRIMARY KEY,producer INTEGER);CREATE TABLE frontier(id INTEGER PRIMARY KEY);")
+research/harness\experiments.py:373:if __name__=="__main__" and len(sys.argv)>1 and sys.argv[1]=="exact-child":
+research/harness\experiments.py:374:    print(json.dumps(exact_child(sys.argv[2])))
+research/harness\environment.py:17:config=json.loads(Path(args.config).read_text());root=Path(__file__).resolve().parents[2]
+research/harness\environment.py:21:      "disk":shutil.disk_usage(root if os.name=="nt" else "/var/tmp")._asdict(),
+research/harness\supplement.py:16:from experiments import Store, Budget, canonical, digest, _evaluate, _reuse, exact_child, timed, ROOT
+research/harness\supplement.py:22:    data=b"root";root=digest("root",data)
+research/harness\supplement.py:23:    s.db.execute("INSERT INTO records VALUES (?,?,?)",(root,"root",data))
+research/harness\supplement.py:24:    if stage!="record":s.db.execute("INSERT INTO edges VALUES (?,0,?)",(root,child))
+research/harness\supplement.py:25:    if stage in ("binding","committed"):s.bind("ctx","key",root)
+research/harness\supplement.py:42:        s=Store(path);root=digest("root",b"root")
+research/harness\supplement.py:43:        records=s.db.execute("SELECT count(*) FROM records WHERE id=?",(root,)).fetchone()[0]
+research/harness\supplement.py:44:        edges=s.db.execute("SELECT count(*) FROM edges WHERE parent=?",(root,)).fetchone()[0]
+research/harness\supplement.py:49:            "root_records":records,"edges":edges,"bindings":bindings,"integrity":integrity})
+research/harness\supplement.py:74:def exact_scale(scratch):
+research/harness\supplement.py:86:        root=s.put("root",b"root",[child]);s.bind("sealed","root",root)
+research/harness\supplement.py:93:        command=[sys.executable,str(Path(__file__)),"--strict-exact-child",str(path)]
+research/harness\supplement.py:96:    # One real root lease plus disk GC traversal over a million live dependencies.
+research/harness\supplement.py:98:    with s.exact("sealed","root"):
+research/harness\supplement.py:106:def strict_exact_child(path):
+research/harness\supplement.py:107:    # exact_child opens the store first. The additional Python IO hooks are active
+research/harness\supplement.py:114:    try:result=exact_child(path)
+research/harness\supplement.py:122:    parser.add_argument("--strict-exact-child");parser.add_argument("--scratch");parser.add_argument("--output")
+research/harness\supplement.py:125:    if args.strict_exact_child:print(json.dumps(strict_exact_child(args.strict_exact_child)));return
+research/harness\supplement.py:132:    for name,fn in (("crash",lambda:faults(scratch)),("independent_seeds",independent_seeds),("exact_scale",lambda:exact_scale(scratch))):
+research/harness\dependencies.py:1:"""Capture dependency versions/features/licenses and exact used OTLP descriptors."""
+research/harness\dependencies.py:19:from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
+research/harness\summarize.py:25:    p4=data(4);summary["exact_100k"]={"lookup_ms":stats([s["lookup"]["wall_ns"] for s in p4["samples"]],1e6),
+research/harness\summarize.py:39:        extra=json.loads(supplemental.read_text(encoding="utf-8"));samples=extra["exact_scale"]["data"]["samples"]
+research/harness\summarize.py:40:        summary["exact_1m"]={"lookup_ms":stats([s["lookup"]["wall_ns"] for s in samples],1e6),"open_ms":stats([s["open_ns"] for s in samples],1e6),
+research/harness\summarize.py:41:            "gc_with_lease_seconds":extra["exact_scale"]["data"]["gc_with_lease_ns"]/1e9}
+research/harness\report.py:26:    ("Точный поиск, 100k зависимостей + 100k посторонних","exact_100k.lookup_ms","мс"),
+research/harness\report.py:27:    ("Открытие БД для того же поиска","exact_100k.open_ms","мс"),
+research/harness\report.py:28:    ("Точный поиск, 1M + 1M после индексов","exact_1m.lookup_ms","мс"),
+research/harness\report.py:29:    ("Открытие БД 1M + 1M","exact_1m.open_ms","мс"),
+research/harness\report.py:48:("P04","Exact hit и root lease","Fresh process, SQL authorizer, IO traps; 100k и 1M; revoke/corrupt/GC","Порог задержки не квалифицирован; 100M посторонних и восстановление orphan lease отсутствуют"),
+research/harness\report.py:60:("P16","Append catalog","100 публикаций; torn manifest и поврежденный payload отклоняются","Нет восстановления предыдущего root, SQL-транзакций, operational state и concurrent GC; custom store отложить")]
+research/harness\report.py:67:("S01","Sparse inventory 100M","100k/1M unrelated exact fixture; 100M не выполнен"),
+research/harness\report.py:183:На 100k графе Windows exact lookup имеет наблюдения выше5мс; лимит RFC не доказан.
+research/harness\report.py:184:В дополнительном 1M-прогоне медиана WSL составляет {ms(l,'exact_1m.lookup_ms')} мс,
+research/harness\report.py:188:старой100k схемы. SQL authorizer запрещает чтение edges и изменение любых таблиц,
+research/harness\report.py:203:посторонних records. Пять новых процессов читали root при запрещенном обходе
+research/harness\report.py:204:ребер и Python source IO. GC при живом root lease удалил ровно1M посторонних
+research/harness\report.py:206:{extra['windows']['exact_scale']['data']['gc_with_lease_ns']/1e9:.3f} с, WSL
+research/harness\report.py:207:{extra['wsl']['exact_scale']['data']['gc_with_lease_ns']/1e9:.3f} с. Полный wall
+research/harness\report.py:218:после record, после edge, после binding до commit — новый root/edge/binding
+research/harness\setup-linux.sh:3:taskroot=/var/tmp/pbe-m0-20261205
+research/harness\setup-linux.sh:4:mkdir -p "$taskroot"
+research/harness\setup-linux.sh:5:python3 -m venv --without-pip "$taskroot/venv"
+research/harness\setup-linux.sh:6:curl --fail --location --silent --show-error https://bootstrap.pypa.io/get-pip.py -o "$taskroot/get-pip.py"
+research/harness\setup-linux.sh:7:sha256sum "$taskroot/get-pip.py"
+research/harness\setup-linux.sh:8:"$taskroot/venv/bin/python" "$taskroot/get-pip.py"
+research/harness\setup-linux.sh:9:"$taskroot/venv/bin/python" -m pip install psutil==7.2.2 rocksdict==0.3.29 protobuf==7.36.2 opentelemetry-sdk==1.46.1 opentelemetry-exporter-otlp-proto-http==1.46.1
+research/harness\setup-linux.sh:10:"$taskroot/venv/bin/python" -m pip freeze
+research/harness\setup-linux.sh:11:export RUSTUP_HOME="$taskroot/rustup"
+research/harness\setup-linux.sh:12:export CARGO_HOME="$taskroot/cargo"
+research/harness\setup-linux.sh:13:curl --fail --location --silent --show-error https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init -o "$taskroot/rustup-init"
+research/harness\setup-linux.sh:14:curl --fail --location --silent --show-error https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init.sha256 -o "$taskroot/rustup-init.sha256"
+research/harness\setup-linux.sh:15:(cd "$taskroot" && sha256sum --check rustup-init.sha256)
+research/harness\setup-linux.sh:16:chmod +x "$taskroot/rustup-init"
+research/harness\setup-linux.sh:17:"$taskroot/rustup-init" -y --no-modify-path --profile minimal --default-toolchain 1.94.0

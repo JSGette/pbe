@@ -1,0 +1,94 @@
+> Этап от 2026-12-05: [Merkle-снимки исходников в CAS, snapshot-only исполнение и стоимость](trees/REPORT.md). RFC v0.15; проверен ограниченный переносимый профиль, общий VFS и M0 остаются открытыми.
+
+> Предыдущий этап от 2026-12-05: [исполняемый DAG, CAS без output tree, локальный AC по умолчанию и восстановление задач](actions/REPORT.md). RFC v0.14 закрепляет также направление source Merkle snapshot; полное дерево/VFS еще не реализовано, M0 остается незавершенным.
+
+> Предыдущий этап от 2026-12-05: [гибель supervisor, защита workers, поколенческая блокировка и стоимость](recovery/REPORT.md). RFC v0.13; M0 остается незавершенным.
+
+> Предыдущий этап от 2026-12-05: [общий бюджет нескольких workers, восстановление и пропускная способность](workers/REPORT.md). RFC v0.12; M0 остается незавершенным.
+
+> Предыдущий этап от 2026-12-05: [общий бюджет Rust-записей и SQLite, ошибки OOM и стоимость](shared-memory/REPORT.md). RFC v0.11; M0 остается незавершенным.
+
+> Дополнение от 2026-12-05: [полное сравнение PBE и Bazel по времени и памяти](bazel-comparison/REPORT.md), [проекция записей и граф на 10 000 исходников](projection/REPORT.md), [closure](projection/CLOSURE.md) и [повторный запуск](projection/REPLAY.md). RFC обновлен до v0.10. Ниже сохранен исходный отчет диагностической кампании; M0 остается незавершенным.
+
+# PBE: отчет о M0-диагностике и проверке идей P00–P16
+
+Дата: 5 декабря 2026. Ветка: `poc/m0-benchmarks-20261205`.
+
+**Завершен локальный диагностический проход по всем 17 идеям на Windows и WSL:
+34 актуальных результата, по 17 на среду. Полное тестирование по RFC и M0 НЕ
+завершено.** Это полный отчет о выполненной работе, а не утверждение, что вся
+исследовательская программа прошла. Ни один общий gate G0–G6 здесь не объявлен
+пройденным. Mac/Linux ARM64 отложены по указанию владельца; остальные пропуски
+ниже перечислены отдельно и не объясняются отсутствием этих машин.
+
+## Что опубликовано
+
+- [Адаптированный RFC](../docs/architecture/RFC-001.md), исходные PDF и полный
+  извлеченный текст v0.4. SHA-256 PDF:
+  `f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+- [Протокол базовой кампании](PROTOCOL.md), [дополнение и поправки](SUPPLEMENT-PROTOCOL.md),
+  [воспроизведение](REPLAY.md), [частичный conformance lock](../conformance/bazel-9.3.3.lock.json).
+- Исходники моделей, Rust-проб, harness, [сырые результаты](results/),
+  [машинная сводка](results/summary.json), [точные снимки измеренных исходников](source-snapshots/).
+- [Журнал каждого действия](activity/actions.jsonl) и полный stdout/stderr команд.
+  Предшествующие запросу журналирования действия помечены retrospective;
+  их первоначальное время не выдумывается. Журнал не является OS-wide audit trail.
+
+## SkyWalker: что переиспользовано
+
+Проверен `JSGette/bazel`, ветка `skywalker/m0-m3-20261113`, commit
+`7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8`; реализация закреплена также на
+`425086be9595ab9aa54cd3eeddc3487c2946e56a`. Ссылки на конкретные файлы — в RFC.
+
+Из ByteBudget перенесен контракт: заем удерживает родительский кредит после
+закрытия owner; close идемпотентен; резервирование не доказывает RSS. Из SQLite
+store — транзакционная публикация record/edges/binding и тесты commit boundaries.
+Из build integration — причинный latch с отрицательным барьерным контролем.
+Из codec-аудита — явный admission конечного набора типов и различение None/omitted.
+Из harness — сохранение неудачных прогонов, полная стоимость producer+consumer,
+раздельный учет durable publication и subscriber delivery. Код Java напрямую
+в Python/Rust не переносился; это новые исследовательские реализации контрактов.
+
+Исторические 15 604 actions, отдельные 23/23 runfiles, старые suite totals и
+Datadog timings не засчитывались как новые результаты PBE. Пейджинг
+configured-target result не доказывает восстановление всей semantic closure.
+Provider definitions, runfiles/depsets, configurations, actions и late consumers
+должны проверяться отдельно; в текущей реализации эта граница остается открытой.
+
+## Стенд и измерения
+
+Windows: `Windows-10-10.0.26200-SP0`, Python 3.11.9,
+32 logical CPU, память 31.7 GiB.
+WSL: `Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39`, Python 3.12.3,
+память гостя 19.5 GiB. Это один физический
+компьютер, а не независимые машины. Windows scratch — NTFS, Linux scratch — ext4
+`/var/tmp`. VM/антивирус/power policy/фоновые пользовательские процессы не
+контролировались. Файлы исходников WSL находятся на `/mnt/c`.
+
+Использованы официальные проверенные по SHA-256 Bazel9.3.3, source commit
+`b592da4fc035ac04d163aa8700b594793edadba5`, Rust1.94.0, starlark0.14.3,
+RocksDict0.3.29, protobuf7.36.2, OTel SDK1.46.1. SQLite версии:
+Windows 3.45.1, WSL 3.45.1.
+[Dependency 
+nal workspace/v1 path
+remains only as a research compatibility fixture. New coordinator binaries have
+replayed copies of actual v0.14 contexts/CAS with zero task executions; original
+records and evidence were not rewritten.
+
+Current qualification includes 121 source-tree requests, ten snapshot/legacy
+action integrations and the previous 78 action regression requests, plus four
+actual Bazel byte-oracle runs. Five serial 1,000-file cold/unchanged/edit cycles
+per host and source-free glob requests measure ingestion separately from use of
+an existing root. One file edit creates four objects in this shape and reuses
+unaffected subtrees. Unchanged ingestion creates no persistent objects but still
+scans the whole source tree twice and writes temporary incoming files; it is not
+incremental ingestion. Ready-root glob still walks directory nodes and updates
+CLI control metadata, so it is not exact-result zero-traversal lookup (§2.3).
+
+Next qualification work covers incremental ingestion with a sound freshness
+contract (watchers/mtime alone are insufficient), Starlark load/glob and dynamic
+observation integration, broader VFS semantics, GC/leases/repair, exact-root fast
+path, disk-primary general scheduling, native scale and aggregate memory.
+M0/G0-G6 and deferred Mac/ARM remain open. Section 19's flat-manifest limitation
+is superseded only for this explicitly qualified source-root path.
+

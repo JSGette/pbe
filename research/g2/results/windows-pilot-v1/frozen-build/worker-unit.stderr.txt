@@ -1,0 +1,26 @@
+   Compiling pbe-research-native v0.1.0 (C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\native)
+warning: unused import: `windows::Containment`
+   --> src\bin\..\lifetime.rs:148:25
+    |
+148 | #[cfg(windows)] pub use windows::Containment;
+    |                         ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `consume` is never used
+   --> src\bin\..\slice\accounted.rs:224:8
+    |
+224 | pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_decoded:bool,project:bool)->Result<Value> {
+    |        ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `census` is never used
+   --> src\bin\..\slice\accounted.rs:280:8
+    |
+280 | pub fn census(store:&Store,limit:u64,target:u64,project:bool)->Result<Value> {
+    |        ^^^^^^
+
+warning: `pbe-research-native` (bin "pbe-slice" test) generated 3 warnings (run `cargo fix --bin "pbe-slice" -p pbe-research-native --tests` to apply 1 suggestion)
+    Finished `perf` profile [optimized] target(s) in 38.08s
+     Running unittests src\bin\pbe-slice.rs (research\native\target\perf\deps\pbe_slice-8534a8bcb2bb13c1.exe)

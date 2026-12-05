@@ -1,0 +1,129 @@
+ M research/activity/actions.jsonl
+?? research/activity/logs/5527a97b0229429db6965c919708df80.stderr.txt
+?? research/activity/logs/5527a97b0229429db6965c919708df80.stdout.txt
+?? research/activity/logs/8df2fe7871164636aca87b1140076300.stderr.txt
+?? research/activity/logs/8df2fe7871164636aca87b1140076300.stdout.txt
+?? research/activity/logs/d115d46de90e4346ae060b4419ef7834.stderr.txt
+?? research/activity/logs/d115d46de90e4346ae060b4419ef7834.stdout.txt
+?? research/activity/logs/ee5f4540f11540f5ab4779e8dffe813c.stderr.txt
+?? research/activity/logs/ee5f4540f11540f5ab4779e8dffe813c.stdout.txt
+109:  • Pre-implementation research: 13 небольших независимых PoC P00–P12, 16 stress scenarios S01–S16,
+112:  • Сохранены исходные требования полной совместимости, immutable exact-hit, отсутствия
+352: C08                         RAM ограничена бюджетом и        1M/10M/100M stored nodes при
+366:                                    immutable transitively; exact hit в       freshness_checks ,
+368:                                   графа или чтения source FS.          0 для exact hit, включая глубину 1M;
+754:immutable segment store для значений/длинных списков. Production backend выбирается по P03/
+788:M0/P03 сравнивает SQLite и RocksDB; P16 (§15.4) добавляет собственный специализированный
+789:каталог. P03 сравнивает зрелые варианты на одном trace-shaped KV/schema benchmark; если SQLite
+945:   группировать до 2–5 ms/1–4 MiB (tune). Локальный miss не может быть «полупопаданием». Crash
+973:глобальной invalidation для sealed mode и возможность не посещать dependency closure при exact hit
+1349:Acceptance experiment: exact hit для одного cached root глубины 1M после daemon restart: ноль
+2077:P02/P05/P08 and stress matrix §15.5.
+2258:P03 remains the database economics baseline. P16 additionally tests a PageCatalog built for immutable
+2295:on recorded key/size/fanout/operation distributions from P00/P03/P09/P10, then integrated P12 and later
+2913:  • RAM credits from 16 MiB §7 budget (shared telemetry + compatibility + query): initial 8 MiB all telemetry
+2928:   tests including hung socket, 429/503/partial acceptance, restart, ENOSPC, 100M synthetic events, high
+3213: Same sealed context, metadata exact hit, after daemon      0 semantic freshness checks, 0 dependency closure
+3219: Fixed sparse demand, 1M → 10M → 100M stored nodes       Engine allocations within 512 MiB configured profile;
+3220:                                                   measured engine RSS/PSS growth ≤10% between 1M and
+3221:                                              100M at equal demand on reference host; report OS file
+3225: Chain depth 1M / fanout 1M / fan-in 1M                  Bounded frames/wait lists; progress under 512 MiB or
+3350: P03                              Disk-native metadata DB/pack   P00                           GraphStore, G2
+3353: P04                            Exact hit без semantic          P01/P03                         Central immutable contract,
+3356: P05                       Bounded evaluator:            P03/P04                 No graph-sized RAM, G2
+3360: P06                           Cross-snapshot dynamic        P01/P04                      Shared analysis, G3
+3363: P07                     No global phase barriers,       P05                               Early execution architecture,
+3366: P08                         Shared physical action          P02/P05                        Multiworktree/action
+3370: P09                           Frozen Starlark value           P01/P03                        Bazel dialect approach, G5
+3374: P10                           OTel + lossless BEP projection    P00; P05/P08 synthetic            OTel-first telemetry, G5
+3383: P13                            Lightweight scheduler/         P00/P05 interfaces           G6 runtime decision
+3386: P14                       Compact containers, arena,     P00/P03 interfaces           G6 data layout and
+3392: P16                              Specialized PageCatalog vs      P00/P03/P04 interfaces        G6 DB decision
+3395:P00/P01/P03/P09 standalone tracks can overlap after schemas/protocol freeze. P13–P16 are bounded
+3423:Matrix: 1k/100k/1M/10M events, 1/4/16/64 concurrent submitters, known allocation sizes, single/shared
+3445:Matrix: 10k/1M/10M entries (synthetic metadata, bounded actual data bytes; no pretending generated
+3447:flat directory 1M names, 8/16 concurrent readers + publishing editor, divergent overlay and revert A→B→A,
+3454:effective trees, no source FS access for previously sealed namespace read. Same edit at 1M→10M entries
+3456:show O(k×tree depth) index work plus changed byte cost. Proposed warm p95 single-small-edit seal ≤25 ms
+3486:rename bursts and ABA. Huge directory test 4k/100k/1M logical entries and feasible 100k actual files; glob
+3505:P03 — Metadata store: compare SQLite vs RocksDB with graph-shaped access
+3525:Matrix: DB 1M/10M/100M node metadata, fanout 1/4/16/128/1k, Zipf hot key 0/0.8/1.2 and sequential,
+3534:recoverable unavailable/corrupt, never wrong record); no full startup scan at 100M. Primary reference
+3536:atomic batch profile (§5.1); publish p50/p95/p99 and batching/fsync policy. P03 selects winner based on full
+3545:P04 — Exact sealed lookup and immutable lifetime
+3547:restart without semantic revalidation or traversal even with 1M transitive dependency edges. Minimal
+3554:Matrix: 1/1k/1M chain, 10M unrelated records, 100M sparse store (P03 data), process restart + cold/warm
+3562:source_host_stat/read/readdir=0 , dirty_updates=0 , child_refcount_updates=0 at depths 1..1M,
+3565:remain measured; no artificial requirement to skip needed availability reads. Proposed p95 ≤5 ms cold
+3581:P05 — Bounded evaluator, continuations and demand scheduler
+3591:Matrix: graph inventory 1M/10M/100M stored with fixed demanded subgraph of 1k or 10k; demanded
+3592:chains 1M depth, star 1M fan-out and fan-in, diamonds, bipartite graph 10M edges, skewed hot child with
+3593:1M waiting parents, sparse random branching, cycles of length 2/100k, dynamic selectors, repeated
+3601:Gate: under 512 MiB profile and fixed sparse demand, 1M→100M graph measured engine resident growth
+3603:budget; no whole-graph startup/recursive native stack. For synthetic streamable 1M chain/fanin/fanout all
+3613:disposable scheduler + safety model + trace-shaped record access distributions feeding P03.
+3627:Matrix: 10k/1M function graph, edits to unrelated/related/conditionally selected path, absent→present,
+3645:path still P04 zero. For unrelated edit where all required explicit projections identical, no recursive proof
+3740:Matrix: 1k/100k/1M provider/depset graph items incl. shared diamonds, deep depsets, mixed ordering,
+3768:and synthetic event/action fixtures (or P05/P08 streams); actual pinned BEP proto encoder and BES test
+3776:Matrix: 1k/1M/10M/100M synthetic event facts (streamed, not generated in a RAM vec), 1/8/16 concurrent
+3777:invocation IDs, unique target/path/action IDs and 1M unique raw labels, high fan-in shared producer, root
+3794:under 16 MiB configured allocation slice (including SDK, serialization, queues/dictionaries; measured
+3796:100M streamed facts don't scale memory with total count, no ID/path labels; correct SDK overflow/metric
+3797:reset semantics. Default ≤3% CPU / ≤5% p50 wall on P05/P08 representative quiet runs relative to same
+3858:publish, restart, exact-hit no source accesses; materialize selected outputs via local/remote cache; stream
+3864:Gate: P01/P02/P04/P05/P07/P08/P09/P10 correctness and applicable performance gates remain true under
+3874:independent overlap and zero exact-hit validation, no leaked leases/tickets/processes after restart/cancel.
+3887:pool). Include idle 1/4/16 threads, 1M suspended parents, 100M stored keys sparse demand, 1M fan-in/out,
+3890:unbounded wait/future list, same output/deadlock/cancel correctness, match P05 and §10.9.4; choose
+3899:Use 32 B–64 KiB records, 1M/10M edges, mixed short/long keys, highly skewed distributions, hot/cold
+3903:sanitizers and four-host vectors, P04/P05 unchanged; §10.9.4 thresholds including integrated workload. Do
+3913:temporality, partial success/retry, TLS failure and 100M event flood. Test Collector plus independent
+3929:adapters: prepared/batched SQLite WAL + packs; P03 winner (RocksDB/SQLite); narrow PageCatalog
+3930:(§10.9.3). Same records, transactions, fsync/ack semantics, retention, leases, GC and quota. 1M/10M/100M
+3934:bytes, charged page cache, CPU and real trace replay. Gate: P03/P04 correctness, no committed false hit,
+3955: S01 Sparse galaxy                  1M/10M/100M stored nodes, 1k/10k     Startup and exact hit only demand/
+3960: S02 Deep chain                 1M dependent nodes, 1/4/16 workers,  No recursion/native stack overflow;
+3965: S03 Wide fan-in/out              1M children/parents, 10M edges,       Bounded waiters, dependency list and
+3969: S04 Diamonds / depsets               Repeated overlapping DAGs, 1M         Preserve order/type and dedup, no
+3974: S05 Overlay storm                 1M/10M logical files, 100/1k            Old snapshots stable, new manifests
+3977:                                                                                           in exact hit. Rate is stress input not
+4010: S10 Store abuse                  100M records, small/random IO, huge   No false positive hit, bounded pinned
+4026: S13 Telemetry flood                1M/10M/100M facts, unique IDs/        Required BEP contract; optional drops
+4028:                                   16 MiB cap, required spool full         no full trace RAM; overhead
+4031: S14 Long-lived service                 1k/10k sequential small edits/builds +    Stable warmed allocation/handle
+4046: S17 Runtime pressure             1M suspended tasks, 64 callers,       No hidden task/future heap, bounded
+4066: S19 Full-feature wire/SDK stress       100M events, high cardinality, stalled   Same OTel/REAPI/BEP semantics,
+4071: S20 PageCatalog disaster recovery     100M entries, batch commits,           Durable atomic outcomes vs reference
+4076:state-machine fault boundary, unit/golden tests on four native targets. Nightly (when implemented): 1M
+4078:filesystem corpus, repeat failures. Pre-investment/release scale gate: 10M/100M synthetic graph, 1M fan/
+4080:10/16/64 cohort, 100M events streamed, real workload, ≥50–100 samples for meaningful p95 as resources
+4125:    poc/{p00-otel-harness,p01-snapshot,p02-vfs,p03-store,p04-exact-hit,
+4143:  id = "P04"
+4212: G2 — Disk & demand core             P03/P04/P05 store selection, zero       Redesign identity, paging or store; do
+4213:                                             exact-hit freshness/edges/FS,           not implement frontend on failed
+4239: G0 — Integrated decision             P12 composition, S01–S20 applicable   No product implementation. Choose
+4276: and CAS                                 SourceFs/ArtifactFs/HostFs/PAL,        P01–P04 regressions incl. 1M-depth
+4281: M2 — Disk-native evaluator              Synthetic typed keys, resumable       1M/10M/100M sparse gate, cycles,
+4331:accepted mechanisms before M4+ scale-out. If exact-hit or disk-memory claim fails, repair core before
+4387: STO-001                           Chosen P03/P16 backend schema for    CORE-001; durable commit and
+4395: EVAL-001                                Synthetic pure evaluator + exact        SRC/STO; 1M dependency depth hit,
+4456:                               packs as reference, pluggable   untested custom DB or         P03/P16 benchmark decides
+4588:  Security/trust invalidates exact hits                         Separate admission policy and semantic profile; signed/
+4817:and S01–S20 are specified, not implemented or executed; all gates remain open. The document is a
+---
+name: verify-and-stop
+description: Prove existing work meets acceptance conditions without expanding scope. Use for validation-only tasks, completion checks, focused gate runs, and last-mile proof.
+---
+
+# Verify and stop
+
+Translate acceptance conditions into smallest sufficient proof set.
+
+- Reuse still-current results with matching repository state.
+- Run focused checks before wider gates.
+- Distinguish pass, fail, unavailable, and blocked exactly.
+- Do not edit product code unless verification request includes fixes.
+- Do not add polish, cleanup, or unrelated tests after criteria pass.
+
+Stop immediately when acceptance proof is complete. Report commands, results, and unresolved risk only.

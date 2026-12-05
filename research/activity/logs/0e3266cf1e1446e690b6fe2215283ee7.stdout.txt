@@ -1,0 +1,169 @@
+       "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-slice",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "29b08374a4b03c04a00317b4a1615ae634bd64ea8706812589153d2185ded7c0"
+    },
+    {
+      "name": "probe-supervisor",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-workers",
+        "--features",
+        "lifecycle-probe",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "c191bd1d25700e3735171d5405d2f9d77f3d3f1f6bc22544ac6635b8c9e3b01b"
+    },
+    {
+      "name": "probe-worker",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-slice",
+        "--features",
+        "lifecycle-probe",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "3d12c1b3d9b9485d1166e94801e7dfb0d1d1b0003e74fea8cf6bca99591806a8"
+    }
+  ],
+  "normal": {
+    "supervisor": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-supervisor.exe",
+      "sha256": "8d08649159b1d380b16b13c17b8f3435d45e0cca0ddb378d9acb9ac8553e0ff8"
+    },
+    "worker": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\normal-worker.exe",
+      "sha256": "990a5dbccb9cfee782e28cebeb040c320629b706551f55d5d017d155c317fbfb"
+    }
+  },
+  "probe": {
+    "supervisor": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-supervisor.exe",
+      "sha256": "ee47db15409634aa60137203b56621a823c49d54c776db6ed2f4f6714a601733"
+    },
+    "worker": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\recovery\\windows-bin-v2\\probe-worker.exe",
+      "sha256": "be67d1033693241c178e81cb3b3c09bb2a3e6cbe5ee6462ebc8a2fdf86277eb3"
+    }
+  },
+  "status": "pass"
+}
+no v3
+5236cb84aef0ff836c818b84ce2f84be4d290ba3fc013156ff3c6562d85768"
+    },
+    {
+      "name": "normal-worker",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-slice",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "335be07a73d446bbf29529a3170d84aa5ff89bddbebaf30fe8daa2bea9f6de2e"
+    },
+    {
+      "name": "probe-supervisor",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-workers",
+        "--features",
+        "lifecycle-probe",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "0e04b3c057b9a80fa8b24c20f0e83f0395dc663c2b2c9d64f02ff83f36a1f7d6"
+    },
+    {
+      "name": "probe-worker",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-slice",
+        "--features",
+        "lifecycle-probe",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "584ce3e3a3075e69a2de4f17fcf5aa992102b5d5256696e87b16cc65e05cc94b"
+    }
+  ],
+  "normal": {
+    "supervisor": {
+      "path": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-supervisor",
+      "sha256": "360e6749d6c0335fd9b15c602199ee1a8799ef69f89f6affdcfe08b3be2da136"
+    },
+    "worker": {
+      "path": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/normal-worker",
+      "sha256": "749a3aca8851932c5c7d54fccc089783880c7d0a73e3f06c65fd9afab80adefb"
+    }
+  },
+  "probe": {
+    "supervisor": {
+      "path": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-supervisor",
+      "sha256": "10cdbf16824fa9303a90620282261011a2482e5b5bd120173543e2db2fdd5791"
+    },
+    "worker": {
+      "path": "/var/tmp/pbe-m0-20261205/recovery/bin-v2/probe-worker",
+      "sha256": "fbf51d98e46b8b25b1384f7ce946b81aafb62e9d596c64e654bf9dbd9531b157"
+    }
+  },
+  "status": "pass"
+}

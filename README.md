@@ -4,7 +4,9 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
-- [Adapted RFC v0.15, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Adapted RFC v0.16, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [M0 acceptance gates and remaining work (Russian)](research/M0-GATES.md)
+- [Native exact lookup: 1M depth and 100M unrelated records on SSD E (Russian)](research/g2/REPORT.md)
 - [CAS source Merkle snapshots, source-free execution and measured costs (Russian)](research/trees/REPORT.md)
 - [CAS-native executable DAG, default local AC and checkpoints (Russian)](research/actions/REPORT.md)
 - [Supervisor-death containment, fenced replay and cost (Russian)](research/recovery/REPORT.md)

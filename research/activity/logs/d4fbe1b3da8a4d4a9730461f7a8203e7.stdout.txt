@@ -1,0 +1,90 @@
+research\accounting\build_perf.py
+research\accounting\compare_builds.py
+research\accounting\make_report.py
+research\accounting\publish.py
+research\accounting\run.py
+research\accounting\summarize.py
+research\accounting\verify.py
+research\actions\make_report.py
+research\actions\prepare.py
+research\actions\publish.py
+research\actions\run.py
+research\actions\verify.py
+research\allocations\build.py
+research\allocations\make_report.py
+research\allocations\observer_test.py
+research\allocations\publish.py
+research\allocations\run.py
+research\allocations\unit_matrix.py
+research\allocations\verify.py
+research\bazel-comparison\build.py
+research\bazel-comparison\run.py
+research\bazel-comparison\verify.py
+research\bazel-comparison\verify_wall.py
+research\bazel-comparison\wall.py
+research\harness\archive_sources.py
+research\harness\campaign.py
+research\harness\dependencies.py
+research\harness\environment.py
+research\harness\experiments.py
+research\harness\integration.py
+research\harness\publish.py
+research\harness\report.py
+research\harness\run_logged.py
+research\harness\summarize.py
+research\harness\supplement.py
+research\harness\verify_evidence.py
+research\poc\primitives.py
+research\poc\test_primitives.py
+research\projection\make_report.py
+research\projection\prepare.py
+research\projection\publish.py
+research\projection\run.py
+research\projection\verify.py
+research\recovery\make_report.py
+research\recovery\prepare.py
+research\recovery\publish.py
+research\recovery\run.py
+research\recovery\verify.py
+research\shared-memory\make_report.py
+research\shared-memory\prepare.py
+research\shared-memory\publish.py
+research\shared-memory\run.py
+research\shared-memory\verify.py
+research\slice\benchmark.py
+research\slice\check.py
+research\slice\measure.py
+research\slice\oracle.py
+research\slice\publish.py
+research\slice\summarize.py
+research\slice\verify.py
+research\trees\make_report.py
+research\trees\prepare.py
+research\trees\publish.py
+research\trees\run.py
+research\trees\verify.py
+research\workers\audit_outputs.py
+research\workers\make_report.py
+research\workers\prepare.py
+research\workers\publish.py
+research\workers\run.py
+research\workers\verify.py
+use starlark::environment::{Globals, Module};
+use starlark::eval::Evaluator;
+use starlark::syntax::{AstModule, Dialect};
+use std::io::{self, Read};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut source = String::new();
+    io::stdin().read_to_string(&mut source)?;
+    let ast = AstModule::parse("probe.star", source, &Dialect::Standard)
+        .map_err(|e| e.to_string())?;
+    let result: Result<String, String> = Module::with_temp_heap(|module| {
+        let mut evaluator = Evaluator::new(&module);
+        evaluator.eval_module(ast, &Globals::standard())
+            .map(|value| value.to_repr()).map_err(|e| e.to_string())
+    });
+    println!("{}", result?);
+    Ok(())
+}
+

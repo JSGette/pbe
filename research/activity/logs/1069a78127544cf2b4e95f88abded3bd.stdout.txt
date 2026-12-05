@@ -1,0 +1,29 @@
+research/native/src/slice/filegroup.rs:41:pub struct Root { pub schema:String,pub label:String,pub node:String,pub context:String }
+research/native/src/slice/filegroup.rs:136:        let context=store.json("context",&json!({"schema":"sealed-source/v1","module":build_id,"configuration":config,"sources":builder.sources}),&refs)?;
+research/native/src/slice/filegroup.rs:139:            let root=Root{schema:"filegroup-root/v1".into(),label:label.clone(),node:built.node.clone(),context:context.clone()};
+research/native/src/slice/filegroup.rs:159:    ensure!(root.schema=="filegroup-root/v1","unsupported root schema");
+research/native/src/slice/filegroup.rs:161:    let context:Value=store.decode(&root.context,"context")?;ensure!(context["schema"]=="sealed-source/v1","unsupported context");
+docs/architecture/RFC-001.md:3:Status: research specification; no G0 approval or production implementation claim.
+docs/architecture/RFC-001.md:10:interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+docs/architecture/RFC-001.md:34:host is `deferred`, never `pass`. Production G0 still requires the original host
+docs/architecture/RFC-001.md:86:historical evidence until rerun. M0-M3 remain formally incomplete in that report.
+docs/architecture/RFC-001.md:109:| `SqliteCompletionStore.java` | Reuse transactional publication/fault scenarios and schema concepts | WAL/FULL, bounded cache, no mmap baseline; replace Java identities with canonical typed IDs |
+docs/architecture/RFC-001.md:131:`family, schema, identity, retained roots, encoded bytes, decoded bytes,
+docs/architecture/RFC-001.md:157:| P03 Store | SQLite publication reference and graph-shaped traces | Same atomicity, durability, quota and pack schema across SQLite/RocksDB; actual lifecycle, recovery and write amplification |
+docs/architecture/RFC-001.md:208:required row is blocked, failed, deferred or unrun. G3 may be explicitly deferred;
+docs/architecture/RFC-001.md:212:## 8. M0 deliverables and publication
+docs/architecture/RFC-001.md:228:G1-G6 and G0 remain as v0.4 section 15.8. The local campaign can complete its
+docs/architecture/RFC-001.md:260:They do not close G0-G6. Five descriptive pairs, finite library subsets and
+docs/architecture/RFC-001.md:314:No G0-G6 gate is closed by this finite slice. Larger native graph scale, general
+docs/architecture/RFC-001.md:355:G0–G6 and deferred Mac/ARM requirements remain unchanged.
+docs/architecture/RFC-001.md:395:G0–G6 remain open; Mac/ARM validation remains deferred by the owner.
+docs/architecture/RFC-001.md:415:SQLite memory_used/highwater and connection cache/schema/statement counters are
+docs/architecture/RFC-001.md:423:when changing serde, allocation growth, schema or supported limits. The normal
+docs/architecture/RFC-001.md:426:requirements, and it does not lower existing G0–G6 thresholds.
+docs/architecture/RFC-001.md:450:larger-than-resident graphs and the existing gates. M0 remains incomplete;
+docs/architecture/RFC-001.md:494:requirements remain open. M0/G0–G6 are not promoted; Mac/ARM remain deferred.
+docs/architecture/RFC-001.md:538:persistent dependency scheduling. M0/G0-G6 and deferred Mac/ARM remain open.
+docs/architecture/RFC-001.md:582:full source closure, M0/G0-G6 and deferred Mac/ARM are not promoted.
+docs/architecture/RFC-001.md:665:M0/G0-G6 are not promoted. Historical filegroup materialization examples and
+docs/architecture/RFC-001.md:695:Traversed metadata is hash/canonical/schema checked; requested file bytes are
+docs/architecture/RFC-001.md:739:M0/G0-G6 and deferred Mac/ARM remain open. Section 19's flat-manifest limitation

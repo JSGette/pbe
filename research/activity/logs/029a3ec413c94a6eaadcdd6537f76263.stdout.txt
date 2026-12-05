@@ -1,0 +1,100 @@
+filegroup::source_attempts()}))}
+                })();
+                let release_ns=store.release(lease)?;
+                value=restored?;samples.push(json!({"lookup":lookup,"release_ns":release_ns}));
+            }
+            json!({"result":value,"samples":samples,"record_reads":store.reads.get()})
+        },
+        "gc"=>store.gc()?,
+        "census"=>{
+            let domain=match &shared {Some(s)=>s.records(),None=>slice::budget::Budget::new(options.get("--memory-budget").context("--memory-budget required")?.parse()?)?};
+            accounted::census_in_domain(&store,domain,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--project-records".into()))?
+        },
+        "unbind"|"revoke"=>{let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;json!({"changed":store.unbind(context,label,command=="revoke")?})},
+        "counts"=>store.counts()?,
+        _=>bail!("unknown command")
+    })})();
+    let sqlite_before_close=slice::sqlite_memory::connection(&store.db)?;
+    drop(store);let sqlite=json!({"before_close":sqlite_before_close,"after_close":slice::sqlite_memory::global()});
+    let mut result=operation.map_err(|error|error.context(format!("sqlite_cleanup={sqlite}")))?;
+    result["sqlite_memory"]=sqlite;result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
+    result["command"]=json!(command);result["source_host_access_attempts"]=json!(filegroup::source_attempts());Ok(result)
+    })();
+    let mut result=if let Some(shared)=shared {
+        let cleanup=shared.finish()?;
+        let mut value=completed.map_err(|error|error.context(format!("shared_memory_cleanup={cleanup}")))?;
+        value["shared_memory"]=cleanup;value
+    }else{completed?};
+    if let Some(generation)=&generation {result["generation"]=json!(generation.id);}
+    result["native_wall_ns"]=json!(total.elapsed().as_nanos());emit(&result)?;
+    if flags.contains(&"--ack".into()) {ack()?;}
+    Ok(())
+}
+fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}
+
+//! Finite native.filegroup compatibility, informed by pinned Bazel Filegroup.java
+//! and Runfiles.java (Apache-2.0). No Java object or historical cache is retained.
+use super::store::{hash, fault, Store};
+use anyhow::{ensure, Context, Result};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use starlark::environment::{Globals, Module};
+use starlark::eval::Evaluator;
+use starlark::syntax::{AstModule,Dialect};
+use std::collections::{BTreeMap,BTreeSet};
+use std::fs::{self,OpenOptions};
+use std::io::Write;
+use std::path::Path;
+use std::time::Instant;
+use std::sync::atomic::{AtomicBool,AtomicU64,Ordering};
+
+static SOURCE_ALLOWED:AtomicBool=AtomicBool::new(false);
+static SOURCE_ATTEMPTS:AtomicU64=AtomicU64::new(0);
+pub fn enable_source_ingest() { SOURCE_ALLOWED.store(true,Ordering::Relaxed); }
+pub fn source_attempts()->u64 { SOURCE_ATTEMPTS.load(Ordering::Relaxed) }
+fn source_access()->Result<()> {
+    SOURCE_ATTEMPTS.fetch_add(1,Ordering::Relaxed);
+    ensure!(SOURCE_ALLOWED.load(Ordering::Relaxed),"source access forbidden in consumer");Ok(())
+}
+fn source_bytes(path:&Path)->Result<Vec<u8>> {source_access()?;Ok(fs::read(path)?)}
+fn source_metadata(path:&Path,follow:bool)->Result<fs::Metadata> {source_access()?;Ok(if follow{fs::metadata(path)?}else{fs::symlink_metadata(path)?})}
+
+const PRELUDE:&str="_pbe_rules = []\ndef filegroup(**attrs):\n    srcs = attrs.get(\"srcs\", [])\n    data = attrs.get(\"data\", [])\n    if type(srcs) != \"list\" or type(data) != \"list\":\n        fail(\"slice requires list-valued srcs/data\")\n    attrs[\"srcs\"] = list(srcs)\n    attrs[\"data\"] = list(data)\n    _pbe_rules.append(attrs)\n";
+#[derive(Clone,Deserialize,Serialize)]
+#[serde(deny_unknown_fields)]
+struct Rule { name:String,srcs:Vec<String>,data:Vec<String> }
+#[derive(Clone,Deserialize,Serialize)]
+pub struct Artifact { pub path:String,pub owner:String,pub source:bool,pub blob:String,pub sha256:String,pub unix_executable:bool }
+#[derive(Deserialize,Serialize)]
+struct Depset { order:String,element_type:String,items:Vec<String> }
+#[derive(Deserialize,Serialize)]
+struct Provider { identity:String,files:String,default_runfiles:String,data_runfiles:String,executable:Option<String> }
+#[derive(Deserialize,Serialize)]
+struct Node { label:String,provider:String,definition:String,dependencies:String,configuration:String }
+#[derive(Deserialize,Serialize)]
+pub struct Root { pub schema:String,pub label:String,pub node:String,pub context:String }
+#[derive(Clone)]
+struct Built { node:String, files:Vec<String>,default:Vec<String>,data:Vec<String> }
+
+pub fn logical(path:&str)->Result<()> {
+    ensure!(!path.is_empty() && path.split('/').all(|c|!c.is_empty() && c!="." && c!=".." && !c.ends_with(['.',' '])),"invalid logical path");
+    ensure!(!path.chars().any(|c|"\\:\0<>\"|?*".contains(c)),"unsupported path character");
+    for part in path.split('/') {
+        let name=part.split('.').next().unwrap().to_ascii_uppercase();
+        ensure!(!["CON","PRN","AUX","NUL"].contains(&name.as_str()) && !(name.len()==4 && (name.starts_with("COM")||name.starts_with("LPT")) && matches!(name.as_bytes()[3],b'1'..=b'9')),"reserved path");
+    }
+    Ok(())
+}
+fn name(label:&str)->Result<String> {
+    let s=label.strip_prefix("//:").or_else(||label.strip_prefix(':')).unwrap_or(label);
+    logical(s)?;Ok(s.into())
+}
+fn unique(parts:impl IntoIterator<Item=String>)->Vec<String> {
+    let mut seen=BTreeSet::new();parts.into_iter().filter(|x|seen.insert(x.clone())).collect()
+}
+fn definitions(source:&str)->Result<BTreeMap<String,Rule>> {
+    ensure!(!source.contains("_pbe_") && !source.contains("def filegroup"),"reserved adapter namespace");
+    let ast=AstModule::parse("BUILD.bazel",format!("{PRELUDE}\n{source}\n_pbe_rules\n"),&Dialect::Standard).map_err(|e|anyhow::anyhow!(e.to_string()))?;
+    let values:Result<Value>=Module::with_temp_heap(|module| {
+        let mut evaluator=Evaluator::new(&module);
+        let value=evaluator.eval_module(ast,&Globals::standa

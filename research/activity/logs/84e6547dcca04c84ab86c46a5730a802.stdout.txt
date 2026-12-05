@@ -1,0 +1,121 @@
+# PBE — Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch — 2026-12-05
+
+- [Adapted RFC v0.15, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [CAS source Merkle snapshots, source-free execution and measured costs (Russian)](research/trees/REPORT.md)
+- [CAS-native executable DAG, default local AC and checkpoints (Russian)](research/actions/REPORT.md)
+- [Supervisor-death containment, fenced replay and cost (Russian)](research/recovery/REPORT.md)
+- [Aggregate worker admission, recovery and throughput (Russian)](research/workers/REPORT.md)
+- [Shared record/SQLite budget, OOM recovery and cost (Russian)](research/shared-memory/REPORT.md)
+- [PBE versus Bazel: time and process memory (Russian)](research/bazel-comparison/REPORT.md)
+- [Projected records, SQLite memory and 10,000-source validation (Russian)](research/projection/REPORT.md)
+- [Allocator-observed decoding and 5,000-source validation (Russian)](research/allocations/REPORT.md)
+- [Decoded ByteBudget, concurrent GC and O3/LTO results (Russian)](research/accounting/REPORT.md)
+- [Native Rust filegroup slice: full cost and crash recovery (Russian)](research/slice/REPORT.md)
+- [Native closure ledger](research/slice/CLOSURE.md) and [replay](research/slice/REPLAY.md)
+- [Full research report (Russian)](research/REPORT.md)
+- [P00–P16 diagnostic results and raw evidence](research/results/)
+- [Protocols](research/PROTOCOL.md), [supplemental faults/scale](research/SUPPLEMENT-PROTOCOL.md), [replay](research/REPLAY.md)
+- [Per-action journal](research/activity/README.md)
+- [Partial Bazel conformance lock](conformance/bazel-9.3.3.lock.json)
+
+This branch contains experimental probes, reference models and a finite native
+filegroup producer/consumer slice verified against Bazel on Windows and WSL. A diagnostic pass
+does not qualify M0 or establish Bazel compatibility. Full gates, scale gaps and
+the owner's deferred Mac/ARM validation are explicitly tracked in the report.
+
+## S01–S20 и незавершенная программа RFC
+
+| Stress | Требование | Фактическое покрытие |
+|---|---|---|
+| S01 | Sparse inventory 100M | 100k/1M unrelated exact fixture; 100M не выполнен |
+| S02 | Deep 1M | 1M store dependency chain/leased GC выполнены; evaluator только 100k |
+| S03 | Wide fan-in/out 1M | 10k fan-in; 1M и fan-out не выполнены |
+| S04 | Diamond 1M | Не выполнен |
+| S05 | Overlay 1M/10M, 100/1k snapshots | 1k/10k ключей и 100 снимков; полная шкала не выполнена |
+| S06 | 10k selector edits | 10k edits +100k проверок в 10k независимых schedules модели; native capture не выполнен |
+| S07 | FS policy/races/watch overflow | Статические paths/copies/capabilities; races/overflow не выполнены |
+| S08 | 64-view cohorts | 64 подписчика одного subprocess; native graph/REAPI cohort не выполнен |
+| S09 | 100k early actions | Один child + latch +5 timing pairs;100k не выполнен |
+| S10 | Store 100M/quota/full-disk | 10k comparative writes;2M store records supplemental;full-disk не выполнен |
+| S11 | Crash/recovery | 4 real process-kill publication points;power-loss/orphan-owner recovery не выполнены |
+| S12 | Remote chaos | Не выполнен |
+| S13 | 100M telemetry flood | 100k local facts,1000 required events,503 retry;100M/16MiB не выполнены |
+| S14 | 24h soak | Не выполнен |
+| S15 | Unsupported semantics | 2 native language errors,4 model provider rejections; полный inventory не выполнен |
+| S16 | Real Datadog/Go bundle | Bazel filegroup baseline;полная PBE semantic closure не выполнена |
+| S17 | 1M parked continuations | 10k disk wait rows;full runtime1M не выполнен |
+| S18 | 10M compact records | 10k codec/100k layout;10M/miri/sanitizers не выполнены |
+| S19 | Wire flood/parity | 1000 узких OTLP сообщений;BEP/REAPI/flood не выполнены |
+| S20 | Custom DB transaction/fault parity | Torn/corrupt rejection;durability/transactions/GC parity не выполнены |
+
+G1: immutable/VFS — модели и статические случаи, hostile-native policy открыт.
+G2: disk/evaluator — store механизмы проверены частично, полного evaluator нет.
+G3: reuse — модель проверена, реальная экономика/closure отложена.
+G4: phase/actions — причинные и cancellation probes, полного native execution нет.
+G5: language/telemetry — частичные реальные библиотеки, полного API/BEP нет.
+G6: dependency/implementation selection — ledger есть, полный integrated budget
+и паритет альтернатив не доказаны. **G0 = NO-GO для заявления о готовом M0.**
+
+Следующий необходимый этап — ограниченный native vertical slice с реальной
+filegroup semantic closure и fresh-process late consumer, затем тот же workload
+для store/runtime/codec сравнений, owner recovery/process containment и полный
+учет OS ресурсов. После этого — исходные масштабы и stress matrix; отдельно
+отложенные владельцем Mac/ARM. Прототипирование законченных product-функций до
+этого не следует из текущих результатов.
+
+## Как проверить отчет
+
+Все ссылки P00–P16 ведут к актуальным receipts. Первичные ошибки остаются в
+`windows-v1`; актуальные P09/P16 — в `windows-v2`, остальные — v1. WSL — v1.
+Supplemental receipts и phase journals находятся рядом. SHA исходников и протокола
+в каждом базовом результате сверены со снимками; исходный неудачный integration.py
+восстановлен по точному SHA и сохранен, а не заменен исправленным файлом.
+`summary.json` строится скриптом `summarize.py`, этот отчет — `report.py`.
+Полные размеры и output hashes доступны в журнале. Старые незавершенные логи
+не удалены ради чистой статистики. Ветки main и SkyWalker не изменялись.
+
+# RFC-001 v0.15: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends requirements, storage architecture, execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns and layout. There is no recovered v0.5 to silently
+substitute or reconstruct. Version v0.6 records the identifiable adaptation;
+v0.7 adds the native slice evidence in section 12; v0.8 adds explicit decoded
+accounting and compiler-profile evidence in section 13; v0.9 adds allocator
+observations and 5,000-source validation in section 14; v0.10 adds projected
+records, SQLite observation and a finite Bazel delivery comparison in section 15;
+v0.11 adds fixed shared record/SQLite admission in section 16; v0.12 adds finite
+supervised worker admission in section 17; v0.13 adds parent-death containment
+and generation-fenced replay in section 18; v0.14 establishes CAS-only artifacts,
+default local AC and the source-tree snapshot direction, with finite executable
+action/checkpoint evidence in section 19. These explicit owner amendments override
+conflicting output-tree assumptions in the PDF and historical delivery experiments.
+Version v0.15 adds the finite portable source-tree snapshot and view in section 20,
+including snapshot-only action plan/tool resolution and actual v0.14 context replay.
+
+The requested current campaign runs on **native Windows x86_64 and Linux x86_64
+under WSL2**. The owner explicitly deferred Mac validation on 2026-12-05. Linux
+ARM64 is also outside the available current host set. This changes this campaign's
+execution scope, not the four-native-host product requirement. WSL re
+ttps:","#")):return match.group(0)
+        return "]("+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+")"
+    dest=out/dest_name;dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding="utf-8")),encoding="utf-8",newline="\n")
+    append({"kind":"deliverable_written","path":str(dest),"sha256":sha(dest)})
+result={"utc":now(),"commit":head,"remote_head":remote.split()[0],"worktree":"clean","branch_url":"https://github.com/JSGette/pbe/tree/"+BRANCH,
+        "report_url":base+"research/trees/REPORT.md","rfc_url":base+"docs/architecture/RFC-001.md",
+        "journal_url":base+"research/activity/actions.jsonl","trees":"pass","m0":"incomplete","receipt_sha256":sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding="utf-8",newline="\n");print(json.dumps(result))
+

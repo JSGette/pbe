@@ -1,0 +1,76 @@
+research/trees/CLOSURE.md:13:| Retention | All experiment objects retained | Automatic tree GC/leases, eviction/repair and host-power loss remain open |
+research/trees/CLOSURE.md:18:Do not treat platform capability absence as a pass. Output trees remain absent;
+research/REPORT.md:1:> Этап от 2026-12-05: [Merkle-снимки исходников в CAS, snapshot-only исполнение и стоимость](trees/REPORT.md). RFC v0.15; проверен ограниченный переносимый профиль, общий VFS и M0 остаются открытыми.
+research/REPORT.md:3:> Предыдущий этап от 2026-12-05: [исполняемый DAG, CAS без output tree, локальный AC по умолчанию и восстановление задач](actions/REPORT.md). RFC v0.14 закрепляет также направление source Merkle snapshot; полное дерево/VFS еще не реализовано, M0 остается незавершенным.
+research/REPORT.md:5:> Предыдущий этап от 2026-12-05: [гибель supervisor, защита workers, поколенческая блокировка и стоимость](recovery/REPORT.md). RFC v0.13; M0 остается незавершенным.
+research/REPORT.md:7:> Предыдущий этап от 2026-12-05: [общий бюджет нескольких workers, восстановление и пропускная способность](workers/REPORT.md). RFC v0.12; M0 остается незавершенным.
+research/REPORT.md:9:> Предыдущий этап от 2026-12-05: [общий бюджет Rust-записей и SQLite, ошибки OOM и стоимость](shared-memory/REPORT.md). RFC v0.11; M0 остается незавершенным.
+research/REPORT.md:11:> Дополнение от 2026-12-05: [полное сравнение PBE и Bazel по времени и памяти](bazel-comparison/REPORT.md), [проекция записей и граф на 10 000 исходников](projection/REPORT.md), [closure](projection/CLOSURE.md) и [повторный запуск](projection/REPLAY.md). RFC обновлен до v0.10. Ниже сохранен исходный отчет диагностической кампании; M0 остается незавершенным.
+research/REPORT.md:13:# PBE: отчет о M0-диагностике и проверке идей P00–P16
+research/REPORT.md:18:34 актуальных результата, по 17 на среду. Полное тестирование по RFC и M0 НЕ
+research/REPORT.md:20:исследовательская программа прошла. Ни один общий gate G0–G6 здесь не объявлен
+research/REPORT.md:21:пройденным. Mac/Linux ARM64 отложены по указанию владельца; остальные пропуски
+research/REPORT.md:75:это не измерение linked-size и не закрытый production dependency budget. `sha2`
+research/REPORT.md:123:тоже выше 5 мс: нулевой обход графа сам по себе не закрывает latency gate.
+research/REPORT.md:227:G1: immutable/VFS — модели и статические случаи, hostile-native policy открыт.
+research/REPORT.md:228:G2: disk/evaluator — store механизмы проверены частично, полного evaluator нет.
+research/REPORT.md:229:G3: reuse — модель проверена, реальная экономика/closure отложена.
+research/REPORT.md:230:G4: phase/actions — причинные и cancellation probes, полного native execution нет.
+research/REPORT.md:231:G5: language/telemetry — частичные реальные библиотеки, полного API/BEP нет.
+research/REPORT.md:232:G6: dependency/implementation selection — ledger есть, полный integrated budget
+research/REPORT.md:233:и паритет альтернатив не доказаны. **G0 = NO-GO для заявления о готовом M0.**
+research/REPORT.md:245:`windows-v1`; актуальные P09/P16 — в `windows-v2`, остальные — v1. WSL — v1.
+research/trees/REPORT.md:39:остальные поддеревья сохраняют digest.
+research/trees/REPORT.md:119:## Что осталось
+research/trees/REPORT.md:127:пока не входят в прежнюю жесткую квоту памяти. M0/G0–G6 не закрыты; Mac/ARM отложены.
+docs/architecture/RFC-001.md:3:Status: research specification; no G0 approval or production implementation claim.
+docs/architecture/RFC-001.md:9:[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+docs/architecture/RFC-001.md:10:interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+docs/architecture/RFC-001.md:34:host is `deferred`, never `pass`. Production G0 still requires the original host
+docs/architecture/RFC-001.md:49:   remain immutable. A mutable worktree or silent watcher is not a sealed context.
+docs/architecture/RFC-001.md:53:   remain necessary and measured. Cross-context reuse has a different proof path.
+docs/architecture/RFC-001.md:86:historical evidence until rerun. M0-M3 remain formally incomplete in that report.
+docs/architecture/RFC-001.md:150:section 15 remain recorded. The following order minimizes duplicated research.
+docs/architecture/RFC-001.md:156:| P02 VFS | Reuse source/remote-parent/overlay fixtures | Native Windows and WSL capability receipts now; remaining hosts deferred, races/confinement and watcher-loss handling explicit |
+docs/architecture/RFC-001.md:170:| P16 PageCatalog | SQLite remains authority/reference | Equal durable publication/GC/fencing; torn-root, full-disk and restart tests; no promotion from faster point reads alone |
+docs/architecture/RFC-001.md:208:required row is blocked, failed, deferred or unrun. G3 may be explicitly deferred;
+docs/architecture/RFC-001.md:212:## 8. M0 deliverables and publication
+docs/architecture/RFC-001.md:228:G1-G6 and G0 remain as v0.4 section 15.8. The local campaign can complete its
+docs/architecture/RFC-001.md:229:declared scope while overall four-host/scale/product gates remain open. No
+docs/architecture/RFC-001.md:260:They do not close G0-G6. Five descriptive pairs, finite library subsets and
+docs/architecture/RFC-001.md:278:remain candidates, not selected engine replacements; own runtime and PageCatalog
+docs/architecture/RFC-001.md:279:remain deferred without matched semantics, lifecycle parity and integrated wins.
+docs/architecture/RFC-001.md:311:JSON references and SQL indexes remain included costs. The next store comparison
+docs/architecture/RFC-001.md:314:No G0-G6 gate is closed by this finite slice. Larger native graph scale, general
+docs/architecture/RFC-001.md:316:the deferred host set remain required. Bazel serves as the semantic oracle here;
+docs/architecture/RFC-001.md:333:remain outside this domain. A conservative encoded-size scratch reservation
+docs/architecture/RFC-001.md:340:One killed owner is recovered while another remains protected; final rootless
+docs/architecture/RFC-001.md:341:state is fully reclaimed. This remains finite lifecycle evidence.
+docs/architecture/RFC-001.md:345:and binary identity belong in each receipt. Both release and perf remain available
+docs/architecture/RFC-001.md:355:G0–G6 and deferred Mac/ARM requirements remain unchanged.
+docs/architecture/RFC-001.md:367:omit the feature; host-tuned compiler flags remain as registered in v0.8.
+docs/architecture/RFC-001.md:374:were repaired; the original failed receipts and final regressions remain evidence.
+docs/architecture/RFC-001.md:395:G0–G6 remain open; Mac/ARM validation remains deferred by the owner.
+docs/architecture/RFC-001.md:401:typed depset decoding. Producer/store identity remains unchanged. Full encoded
+docs/architecture/RFC-001.md:417:current bytes to zero; its approximately 9.82MiB peak at 10k remains outside the
+docs/architecture/RFC-001.md:426:requirements, and it does not lower existing G0–G6 thresholds.
+docs/architecture/RFC-001.md:450:larger-than-resident graphs and the existing gates. M0 remains incomplete;
+docs/architecture/RFC-001.md:451:Mac/ARM remain deferred by the owner.
+docs/architecture/RFC-001.md:459:consumer/census process. Existing record-only behavior remains the default.
+docs/architecture/RFC-001.md:460:The common ByteBudget reserves two fixed partitions before Store opens; the
+docs/architecture/RFC-001.md:470:admission remain excluded.
+docs/architecture/RFC-001.md:476:v1 receipts and successful v2 evidence remain published.
+docs/architecture/RFC-001.md:480:SQLite OOM at open/query and subsequent GC/lease recovery plus output parity.
+docs/architecture/RFC-001.md:494:requirements remain open. M0/G0–G6 are not promoted; Mac/ARM remain deferred.
+docs/architecture/RFC-001.md:513:remain fixed. Requests are bounded to 1MiB and 1024 jobs. Cancellation and timeout
+docs/architecture/RFC-001.md:516:containment and persistent coordinator recovery remain open.
+docs/architecture/RFC-001.md:538:persistent dependency scheduling. M0/G0-G6 and deferred Mac/ARM remain open.
+docs/architecture/RFC-001.md:555:Restart cannot cross the exclusive fence while previous domain owners remain.
+docs/architecture/RFC-001.md:579:failure recovery, total RSS and host-wide admission remain open. This supersedes
+docs/architecture/RFC-001.md:582:full source closure, M0/G0-G6 and deferred Mac/ARM are not promoted.
+docs/architecture/RFC-001.md:655:measurement of removing materialization. The earlier export benchmark remains
+docs/architecture/RFC-001.md:664:arbitrary compiler actions, remote execution and Mac/ARM remain open.
+docs/architecture/RFC-001.md:665:M0/G0-G6 are not promoted. Historical filegroup materialization examples and
+docs/architecture/RFC-001.md:690:coherence, concurrent reader/collector leases and power-loss durability remain open.
+docs/architecture/RFC-001.md:721:remains only as a research compatibility fixture. New coordinator binaries have
+docs/architecture/RFC-001.md:739:M0/G0-G6 and deferred Mac/ARM remain open. Section 19's flat-manifest limitation

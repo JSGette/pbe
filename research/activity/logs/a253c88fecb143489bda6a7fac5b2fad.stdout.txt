@@ -1,0 +1,73 @@
+help_exit 4294967295 manage_offset 2686
+--manage <Distro> <Options...>
+        Changes distro specific options.
+
+        Options:
+            --move <Location>
+                Move the distribution to a new location.
+
+            --set-sparse, -s <true|false>
+                Set the vhdx of distro to be sparse, allowing disk space to be automatically reclaimed.
+
+            --set-default-user <Username>
+                Set the default user of the distribution.
+
+            --resize <MemoryString>
+                Resize the disk of the distribution to the specified size.
+
+    --mount <Disk>
+        Attaches and mounts a physical or virtual disk in all WSL 2 distributions.
+
+        Options:
+            --vhd
+                Specifies that <Disk> refers to a virtual hard disk.
+
+            --bare
+                Attach the disk to WSL2, but don't mount it.
+
+            --name <Name>
+                Mount the disk using a custom name for the mountpoint.
+
+            --type <Type>
+                Filesystem to use when mounting a disk, if not specified defaults to ext4.
+
+            --options <Options>
+                Additional mount options.
+
+            --partition <Index>
+                Index of the partition to mount, if not specified defaults to the whole disk.
+
+    --set-default-version <Version>
+        Changes the default install version for new distributions.
+
+    --shutdown
+        Immediately terminates all running distributions and the WSL 2
+        lightweight utility virtual machine.
+
+        Options:
+            --force
+                Terminate the WSL 2 virtual machine even if an operation is in progress. Can cause data loss.
+
+    --status
+        Show the status of Windows Subsystem for Linux.
+
+    --unmount [Disk]
+        Unmounts and detaches a disk from all WSL2 distributions.
+        Unmounts and detaches all disks if called without argument.
+
+    --uninstall
+        Uninstalls the Windows Subsystem for Linux package from this machine.
+
+    --update
+        Update the Windows Subsystem for Linux package.
+
+        Options:
+
+version_exit 0 WSL version: 2.6.2.0
+Kernel version: 6.6.87.2-1
+WSLg version: 1.0.71
+MSRDC version: 1.2.6353
+Direct3D version: 1.611.1-81528511
+DXCore version: 10.0.26100.1-240331-1435.ge-release
+Windows version: 10.0.26200.9974
+ 

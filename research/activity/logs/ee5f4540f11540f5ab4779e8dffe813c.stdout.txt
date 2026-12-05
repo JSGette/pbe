@@ -1,0 +1,120 @@
+4203: 15.8. Go/no-go investment decision before M1
+4204: 
+4205:  Gate                            Mandatory evidence                   Failure decision
+4206: 
+4207:  G1 — Immutable source & portable     P01/P02 correctness, actual four        Redesign source model/backend. No
+4208:  VFS                                     native hosts, sealed/live distinction,      production engine before strict
+4209:                                              capability matrix                     immutable source and portable
+4210:                                                                                  baseline established.
+4211: 
+4212:  G2 — Disk & demand core             P03/P04/P05 store selection, zero       Redesign identity, paging or store; do
+4213:                                              exact-hit freshness/edges/FS,           not implement frontend on failed
+4214:                                  bounded sparse/deep graph,             core.
+4215:                                          cancellation/GC safety
+4216: 
+4217:  G3 — Shared metadata economy       P06/P11 correctness + complete         Stop/defer generalized cross-context/
+4218:                                      producer/consumer cost on genuine    remote metadata reuse if
+4219:                                             rule family                             uneconomic/inconclusive. Local exact
+4220:                                                                             reuse may proceed; narrow scope
+4221:                                                                       documented.
+4222: 
+4223:  G4 — Phase-free execution & shared    P07/P08 causal overlap, claims/errors/   Redesign ownership/guards. No
+4224:  actions                                      effects, independent producer/cancel,   hidden global phase or unsafe sharing
+4225:                                           materialization/REAPI oracle           downgrade.
+4226: 
+4227:  G5 — Native language & OTel          P09 dialect feasibility/unsupported       Revise runtime/schema/export design;
+4228:                                       API manifest, P00/P10               no conduit fallback as permanent
+4229:                                          instrumentation, lossless compatibility   architecture. Unavailable statistical
+4230:                                            projection and budgets                    profile capability explicitly blocks that
+4231:                                                                                  advertised capability.
+4232: 
+4233:  G6 — Lightweight dependency         P13–P16 and expanded P09 receipts;   Do not promote unsafe or
+4234:  choices                            dependency ledger, tuned controls,     uneconomic rewrites. A mature
+4235:                                           §10.9.4 gates; adopt/retain/defer        reference backend satisfying other
+4236:                                           decisions for every compared           gates is a valid pass; missing
+4237:                                   component                             evidence/decision is not.
+4238: 
+4239:  G0 — Integrated decision             P12 composition, S01–S20 applicable   No product implementation. Choose
+4240:                                          evidence, unresolved risks/ADR         next bounded experiment or revise
+4241:                                            review; G1/G2/G4/G5/G6 pass; G3       fundamental design.
+4242:                                       pass or explicit scope deferral
+4243: 
+4244: Approval requires recorded review of measured results, not checkboxes filled in advance. If budgets need
+4245: adjustment, justify before rerun with new protocol; no post-hoc relaxation to label existing sample pass. G0
+4246: 
+4247: 
+4248: 5 декабря 2026 · Проект для ревью                                                                           70 / 79
+4249: 
+4250: === PAGE 71 ===
+4251: PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+4252: 
+4253: does not certify full Bazel compatibility (later M4–M7 still mandatory) or prove all possible workload
+4254: performance; it establishes credible architectural foundation and which design options to carry forward.
+4255: Prioritize smaller experiments with decisive failures over months of building a replacement system on
+4256: untested assumptions.
+4257: 
+4258: 16. Delivery roadmap — milestones and explicit stop/
+4259: go gates
+4260: 
+4261: These are engineering milestones, not runtime build phases. M0 is the research program, not
+4262: production implementation. P00–P16 (§15.4) are disposable, minimal experiments; production work M1+
+4263: starts only after reviewed G0 (§15.8). M1/M2/M3 then harden the proven contracts in production-grade
+4264: components and repeat their gates at realistic scale. Workstreams can parallelize after relevant contracts
+4265: freeze and gate approval.
+4266: 
+4267:  Milestone                            Deliverable / dependencies            Definition of done
+4268: 
+4269:  M0 — Research, evidence + contracts    Freeze Bazel 9.3.3 oracle and         G0 review: G1/G2/G4/G5/G6 pass; G3
+4270:                                    dependency ledger; ADR-001..012;      pass or explicit defer; composition and
+4271:                                    P00–P16 minimal PoC, stress matrix,     unresolved risks recorded. No product
+4272:                                        formal model, native hosts and OTel     implementation before this decision.
+4273:                                               receipts.
+4274: 
+4275:  M1 — Immutable source, portable VFS   Production Merkle forest, edit API,       G0; I01–I08 mutation/crash model;
+4276:  and CAS                                 SourceFs/ArtifactFs/HostFs/PAL,        P01–P04 regressions incl. 1M-depth
+4277:                                         sealed types, durable context/exact      zero validation, native four-host CI; no
+4278:                                           bindings, GC and native OTel           mandatory mounts.
+4279:                                          instrumentation.
+4280: 
+4281:  M2 — Disk-native evaluator              Synthetic typed keys, resumable       1M/10M/100M sparse gate, cycles,
+4282:                                         frame, paged waits, single-flight,         cancellation, no deadlock and no
+4283:                                     budget governor, errors.               hidden graph RAM. Compare in-
+4284:                                                             memory baseline.
+4285: 
+4286:  M3 — Shared metadata hardening          If G3 passed: production support for    Repeat P06/P11 oracle and
+4287:   (conditional)                       bounded portable bundles, pinned      producer+N cost gate; if loses at scale,
+4288:                                           bindings, proof/candidate policy, one    disable or revise, not promotion based
+4289:                                      genuine rule family and two fresh      on hits.
+4290:                                          worktrees. Otherwise exact local
+4291:                                   mode; shared metadata work
+4292:                                                   explicitly deferred.
+4293: 
+4294:  M4 — Bazel vertical slice                  CLI, BUILD/.bzl parsing/loads, config,     Existing unmodified sample projects
+4295:                                           basic Bzlmod/repos, genrule/         and query/build/test; early action
+4329: 
+4330: M0/P00–P16 are independent pre-development de-risking experiments; M1/M2/M3 repeat and harden the
+4331: accepted mechanisms before M4+ scale-out. If exact-hit or disk-memory claim fails, repair core before
+4332: adding native rules. If cross-context reuse loses, keep sealed exact local mode and postpone shared
+4333: metadata, not necessarily abandon whole engine. If a global phase guard is required by a compatibility
+4334: edge case, isolate its effect class and document it, rather than adding an unconditional phase coordinator.
+4335: If Starlark-rust deviations prove costly, evaluate alternative native dialect interpreter or targeted fork with
+4336: upstream contributions; no hidden Java engine. Full Bazel compatibility is a large undertaking; no credible
+4337: calendar/effort estimate without API inventory, team size and M0/M3 results.
+4338: 
+4339: 17. First implementation backlog (after G0 approval)
+4340: 
+4341:  Ticket                         Work item                         Dependencies / acceptance
+212: ## 8. M0 deliverables and publication
+213: 
+214: - Original v0.4, this adaptation and pinned SkyWalker transfer audit.
+215: - Bazel 9.3.3 source/binary/protocol/flag inventory, with missing pieces visible.
+216: - Dependency ledger with exact versions/features/licenses and ownership.
+217: - Immutable preregistrations, deterministic fixtures and replayable test commands.
+218: - P00-P16 per-gate evidence, S01-S20 coverage and full raw receipts/checksums.
+219: - Full report including negative results, noise, unsupported shapes, deferred hosts
+220:   and decisions; no implied product compatibility or global speed claim.
+221: 
+222: Publish these in `poc/m0-benchmarks-20261205`. Keep source, protocol and measurement
+223: commits distinct enough to recover what existed before measured runs. No forced
+224: update of `main`, RFC source branch or SkyWalker branch is authorized by this plan.
+225: 

@@ -1,0 +1,41 @@
+def p05(scratch,config):
+    db=sqlite3.connect(scratch/"queue.db",isolation_level=None)
+    db.executescript("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA cache_size=-8192;CREATE TABLE done(id INTEGER PRIMARY KEY,v INTEGER);CREATE TABLE waiters(id INTEGER PRIMARY KEY,producer INTEGER);CREATE TABLE frontier(id INTEGER PRIMARY KEY);")
+    db.execute("INSERT INTO frontier VALUES (0)");n=100000;last=0;max_frontier=0
+    def chain():
+        nonlocal last,max_frontier
+        for base in range(0,n,1000):
+            db.execute("BEGIN IMMEDIATE")
+            for _ in range(1000):
+                (node,)=db.execute("SELECT id FROM frontier ORDER BY id LIMIT 1").fetchone()
+                max_frontier=max(max_frontier,1)
+                db.execute("DELETE FROM frontier WHERE id=?",(node,));last+=1
+                db.execute("INSERT INTO done VALUES (?,?)",(node,last))
+                if node+1<n:db.execute("INSERT INTO frontier VALUES (?)",(node+1,))
+            db.execute("COMMIT")
+    chain_t,_=timed(chain);assert last==n
+    db.execute("BEGIN IMMEDIATE");db.executemany("INSERT INTO waiters VALUES (?,?)",((i,1) for i in range(10000)));db.execute("COMMIT")
+    def fanin():
+        total=0
+        cur=db.execute("SELECT v FROM done LIMIT 10000")
+        while chunk:=cur.fetchmany(128):total+=sum(v for (v,) in chunk)
+        return total
+    fan_t,total=timed(fanin);assert total==10000*10001//2
+    waiter_count=db.execute("SELECT count(*) FROM waiters").fetchone()[0];db.close()
+    b=Budget(4096);errors=[]
+    def borrow():
+        try:
+            for _ in range(100):
+                lease=b.acquire(128)
+                if lease:lease.close()
+        except Exception as e:errors.append(str(e))
+    threads=[threading.Thread(target=borrow) for _ in range(64)]
+    for t in threads:t.start()
+    for t in threads:t.join()
+    assert not errors and b.used==0 and b.peak<=b.limit
+    return {"chain_nodes":n,"chain":chain_t,"frontier_peak_rows":max_frontier,"fanin":fan_t,
+        "disk_waiters":waiter_count,"budget_peak":b.peak,"scope":"iterative disk-state model, not typed production evaluator"}
+
+
+{"utc": "2026-12-05T18:12:32.084852+00:00", "action": "unrelated_sorted_import_progress", "target": 100000000}
+{"utc": "2026-12-05T18:13:02.116976+00:00", "action": "unrelated_sorted_import_progress", "target": 100000000}
