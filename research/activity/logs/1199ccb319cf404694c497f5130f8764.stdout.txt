@@ -1,0 +1,9 @@
+{"command": ["cargo", "rustc", "--locked", "--profile", "perf", "--manifest-path", "research/native/Cargo.toml", "--bin", "pbe-slice", "--features", "allocation-probe", "--", "-A", "dead_code"], "environment_override": {"RUSTFLAGS": "-C target-cpu=native", "CFLAGS": "-O3 -march=native -mtune=native"}, "target_dir": "/var/tmp/pbe-m0-20261205/native-target", "instrumented": true}
+rustc 1.94.0 (4a4ef493e 2026-03-02)
+binary: rustc
+commit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db
+commit-date: 2026-03-02
+host: x86_64-unknown-linux-gnu
+release: 1.94.0
+LLVM version: 21.1.8
+{"binary": "/var/tmp/pbe-m0-20261205/allocations/bin/probe-v1", "sha256": "37a95522c7bbb03246a2af597142dacb2919094567769b3281c06f5b72442b36"}

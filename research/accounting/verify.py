@@ -1,4 +1,4 @@
-"""Independent source/receipt/derived-statistic consistency audit."""
+"""Audit immutable evidence; add --require-current-source to compare live sources."""
 import json
 from pathlib import Path
 import re
@@ -17,7 +17,7 @@ def sources(folder,metadata,current):
     for name,digest in metadata["source_sha256"].items():
         normalized=name.replace("\\","/")
         assert sha(folder/"sources"/digest/Path(normalized).name)==digest
-        if current:assert sha(ROOT/normalized)==digest,normalized
+        if current and "--require-current-source" in sys.argv:assert sha(ROOT/normalized)==digest,normalized
         checks+=1
 
 def commands(folder):

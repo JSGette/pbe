@@ -111,7 +111,13 @@ fn integrity(id:&str,kind:&str,data:&[u8],refs:&[u8])->Result<()> {
 struct Record { data:Box<Data>, charge:u64, _lease:Lease }
 struct Entry { id:[u8;32], record:Arc<Record>, clock:u64 }
 #[derive(Default,Serialize,Clone)]
-struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_bytes:u64, decoded_capacity_bytes:u64, max_decoded_capacity_bytes:u64 }
+struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_bytes:u64, decoded_capacity_bytes:u64, max_decoded_capacity_bytes:u64,
+    #[cfg(feature="allocation-probe")]
+    allocation_probe:ProbeFamily }
+#[cfg(feature="allocation-probe")]
+#[derive(Default,Serialize,Clone)]
+struct ProbeFamily { attempts:u64, failed_decodes:u64, requested_bytes:u64, allocation_calls:u64,
+    max_requested_bytes:u64, max_reservation_fraction:f64, min_reservation_slack:Option<u64> }
 struct Cache<'a> {
     store:&'a Store, slots:Vec<Option<Entry>>, _catalog:Lease, budget:Budget, target:u64, clock:u64,
     resident:u64, hits:u64, misses:u64, evictions:u64, payload_reads:u64, families:[Family;11],
@@ -149,20 +155,37 @@ impl<'a> Cache<'a> {
         let reserve=data_len.checked_mul(factor).and_then(|n|refs_len.checked_mul(4).and_then(|r|n.checked_add(r))).and_then(|n|n.checked_add(4096)).context("record reservation overflow")?;
         let lease=loop {match self.budget.try_acquire(reserve)? {Some(lease)=>break lease,None=>ensure!(self.evict(),"record admission denied: live handles occupy budget")}};
         self.payload_reads+=1;self.store.reads.set(self.store.reads.get()+1);
-        let (bytes,refs):(Vec<u8>,Vec<u8>)=self.store.db.query_row("SELECT data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?)))?;
-        ensure!(bytes.len() as u64==data_len && refs.len() as u64==refs_len,"immutable record changed during admission");
-        integrity(id,&kind,&bytes,&refs)?;
-        let data=decode(&kind,bytes)?;
+        #[cfg(feature="allocation-probe")]
+        let probe=super::allocation_probe::Scope::begin().context("nested allocation probe")?;
+        let decoded=(||->Result<Box<Data>> {
+            let (bytes,refs):(Vec<u8>,Vec<u8>)=self.store.db.query_row("SELECT data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?)))?;
+            ensure!(bytes.len() as u64==data_len && refs.len() as u64==refs_len,"immutable record changed during admission");
+            integrity(id,&kind,&bytes,&refs)?;
+            let data=Box::new(decode(&kind,bytes)?);
+            drop(refs); // all serde scratch and encoded staging die before shrink
+            Ok(data)
+        })();
+        #[cfg(feature="allocation-probe")]
+        {
+            let traffic=probe.finish();let observed=&mut self.families[family].allocation_probe;
+            observed.attempts+=1;observed.failed_decodes+=u64::from(decoded.is_err());
+            observed.requested_bytes+=traffic.bytes;observed.allocation_calls+=traffic.calls;
+            observed.max_requested_bytes=observed.max_requested_bytes.max(traffic.bytes);
+            observed.max_reservation_fraction=observed.max_reservation_fraction.max(traffic.bytes as f64/reserve as f64);
+            let slack=reserve.saturating_sub(traffic.bytes);
+            observed.min_reservation_slack=Some(observed.min_reservation_slack.map_or(slack,|old|old.min(slack)));
+            ensure!(!traffic.overflow && traffic.bytes<=reserve,"observed allocation traffic exceeds reservation: requested={} reserve={reserve}",traffic.bytes);
+        }
+        let data=decoded?;
         let charge=(size_of::<Data>()+data.heap()) as u64;
         ensure!(charge<=reserve,"decoded capacity exceeds reservation model");
-        drop(refs); // all serde scratch and encoded staging have died before shrink
         lease.shrink(charge)?;
         // The staging owner closes now; child-held record memory keeps its root
         // credit until the last cache/consumer Arc releases the decoded value.
         let downstream=lease.sub_budget(charge)?;
         let payload_lease=downstream.try_acquire(charge)?.context("reserved child admission failed")?;
         let decoded_value_bytes=(size_of::<Data>()+data.heap()) as u64;
-        let record=Arc::new(Record{data:Box::new(data),charge,_lease:payload_lease});drop(lease);
+        let record=Arc::new(Record{data,charge,_lease:payload_lease});drop(lease);
         let family=&mut self.families[family];family.loads+=1;family.encoded_bytes+=data_len;family.refs_bytes+=refs_len;
         family.decoded_value_bytes+=decoded_value_bytes;
         family.decoded_capacity_bytes+=charge;family.max_decoded_capacity_bytes=family.max_decoded_capacity_bytes.max(charge);
@@ -175,6 +198,7 @@ impl<'a> Cache<'a> {
         let families:serde_json::Map<String,Value>=KINDS.iter().zip(&self.families).map(|(k,v)|(k.to_string(),serde_json::to_value(v).unwrap())).collect();
         json!({"hits":self.hits,"misses":self.misses,"evictions":self.evictions,"payload_reads":self.payload_reads,
             "cache_resident_charge":self.resident,"resident_target":self.target,"families":families,"budget":self.budget.snapshot(),
+            "allocation_probe_enabled":cfg!(feature="allocation-probe"),
             "scope":"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"})
     }
 }
@@ -243,13 +267,14 @@ pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_dec
 
 pub fn census(store:&Store,limit:u64,target:u64)->Result<Value> {
     let budget=Budget::new(limit)?;let mut cache=Cache::new(store,budget.clone(),target)?;let mut cursor=String::new();let mut count=0;
-    loop {
+    let operation=(||->Result<()> {loop {
         use rusqlite::OptionalExtension;
         let id:Option<String>=store.db.query_row("SELECT id FROM records WHERE id>? ORDER BY id LIMIT 1",[&cursor],|r|r.get(0)).optional()?;
         let Some(id)=id else{break};let record=cache.get(&id)?;drop(record);cursor=id;count+=1;
-    }
+    }Ok(())})();
     let mut metrics=cache.metrics();drop(cache);metrics["after_drop"]=serde_json::to_value(budget.snapshot())?;metrics["unique_records"]=json!(count);
-    ensure!(budget.snapshot().used==0,"record-domain credit leak");Ok(metrics)
+    ensure!(budget.snapshot().used==0,"record-domain credit leak");
+    match operation {Ok(())=>Ok(metrics),Err(error)=>Err(error.context(format!("accounted_census_cleanup={metrics}")))}
 }
 
 #[cfg(test)]

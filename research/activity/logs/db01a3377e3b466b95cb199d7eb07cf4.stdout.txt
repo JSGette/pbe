@@ -1,0 +1,196 @@
+//! Bounded owned-record domain. SQLite/OS/control allocations are separate costs.
+use super::{budget::{Budget, Lease}, filegroup, store::{hash, Store}};
+use anyhow::{bail, ensure, Context, Result};
+use serde::{de::{MapAccess, SeqAccess, Visitor}, Deserialize, Deserializer, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::{fmt, fs::{self, File, OpenOptions}, io::Write, mem::size_of, path::Path, sync::Arc, time::Instant};
+
+trait Heap { fn heap(&self) -> usize; }
+impl Heap for String { fn heap(&self) -> usize { self.capacity() } }
+impl<T: Heap> Heap for Vec<T> { fn heap(&self) -> usize { self.capacity()*size_of::<T>() + self.iter().map(Heap::heap).sum::<usize>() } }
+impl Heap for u8 { fn heap(&self) -> usize { 0 } }
+impl Heap for bool { fn heap(&self) -> usize { 0 } }
+impl<T: Heap> Heap for Option<T> { fn heap(&self) -> usize { self.as_ref().map_or(0, Heap::heap) } }
+impl<A: Heap, B: Heap> Heap for (A,B) { fn heap(&self) -> usize { self.0.heap()+self.1.heap() } }
+macro_rules! heap { ($t:ty; $($f:ident),+) => { impl Heap for $t { fn heap(&self)->usize { 0 $(+ self.$f.heap())+ } } }; }
+
+#[derive(Deserialize)]
+struct Artifact { path:String, owner:String, source:bool, sha256:String, blob:String, unix_executable:bool }
+heap!(Artifact; path,owner,sha256,blob);
+#[derive(Deserialize)]
+struct Set { order:String, element_type:String, items:Vec<String> }
+heap!(Set; order,element_type,items);
+#[derive(Deserialize)]
+struct Provider { identity:String, files:String, default_runfiles:String, data_runfiles:String, executable:Option<String> }
+heap!(Provider; identity,files,default_runfiles,data_runfiles,executable);
+#[derive(Deserialize)]
+struct Node { label:String, provider:String, definition:String, dependencies:String, configuration:String }
+heap!(Node; label,provider,definition,dependencies,configuration);
+#[derive(Deserialize)]
+struct Rule { name:String, srcs:Vec<String>, data:Vec<String> }
+heap!(Rule; name,srcs,data);
+#[derive(Deserialize)]
+struct Definition { rule:Rule, build:String, runtime:String, prelude:String }
+heap!(Definition; rule,build,runtime,prelude);
+#[derive(Deserialize)]
+struct Configuration { oracle:String, workspace_name:String, source_policy:String, os:String,
+    incompatible_filegroup_runfiles_for_data:bool, incompatible_always_include_files_in_data:bool }
+            }Ok(n)
+        }
+    }
+    let mut parser=serde_json::Deserializer::from_slice(refs);
+    let actual=Deserializer::deserialize_seq(&mut parser,Refs(&mut digest))?;parser.end()?;ensure!(actual==count,"ref count mismatch");
+    let mut encoded=String::with_capacity(64);for b in digest.finalize() {use std::fmt::Write;write!(&mut encoded,"{b:02x}")?;}
+    ensure!(encoded==id,"record integrity mismatch");Ok(())
+}
+
+// Field order is an ownership invariant: decoded allocations die before credit.
+// Box storage is freed by the first field's drop, before the lease returns credit.
+// Arc<Record> and budget-owner bookkeeping are outside the decoded-data domain.
+struct Record { data:Box<Data>, charge:u64, _lease:Lease }
+struct Entry { id:[u8;32], record:Arc<Record>, clock:u64 }
+#[derive(Default,Serialize,Clone)]
+struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_bytes:u64, decoded_capacity_bytes:u64, max_decoded_capacity_bytes:u64 }
+struct Cache<'a> {
+    store:&'a Store, slots:Vec<Option<Entry>>, _catalog:Lease, budget:Budget, target:u64, clock:u64,
+"""Registered serial full-cost native slice measurement; no latency qualification."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import sqlite3
+import traceback
+
+from check import ROOT, HERE, source_snapshot, assert_exact
+from measure import Runner, quarantine, sha
+from oracle import run_oracle
+
+
+def workload(path):
+    path.mkdir(parents=True)
+    (path / "MODULE.bazel").write_bytes(b'module(name="pbe_native_slice")\n')
+    (path / "inputs").mkdir()
+    rules = []
+    for group in range(10):
+        sources = []
+        for item in range(100):
+            name = f"inputs/g{group:02d}-{item:03d}.txt"
+            data = (f"pbe-native-slice/{group}/{item}\n".encode() * 32)[:256]
+            (path / name).write_bytes(data)
+            sources.append(name)
+        rules.append(f'filegroup(name="g{group}", srcs={json.dumps(sources[:99])}, data={json.dumps(sources[99:])})')
+    rules.append('filegroup(name="bundle", srcs=' + json.dumps([f":g{i}" for i in range(10)]) + ')')
+    (path / "BUILD.bazel").write_bytes(("\n".join(rules) + "\n").encode())
+    return {str(p.relative_to(path)).replace("\\", "/"): sha(p) for p in sorted(path.rglob("*")) if p.is_file()}
+
+
+def validate(value, provider, hashes, destination):
+    assert_exact(value)
+    assert value["result"]["provider"] == provider
+    assert value["result"]["digests"] == hashes
+    for field in ("files", "default_runfiles", "data_runfiles"):
+        for artifact in provider[field]:
+            target = destination / field / ("_main" if field != "files" else "") / artifact["path"]
+            assert sha(target) == hashes[artifact["path"]]
+
+
+def run(args):
+    correctness = json.loads(Path(args.correctness).read_text(encoding="utf-8"))
+    assert correctness["status"] == "pass"
+    assert correctness["metadata"]["binary_sha256"] == sha(args.exe)
+    scratch = Path(args.scratch).resolve(); scratch.mkdir(parents=True, exist_ok=False)
+    output = Path(args.output).resolve(); output.mkdir(parents=True, exist_ok=False)
+    runner = Runner(args.exe, output)
+    sources = source_snapshot(output)
+    own = Path(__file__).resolve(); key = sha(own)
+    dest = output / "sources" / key / own.name; dest.parent.mkdir(parents=True); dest.write_bytes(own.read_bytes())
+    sources[str(own.relative_to(ROOT))] = key
+    # All implementation bytes must be the ones that passed correctness.
+    for path, digest in correctness["metadata"]["source_sha256"].items():
+        assert sources[path] == digest, path
+    template = scratch / "template"; manifest = workload(template)
+    (output / "input-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    oracle_workspace = scratch / "oracle-workspace"; shutil.copytree(template, oracle_workspace)
+    oracle = run_oracle(oracle_workspace, args.bazel, scratch / "bazel-root", ["bundle"])
+    (output / "oracle.json").write_text(json.dumps(oracle, indent=2), encoding="utf-8")
+    runner.log({"kind": "bazel_oracle", "argv": oracle["argv"], "exit_code": oracle["exit_code"]})
+    assert oracle["exit_code"] == 0, oracle["stderr"]
+    provider = oracle["providers"]["bundle"]
+    hashes = {a["path"]: manifest[a["path"]] for field in ("files", "default_runfiles", "data_runfiles") for a in provider[field]}
+    assert len(hashes) == 1000
+    runs = []
+    for index in range(10):
+        workspace = scratch / f"workspace-{index}"; shutil.copytree(template, workspace)
+        db = scratch / f"store-{index}.db"
+        producer = runner.call(["produce", "--db", db, "--workspace", workspace, "--targets", "bundle"])
+        context = producer["value"]["context"]
+        quarantine(workspace, scratch, runner.log)
+        destination = scratch / f"restored-{index}"
+"""Real oracle + native fresh-process closure, crash and owner-lifetime checks."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+import traceback
+
+from measure import Runner,fixture,quarantine,sha
+from oracle import run_oracle
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+
+def source_snapshot(output):
+    files=list((ROOT/"research/native/src/slice").glob("*.rs"))+[ROOT/"research/native/src/bin/pbe-slice.rs",ROOT/"research/native/Cargo.toml",ROOT/"research/native/Cargo.lock",HERE/"PROTOCOL.md",HERE/"oracle.py",HERE/"oracle.bzl",HERE/"check.py",HERE/"measure.py"]
+    result={}
+    for path in files:
+        key=sha(path);dest=output/"sources"/key/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());result[str(path.relative_to(ROOT))]=key
+    return result
+
+def assert_exact(value):
+    assert value["source_host_access_attempts"]==0
+    for sample in value["samples"]:
+        access=sample["lookup"]["sql_access"]
+        assert access["denied"]==0 and "edges" not in access["reads"]
+        assert set(access["writes"])<={"leases"}
+
+def clone_db(source,dest):
+    with sqlite3.connect(source) as a,sqlite3.connect(dest) as b:a.backup(b)
+
+def check(args):
+    scratch=Path(args.scratch).resolve();scratch.mkdir(parents=True,exist_ok=False)
+    output=Path(args.output).resolve();output.mkdir(parents=True,exist_ok=False)
+    runner=Runner(args.exe,output);metadata={"binary_sha256":sha(args.exe),"oracle_sha256":sha(args.bazel),"source_sha256":source_snapshot(output)}
+    (output/"inputs.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
+    checks=[]
+    def passed(name,data):checks.append({"check":name,"data":data});runner.log({"kind":"check_passed","check":name,"data":data})
+    workspace=fixture(HERE/"fixture",scratch/"workspace")
+    with (workspace/"BUILD.bazel").open("a") as f:
+        f.write('\nfilegroup(name="left", srcs=[":leaf"])\nfilegroup(name="right", srcs=[":leaf",":single"])\nfilegroup(name="diamond", srcs=[":left",":right"], data=[":as_data"])\n')
+    targets=["leaf","single","empty","bundle","as_data","left","right","diamond"]
+    oracle=run_oracle(workspace,args.bazel,scratch/"bazel-root",targets)
+    (output/"oracle.json").write_text(json.dumps(oracle,indent=2),encoding="utf-8");assert oracle["exit_code"]==0,oracle["stderr"]
+    runner.log({"kind":"bazel_oracle","argv":oracle["argv"],"exit_code":0,"receipt":"oracle.json"})
+    expected_hashes={}
+    for target,provider in oracle["providers"].items():
+        expected_hashes[target]={a["path"]:sha(workspace/a["path"]) for field in ("files","default_runfiles","data_runfiles") for a in provider[field]}
+    db=scratch/"store.db";produce=runner.call(["produce","--db",db,"--workspace",workspace,"--targets",",".join(targets)])["value"]
+    context=produce["context"]
+    again=runner.call(["produce","--db",db,"--workspace",workspace,"--targets",",".join(targets)])["value"]
+    assert again["context"]==context and again["roots"]==produce["roots"]
+    old_workspace=quarantine(workspace,scratch,runner.log)
+    for target in targets:
+        out=scratch/("restored-"+target)
+/target/
+**/target/
+/work/
+__pycache__/
+*.pyc
+.venv/
+research/results/*/scratch/

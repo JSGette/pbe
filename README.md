@@ -4,7 +4,8 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
-- [Adapted RFC v0.8, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Adapted RFC v0.9, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Allocator-observed decoding and 5,000-source validation (Russian)](research/allocations/REPORT.md)
 - [Decoded ByteBudget, concurrent GC and O3/LTO results (Russian)](research/accounting/REPORT.md)
 - [Native Rust filegroup slice: full cost and crash recovery (Russian)](research/slice/REPORT.md)
 - [Native closure ledger](research/slice/CLOSURE.md) and [replay](research/slice/REPLAY.md)

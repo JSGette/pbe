@@ -1,0 +1,63 @@
+"""Finite accounting/ownership acceptance and registered paired measurements."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+import traceback
+import uuid
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "research/slice"))
+from measure import Runner, quarantine, sha
+from check import check as base_check, source_snapshot, assert_exact, clone_db
+from benchmark import workload
+from oracle import run_oracle
+
+LIMIT = 8 * 1024**2
+TARGET = 128 * 1024
+
+
+def snapshot(output):
+    result = source_snapshot(output)
+    for path in (HERE / "run.py", HERE / "PROTOCOL.md", HERE / "build_perf.py", ROOT / "research/slice/benchmark.py"):
+        digest = sha(path); dest = output / "sources" / digest / path.name
+        dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(path.read_bytes())
+        result[str(path.relative_to(ROOT)).replace("\\", "/")] = digest
+    return result
+
+
+def bounded(db, context, out, *, limit=LIMIT, target=TARGET):
+    return ["consume-bounded", "--db", db, "--context", context, "--label", "//:bundle", "--out", out,
+            "--memory-budget", limit, "--cache-bytes", target]
+
+
+def assert_budget(value):
+    assert_exact(value)
+    result = value["result"]; account = result["accounting"]
+    assert account["after_drop"]["used"] == 0
+    assert account["budget"]["peak"] <= account["budget"]["limit"] == LIMIT
+    assert result["source_reads"] == 0
+
+
+def outputs(out, provider, hashes):
+    assert json.loads((out / "provider.json").read_text(encoding="utf-8")) == provider
+    for field in ("files", "default_runfiles", "data_runfiles"):
+        for artifact in provider[field]:
+            path = out / field / ("_main" if field != "files" else "") / artifact["path"]
+    for name in ("exe","bazel","scratch","output"):parser.add_argument("--"+name,required=True)
+    parser.add_argument("--correctness");args=parser.parse_args()
+    output=Path(args.output).resolve()
+    try:
+        scratch=Path(args.scratch).resolve();scratch.mkdir(parents=True,exist_ok=False)
+        output.mkdir(parents=True,exist_ok=False);runner=Runner(args.exe,output)
+        metadata={"binary_sha256":sha(args.exe),"oracle_sha256":sha(args.bazel),"source_sha256":snapshot(output)}
+        (output/"inputs.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
+        result=(correctness if args.phase=="check" else benchmark)(args,scratch,output,runner)
+        result.update(metadata);(output/(args.phase+".json")).write_text(json.dumps(result,indent=2),encoding="utf-8")
+        print(json.dumps({"status":"pass","phase":args.phase,"output":str(output),"additional_checks":len(result.get("accounting_checks",[]))}))
+    except Exception:
+        output.mkdir(parents=True,exist_ok=True);(output/"failure.txt").write_text(traceback.format_exc(),encoding="utf-8");raise

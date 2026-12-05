@@ -33,6 +33,11 @@ class Runner:
             old=resource.getrusage(resource.RUSAGE_CHILDREN)
         start=time.perf_counter_ns();observer=time.process_time_ns()
         p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={**os.environ,**(env or {})})
+        # Drain stderr while waiting for the stdout/ACK protocol. A large error
+        # receipt can fill a Windows pipe before the child closes stdout.
+        error_chunks=[]
+        error_reader=threading.Thread(target=lambda:error_chunks.append(p.stderr.read()),daemon=True)
+        error_reader.start()
         peak=None;line=self.line(p);ready=time.perf_counter_ns()
         if line:
             process=psutil.Process(p.pid)
@@ -42,7 +47,9 @@ class Runner:
                 peak=int(next(x.split()[1] for x in status.splitlines() if x.startswith("VmHWM:")))*1024
             p.stdin.write(b"\n");p.stdin.flush()
         handed=time.perf_counter_ns();p.stdin.close();code=p.wait(timeout=60)
-        remaining=p.stdout.read();stderr=p.stderr.read().decode("utf-8",errors="replace")
+        remaining=p.stdout.read();error_reader.join(timeout=10)
+        assert not error_reader.is_alive(),"stderr drain deadline"
+        stderr=b"".join(error_chunks).decode("utf-8",errors="replace")
         wall=time.perf_counter_ns()-start;observer_cpu=time.process_time_ns()-observer
         if os.name=="nt":
             from ctypes.wintypes import FILETIME

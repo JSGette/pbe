@@ -1,0 +1,45 @@
+            assert sha(path) == hashes[artifact["path"]]
+
+
+class Concurrent:
+    """Retain concurrent commands; deliberately no serial-child CPU accounting."""
+    def __init__(self, runner):
+        self.runner = runner; self.active = []
+    def start(self, command, held=False):
+        ident = uuid.uuid4().hex; argv = [self.runner.exe, *map(str, command)]
+        error = (self.runner.out / (ident + ".stderr.txt")).open("wb")
+        stdout_path = self.runner.out / (ident + ".stdout.txt")
+        stdout = subprocess.PIPE if held else stdout_path.open("wb")
+        self.runner.log({"kind": "parallel_start", "id": ident, "argv": argv, "held": held})
+        process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=stdout, stderr=error)
+        entry = (process, ident, error, stdout, stdout_path, held); self.active.append(entry)
+        if held:
+            line = self.runner.line(process); value = json.loads(line)
+            assert value["event"] == "decoded_held" and value["budget"]["used"] > 0
+            self.runner.log({"kind": "decoded_held", "id": ident, "receipt": value})
+        return entry
+    def resume(self, entry):
+        entry[0].stdin.write(b"\n"); entry[0].stdin.flush()
+        self.runner.log({"kind": "parallel_resume", "id": entry[1]})
+    def finish(self, entry, kill=False):
+        process, ident, error, stdout, stdout_path, held = entry
+        if kill: process.kill()
+        process.stdin.close(); process.wait(timeout=120); error.close()
+        if held: data = process.stdout.read(); stdout_path.write_bytes(data)
+        else: stdout.close(); data = stdout_path.read_bytes()
+        stderr = (self.runner.out / (ident + ".stderr.txt")).read_text(errors="replace")
+        self.runner.log({"kind": "parallel_finish", "id": ident, "killed": kill, "exit_code": process.returncode,
+                         "stdout_path": stdout_path.name, "stdout_sha256": sha(stdout_path),
+                         "stderr_sha256": sha(self.runner.out / (ident + ".stderr.txt"))})
+        self.active.remove(entry)
+        if not kill: assert process.returncode == 0, stderr
+        return json.loads(data) if data else None
+    def cleanup(self):
+        for entry in list(self.active): self.finish(entry, kill=True)
+
+
+def correctness(args, scratch, output, runner):
+    base_check(argparse.Namespace(exe=args.exe, bazel=args.bazel, scratch=scratch / "base", output=output / "base"))
+    base = json.loads((output / "base/correctness.json").read_text())
+    oracle = json.loads((output / "base/oracle.json").read_text())
+    context = next(x["data"]["context"] for x in base["checks"] if x["check"] == "deterministic_same_snapshot")

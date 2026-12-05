@@ -74,16 +74,22 @@ class Concurrent:
     def finish(self, entry, kill=False):
         process, ident, error, stdout, stdout_path, held = entry
         if kill: process.kill()
-        process.stdin.close(); process.wait(timeout=120); error.close()
-        if held: data = process.stdout.read(); stdout_path.write_bytes(data)
-        else: stdout.close(); data = stdout_path.read_bytes()
+        if process.stdin is not None: process.stdin.close(); process.stdin = None
+        if held:
+            # A large final JSON receipt can fill stdout before process exit.
+            data = process.communicate(timeout=120)[0]; stdout_path.write_bytes(data)
+        else:
+            process.wait(timeout=120); stdout.close(); data = stdout_path.read_bytes()
+        error.close()
         stderr = (self.runner.out / (ident + ".stderr.txt")).read_text(errors="replace")
         self.runner.log({"kind": "parallel_finish", "id": ident, "killed": kill, "exit_code": process.returncode,
                          "stdout_path": stdout_path.name, "stdout_sha256": sha(stdout_path),
                          "stderr_sha256": sha(self.runner.out / (ident + ".stderr.txt"))})
         self.active.remove(entry)
         if not kill: assert process.returncode == 0, stderr
-        return json.loads(data) if data else None
+        # A killed writer can leave an intentionally incomplete JSON receipt.
+        # Keep its raw bytes, but do not mask the causal failure by parsing it.
+        return json.loads(data) if data and not kill else None
     def cleanup(self):
         for entry in list(self.active): self.finish(entry, kill=True)
 

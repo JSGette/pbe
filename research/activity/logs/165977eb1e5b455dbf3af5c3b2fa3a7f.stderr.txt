@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\measure.py", line 26, in line
+    try:return q.get(timeout=timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\queue.py", line 179, in get
+    raise Empty
+_queue.Empty
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\accounting\run.py", line 204, in <module>
+    result=(correctness if args.phase=="check" else benchmark)(args,scratch,output,runner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\accounting\run.py", line 115, in correctness
+    failed = runner.call(bounded(damaged, context, scratch / "corrupt"), expect=1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\measure.py", line 36, in call
+    peak=None;line=self.line(p);ready=time.perf_counter_ns()
+                   ^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\measure.py", line 27, in line
+    except queue.Empty:p.kill();p.wait();raise TimeoutError("native response deadline")
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: native response deadline

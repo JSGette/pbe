@@ -1,0 +1,39 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\accounting\run.py", line 151, in correctness
+    concurrent.resume(survivor)
+                ^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\accounting\run.py", line 77, in finish
+    if process.stdin is not None: process.stdin.close(); process.stdin = None
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1593, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\allocations\\windows-probe-v1.exe', 'consume-bounded', '--db', 'C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\allocations\\windows-probe-check-v2\\concurrent.db', '--context', '0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295', '--label', '//:bundle', '--out', 'C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\allocations\\windows-probe-check-v2\\survivor', '--memory-budget', '8388608', '--cache-bytes', '131072', '--hold-decoded']' timed out after 120 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\accounting\run.py", line 204, in <module>
+    scratch=Path(args.scratch).resolve();scratch.mkdir(parents=True,exist_ok=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\accounting\run.py", line 158, in correctness
+    final_gc = runner.call(["gc", "--db", db])["value"]
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\accounting\run.py", line 88, in cleanup
+    self.active.remove(entry)
+                              
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\accounting\run.py", line 86, in finish
+    "stdout_path": stdout_path.name, "stdout_sha256": sha(stdout_path),
+    ^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\json\decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\json\decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 4060 (char 4059)

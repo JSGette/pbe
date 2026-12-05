@@ -1,0 +1,294 @@
+{
+  "status": "pass",
+  "checks": [
+    {
+      "check": "fresh_consumer_leaf",
+      "data": {
+        "root": "0356ec21366ac60314dc0917d01b7ca3dbcce3665e561cbc2a2670dbe048df0f",
+        "artifact_count": 3
+      }
+    },
+    {
+      "check": "fresh_consumer_single",
+      "data": {
+        "root": "84a4c49ac2df43e77855212a44159cafd74e9e006059c8eb3e7dcbda4ab2e38b",
+        "artifact_count": 1
+      }
+    },
+    {
+      "check": "fresh_consumer_empty",
+      "data": {
+        "root": "254ca03c18159994cadb7b6d35fb2081137e5a55e767f2d236aa03214e711107",
+        "artifact_count": 0
+      }
+    },
+    {
+      "check": "fresh_consumer_bundle",
+      "data": {
+        "root": "7c1a85ed3bd25335c182a47c28adb0afc40ef32717e8915eb5f0f4e405f3059c",
+        "artifact_count": 5
+      }
+    },
+    {
+      "check": "fresh_consumer_as_data",
+      "data": {
+        "root": "236cdc5d45b7217fa1a2ee47184faa2a03f040b3fa2fb0fc35af9b609dede977",
+        "artifact_count": 4
+      }
+    },
+    {
+      "check": "fresh_consumer_left",
+      "data": {
+        "root": "c5d74bd0304a59e3d350a8ab2e1cad995320637d31423fec9c4804cf62836230",
+        "artifact_count": 3
+      }
+    },
+    {
+      "check": "fresh_consumer_right",
+      "data": {
+        "root": "75ef131a30465f54c1fe36eb471508f112d0272a22333611460f254dddc5fbbf",
+        "artifact_count": 3
+      }
+    },
+    {
+      "check": "fresh_consumer_diamond",
+      "data": {
+        "root": "b41ac12e7b5ca2523ee1910149dfa05f0ca596f17252b2d610b20b43b8d69095",
+        "artifact_count": 4
+      }
+    },
+    {
+      "check": "deterministic_same_snapshot",
+      "data": {
+        "context": "c25b0e81b0ffbe4bc4e9d23d3c7986605dde41e16527ebcc8ff7c4b740f12d66"
+      }
+    },
+    {
+      "check": "old_new_context_isolation",
+      "data": {
+        "old": "c25b0e81b0ffbe4bc4e9d23d3c7986605dde41e16527ebcc8ff7c4b740f12d66",
+        "new": "2f4af459fc8ea7443a5bcd57b2d2ac5f59afa278a7bc4123740137ab12f5d1ad"
+      }
+    },
+    {
+      "check": "miss_revoke_and_corruption",
+      "data": {
+        "cases": 4,
+        "leaked_leases": 0
+      }
+    },
+    {
+      "check": "binding_identity_substitution_rejected",
+      "data": {}
+    },
+    {
+      "check": "missing_lease_file_fails_closed",
+      "data": {}
+    },
+    {
+      "check": "prepublication_orphan_lock_reclaimed",
+      "data": {}
+    },
+    {
+      "check": "explicit_rejection",
+      "data": {
+        "cases": [
+          "unknown_attribute",
+          "glob",
+          "cycle",
+          "missing",
+          "escape",
+          "duplicate",
+          "wrong_type",
+          "external",
+          "unknown_rule"
+        ]
+      }
+    },
+    {
+      "check": "atomic_after_record",
+      "data": {
+        "bindings": 0,
+        "command": "counts",
+        "edges": 0,
+        "leases": 0,
+        "native_wall_ns": 5086000,
+        "open_ns": 3794800,
+        "records": 0,
+        "source_host_access_attempts": 0
+      }
+    },
+    {
+      "check": "atomic_after_edges",
+      "data": {
+        "bindings": 0,
+        "command": "counts",
+        "edges": 0,
+        "leases": 0,
+        "native_wall_ns": 4942700,
+        "open_ns": 3863200,
+        "records": 0,
+        "source_host_access_attempts": 0
+      }
+    },
+    {
+      "check": "atomic_before_commit",
+      "data": {
+        "bindings": 0,
+        "command": "counts",
+        "edges": 0,
+        "leases": 0,
+        "native_wall_ns": 5367400,
+        "open_ns": 4129500,
+        "records": 0,
+        "source_host_access_attempts": 0
+      }
+    },
+    {
+      "check": "atomic_after_commit",
+      "data": {
+        "bindings": 1,
+        "command": "counts",
+        "edges": 64,
+        "leases": 0,
+        "native_wall_ns": 5048200,
+        "open_ns": 3910000,
+        "records": 34,
+        "source_host_access_attempts": 0
+      }
+    },
+    {
+      "check": "dead_owner_recovered_live_owner_preserved",
+      "data": {
+        "first": {
+          "command": "gc",
+          "gc_ns": 7522100,
+          "native_wall_ns": 8547700,
+          "open_ns": 923600,
+          "reaped_leases": 0,
+          "removed_records": 0,
+          "source_host_access_attempts": 0
+        },
+        "second": {
+          "command": "gc",
+          "gc_ns": 1550000,
+          "native_wall_ns": 2541600,
+          "open_ns": 877600,
+          "reaped_leases": 1,
+          "removed_records": 0,
+          "source_host_access_attempts": 0
+        },
+        "last": {
+          "command": "gc",
+          "gc_ns": 2277300,
+          "native_wall_ns": 4816600,
+          "open_ns": 1413000,
+          "reaped_leases": 0,
+          "removed_records": 34,
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "check": "subsequent_owner_crash_reclaimed",
+      "data": {
+        "command": "gc",
+        "gc_ns": 1375800,
+        "native_wall_ns": 3770300,
+        "open_ns": 974100,
+        "reaped_leases": 1,
+        "removed_records": 34,
+        "source_host_access_attempts": 0
+      }
+    }
+  ],
+  "record_census": [
+    [
+      "artifact",
+      6,
+      1436,
+      408
+    ],
+    [
+      "blob",
+      6,
+      60,
+      12
+    ],
+    [
+      "configuration",
+      1,
+      202,
+      2
+    ],
+    [
+      "configured-filegroup",
+      15,
+      5153,
+      4035
+    ],
+    [
+      "context",
+      2,
+      1234,
+      940
+    ],
+    [
+      "definition",
+      8,
+      4473,
+      544
+    ],
+    [
+      "dependencies",
+      15,
+      2160,
+      2160
+    ],
+    [
+      "depset",
+      18,
+      4207,
+      3235
+    ],
+    [
+      "module",
+      1,
+      519,
+      2
+    ],
+    [
+      "provider",
+      11,
+      3757,
+      2490
+    ],
+    [
+      "target",
+      16,
+      3208,
+      2160
+    ]
+  ],
+  "metadata": {
+    "binary_sha256": "124a0466973ed6b44946ba942f0dd6323b523b5d45f18351adcfdac6c6da0d49",
+    "oracle_sha256": "9047d4453819a4215b7f95f97f38d084fc199a62dc961bce2244a4b0c975304b",
+    "source_sha256": {
+      "research\\native\\src\\slice\\accounted.rs": "bc4ce9d7d459c63c351d7122ab1c01c9b7b0fac4b640d0f33cf29d3eca87bc24",
+      "research\\native\\src\\slice\\allocation_probe.rs": "f78dc3b80fe39d8c347e770bd088337c6e5e759d8869bb4a8e455ddfd36d6e1e",
+      "research\\native\\src\\slice\\budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+      "research\\native\\src\\slice\\filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+      "research\\native\\src\\slice\\mod.rs": "112e95c96f48c1e3ccf3fa4b8df811be7d2851bbfb8e8e6475aad4b183cad8af",
+      "research\\native\\src\\slice\\store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+      "research\\native\\src\\bin\\pbe-slice.rs": "1822ad2ecf07b95661637bc0274d2489eb7db80861d84b7f3b2b12e64e1a30f0",
+      "research\\native\\Cargo.toml": "16235a646c9cbf78dfd0853b1b69213ee96115521997973545a0755e4dbeddf2",
+      "research\\native\\Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+      "research\\slice\\PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+      "research\\slice\\oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77",
+      "research\\slice\\oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+      "research\\slice\\check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+      "research\\slice\\measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d"
+    }
+  },
+  "scope": "declared DefaultInfo/filegroup closure only; full M0 remains incomplete"
+}

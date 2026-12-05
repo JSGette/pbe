@@ -1,0 +1,823 @@
+{
+  "hosts": {
+    "windows": {
+      "graphs": [
+        {
+          "files": 1000,
+          "records": 2081,
+          "context_reservation_bytes": 5917436,
+          "consumption_budget_peak": 5921215,
+          "max_census_traffic_fraction": 0.8533664708540443,
+          "families": {
+            "artifact": {
+              "allocation_probe": {
+                "allocation_calls": 8000,
+                "attempts": 1000,
+                "failed_decodes": 0,
+                "max_requested_bytes": 692,
+                "max_reservation_fraction": 0.03408195429472025,
+                "min_reservation_slack": 19612,
+                "requested_bytes": 692000
+              },
+              "decoded_capacity_bytes": 311000,
+              "decoded_value_bytes": 311000,
+              "encoded_bytes": 249000,
+              "loads": 1000,
+              "max_decoded_capacity_bytes": 311,
+              "refs_bytes": 68000
+            },
+            "blob": {
+              "allocation_probe": {
+                "allocation_calls": 4000,
+                "attempts": 1000,
+                "failed_decodes": 0,
+                "max_requested_bytes": 466,
+                "max_reservation_fraction": 0.10688073394495413,
+                "min_reservation_slack": 3894,
+                "requested_bytes": 466000
+              },
+              "decoded_capacity_bytes": 400000,
+              "decoded_value_bytes": 400000,
+              "encoded_bytes": 256000,
+              "loads": 1000,
+              "max_decoded_capacity_bytes": 400,
+              "refs_bytes": 2000
+            },
+            "configuration": {
+              "allocation_probe": {
+                "allocation_calls": 8,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 457,
+                "max_reservation_fraction": 0.026831845937059652,
+                "min_reservation_slack": 16575,
+                "requested_bytes": 457
+              },
+              "decoded_capacity_bytes": 189,
+              "decoded_value_bytes": 189,
+              "encoded_bytes": 202,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 189,
+              "refs_bytes": 2
+            },
+            "configured-filegroup": {
+              "allocation_probe": {
+                "allocation_calls": 99,
+                "attempts": 11,
+                "failed_decodes": 0,
+                "max_requested_bytes": 1086,
+                "max_reservation_fraction": 0.04002673399673251,
+                "min_reservation_slack": 25854,
+                "requested_bytes": 11866
+              },
+              "decoded_capacity_bytes": 4459,
+              "decoded_value_bytes": 4459,
+              "encoded_bytes": 3744,
+              "loads": 11,
+              "max_decoded_capacity_bytes": 409,
+              "refs_bytes": 2959
+            },
+            "context": {
+              "allocation_probe": {
+                "allocation_calls": 2016,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 335799,
+                "max_reservation_fraction": 0.05674738180522781,
+                "min_reservation_slack": 5581637,
+                "requested_bytes": 335799
+              },
+              "decoded_capacity_bytes": 131440,
+              "decoded_value_bytes": 131440,
+              "encoded_bytes": 88200,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 131440,
+              "refs_bytes": 67135
+            },
+            "definition": {
+              "allocation_probe": {
+                "allocation_calls": 1237,
+                "attempts": 11,
+                "failed_decodes": 0,
+                "max_requested_bytes": 12229,
+                "max_reservation_fraction": 0.07078933963137908,
+                "min_reservation_slack": 39556,
+                "requested_bytes": 125246
+              },
+              "decoded_capacity_bytes": 56445,
+              "decoded_value_bytes": 56445,
+              "encoded_bytes": 26906,
+              "loads": 11,
+              "max_decoded_capacity_bytes": 5545,
+              "refs_bytes": 748
+            },
+            "dependencies": {
+              "allocation_probe": {
+                "allocation_calls": 1117,
+                "attempts": 11,
+                "failed_decodes": 0,
+                "max_requested_bytes": 26058,
+                "max_reservation_fraction": 0.05755771860670903,
+                "min_reservation_slack": 46862,
+                "requested_bytes": 263442
+              },
+              "decoded_capacity_bytes": 97328,
+              "decoded_value_bytes": 97328,
+              "encoded_bytes": 67681,
+              "loads": 11,
+              "max_decoded_capacity_bytes": 9616,
+              "refs_bytes": 67681
+            },
+            "depset": {
+              "allocation_probe": {
+                "allocation_calls": 4349,
+                "attempts": 33,
+                "failed_decodes": 0,
+                "max_requested_bytes": 247335,
+                "max_reservation_fraction": 0.05653157867196902,
+                "min_reservation_slack": 11603,
+                "requested_bytes": 1021911
+              },
+              "decoded_capacity_bytes": 373183,
+              "decoded_value_bytes": 373183,
+              "encoded_bytes": 269815,
+              "loads": 33,
+              "max_decoded_capacity_bytes": 88735,
+              "refs_bytes": 268033
+            },
+            "module": {
+              "allocation_probe": {
+                "allocation_calls": 4,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 22662,
+                "max_reservation_fraction": 0.8533664708540443,
+                "min_reservation_slack": 3894,
+                "requested_bytes": 22662
+              },
+              "decoded_capacity_bytes": 22596,
+              "decoded_value_bytes": 22596,
+              "encoded_bytes": 22452,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 22596,
+              "refs_bytes": 2
+            },
+            "provider": {
+              "allocation_probe": {
+                "allocation_calls": 88,
+                "attempts": 11,
+                "failed_decodes": 0,
+                "max_requested_bytes": 963,
+                "max_reservation_fraction": 0.038033175355450234,
+                "min_reservation_slack": 24357,
+                "requested_bytes": 10593
+              },
+              "decoded_capacity_bytes": 4158,
+              "decoded_value_bytes": 4158,
+              "encoded_bytes": 3509,
+              "loads": 11,
+              "max_decoded_capacity_bytes": 378,
+              "refs_bytes": 2222
+            },
+            "target": {
+              "allocation_probe": {
+                "allocation_calls": 8,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 698,
+                "max_reservation_fraction": 0.03988571428571429,
+                "min_reservation_slack": 16802,
+                "requested_bytes": 698
+              },
+              "decoded_capacity_bytes": 298,
+              "decoded_value_bytes": 298,
+              "encoded_bytes": 201,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 298,
+              "refs_bytes": 135
+            }
+          }
+        },
+        {
+          "files": 5000,
+          "records": 10361,
+          "context_reservation_bytes": 29517436,
+          "consumption_budget_peak": 29521215,
+          "max_census_traffic_fraction": 0.9665222325389456,
+          "families": {
+            "artifact": {
+              "allocation_probe": {
+                "allocation_calls": 40000,
+                "attempts": 5000,
+                "failed_decodes": 0,
+                "max_requested_bytes": 692,
+                "max_reservation_fraction": 0.03408195429472025,
+                "min_reservation_slack": 19612,
+                "requested_bytes": 3460000
+              },
+              "decoded_capacity_bytes": 1555000,
+              "decoded_value_bytes": 1555000,
+              "encoded_bytes": 1245000,
+              "loads": 5000,
+              "max_decoded_capacity_bytes": 311,
+              "refs_bytes": 340000
+            },
+            "blob": {
+              "allocation_probe": {
+                "allocation_calls": 20000,
+                "attempts": 5000,
+                "failed_decodes": 0,
+                "max_requested_bytes": 466,
+                "max_reservation_fraction": 0.10688073394495413,
+                "min_reservation_slack": 3894,
+                "requested_bytes": 2330000
+              },
+              "decoded_capacity_bytes": 2000000,
+              "decoded_value_bytes": 2000000,
+              "encoded_bytes": 1280000,
+              "loads": 5000,
+              "max_decoded_capacity_bytes": 400,
+              "refs_bytes": 10000
+            },
+            "configuration": {
+              "allocation_probe": {
+                "allocation_calls": 8,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 457,
+                "max_reservation_fraction": 0.026831845937059652,
+                "min_reservation_slack": 16575,
+                "requested_bytes": 457
+              },
+              "decoded_capacity_bytes": 189,
+              "decoded_value_bytes": 189,
+              "encoded_bytes": 202,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 189,
+              "refs_bytes": 2
+            },
+            "configured-filegroup": {
+              "allocation_probe": {
+                "allocation_calls": 459,
+                "attempts": 51,
+                "failed_decodes": 0,
+                "max_requested_bytes": 1086,
+                "max_reservation_fraction": 0.04002673399673251,
+                "min_reservation_slack": 25854,
+                "requested_bytes": 55066
+              },
+              "decoded_capacity_bytes": 20699,
+              "decoded_value_bytes": 20699,
+              "encoded_bytes": 17384,
+              "loads": 51,
+              "max_decoded_capacity_bytes": 409,
+              "refs_bytes": 13719
+            },
+            "context": {
+              "allocation_probe": {
+                "allocation_calls": 10019,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 1971927,
+                "max_reservation_fraction": 0.06680549760487327,
+                "min_reservation_slack": 27545509,
+                "requested_bytes": 1971927
+              },
+              "decoded_capacity_bytes": 803504,
+              "decoded_value_bytes": 803504,
+              "encoded_bytes": 440200,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 803504,
+              "refs_bytes": 335135
+            },
+            "definition": {
+              "allocation_probe": {
+                "allocation_calls": 6119,
+                "attempts": 51,
+                "failed_decodes": 0,
+                "max_requested_bytes": 12231,
+                "max_reservation_fraction": 0.09432088959491661,
+                "min_reservation_slack": 54732,
+                "requested_bytes": 617230
+              },
+              "decoded_capacity_bytes": 279597,
+              "decoded_value_bytes": 279597,
+              "encoded_bytes": 132466,
+              "loads": 51,
+              "max_decoded_capacity_bytes": 5546,
+              "refs_bytes": 3468
+            },
+            "dependencies": {
+              "allocation_probe": {
+                "allocation_calls": 5559,
+                "attempts": 51,
+                "failed_decodes": 0,
+                "max_requested_bytes": 26058,
+                "max_reservation_fraction": 0.056676903802820575,
+                "min_reservation_slack": 218878,
+                "requested_bytes": 1315986
+              },
+              "decoded_capacity_bytes": 485680,
+              "decoded_value_bytes": 485680,
+              "encoded_bytes": 338401,
+              "loads": 51,
+              "max_decoded_capacity_bytes": 9616,
+              "refs_bytes": 338401
+            },
+            "depset": {
+              "allocation_probe": {
+                "allocation_calls": 21597,
+                "attempts": 153,
+                "failed_decodes": 0,
+                "max_requested_bytes": 1383399,
+                "max_reservation_fraction": 0.06088253363723647,
+                "min_reservation_slack": 11603,
+                "requested_bytes": 5401503
+              },
+              "decoded_capacity_bytes": 2011079,
+              "decoded_value_bytes": 2011079,
+              "encoded_bytes": 1348415,
+              "loads": 153,
+              "max_decoded_capacity_bytes": 516767,
+              "refs_bytes": 1340153
+            },
+            "module": {
+              "allocation_probe": {
+                "allocation_calls": 4,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 112422,
+                "max_reservation_fraction": 0.9665222325389456,
+                "min_reservation_slack": 3894,
+                "requested_bytes": 112422
+              },
+              "decoded_capacity_bytes": 112356,
+              "decoded_value_bytes": 112356,
+              "encoded_bytes": 112212,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 112356,
+              "refs_bytes": 2
+            },
+            "provider": {
+              "allocation_probe": {
+                "allocation_calls": 408,
+                "attempts": 51,
+                "failed_decodes": 0,
+                "max_requested_bytes": 963,
+                "max_reservation_fraction": 0.038033175355450234,
+                "min_reservation_slack": 24357,
+                "requested_bytes": 49113
+              },
+              "decoded_capacity_bytes": 19278,
+              "decoded_value_bytes": 19278,
+              "encoded_bytes": 16269,
+              "loads": 51,
+              "max_decoded_capacity_bytes": 378,
+              "refs_bytes": 10302
+            },
+            "target": {
+              "allocation_probe": {
+                "allocation_calls": 8,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 698,
+                "max_reservation_fraction": 0.03988571428571429,
+                "min_reservation_slack": 16802,
+                "requested_bytes": 698
+              },
+              "decoded_capacity_bytes": 298,
+              "decoded_value_bytes": 298,
+              "encoded_bytes": 201,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 298,
+              "refs_bytes": 135
+            }
+          }
+        }
+      ],
+      "cases": 38,
+      "expected_decoder_errors": 4,
+      "worst_shape": "raw-16mib",
+      "worst_shape_probe": {
+        "allocation_calls": 4,
+        "attempts": 1,
+        "failed_decodes": 0,
+        "max_requested_bytes": 16777426,
+        "max_reservation_fraction": 0.9997679562751917,
+        "min_reservation_slack": 3894,
+        "requested_bytes": 16777426
+      }
+    },
+    "wsl": {
+      "graphs": [
+        {
+          "files": 1000,
+          "records": 2081,
+          "context_reservation_bytes": 5917436,
+          "consumption_budget_peak": 5921215,
+          "max_census_traffic_fraction": 0.8533664708540443,
+          "families": {
+            "artifact": {
+              "allocation_probe": {
+                "allocation_calls": 8000,
+                "attempts": 1000,
+                "failed_decodes": 0,
+                "max_requested_bytes": 692,
+                "max_reservation_fraction": 0.03408195429472025,
+                "min_reservation_slack": 19612,
+                "requested_bytes": 692000
+              },
+              "decoded_capacity_bytes": 311000,
+              "decoded_value_bytes": 311000,
+              "encoded_bytes": 249000,
+              "loads": 1000,
+              "max_decoded_capacity_bytes": 311,
+              "refs_bytes": 68000
+            },
+            "blob": {
+              "allocation_probe": {
+                "allocation_calls": 4000,
+                "attempts": 1000,
+                "failed_decodes": 0,
+                "max_requested_bytes": 466,
+                "max_reservation_fraction": 0.10688073394495413,
+                "min_reservation_slack": 3894,
+                "requested_bytes": 466000
+              },
+              "decoded_capacity_bytes": 400000,
+              "decoded_value_bytes": 400000,
+              "encoded_bytes": 256000,
+              "loads": 1000,
+              "max_decoded_capacity_bytes": 400,
+              "refs_bytes": 2000
+            },
+            "configuration": {
+              "allocation_probe": {
+                "allocation_calls": 8,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 453,
+                "max_reservation_fraction": 0.02679839091339328,
+                "min_reservation_slack": 16451,
+                "requested_bytes": 453
+              },
+              "decoded_capacity_bytes": 187,
+              "decoded_value_bytes": 187,
+              "encoded_bytes": 200,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 187,
+              "refs_bytes": 2
+            },
+            "configured-filegroup": {
+              "allocation_probe": {
+                "allocation_calls": 99,
+                "attempts": 11,
+                "failed_decodes": 0,
+                "max_requested_bytes": 1086,
+                "max_reservation_fraction": 0.04002673399673251,
+                "min_reservation_slack": 25854,
+                "requested_bytes": 11866
+              },
+              "decoded_capacity_bytes": 4459,
+              "decoded_value_bytes": 4459,
+              "encoded_bytes": 3744,
+              "loads": 11,
+              "max_decoded_capacity_bytes": 409,
+              "refs_bytes": 2959
+            },
+            "context": {
+              "allocation_probe": {
+                "allocation_calls": 2016,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 335799,
+                "max_reservation_fraction": 0.05674738180522781,
+                "min_reservation_slack": 5581637,
+                "requested_bytes": 335799
+              },
+              "decoded_capacity_bytes": 131440,
+              "decoded_value_bytes": 131440,
+              "encoded_bytes": 88200,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 131440,
+              "refs_bytes": 67135
+            },
+            "definition": {
+              "allocation_probe": {
+                "allocation_calls": 1237,
+                "attempts": 11,
+                "failed_decodes": 0,
+                "max_requested_bytes": 12229,
+                "max_reservation_fraction": 0.07078933963137908,
+                "min_reservation_slack": 39556,
+                "requested_bytes": 125246
+              },
+              "decoded_capacity_bytes": 56445,
+              "decoded_value_bytes": 56445,
+              "encoded_bytes": 26906,
+              "loads": 11,
+              "max_decoded_capacity_bytes": 5545,
+              "refs_bytes": 748
+            },
+            "dependencies": {
+              "allocation_probe": {
+                "allocation_calls": 1117,
+                "attempts": 11,
+                "failed_decodes": 0,
+                "max_requested_bytes": 26058,
+                "max_reservation_fraction": 0.05755771860670903,
+                "min_reservation_slack": 46862,
+                "requested_bytes": 263442
+              },
+              "decoded_capacity_bytes": 97328,
+              "decoded_value_bytes": 97328,
+              "encoded_bytes": 67681,
+              "loads": 11,
+              "max_decoded_capacity_bytes": 9616,
+              "refs_bytes": 67681
+            },
+            "depset": {
+              "allocation_probe": {
+                "allocation_calls": 4349,
+                "attempts": 33,
+                "failed_decodes": 0,
+                "max_requested_bytes": 247335,
+                "max_reservation_fraction": 0.05653157867196902,
+                "min_reservation_slack": 11603,
+                "requested_bytes": 1021911
+              },
+              "decoded_capacity_bytes": 373183,
+              "decoded_value_bytes": 373183,
+              "encoded_bytes": 269815,
+              "loads": 33,
+              "max_decoded_capacity_bytes": 88735,
+              "refs_bytes": 268033
+            },
+            "module": {
+              "allocation_probe": {
+                "allocation_calls": 4,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 22662,
+                "max_reservation_fraction": 0.8533664708540443,
+                "min_reservation_slack": 3894,
+                "requested_bytes": 22662
+              },
+              "decoded_capacity_bytes": 22596,
+              "decoded_value_bytes": 22596,
+              "encoded_bytes": 22452,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 22596,
+              "refs_bytes": 2
+            },
+            "provider": {
+              "allocation_probe": {
+                "allocation_calls": 88,
+                "attempts": 11,
+                "failed_decodes": 0,
+                "max_requested_bytes": 963,
+                "max_reservation_fraction": 0.038033175355450234,
+                "min_reservation_slack": 24357,
+                "requested_bytes": 10593
+              },
+              "decoded_capacity_bytes": 4158,
+              "decoded_value_bytes": 4158,
+              "encoded_bytes": 3509,
+              "loads": 11,
+              "max_decoded_capacity_bytes": 378,
+              "refs_bytes": 2222
+            },
+            "target": {
+              "allocation_probe": {
+                "allocation_calls": 8,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 698,
+                "max_reservation_fraction": 0.03988571428571429,
+                "min_reservation_slack": 16802,
+                "requested_bytes": 698
+              },
+              "decoded_capacity_bytes": 298,
+              "decoded_value_bytes": 298,
+              "encoded_bytes": 201,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 298,
+              "refs_bytes": 135
+            }
+          }
+        },
+        {
+          "files": 5000,
+          "records": 10361,
+          "context_reservation_bytes": 29517436,
+          "consumption_budget_peak": 29521215,
+          "max_census_traffic_fraction": 0.9665222325389456,
+          "families": {
+            "artifact": {
+              "allocation_probe": {
+                "allocation_calls": 40000,
+                "attempts": 5000,
+                "failed_decodes": 0,
+                "max_requested_bytes": 692,
+                "max_reservation_fraction": 0.03408195429472025,
+                "min_reservation_slack": 19612,
+                "requested_bytes": 3460000
+              },
+              "decoded_capacity_bytes": 1555000,
+              "decoded_value_bytes": 1555000,
+              "encoded_bytes": 1245000,
+              "loads": 5000,
+              "max_decoded_capacity_bytes": 311,
+              "refs_bytes": 340000
+            },
+            "blob": {
+              "allocation_probe": {
+                "allocation_calls": 20000,
+                "attempts": 5000,
+                "failed_decodes": 0,
+                "max_requested_bytes": 466,
+                "max_reservation_fraction": 0.10688073394495413,
+                "min_reservation_slack": 3894,
+                "requested_bytes": 2330000
+              },
+              "decoded_capacity_bytes": 2000000,
+              "decoded_value_bytes": 2000000,
+              "encoded_bytes": 1280000,
+              "loads": 5000,
+              "max_decoded_capacity_bytes": 400,
+              "refs_bytes": 10000
+            },
+            "configuration": {
+              "allocation_probe": {
+                "allocation_calls": 8,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 453,
+                "max_reservation_fraction": 0.02679839091339328,
+                "min_reservation_slack": 16451,
+                "requested_bytes": 453
+              },
+              "decoded_capacity_bytes": 187,
+              "decoded_value_bytes": 187,
+              "encoded_bytes": 200,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 187,
+              "refs_bytes": 2
+            },
+            "configured-filegroup": {
+              "allocation_probe": {
+                "allocation_calls": 459,
+                "attempts": 51,
+                "failed_decodes": 0,
+                "max_requested_bytes": 1086,
+                "max_reservation_fraction": 0.04002673399673251,
+                "min_reservation_slack": 25854,
+                "requested_bytes": 55066
+              },
+              "decoded_capacity_bytes": 20699,
+              "decoded_value_bytes": 20699,
+              "encoded_bytes": 17384,
+              "loads": 51,
+              "max_decoded_capacity_bytes": 409,
+              "refs_bytes": 13719
+            },
+            "context": {
+              "allocation_probe": {
+                "allocation_calls": 10019,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 1971927,
+                "max_reservation_fraction": 0.06680549760487327,
+                "min_reservation_slack": 27545509,
+                "requested_bytes": 1971927
+              },
+              "decoded_capacity_bytes": 803504,
+              "decoded_value_bytes": 803504,
+              "encoded_bytes": 440200,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 803504,
+              "refs_bytes": 335135
+            },
+            "definition": {
+              "allocation_probe": {
+                "allocation_calls": 6119,
+                "attempts": 51,
+                "failed_decodes": 0,
+                "max_requested_bytes": 12231,
+                "max_reservation_fraction": 0.09432088959491661,
+                "min_reservation_slack": 54732,
+                "requested_bytes": 617230
+              },
+              "decoded_capacity_bytes": 279597,
+              "decoded_value_bytes": 279597,
+              "encoded_bytes": 132466,
+              "loads": 51,
+              "max_decoded_capacity_bytes": 5546,
+              "refs_bytes": 3468
+            },
+            "dependencies": {
+              "allocation_probe": {
+                "allocation_calls": 5559,
+                "attempts": 51,
+                "failed_decodes": 0,
+                "max_requested_bytes": 26058,
+                "max_reservation_fraction": 0.056676903802820575,
+                "min_reservation_slack": 218878,
+                "requested_bytes": 1315986
+              },
+              "decoded_capacity_bytes": 485680,
+              "decoded_value_bytes": 485680,
+              "encoded_bytes": 338401,
+              "loads": 51,
+              "max_decoded_capacity_bytes": 9616,
+              "refs_bytes": 338401
+            },
+            "depset": {
+              "allocation_probe": {
+                "allocation_calls": 21597,
+                "attempts": 153,
+                "failed_decodes": 0,
+                "max_requested_bytes": 1383399,
+                "max_reservation_fraction": 0.06088253363723647,
+                "min_reservation_slack": 11603,
+                "requested_bytes": 5401503
+              },
+              "decoded_capacity_bytes": 2011079,
+              "decoded_value_bytes": 2011079,
+              "encoded_bytes": 1348415,
+              "loads": 153,
+              "max_decoded_capacity_bytes": 516767,
+              "refs_bytes": 1340153
+            },
+            "module": {
+              "allocation_probe": {
+                "allocation_calls": 4,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 112422,
+                "max_reservation_fraction": 0.9665222325389456,
+                "min_reservation_slack": 3894,
+                "requested_bytes": 112422
+              },
+              "decoded_capacity_bytes": 112356,
+              "decoded_value_bytes": 112356,
+              "encoded_bytes": 112212,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 112356,
+              "refs_bytes": 2
+            },
+            "provider": {
+              "allocation_probe": {
+                "allocation_calls": 408,
+                "attempts": 51,
+                "failed_decodes": 0,
+                "max_requested_bytes": 963,
+                "max_reservation_fraction": 0.038033175355450234,
+                "min_reservation_slack": 24357,
+                "requested_bytes": 49113
+              },
+              "decoded_capacity_bytes": 19278,
+              "decoded_value_bytes": 19278,
+              "encoded_bytes": 16269,
+              "loads": 51,
+              "max_decoded_capacity_bytes": 378,
+              "refs_bytes": 10302
+            },
+            "target": {
+              "allocation_probe": {
+                "allocation_calls": 8,
+                "attempts": 1,
+                "failed_decodes": 0,
+                "max_requested_bytes": 698,
+                "max_reservation_fraction": 0.03988571428571429,
+                "min_reservation_slack": 16802,
+                "requested_bytes": 698
+              },
+              "decoded_capacity_bytes": 298,
+              "decoded_value_bytes": 298,
+              "encoded_bytes": 201,
+              "loads": 1,
+              "max_decoded_capacity_bytes": 298,
+              "refs_bytes": 135
+            }
+          }
+        }
+      ],
+      "cases": 38,
+      "expected_decoder_errors": 4,
+      "worst_shape": "raw-16mib",
+      "worst_shape_probe": {
+        "allocation_calls": 4,
+        "attempts": 1,
+        "failed_decodes": 0,
+        "max_requested_bytes": 16777426,
+        "max_reservation_fraction": 0.9997679562751917,
+        "min_reservation_slack": 3894,
+        "requested_bytes": 16777426
+      }
+    }
+  },
+  "m0": "incomplete",
+  "qualification": "FINITE_RUST_ALLOCATION_TRAFFIC_BOUND_PASS",
+  "audit_checks": 883
+}

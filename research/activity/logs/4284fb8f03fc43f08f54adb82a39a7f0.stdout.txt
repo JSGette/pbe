@@ -1,0 +1,29 @@
+    match operation {Ok(mut value)=>{value["accounting"]=metrics;value["consume_ns"]=json!(start.elapsed().as_nanos());Ok(value)},Err(error)=>Err(error.context(format!("accounted_consumer_cleanup={metrics}")))}
+}
+
+pub fn census(store:&Store,limit:u64,target:u64)->Result<Value> {
+    let budget=Budget::new(limit)?;let mut cache=Cache::new(store,budget.clone(),target)?;let mut cursor=String::new();let mut count=0;
+    loop {
+        use rusqlite::OptionalExtension;
+        let id:Option<String>=store.db.query_row("SELECT id FROM records WHERE id>? ORDER BY id LIMIT 1",[&cursor],|r|r.get(0)).optional()?;
+        let Some(id)=id else{break};let record=cache.get(&id)?;drop(record);cursor=id;count+=1;
+    }
+    let mut metrics=cache.metrics();drop(cache);metrics["after_drop"]=serde_json::to_value(budget.snapshot())?;metrics["unique_records"]=json!(count);
+    ensure!(budget.snapshot().used==0,"record-domain credit leak");Ok(metrics)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn counted_vectors_include_capacity_not_only_length() {
+        let mut values=Vec::with_capacity(32);values.push(String::from("abc"));
+        assert_eq!(values.heap(),32*size_of::<String>()+3);
+    }
+    #[test]
+    fn borrowed_ref_integrity_matches_store_and_rejects_changes() {
+        let refs=vec!["a".repeat(64),"b".repeat(64)];let data=b"payload";
+        let id=super::super::store::identity("blob",data,&refs);let encoded=serde_json::to_vec(&refs).unwrap();
+        integrity(&id,"blob",data,&encoded).unwrap();assert!(integrity(&id,"blob",b"changed",&encoded).is_err());
+    }
+}

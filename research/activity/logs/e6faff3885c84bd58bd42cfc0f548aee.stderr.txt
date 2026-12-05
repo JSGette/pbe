@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/allocations/run.py", line 129, in <module>
+    result=run(args);(Path(args.output)/"result.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
+           ^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/allocations/run.py", line 99, in run
+    a=error_metrics(small,"accounted_consumer_cleanup");assert a["budget"]["denied"]>0
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

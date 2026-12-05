@@ -1,0 +1,238 @@
+//! Explicit byte-domain admission, following SkyWalker ByteBudget's ownership
+//! contract (Apache-2.0). This does not measure allocator or process RSS.
+use anyhow::{ensure, Result};
+use serde::Serialize;
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::Duration;
+
+#[derive(Default)]
+struct RootState { epoch: u64 }
+struct Root { state: Mutex<RootState>, changed: Condvar }
+#[derive(Default)]
+struct Usage { used: u64, peak: u64, denied: u64 }
+struct Inner {
+    limit: u64,
+    root: Arc<Root>,
+    usage: Mutex<Usage>,
+    backing: Option<Arc<Reservation>>,
+}
+struct Reservation {
+    owner: Arc<Inner>,
+    state: Mutex<ReservationState>,
+}
+struct ReservationState {
+    bytes: u64, closed: bool, released: bool, assigned: u64, borrowed: u64,
+}
+#[derive(Clone)]
+pub struct Budget { inner: Arc<Inner> }
+pub struct Lease { inner: Arc<Reservation> }
+#[derive(Debug, Serialize)]
+pub struct Snapshot { pub limit: u64, pub used: u64, pub peak: u64, pub denied: u64 }
+
+// Every operation takes root.state first; inner mutexes are never held while
+// recursing to ancestors. No callbacks run under the authority's root lock.
+fn closed(reservation: &Reservation) -> bool {
+    reservation.state.lock().unwrap().closed
+        || reservation.owner.backing.as_ref().is_some_and(|p| closed(p))
+}
+fn release_closed(reservation: &Reservation) {
+    let bytes = {
+        let mut state = reservation.state.lock().unwrap();
+        if !state.closed || state.released || state.borrowed != 0 { return; }
+        state.released = true;
+        state.bytes
+    };
+    reservation.owner.usage.lock().unwrap().used -= bytes;
+    if let Some(parent) = &reservation.owner.backing {
+        parent.state.lock().unwrap().borrowed -= bytes;
+        release_closed(parent);
+    }
+}
+
+impl Budget {
+    pub fn new(limit: u64) -> Result<Self> {
+        ensure!(limit > 0, "budget limit must be positive");
+        Ok(Self { inner: Arc::new(Inner { limit,
+            root: Arc::new(Root { state: Mutex::new(RootState::default()), changed: Condvar::new() }),
+            usage: Mutex::new(Usage::default()), backing: None }) })
+    }
+    pub fn try_acquire(&self, bytes: u64) -> Result<Option<Lease>> {
+        let _authority = self.inner.root.state.lock().unwrap();
+        ensure!(bytes > 0 && bytes <= self.inner.limit, "request exceeds byte-domain limit");
+        ensure!(!self.inner.backing.as_ref().is_some_and(|p| closed(p)), "parent admission closed");
+        let mut usage = self.inner.usage.lock().unwrap();
+        if bytes > self.inner.limit - usage.used { usage.denied += 1; return Ok(None); }
+        usage.used += bytes; usage.peak = usage.peak.max(usage.used);
+        if let Some(parent) = &self.inner.backing { parent.state.lock().unwrap().borrowed += bytes; }
+        Ok(Some(Lease { inner: Arc::new(Reservation { owner: self.inner.clone(),
+            state: Mutex::new(ReservationState { bytes, closed: false, released: false, assigned: 0, borrowed: 0 }) }) }))
+    }
+    pub fn snapshot(&self) -> Snapshot {
+        let _authority = self.inner.root.state.lock().unwrap();
+        let usage = self.inner.usage.lock().unwrap();
+        Snapshot { limit: self.inner.limit, used: usage.used, peak: usage.peak, denied: usage.denied }
+    }
+    pub fn epoch(&self) -> u64 { self.inner.root.state.lock().unwrap().epoch }
+    /// Notification only. Caller retries admission; no reservation or FIFO claim.
+    pub fn wait_for_change(&self, epoch: u64, timeout: Duration) -> bool {
+        let guard = self.inner.root.state.lock().unwrap();
+        let (guard, _) = self.inner.root.changed.wait_timeout_while(guard, timeout, |s| s.epoch == epoch).unwrap();
+        guard.epoch != epoch
+    }
+}
+impl Lease {
+    pub fn sub_budget(&self, capacity: u64) -> Result<Budget> {
+        let _authority = self.inner.owner.root.state.lock().unwrap();
+        ensure!(!closed(&self.inner), "parent admission closed");
+        let mut state = self.inner.state.lock().unwrap();
+        ensure!(capacity > 0 && capacity <= state.bytes - state.assigned, "sub-budgets exceed reservation");
+        state.assigned += capacity;
+        Ok(Budget { inner: Arc::new(Inner { limit: capacity, root: self.inner.owner.root.clone(),
+            usage: Mutex::new(Usage::default()), backing: Some(self.inner.clone()) }) })
+    }
+    /// Release conservative workspace surplus only after scratch is destroyed.
+    pub fn shrink(&self, bytes: u64) -> Result<()> {
+        let mut authority = self.inner.owner.root.state.lock().unwrap();
+        let delta = {
+            let mut state = self.inner.state.lock().unwrap();
+            ensure!(!state.closed && state.assigned == 0 && bytes > 0 && bytes <= state.bytes, "invalid reservation shrink");
+            let delta = state.bytes - bytes; state.bytes = bytes; delta
+        };
+        self.inner.owner.usage.lock().unwrap().used -= delta;
+        if let Some(parent) = &self.inner.owner.backing { parent.state.lock().unwrap().borrowed -= delta; }
+        authority.epoch = authority.epoch.wrapping_add(1);
+        drop(authority); self.inner.owner.root.changed.notify_all(); Ok(())
+    }
+    pub fn close(&self) {
+        let mut authority = self.inner.owner.root.state.lock().unwrap();
+        { let mut state = self.inner.state.lock().unwrap(); if state.closed { return; } state.closed = true; }
+        release_closed(&self.inner); authority.epoch = authority.epoch.wrapping_add(1);
+        drop(authority); self.inner.owner.root.changed.notify_all();
+    }
+}
+impl Drop for Lease { fn drop(&mut self) { self.close(); } }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn parent_credit_waits_for_nested_live_buffers() {
+        let root = Budget::new(100).unwrap();
+        let parent = root.try_acquire(100).unwrap().unwrap();
+        let child = parent.sub_budget(80).unwrap();
+        assert!(parent.sub_budget(21).is_err());
+        let intermediate = child.try_acquire(60).unwrap().unwrap();
+        let grandchild = intermediate.sub_budget(60).unwrap();
+        let buffer = grandchild.try_acquire(40).unwrap().unwrap();
+        parent.close(); parent.close(); drop(intermediate);
+        assert_eq!(root.snapshot().used, 100);
+        assert!(child.try_acquire(1).is_err()); assert!(grandchild.try_acquire(1).is_err());
+        assert!(root.try_acquire(1).unwrap().is_none());
+        drop(buffer); assert_eq!(root.snapshot().used, 0);
+    }
+    #[test]
+    fn reserve_shrink_and_drop_unwind() {
+        let root = Budget::new(100).unwrap();
+        let lease = root.try_acquire(90).unwrap().unwrap(); lease.shrink(30).unwrap();
+        assert_eq!(root.snapshot().used, 30); assert_eq!(root.snapshot().peak, 90);
+        drop(lease); assert_eq!(root.snapshot().used, 0);
+        assert!(root.try_acquire(u64::MAX).is_err()); assert!(root.try_acquire(0).is_err());
+    }
+    #[test]
+    fn notification_cannot_miss_prior_release() {
+        let root = Budget::new(1).unwrap(); let held = root.try_acquire(1).unwrap().unwrap();
+        let observed = root.epoch(); assert!(root.try_acquire(1).unwrap().is_none());
+        drop(held);
+        assert!(root.wait_for_change(observed, Duration::from_secs(1)));
+        assert!(root.try_acquire(1).unwrap().is_some());
+    }
+    #[test]
+    fn concurrent_owners_never_oversubscribe() {
+        let root = Budget::new(64).unwrap(); let barrier = Arc::new(std::sync::Barrier::new(8));
+        std::thread::scope(|scope| {
+            for _ in 0..8 { let root = root.clone(); let barrier = barrier.clone(); scope.spawn(move || {
+                for _ in 0..1000 {
+                    let lease = root.try_acquire(8).unwrap().unwrap();
+                    let owned = vec![0_u8; 8]; barrier.wait();
+                    assert_eq!(root.snapshot().used, 64); barrier.wait();
+                    drop(owned); drop(lease); barrier.wait();
+                }
+            }); }
+        });
+        assert_eq!(root.snapshot().used, 0); assert_eq!(root.snapshot().peak, 64);
+    }
+}
+"""Check retained receipts/hashes/links, independently of experiment assertions."""
+import hashlib
+import json
+from pathlib import Path
+import re
+
+ROOT=Path(__file__).resolve().parents[2]
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+rows=[json.loads(line) for line in (ROOT/"research/activity/actions.jsonl").read_text(encoding="utf-8").splitlines()]
+starts={};finished=set();checks=0
+for row in rows:
+    if row["kind"]=="command_started":
+        assert row["id"] not in starts;starts[row["id"]]=row
+    elif row["kind"]=="command_finished":
+        assert row["id"] in starts and row["id"] not in finished
+        finished.add(row["id"]);start=starts[row["id"]]
+        for stream in ("stdout","stderr"):
+            assert sha(ROOT/start[stream])==row[stream+"_sha256"],row["id"]
+            checks+=1
+summary=json.loads((ROOT/"research/results/summary.json").read_text())
+assert summary["qualification"]=="M0_INCOMPLETE"
+for host,value in summary["hosts"].items():
+    assert len(value["cases"])==17
+    for key,case in value["cases"].items():
+        raw=json.loads((ROOT/case["file"]).read_text(encoding="utf-8"))
+        assert key==raw["case"] and raw["status"]==case["status"]=="diagnostic_pass"
+        assert raw["m0_gate"]=="not_qualified"
+        for name,digest in {**raw["source_sha256"],"PROTOCOL.md":raw["protocol_sha256"]}.items():
+            assert sha(ROOT/"research/source-snapshots"/digest/name)==digest;checks+=1
+    extra=json.loads((ROOT/f"research/results/{host}-supplement.json").read_text())
+    assert extra["independent_seeds"]["data"]["checks"]==100000
+    assert extra["exact_scale"]["data"]["unrelated_collected"]==1000000
+    assert len(extra["crash"]["data"]["kill_points"])==4
+    for sample in extra["exact_scale"]["data"]["samples"]:
+        assert "edges" not in sample["access"]["table_reads"]
+        assert set(sample["access"]["table_writes"])<={"pins"}
+        assert sample["access"]["source_open_attempts"]==0 and not sample["extra_python_io_attempts"]
+        checks+=1
+lock=json.loads((ROOT/"conformance/bazel-9.3.3.lock.json").read_text())
+for host,key in (("windows","windows_x86_64_sha256"),("wsl","linux_x86_64_sha256")):
+    env=json.loads((ROOT/f"research/results/{host}-environment.json").read_text())
+    assert env["binaries"]["bazel"]["sha256"]==lock["oracle"][key];checks+=1
+assert sha(ROOT/"docs/architecture/sources/RFC-001-v0.4.pdf")=="f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0"
+for name in ("README.md","research/REPORT.md","research/REPLAY.md","docs/architecture/RFC-001.md"):
+    path=ROOT/name
+    for target in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding="utf-8")):
+        if target.startswith(("https:","http:","#")):continue
+        assert (path.parent/target.split("#",1)[0]).exists(),(name,target)
+        checks+=1
+pending=[starts[k]["action"] for k in starts.keys()-finished]
+assert all(x in ("verify-evidence",) for x in pending),pending
+print(json.dumps({"checks":checks,"journal_rows":len(rows),"completed_commands":len(finished),
+                  "pending_self_check":pending,"authoritative_diagnostics":34,"status":"evidence_verified","m0":"incomplete"}))
+# Action journal
+
+`actions.jsonl` is the append-only campaign journal. Each command has a started
+and finished record linked by ID, exact argv/cwd, UTC time, exit code, timeout,
+wall duration and SHA-256 of retained stdout/stderr in `logs/`.
+
+File edits, source inspections, tool/API calls, methodological decisions and
+publications are recorded as notes with relevant paths and hashes. The logging
+operation itself is not recursively logged. Do not log credentials or unrelated
+private output. A failed/interrupted command remains evidence, not a row to delete.
+
+The owner requested per-action logging after RFC commit `2fe61b8`. Earlier actions
+are explicitly retrospective: their record creation time is known, their original
+execution time is not asserted. This is a research log, not an OS-wide audit trail.
+Commands on WSL may be launched by the Windows logger so capture is on one timeline.
+
+Some workers also append from WSL. Its UTC clock has measurable skew from Windows;
+the append order, command IDs and monotonic wall durations are authoritative.
+Never derive latency by subtracting timestamps from different clock domains.
+The publication receipt records the final evidence commit and push. A final audit
+commit may refer to a preceding push; a commit cannot contain its own resulting SHA.

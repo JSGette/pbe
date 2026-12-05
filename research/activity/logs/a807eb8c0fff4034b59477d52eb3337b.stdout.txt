@@ -1,0 +1,227 @@
+ research/accounting/verify.py          |  4 +--
+ research/activity/actions.jsonl        | 37 ++++++++++++++++++++++++++++
+ research/native/Cargo.toml             |  3 +++
+ research/native/src/slice/accounted.rs | 45 ++++++++++++++++++++++++++--------
+ research/native/src/slice/mod.rs       |  2 ++
+ 5 files changed, 79 insertions(+), 12 deletions(-)
+diff --git a/research/native/src/slice/accounted.rs b/research/native/src/slice/accounted.rs
+index dc2a2db..7a670be 100644
+--- a/research/native/src/slice/accounted.rs
++++ b/research/native/src/slice/accounted.rs
+@@ -111,7 +111,13 @@ fn integrity(id:&str,kind:&str,data:&[u8],refs:&[u8])->Result<()> {
+ struct Record { data:Box<Data>, charge:u64, _lease:Lease }
+ struct Entry { id:[u8;32], record:Arc<Record>, clock:u64 }
+ #[derive(Default,Serialize,Clone)]
+-struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_bytes:u64, decoded_capacity_bytes:u64, max_decoded_capacity_bytes:u64 }
++struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_bytes:u64, decoded_capacity_bytes:u64, max_decoded_capacity_bytes:u64,
++    #[cfg(feature="allocation-probe")]
++    allocation_probe:ProbeFamily }
++#[cfg(feature="allocation-probe")]
++#[derive(Default,Serialize,Clone)]
++struct ProbeFamily { attempts:u64, failed_decodes:u64, requested_bytes:u64, allocation_calls:u64,
++    max_requested_bytes:u64, max_reservation_fraction:f64, min_reservation_slack:Option<u64> }
+ struct Cache<'a> {
+     store:&'a Store, slots:Vec<Option<Entry>>, _catalog:Lease, budget:Budget, target:u64, clock:u64,
+     resident:u64, hits:u64, misses:u64, evictions:u64, payload_reads:u64, families:[Family;11],
+@@ -149,20 +155,37 @@ impl<'a> Cache<'a> {
+         let reserve=data_len.checked_mul(factor).and_then(|n|refs_len.checked_mul(4).and_then(|r|n.checked_add(r))).and_then(|n|n.checked_add(4096)).context("record reservation overflow")?;
+         let lease=loop {match self.budget.try_acquire(reserve)? {Some(lease)=>break lease,None=>ensure!(self.evict(),"record admission denied: live handles occupy budget")}};
+         self.payload_reads+=1;self.store.reads.set(self.store.reads.get()+1);
+-        let (bytes,refs):(Vec<u8>,Vec<u8>)=self.store.db.query_row("SELECT data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?)))?;
+-        ensure!(bytes.len() as u64==data_len && refs.len() as u64==refs_len,"immutable record changed during admission");
+-        integrity(id,&kind,&bytes,&refs)?;
+-        let data=decode(&kind,bytes)?;
++        #[cfg(feature="allocation-probe")]
++        let probe=super::allocation_probe::Scope::begin().context("nested allocation probe")?;
++        let decoded=(||->Result<Box<Data>> {
++            let (bytes,refs):(Vec<u8>,Vec<u8>)=self.store.db.query_row("SELECT data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?)))?;
++            ensure!(bytes.len() as u64==data_len && refs.len() as u64==refs_len,"immutable record changed during admission");
++            integrity(id,&kind,&bytes,&refs)?;
++            let data=Box::new(decode(&kind,bytes)?);
++            drop(refs); // all serde scratch and encoded staging die before shrink
++            Ok(data)
++        })();
++        #[cfg(feature="allocation-probe")]
++        {
++            let traffic=probe.finish();let observed=&mut self.families[family].allocation_probe;
++            observed.attempts+=1;observed.failed_decodes+=u64::from(decoded.is_err());
++            observed.requested_bytes+=traffic.bytes;observed.allocation_calls+=traffic.calls;
++            observed.max_requested_bytes=observed.max_requested_bytes.max(traffic.bytes);
++            observed.max_reservation_fraction=observed.max_reservation_fraction.max(traffic.bytes as f64/reserve as f64);
++            let slack=reserve.saturating_sub(traffic.bytes);
++            observed.min_reservation_slack=Some(observed.min_reservation_slack.map_or(slack,|old|old.min(slack)));
++            ensure!(!traffic.overflow && traffic.bytes<=reserve,"observed allocation traffic exceeds reservation: requested={} reserve={reserve}",traffic.bytes);
++        }
++        let data=decoded?;
+         let charge=(size_of::<Data>()+data.heap()) as u64;
+         ensure!(charge<=reserve,"decoded capacity exceeds reservation model");
+-        drop(refs); // all serde scratch and encoded staging have died before shrink
+         lease.shrink(charge)?;
+         // The staging owner closes now; child-held record memory keeps its root
+         // credit until the last cache/consumer Arc releases the decoded value.
+         let downstream=lease.sub_budget(charge)?;
+         let payload_lease=downstream.try_acquire(charge)?.context("reserved child admission failed")?;
+         let decoded_value_bytes=(size_of::<Data>()+data.heap()) as u64;
+-        let record=Arc::new(Record{data:Box::new(data),charge,_lease:payload_lease});drop(lease);
++        let record=Arc::new(Record{data,charge,_lease:payload_lease});drop(lease);
+         let family=&mut self.families[family];family.loads+=1;family.encoded_bytes+=data_len;family.refs_bytes+=refs_len;
+         family.decoded_value_bytes+=decoded_value_bytes;
+         family.decoded_capacity_bytes+=charge;family.max_decoded_capacity_bytes=family.max_decoded_capacity_bytes.max(charge);
+@@ -175,6 +198,7 @@ impl<'a> Cache<'a> {
+         let families:serde_json::Map<String,Value>=KINDS.iter().zip(&self.families).map(|(k,v)|(k.to_string(),serde_json::to_value(v).unwrap())).collect();
+         json!({"hits":self.hits,"misses":self.misses,"evictions":self.evictions,"payload_reads":self.payload_reads,
+             "cache_resident_charge":self.resident,"resident_target":self.target,"families":families,"budget":self.budget.snapshot(),
++            "allocation_probe_enabled":cfg!(feature="allocation-probe"),
+             "scope":"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"})
+     }
+ }
+@@ -243,13 +267,14 @@ pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_dec
+ 
+ pub fn census(store:&Store,limit:u64,target:u64)->Result<Value> {
+     let budget=Budget::new(limit)?;let mut cache=Cache::new(store,budget.clone(),target)?;let mut cursor=String::new();let mut count=0;
+-    loop {
++    let operation=(||->Result<()> {loop {
+         use rusqlite::OptionalExtension;
+         let id:Option<String>=store.db.query_row("SELECT id FROM records WHERE id>? ORDER BY id LIMIT 1",[&cursor],|r|r.get(0)).optional()?;
+         let Some(id)=id else{break};let record=cache.get(&id)?;drop(record);cursor=id;count+=1;
+-    }
++    }Ok(())})();
+     let mut metrics=cache.metrics();drop(cache);metrics["after_drop"]=serde_json::to_value(budget.snapshot())?;metrics["unique_records"]=json!(count);
+-    ensure!(budget.snapshot().used==0,"record-domain credit leak");Ok(metrics)
++    ensure!(budget.snapshot().used==0,"record-domain credit leak");
++    match operation {Ok(())=>Ok(metrics),Err(error)=>Err(error.context(format!("accounted_census_cleanup={metrics}")))}
+ }
+ 
+ #[cfg(test)]
+"""Black-box native command receipts with OS accounting and explicit observer cost."""
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import threading
+import time
+import uuid
+import psutil
+
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+class Runner:
+    def __init__(self,exe,out):
+        self.exe=str(Path(exe).resolve());self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
+    def log(self,record):
+        record={"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),**record}
+        with (self.out/"commands.jsonl").open("a",encoding="utf-8") as f:
+            f.write(json.dumps(record,ensure_ascii=False)+"\n");f.flush();os.fsync(f.fileno())
+    def line(self,p,timeout=60):
+        q=queue.Queue();threading.Thread(target=lambda:q.put(p.stdout.readline()),daemon=True).start()
+        try:return q.get(timeout=timeout)
+        except queue.Empty:p.kill();p.wait();raise TimeoutError("native response deadline")
+    def call(self,command,*,expect=0,env=None):
+        ident=uuid.uuid4().hex;argv=[self.exe,*map(str,command),"--ack"]
+        self.log({"kind":"start","id":ident,"argv":argv,"environment_override":env or {}})
+        if os.name!="nt":
+            import resource
+            old=resource.getrusage(resource.RUSAGE_CHILDREN)
+        start=time.perf_counter_ns();observer=time.process_time_ns()
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={**os.environ,**(env or {})})
+        peak=None;line=self.line(p);ready=time.perf_counter_ns()
+        if line:
+            process=psutil.Process(p.pid)
+            if os.name=="nt":peak=process.memory_info().peak_wset
+            else:
+                status=Path(f"/proc/{p.pid}/status").read_text()
+                peak=int(next(x.split()[1] for x in status.splitlines() if x.startswith("VmHWM:")))*1024
+            p.stdin.write(b"\n");p.stdin.flush()
+        handed=time.perf_counter_ns();p.stdin.close();code=p.wait(timeout=60)
+        remaining=p.stdout.read();stderr=p.stderr.read().decode("utf-8",errors="replace")
+        wall=time.perf_counter_ns()-start;observer_cpu=time.process_time_ns()-observer
+        if os.name=="nt":
+            from ctypes.wintypes import FILETIME
+            creation,exit_time,kernel,user=FILETIME(),FILETIME(),FILETIME(),FILETIME()
+            fn=ctypes.WinDLL("kernel32",use_last_error=True).GetProcessTimes
+            fn.argtypes=[ctypes.c_void_p]+[ctypes.POINTER(FILETIME)]*4;fn.restype=ctypes.c_int
+            ok=fn(int(p._handle),ctypes.byref(creation),ctypes.byref(exit_time),ctypes.byref(kernel),ctypes.byref(user))
+            if not ok:raise ctypes.WinError(ctypes.get_last_error())
+            cpu=((kernel.dwHighDateTime<<32)+kernel.dwLowDateTime+(user.dwHighDateTime<<32)+user.dwLowDateTime)*100
+        else:
+            new=resource.getrusage(resource.RUSAGE_CHILDREN)
+            cpu=int(((new.ru_utime-old.ru_utime)+(new.ru_stime-old.ru_stime))*1e9)
+        row={"kind":"finish","id":ident,"argv":argv,"exit_code":code,"process_wall_ns":wall,
+             "observable_completion_ns":ready-start,"observer_handshake_ns":handed-ready,"observer_cpu_ns":observer_cpu,
+             "os_process_cpu_ns":cpu,"os_peak_rss_bytes_at_completion":peak,
+             "stdout":(line+remaining).decode("utf-8",errors="replace"),"stderr":stderr}
+        self.log(row)
+        assert code==expect,(argv,code,stderr)
+        row["value"]=json.loads(line) if code==0 else None
+        return row
+    def hold(self,db,context,label):
+        argv=[self.exe,"consume","--db",str(db),"--context",context,"--label",label,"--hold"]
+        ident=uuid.uuid4().hex;self.log({"kind":"hold_start","id":ident,"argv":argv})
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        line=self.line(p);assert line,(p.wait(),p.stderr.read())
+        receipt=json.loads(line);assert receipt["event"]=="lease_held"
+        self.log({"kind":"held","id":ident,"pid":p.pid,"receipt":receipt})
+        return p,ident
+    def finish_hold(self,held,kill=False):
+        p,ident=held
+        if kill:p.kill()
+        else:p.stdin.write(b"\n");p.stdin.flush()
+        p.stdin.close();p.wait(timeout=60);stdout=p.stdout.read().decode();stderr=p.stderr.read().decode(errors="replace")
+        self.log({"kind":"hold_finished","id":ident,"killed":kill,"exit_code":p.returncode,"stdout":stdout,"stderr":stderr})
+        if not kill:assert p.returncode==0,stderr
+        return json.loads(stdout) if stdout else None
+
+def fixture(source,dest):
+    import shutil
+    shutil.copytree(source,dest)
+    return dest
+
+def quarantine(workspace,root,log):
+    root=Path(root).resolve();workspace=Path(workspace).resolve();target=workspace.with_name(workspace.name+"-quarantined")
+    assert workspace.is_relative_to(root) and target.resolve().is_relative_to(root) and not target.exists()
+    log({"kind":"quarantine_source","source":str(workspace),"destination":str(target)})
+    workspace.rename(target)
+    assert not workspace.exists()
+    return target
+# PBE â€” Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch â€” 2026-12-05
+
+- [Adapted RFC v0.8, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Decoded ByteBudget, concurrent GC and O3/LTO results (Russian)](research/accounting/REPORT.md)
+- [Native Rust filegroup slice: full cost and crash recovery (Russian)](research/slice/REPORT.md)
+- [Native closure ledger](research/slice/CLOSURE.md) and [replay](research/slice/REPLAY.md)
+- [Full research report (Russian)](research/REPORT.md)
+- [P00â€“P16 diagnostic results and raw evidence](research/results/)
+- [Protocols](research/PROTOCOL.md), [supplemental faults/scale](research/SUPPLEMENT-PROTOCOL.md), [replay](research/REPLAY.md)
+- [Per-action journal](research/activity/README.md)
+- [Partial Bazel conformance lock](conformance/bazel-9.3.3.lock.json)
+
+This branch contains experimental probes, reference models and a finite native
+filegroup producer/consumer slice verified against Bazel on Windows and WSL. A diagnostic pass
+does not qualify M0 or establish Bazel compatibility. Full gates, scale gaps and
+the owner's deferred Mac/ARM validation are explicitly tracked in the report.
+# RFC-001 v0.8: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns and layout. There is no recovered v0.5 to silently
+substitute or reconstruct. Version v0.6 records the identifiable adaptation;
+v0.7 adds the native slice evidence in section 12; v0.8 adds explicit decoded
+accounting and compiler-profile evidence in section 13.
+

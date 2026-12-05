@@ -1,0 +1,474 @@
+//! Bounded owned-record domain. SQLite/OS/control allocations are separate costs.
+use super::{budget::{Budget, Lease}, filegroup, store::{hash, Store}};
+use anyhow::{bail, ensure, Context, Result};
+use serde::{de::{MapAccess, SeqAccess, Visitor}, Deserialize, Deserializer, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::{fmt, fs::{self, File, OpenOptions}, io::Write, mem::size_of, path::Path, sync::Arc, time::Instant};
+
+trait Heap { fn heap(&self) -> usize; }
+impl Heap for String { fn heap(&self) -> usize { self.capacity() } }
+impl<T: Heap> Heap for Vec<T> { fn heap(&self) -> usize { self.capacity()*size_of::<T>() + self.iter().map(Heap::heap).sum::<usize>() } }
+impl Heap for u8 { fn heap(&self) -> usize { 0 } }
+impl Heap for bool { fn heap(&self) -> usize { 0 } }
+impl<T: Heap> Heap for Option<T> { fn heap(&self) -> usize { self.as_ref().map_or(0, Heap::heap) } }
+impl<A: Heap, B: Heap> Heap for (A,B) { fn heap(&self) -> usize { self.0.heap()+self.1.heap() } }
+macro_rules! heap { ($t:ty; $($f:ident),+) => { impl Heap for $t { fn heap(&self)->usize { 0 $(+ self.$f.heap())+ } } }; }
+
+#[derive(Deserialize)]
+struct Artifact { path:String, owner:String, source:bool, sha256:String, blob:String, unix_executable:bool }
+heap!(Artifact; path,owner,sha256,blob);
+#[derive(Deserialize)]
+struct Set { order:String, element_type:String, items:Vec<String> }
+heap!(Set; order,element_type,items);
+#[derive(Deserialize)]
+struct Provider { identity:String, files:String, default_runfiles:String, data_runfiles:String, executable:Option<String> }
+heap!(Provider; identity,files,default_runfiles,data_runfiles,executable);
+#[derive(Deserialize)]
+struct Node { label:String, provider:String, definition:String, dependencies:String, configuration:String }
+heap!(Node; label,provider,definition,dependencies,configuration);
+#[derive(Deserialize)]
+struct Rule { name:String, srcs:Vec<String>, data:Vec<String> }
+heap!(Rule; name,srcs,data);
+#[derive(Deserialize)]
+struct Definition { rule:Rule, build:String, runtime:String, prelude:String }
+heap!(Definition; rule,build,runtime,prelude);
+#[derive(Deserialize)]
+struct Configuration { oracle:String, workspace_name:String, source_policy:String, os:String,
+    incompatible_filegroup_runfiles_for_data:bool, incompatible_always_include_files_in_data:bool }
+heap!(Configuration; oracle,workspace_name,source_policy,os);
+struct Pairs(Vec<(String,String)>);
+impl Heap for Pairs { fn heap(&self)->usize { self.0.heap() } }
+impl<'de> Deserialize<'de> for Pairs {
+    fn deserialize<D:Deserializer<'de>>(d:D)->std::result::Result<Self,D::Error> {
+        struct Entries;
+        impl<'de> Visitor<'de> for Entries {
+            type Value=Pairs;
+            fn expecting(&self,f:&mut fmt::Formatter)->fmt::Result { f.write_str("source map") }
+            fn visit_map<A:MapAccess<'de>>(self,mut map:A)->std::result::Result<Pairs,A::Error> {
+                let mut entries=Vec::new(); while let Some(pair)=map.next_entry()? { entries.push(pair); } Ok(Pairs(entries))
+            }
+        }
+        d.deserialize_map(Entries)
+    }
+}
+#[derive(Deserialize)]
+struct ContextRecord { schema:String, module:String, configuration:String, sources:Pairs }
+heap!(ContextRecord; schema,module,configuration,sources);
+heap!(filegroup::Root; schema,label,node,context);
+enum Data { Bytes(Vec<u8>), Artifact(Artifact), Set(Set), Provider(Provider), Node(Node),
+    Definition(Definition), Configuration(Configuration), Context(ContextRecord), Root(filegroup::Root), Dependencies(Vec<String>) }
+impl Heap for Data {
+    fn heap(&self)->usize { match self {
+        Self::Bytes(x)=>x.heap(),Self::Artifact(x)=>x.heap(),Self::Set(x)=>x.heap(),Self::Provider(x)=>x.heap(),
+        Self::Node(x)=>x.heap(),Self::Definition(x)=>x.heap(),Self::Configuration(x)=>x.heap(),Self::Context(x)=>x.heap(),
+        Self::Root(x)=>x.heap(),Self::Dependencies(x)=>x.heap(),
+    } }
+}
+const KINDS:[&str;11]=["module","configuration","definition","blob","artifact","depset","provider","dependencies","configured-filegroup","context","target"];
+fn decode(kind:&str,bytes:Vec<u8>)->Result<Data> {
+    Ok(match kind {
+        "module"|"blob"=>Data::Bytes(bytes),
+        "configuration"=>Data::Configuration(serde_json::from_slice(&bytes)?),
+        "definition"=>Data::Definition(serde_json::from_slice(&bytes)?),
+        "artifact"=>Data::Artifact(serde_json::from_slice(&bytes)?),
+        "depset"=>Data::Set(serde_json::from_slice(&bytes)?),
+        "provider"=>Data::Provider(serde_json::from_slice(&bytes)?),
+        "dependencies"=>Data::Dependencies(serde_json::from_slice(&bytes)?),
+        "configured-filegroup"=>Data::Node(serde_json::from_slice(&bytes)?),
+        "context"=>Data::Context(serde_json::from_slice(&bytes)?),
+        "target"=>Data::Root(serde_json::from_slice(&bytes)?),
+        _=>bail!("unsupported record kind"),
+    })
+}
+
+// Borrow refs directly from the encoded buffer: no temporary Vec<String>.
+fn integrity(id:&str,kind:&str,data:&[u8],refs:&[u8])->Result<()> {
+    let count=if refs==b"[]" {0} else {ensure!(refs.len()>=68 && (refs.len()-1)%67==0,"noncanonical refs");(refs.len()-1)/67};
+    let mut digest=Sha256::new();digest.update(b"PBE/native-slice/record/v1\0");
+    digest.update((kind.len() as u64).to_le_bytes());digest.update(kind.as_bytes());
+    digest.update((data.len() as u64).to_le_bytes());digest.update(data);digest.update((count as u64).to_le_bytes());
+    struct Refs<'a>(&'a mut Sha256);
+    impl<'de> Visitor<'de> for Refs<'_> {
+        type Value=usize;
+        fn expecting(&self,f:&mut fmt::Formatter)->fmt::Result {f.write_str("canonical record IDs")}
+        fn visit_seq<A:SeqAccess<'de>>(self,mut seq:A)->std::result::Result<usize,A::Error> {
+            let mut n=0;while let Some(id)=seq.next_element::<&str>()? {
+                if id.len()!=64 || !id.bytes().all(|b|b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {return Err(serde::de::Error::custom("invalid record ID"));}
+                self.0.update(id.as_bytes());n+=1;
+            }Ok(n)
+        }
+    }
+    let mut parser=serde_json::Deserializer::from_slice(refs);
+    let actual=Deserializer::deserialize_seq(&mut parser,Refs(&mut digest))?;parser.end()?;ensure!(actual==count,"ref count mismatch");
+    let mut encoded=String::with_capacity(64);for b in digest.finalize() {use std::fmt::Write;write!(&mut encoded,"{b:02x}")?;}
+    ensure!(encoded==id,"record integrity mismatch");Ok(())
+}
+
+// Field order is an ownership invariant: decoded allocations die before credit.
+// Box storage is freed by the first field's drop, before the lease returns credit.
+// Arc<Record> and budget-owner bookkeeping are outside the decoded-data domain.
+struct Record { data:Box<Data>, charge:u64, _lease:Lease }
+struct Entry { id:[u8;32], record:Arc<Record>, clock:u64 }
+#[derive(Default,Serialize,Clone)]
+struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_bytes:u64, decoded_capacity_bytes:u64, max_decoded_capacity_bytes:u64 }
+struct Cache<'a> {
+    store:&'a Store, slots:Vec<Option<Entry>>, _catalog:Lease, budget:Budget, target:u64, clock:u64,
+    resident:u64, hits:u64, misses:u64, evictions:u64, payload_reads:u64, families:[Family;11],
+}
+fn key(id:&str)->Result<[u8;32]> {
+    ensure!(id.len()==64,"invalid record ID length");let mut out=[0;32];
+    for (i,pair) in id.as_bytes().chunks_exact(2).enumerate() {
+        fn digit(b:u8)->Result<u8> {match b {b'0'..=b'9'=>Ok(b-b'0'),b'a'..=b'f'=>Ok(b-b'a'+10),_=>bail!("invalid record ID")}}
+        out[i]=(digit(pair[0])?<<4)|digit(pair[1])?;
+    }Ok(out)
+}
+impl<'a> Cache<'a> {
+    fn new(store:&'a Store,budget:Budget,target:u64)->Result<Self> {
+        let charge=(64*size_of::<Option<Entry>>()) as u64;
+        let lease=budget.try_acquire(charge)?.context("cache catalog admission denied")?;
+        let mut slots=Vec::with_capacity(64);slots.resize_with(64,||None);
+        ensure!(slots.capacity()*size_of::<Option<Entry>>()==charge as usize,"unexpected catalog allocation");
+        Ok(Self{store,slots,_catalog:lease,budget,target,clock:0,resident:0,hits:0,misses:0,evictions:0,payload_reads:0,families:std::array::from_fn(|_|Family::default())})
+    }
+    fn evict(&mut self)->bool {
+        let victim=self.slots.iter().enumerate().filter_map(|(i,e)|e.as_ref().filter(|e|Arc::strong_count(&e.record)==1).map(|e|(i,e.clock))).min_by_key(|x|x.1);
+        if let Some((i,_))=victim {let entry=self.slots[i].take().unwrap();self.resident-=entry.record.charge;drop(entry);self.evictions+=1;true}else{false}
+    }
+    fn get(&mut self,id:&str)->Result<Arc<Record>> {
+        let key=key(id)?;self.clock+=1;
+        for entry in self.slots.iter_mut().flatten() {if entry.id==key {entry.clock=self.clock;self.hits+=1;return Ok(entry.record.clone());}}
+        self.misses+=1;
+        // Only integer lengths/kind are read before admission, not BLOB payloads.
+        let (kind,data_len,refs_len):(String,i64,i64)=self.store.db.query_row("SELECT kind,length(data),length(refs) FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+        let family=KINDS.iter().position(|k|*k==kind).context("unsupported record kind")?;
+        let data_len=u64::try_from(data_len)?;let refs_len=u64::try_from(refs_len)?;
+        // Conservative model for finite typed strings/vectors plus serde scratch.
+        // Raw byte payloads do not get the JSON expansion factor.
+        let factor=if kind=="blob" || kind=="module" {1} else {64};
+        let reserve=data_len.checked_mul(factor).and_then(|n|refs_len.checked_mul(4).and_then(|r|n.checked_add(r))).and_then(|n|n.checked_add(4096)).context("record reservation overflow")?;
+        let lease=loop {match self.budget.try_acquire(reserve)? {Some(lease)=>break lease,None=>ensure!(self.evict(),"record admission denied: live handles occupy budget")}};
+        self.payload_reads+=1;self.store.reads.set(self.store.reads.get()+1);
+        let (bytes,refs):(Vec<u8>,Vec<u8>)=self.store.db.query_row("SELECT data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?)))?;
+        ensure!(bytes.len() as u64==data_len && refs.len() as u64==refs_len,"immutable record changed during admission");
+        integrity(id,&kind,&bytes,&refs)?;
+        let data=decode(&kind,bytes)?;
+        let charge=(size_of::<Data>()+data.heap()) as u64;
+        ensure!(charge<=reserve,"decoded capacity exceeds reservation model");
+        drop(refs); // all serde scratch and encoded staging have died before shrink
+        lease.shrink(charge)?;
+        // The staging owner closes now; child-held record memory keeps its root
+        // credit until the last cache/consumer Arc releases the decoded value.
+        let downstream=lease.sub_budget(charge)?;
+        let payload_lease=downstream.try_acquire(charge)?.context("reserved child admission failed")?;
+        let decoded_value_bytes=(size_of::<Data>()+data.heap()) as u64;
+        let record=Arc::new(Record{data:Box::new(data),charge,_lease:payload_lease});drop(lease);
+        let family=&mut self.families[family];family.loads+=1;family.encoded_bytes+=data_len;family.refs_bytes+=refs_len;
+        family.decoded_value_bytes+=decoded_value_bytes;
+        family.decoded_capacity_bytes+=charge;family.max_decoded_capacity_bytes=family.max_decoded_capacity_bytes.max(charge);
+        while self.resident+charge>self.target {if !self.evict() {break;}}
+        if !self.slots.iter().any(Option::is_none) {self.evict();}
+        if let Some(slot)=self.slots.iter_mut().find(|e|e.is_none()) {*slot=Some(Entry{id:key,record:record.clone(),clock:self.clock});self.resident+=charge;}
+        Ok(record)
+    }
+    fn metrics(&self)->Value {
+        let families:serde_json::Map<String,Value>=KINDS.iter().zip(&self.families).map(|(k,v)|(k.to_string(),serde_json::to_value(v).unwrap())).collect();
+        json!({"hits":self.hits,"misses":self.misses,"evictions":self.evictions,"payload_reads":self.payload_reads,
+            "cache_resident_charge":self.resident,"resident_target":self.target,"families":families,"budget":self.budget.snapshot(),
+            "scope":"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"})
+    }
+}
+macro_rules! typed { ($r:expr,$v:ident) => {match $r.data.as_ref() {Data::$v(value)=>value,_=>bail!("record type mismatch")}}; }
+
+#[derive(Serialize)]
+struct Visible<'a> { path:&'a str, owner:&'a str, source:bool }
+fn visible(a:&Artifact)->Visible<'_> {Visible{path:&a.path,owner:&a.owner,source:a.source}}
+fn write_artifact(out:&Path,field:&str,a:&Artifact,bytes:&[u8])->Result<()> {
+    filegroup::logical(&a.path)?;
+    let base=out.join(field);let base=if field=="files" {base}else{base.join("_main")};let path=base.join(&a.path);
+    fs::create_dir_all(path.parent().unwrap())?;let mut file=OpenOptions::new().write(true).create_new(true).open(path)?;
+    file.write_all(bytes)?;file.sync_all()?;
+    #[cfg(unix)] {use std::os::unix::fs::PermissionsExt;file.set_permissions(fs::Permissions::from_mode(if a.unix_executable {0o755}else{0o644}))?;}
+    #[cfg(not(unix))] let _=a.unix_executable;
+    Ok(())
+}
+
+pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_decoded:bool)->Result<Value> {
+    let start=Instant::now();let budget=Budget::new(limit)?;
+    let mut cache=Cache::new(store,budget.clone(),target)?;
+    let operation=(||->Result<Value>{
+        let root_record=cache.get(root_id)?;let root=typed!(root_record,Root);ensure!(root.schema=="filegroup-root/v1","unsupported root schema");
+        let node_record=cache.get(&root.node)?;let node=typed!(node_record,Node);ensure!(node.label==root.label,"label mismatch");
+        {
+            let context_record=cache.get(&root.context)?;let context=typed!(context_record,Context);
+            ensure!(context.schema=="sealed-source/v1" && context.configuration==node.configuration,"context mismatch");
+            let definition_record=cache.get(&node.definition)?;let definition=typed!(definition_record,Definition);
+            ensure!(definition.build==context.module && definition.runtime==hash(include_str!("filegroup.rs").as_bytes()),"definition version mismatch");
+            let module=cache.get(&definition.build)?;let _=typed!(module,Bytes);
+            let configuration_record=cache.get(&node.configuration)?;let configuration=typed!(configuration_record,Configuration);
+            ensure!(configuration.oracle=="9.3.3" && configuration.workspace_name=="_main" && configuration.incompatible_filegroup_runfiles_for_data && configuration.incompatible_always_include_files_in_data,"unsupported configuration");
+        }
+        let provider_record=cache.get(&node.provider)?;let provider=typed!(provider_record,Provider);
+        ensure!(provider.identity=="bazel9.3.3/DefaultInfo/native-filegroup/v1","provider identity mismatch");
+        fs::create_dir(out)?;let mut manifest=File::create(out.join("provider.json"))?;
+        manifest.write_all(b"{\"label\":")?;serde_json::to_writer(&mut manifest,&root.label)?;
+        manifest.write_all(b",\"workspace_name\":\"_main\"")?;
+        let mut materialized=0;
+        for (field,id) in [("files",&provider.files),("default_runfiles",&provider.default_runfiles),("data_runfiles",&provider.data_runfiles)] {
+            let set_record=cache.get(id)?;let set=typed!(set_record,Set);
+            ensure!(set.order=="default" && set.element_type=="Artifact","unsupported depset");
+            write!(&mut manifest,",\"{field}\":[")?;
+            for (i,id) in set.items.iter().enumerate() {
+                let artifact_record=cache.get(id)?;let artifact=typed!(artifact_record,Artifact);
+                ensure!(artifact.source && artifact.owner==format!("//:{}",artifact.path),"unsupported artifact");
+                let blob_record=cache.get(&artifact.blob)?;let bytes=typed!(blob_record,Bytes);
+                ensure!(hash(bytes)==artifact.sha256,"artifact digest mismatch");
+                if hold_decoded && materialized==0 {
+                    println!("{}",json!({"event":"decoded_held","budget":budget.snapshot()}));std::io::stdout().flush()?;
+                    let mut line=String::new();std::io::stdin().read_line(&mut line)?;
+                }
+                if i!=0 {manifest.write_all(b",")?;}serde_json::to_writer(&mut manifest,&visible(artifact))?;
+                write_artifact(out,field,artifact,bytes)?;materialized+=1;
+            }manifest.write_all(b"]")?;
+        }
+        manifest.write_all(b",\"executable\":")?;
+        if let Some(id)=&provider.executable {let record=cache.get(id)?;serde_json::to_writer(&mut manifest,&visible(typed!(record,Artifact)))?;}else{manifest.write_all(b"null")?;}
+        manifest.write_all(b"}")?;manifest.sync_all()?;
+        Ok(json!({"materialized_files":materialized,"source_reads":filegroup::source_attempts()}))
+    })();
+    let mut metrics=cache.metrics();drop(cache);metrics["after_drop"]=serde_json::to_value(budget.snapshot())?;
+    ensure!(budget.snapshot().used==0,"record-domain credit leak");
+    match operation {Ok(mut value)=>{value["accounting"]=metrics;value["consume_ns"]=json!(start.elapsed().as_nanos());Ok(value)},Err(error)=>Err(error.context(format!("accounted_consumer_cleanup={metrics}")))}
+}
+
+pub fn census(store:&Store,limit:u64,target:u64)->Result<Value> {
+    let budget=Budget::new(limit)?;let mut cache=Cache::new(store,budget.clone(),target)?;let mut cursor=String::new();let mut count=0;
+    loop {
+        use rusqlite::OptionalExtension;
+        let id:Option<String>=store.db.query_row("SELECT id FROM records WHERE id>? ORDER BY id LIMIT 1",[&cursor],|r|r.get(0)).optional()?;
+        let Some(id)=id else{break};let record=cache.get(&id)?;drop(record);cursor=id;count+=1;
+    }
+    let mut metrics=cache.metrics();drop(cache);metrics["after_drop"]=serde_json::to_value(budget.snapshot())?;metrics["unique_records"]=json!(count);
+    ensure!(budget.snapshot().used==0,"record-domain credit leak");Ok(metrics)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn counted_vectors_include_capacity_not_only_length() {
+        let mut values=Vec::with_capacity(32);values.push(String::from("abc"));
+        assert_eq!(values.heap(),32*size_of::<String>()+3);
+    }
+    #[test]
+    fn borrowed_ref_integrity_matches_store_and_rejects_changes() {
+        let refs=vec!["a".repeat(64),"b".repeat(64)];let data=b"payload";
+        let id=super::super::store::identity("blob",data,&refs);let encoded=serde_json::to_vec(&refs).unwrap();
+        integrity(&id,"blob",data,&encoded).unwrap();assert!(integrity(&id,"blob",b"changed",&encoded).is_err());
+    }
+}
+#[path="../slice/mod.rs"] mod slice;
+use anyhow::{bail,Context,Result};
+use serde_json::{json,Value};
+use std::collections::BTreeMap;
+use std::io::{self,Write};
+use std::path::Path;
+use std::time::Instant;
+use slice::{accounted,filegroup,store::Store};
+
+fn emit(value:&Value)->Result<()> {println!("{value}");io::stdout().flush()?;Ok(())}
+fn ack()->Result<()> {let mut s=String::new();io::stdin().read_line(&mut s)?;Ok(())}
+fn run()->Result<()> {
+    let total=Instant::now();let mut args=std::env::args().skip(1);let command=args.next().context("command required")?;
+    let mut options=BTreeMap::new();let mut flags=Vec::new();
+    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
+    let db=options.get("--db").context("--db required")?;let opening=Instant::now();let mut store=Store::open(Path::new(db))?;let open_ns=opening.elapsed().as_nanos();
+    let mut result=match command.as_str() {
+        "produce"=>{
+            filegroup::enable_source_ingest();
+            let workspace=Path::new(options.get("--workspace").context("--workspace required")?);
+            let targets=options.get("--targets").context("--targets required")?.split(',').map(String::from).collect::<Vec<_>>();
+            filegroup::produce(&store,workspace,&targets)?
+        },
+        "consume"|"consume-bounded"|"exact"|"warm"=>{
+            let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;
+            let n=if command=="warm" {options.get("--count").map(|x|x.parse::<usize>()).transpose()?.unwrap_or(50)}else{1};
+            let mut samples=Vec::new();let mut value=Value::Null;
+            for _ in 0..n {
+                let (lease,bytes,lookup)=store.acquire(context,label)?;
+                if flags.contains(&"--hold".into()) {emit(&json!({"event":"lease_held","root":lease.root}))?;ack()?;}
+                let restored=(||->Result<Value>{
+                    let root:filegroup::Root=serde_json::from_slice(&bytes)?;
+                    anyhow::ensure!(root.context==*context && root.label==*label,"binding identity mismatch");
+                    if command=="consume-bounded" {
+                        accounted::consume(&store,&lease.root,Path::new(options.get("--out").context("--out required")?),
+                            options.get("--memory-budget").context("--memory-budget required")?.parse()?,
+                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()))
+                    } else if command=="consume" {filegroup::consume(&store,&root,options.get("--out").map(Path::new))} else {Ok(json!({"root":lease.root,"source_reads":filegroup::source_attempts()}))}
+                })();
+                let release_ns=store.release(lease)?;
+                value=restored?;samples.push(json!({"lookup":lookup,"release_ns":release_ns}));
+            }
+            json!({"result":value,"samples":samples,"record_reads":store.reads.get()})
+        },
+        "gc"=>store.gc()?,
+        "census"=>accounted::census(&store,options.get("--memory-budget").context("--memory-budget required")?.parse()?,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?)?,
+        "unbind"|"revoke"=>{let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;json!({"changed":store.unbind(context,label,command=="revoke")?})},
+        "counts"=>store.counts()?,
+        _=>bail!("unknown command")
+    };
+    drop(store);result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
+    result["command"]=json!(command);result["source_host_access_attempts"]=json!(filegroup::source_attempts());emit(&result)?;
+    if flags.contains(&"--ack".into()) {ack()?;}
+    Ok(())
+}
+fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}
+"""Reproducible host-tuned O3/LTO build; invoke under the campaign command logger."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[2]
+parser=argparse.ArgumentParser();parser.add_argument("--test",action="store_true");args=parser.parse_args()
+env=os.environ.copy()
+env["RUSTFLAGS"]="-C target-cpu=native"
+env["CFLAGS"]="/O2 /Ob3 /arch:AVX2" if os.name=="nt" else "-O3 -march=native -mtune=native"
+# Root-cause workaround: rustc1.94 Linux ICE in dead_code diagnostic renderer.
+leaf=[] if os.name=="nt" else ["--","-A","dead_code"]
+argv=["cargo","test" if args.test else "rustc","--locked","--profile","perf","--manifest-path","research/native/Cargo.toml","--bin","pbe-slice"]
+if not args.test:argv+=leaf
+print(json.dumps({"command":argv,"environment_override":{k:env[k] for k in ("RUSTFLAGS","CFLAGS")},"scope":"host CPU; Rust fatLTO, C optimized independently; no cross-language LTO"}),flush=True)
+subprocess.run(["rustc","--version","--verbose"],cwd=ROOT,env=env,check=True)
+subprocess.run(["rustc","--print","cfg","-C","target-cpu=native"],cwd=ROOT,env=env,check=True)
+sys.exit(subprocess.run(argv,cwd=ROOT,env=env).returncode)
+"""Independent source/receipt/derived-statistic consistency audit."""
+import json
+from pathlib import Path
+import re
+import sys
+
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1]
+sys.path.insert(0,str(ROOT/"research/slice"))
+from measure import sha
+sys.path.insert(0,str(HERE))
+from summarize import summarize, compiler_summary
+
+checks=0
+def load(path):return json.loads(path.read_text(encoding="utf-8"))
+def sources(folder,metadata,current):
+    global checks
+    for name,digest in metadata["source_sha256"].items():
+        normalized=name.replace("\\","/")
+        assert sha(folder/"sources"/digest/Path(normalized).name)==digest
+        if current:assert sha(ROOT/normalized)==digest,normalized
+        checks+=1
+
+def commands(folder):
+    global checks
+    starts={};ends={}
+    for row in map(json.loads,(folder/"commands.jsonl").read_text(encoding="utf-8").splitlines()):
+        if row["kind"] in ("start","parallel_start","hold_start"):
+            assert row["id"] not in starts;starts[row["id"]]=row
+        elif row["kind"] in ("finish","parallel_finish","hold_finished"):
+            assert row["id"] in starts and row["id"] not in ends;ends[row["id"]]=row
+            if row["kind"]=="parallel_finish":
+                assert sha(folder/row["stdout_path"])==row["stdout_sha256"]
+                assert sha(folder/(row["id"]+".stderr.txt"))==row["stderr_sha256"]
+            elif row["kind"]=="finish" and row["exit_code"]==0:
+                value=json.loads(row["stdout"])
+                if value["command"] in ("consume","consume-bounded","exact","warm"):
+                    assert value["source_host_access_attempts"]==0
+                    for sample in value["samples"]:
+                        access=sample["lookup"]["sql_access"]
+                        assert not access["denied"] and "edges" not in access["reads"] and set(access["writes"])<={"leases"}
+                if value["command"]=="consume-bounded":
+                    accounting=value["result"]["accounting"]
+                    assert accounting["after_drop"]["used"]==0
+                    assert accounting["budget"]["peak"]<=accounting["budget"]["limit"]==8388608
+                checks+=1
+    assert starts.keys()==ends.keys()
+    checks+=len(ends);return ends
+
+summary=load(HERE/"results/summary.json")
+assert summary["qualification"]=="EXPLICIT_RECORD_DOMAIN_PASS_M0_INCOMPLETE"
+manifests=[]
+for host in ("windows","wsl"):
+    for version in ("v1","v2"):
+        folder=HERE/f"results/{host}-check-{version}"
+        correct=load(folder/"check.json");sources(folder,correct,current=False)
+        assert correct["status"]=="pass" and correct["base_groups"]==21 and len(correct["accounting_checks"])==14
+        sources(folder/"base",load(folder/"base/inputs.json"),current=False)
+        commands(folder);commands(folder/"base")
+    concurrency=correct["concurrency"]
+    assert concurrency["producers"]==4 and concurrency["parallel_collectors"]==8
+    assert concurrency["recovered"]["reaped_leases"]==1 and concurrency["recovered"]["removed_records"]==0
+    assert all(concurrency["final_counts"][k]==0 for k in ("records","edges","bindings","leases"))
+    folder=HERE/f"results/{host}-bench-v1";raw=load(folder/"benchmark.json")
+    sources(folder,raw,current=False);receipts=commands(folder)
+    assert raw["status"]=="pass" and raw["binary_sha256"]==correct["binary_sha256"] and raw["oracle_sha256"]==correct["oracle_sha256"]
+    assert raw["correctness_sha256"]==sha(HERE/f"results/{host}-check-v2/check.json")
+    assert len(raw["pairs"])==10
+    manifest=load(folder/"input-manifest.json");manifests.append(manifest)
+    assert sha(folder/"input-manifest.json")==raw["input_manifest_sha256"]
+    oracle=load(folder/"oracle.json");assert oracle["exit_code"]==0
+    for i,pair in enumerate(raw["pairs"]):
+        assert pair["order"]==(["existing","bounded"] if i%2==0 else ["bounded","existing"])
+        for mode in ("existing","bounded"):
+            row=pair[mode]
+            assert {k:v for k,v in row.items() if k!="value"}=={k:v for k,v in receipts[row["id"]].items() if k!="utc"}
+            assert json.loads(row["stdout"])==row["value"]
+            assert row["value"]["result"]["materialized_files"]==2000
+            assert row["os_peak_rss_bytes_at_completion"]>0
+            if mode=="existing":assert row["value"]["result"]["provider"]==oracle["providers"]["bundle"]
+            else:
+                a=row["value"]["result"]["accounting"]
+                assert a["evictions"]>0 and a["after_drop"]["used"]==0 and a["budget"]["peak"]<=8388608
+            checks+=1
+    census=raw["census"]
+    assert census["unique_records"]==2081 and census["after_drop"]["used"]==0
+    assert sum(f["loads"] for f in census["families"].values())==2081
+    assert all(f["decoded_capacity_bytes"]==f["decoded_value_bytes"] for f in census["families"].values())
+    assert summary["hosts"][host]==summarize(host)
+    # User-requested optimized profile is the current authoritative build.
+    folder=HERE/f"results/{host}-perf-check-v1";optimized_check=load(folder/"check.json")
+    assert optimized_check["status"]=="pass" and optimized_check["base_groups"]==21 and len(optimized_check["accounting_checks"])==14
+    sources(folder,optimized_check,current=True);commands(folder)
+    sources(folder/"base",load(folder/"base/inputs.json"),current=True);commands(folder/"base")
+    folder=HERE/f"results/{host}-perf-bench-v1";optimized=load(folder/"benchmark.json")
+    sources(folder,optimized,current=True);receipts=commands(folder)
+    assert optimized["status"]=="pass" and optimized["binary_sha256"]==optimized_check["binary_sha256"]
+    assert optimized["correctness_sha256"]==sha(HERE/f"results/{host}-perf-check-v1/check.json")
+    assert load(folder/"input-manifest.json")==manifest and sha(folder/"input-manifest.json")==optimized["input_manifest_sha256"]
+    assert len(optimized["pairs"])==10
+    for i,pair in enumerate(optimized["pairs"]):
+        assert pair["order"]==(["existing","bounded"] if i%2==0 else ["bounded","existing"])
+        for mode in ("existing","bounded"):
+            row=pair[mode]
+            assert {k:v for k,v in row.items() if k!="value"}=={k:v for k,v in receipts[row["id"]].items() if k!="utc"}
+            assert row["value"]==json.loads(row["stdout"]) and row["value"]["result"]["materialized_files"]==2000
+            checks+=1
+    assert optimized["census"]["unique_records"]==2081 and optimized["census"]["after_drop"]["used"]==0
+    assert summary["optimized"][host]==summarize(host,"perf")
+    folder=HERE/f"results/{host}-compiler-pairs-v1";comparison=load(folder/"comparison.json")
+    sources(folder,comparison,current=True)
+    assert comparison["status"]=="pass" and len(comparison["pairs"])==10
+    assert comparison["binary_sha256"]=={"release":correct["binary_sha256"],"perf":optimized_check["binary_sha256"]}
+    assert comparison["correctness_sha256"]=={"release":sha(HERE/f"results/{host}-check-v2/check.json"),"perf":sha(HERE/f"results/{host}-perf-check-v1/check.json")}
+    receipts={m:commands(folder/m) for m in ("release","perf")}
+    for i,pair in enumerate(comparison["pairs"]):
+        assert pair["order"]==(["release","perf"] if i%2==0 else ["perf","release"])
+        for mode in ("release","perf"):
+            row=pair[mode];assert json.loads(row["stdout"])==row["value"]
+            assert row["stdout"]==receipts[mode][row["id"]]["stdout"]
+            assert row["value"]["result"]["materialized_files"]==2000
+            checks+=1
+    assert summary["compiler_comparison"][host]==compiler_summary(host)
+assert manifests[0]==manifests[1]
+for path in HERE.glob("*.md"):
+    for target in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding="utf-8")):
+        if not target.startswith(("http:","https:","#")):
+            assert (path.parent/target.split("#",1)[0]).exists(),(path,target);checks+=1
+print(json.dumps({"status":"accounting_evidence_verified","checks":checks,"final_blackbox_groups":70,"design_pairs_across_profiles":40,"compiler_pairs":20,"fresh_measured_consumers":120,"m0":"incomplete"}))
