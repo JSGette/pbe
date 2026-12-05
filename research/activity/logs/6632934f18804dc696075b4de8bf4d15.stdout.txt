@@ -1,0 +1,52 @@
+   Compiling pbe-research-native v0.1.0 (C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\native)
+error[E0596]: cannot borrow `self.store.db` as mutable, as it is behind a `&` reference
+  --> src\bin\..\..\..\session\session.rs:21:9
+   |
+21 |         self.store.db.authorizer(Some(move |ctx:AuthContext<'_>| {
+   |         ^^^^^^^^^^^^^ cannot borrow as mutable
+   |
+help: consider changing this to be mutable
+   |
+ 8 | pub struct ReadSession<'a> {store:&'a mut Store,lease:Option<Lease>,context:String,label:String,remaining:usize}
+   |                                       +++
+
+error[E0596]: cannot borrow `self.store.db` as mutable, as it is behind a `&` reference
+  --> src\bin\..\..\..\session\session.rs:36:9
+   |
+36 |         self.store.db.authorizer(None::<fn(AuthContext<'_>)->Authorization>)?;
+   |         ^^^^^^^^^^^^^ cannot borrow as mutable
+   |
+help: consider changing this to be mutable
+   |
+ 8 | pub struct ReadSession<'a> {store:&'a mut Store,lease:Option<Lease>,context:String,label:String,remaining:usize}
+   |                                       +++
+
+For more information about this error, try `rustc --explain E0596`.
+error: could not compile `pbe-research-native` (bin "pbe-session") due to 2 previous errors
+
+   Compiling pbe-research-native v0.1.0 (/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/native)
+error[E0596]: cannot borrow `self.store.db` as mutable, as it is behind a `&` reference
+  --> src/bin/../../../session/session.rs:21:9
+   |
+21 | ...   se...store.db.au...
+   |       ^^...^^^^^^^^ cannot borrow as mutable
+   |
+help: consider changing this to be mutable
+   |
+ 8 | pub struct ReadSession<'a> {store:&'a mut Store,lease:Option<Lease>,context:String,label:String,remaining:usize}
+   |                                       +++
+
+error[E0596]: cannot borrow `self.store.db` as mutable, as it is behind a `&` reference
+  --> src/bin/../../../session/session.rs:36:9
+   |
+36 | ...   se...store.db.au...
+   |       ^^...^^^^^^^^ cannot borrow as mutable
+   |
+help: consider changing this to be mutable
+   |
+ 8 | pub struct ReadSession<'a> {store:&'a mut Store,lease:Option<Lease>,context:String,label:String,remaining:usize}
+   |                                       +++
+
+For more information about this error, try `rustc --explain E0596`.
+error: could not compile `pbe-research-native` (bin "pbe-session") due to 2 previous errors
+

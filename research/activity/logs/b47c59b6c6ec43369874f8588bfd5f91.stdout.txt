@@ -1,0 +1,11 @@
+research/native/src/bin/pbe-slice.rs:16:    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded","--project-records"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
+research/native/src/bin/pbe-slice.rs:48:                let (lease,bytes,lookup)=store.acquire(context,label)?;
+research/native/src/bin/pbe-slice.rs:49:                if flags.contains(&"--hold".into()) {emit(&json!({"event":"lease_held","root":lease.root}))?;ack()?;}
+research/native/src/bin/pbe-slice.rs:55:                        accounted::consume_in_domain(&store,&lease.root,Path::new(options.get("--out").context("--out required")?),domain,
+research/native/src/bin/pbe-slice.rs:56:                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()),flags.contains(&"--project-records".into()))
+research/native/src/bin/pbe-slice.rs:57:                    } else if command=="consume" {filegroup::consume(&store,&root,options.get("--out").map(Path::new))} else {Ok(json!({"root":lease.root,"source_reads":filegroup::source_attempts()}))}
+research/native/src/bin/pbe-slice.rs:59:                let release_ns=store.release(lease)?;
+research/native/src/bin/pbe-slice.rs:60:                value=restored?;samples.push(json!({"lookup":lookup,"release_ns":release_ns}));
+research/native/src/bin/pbe-slice.rs:69:        "unbind"|"revoke"=>{let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;json!({"changed":store.unbind(context,label,command=="revoke")?})},
+research/recovery/run.py:80:        gc=self.runner.call(['gc','--db',self.db]);counts=self.runner.call(['counts','--db',self.db]);assert counts['value']['leases']==0
+research/recovery/run.py:112:            unlock();return {'kind':'generation_fence_released','old_generation':old_id,'blocked_seconds':.2}

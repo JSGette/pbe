@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 968, in rglob
+    for p in selector.select_from(self):
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 407, in _select_from
+    for starting_point in self._iterate_directories(parent_path, is_dir, scandir):
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 397, in _iterate_directories
+    for p in self._iterate_directories(path, is_dir, scandir):
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 397, in _iterate_directories
+    for p in self._iterate_directories(path, is_dir, scandir):
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 397, in _iterate_directories
+    for p in self._iterate_directories(path, is_dir, scandir):
+  [Previous line repeated 6 more times]
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 386, in _iterate_directories
+    with scandir(parent_path) as scandir_it:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 938, in _scandir
+    return os.scandir(self)
+           ^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'work\\allocations\\windows-normal-check-v1\\base\\bazel-root\\o6ogm4ag\\execroot\\_main\\inputs'

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\session\build.py", line 22, in <module>
+    data['commands'].append({'name':name,'argv':argv,'exit_code':r.returncode,**{s+'_sha256':sha(out/(name+'.'+s+'.txt')) for s in ('stdout','stderr')}});save();r.check_returncode()
+                                                                                                                                                                 ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['cargo', 'rustc', '--offline', '--locked', '--profile', 'perf', '--manifest-path', 'research/native/Cargo.toml', '--bin', 'pbe-session', '--', '-A', 'dead_code']' returned non-zero exit status 101.

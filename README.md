@@ -4,8 +4,9 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
-- [Adapted RFC v0.17, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Adapted RFC v0.18, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
 - [M0 acceptance gates and remaining work (Russian)](research/M0-GATES.md)
+- [One-root read session: GC/recovery tests and first/batch latency (Russian)](research/session/REPORT.md)
 - [Exact lookup: lease sync and SQLite commit cost, controlled Windows/WSL diagnosis (Russian)](research/lease-cost/REPORT.md)
 - [Native exact lookup: 1M depth and 100M unrelated records on SSD E (Russian)](research/g2/REPORT.md)
 - [CAS source Merkle snapshots, source-free execution and measured costs (Russian)](research/trees/REPORT.md)

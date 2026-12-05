@@ -1,0 +1,115 @@
+{
+  "status": "pass",
+  "host": "windows",
+  "build_sha256": "de089d51fccc51cc25394a22f3526a64268f9ff885e5088de0a2f0dc415dc5dc",
+  "binary": {
+    "path": "E:\\pbe-m0-20261205\\session\\bin-v2\\pbe-session.exe",
+    "sha256": "a30f38833b85493c54f68315d106a32323251e798cbe8d3603657deb4317b2d6"
+  },
+  "sources": {
+    "research/session/correctness.py": "ec81dc6ac1e15c83d16007f966a2a3146fa0ac52b93d1d202c1f2af870dca629",
+    "research/session/PROTOCOL.md": "1907e272e1730ee1b1e23ef78525ccda3a276ba3c792caf31b558bdf275392df",
+    "research/slice/measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d"
+  },
+  "cases": [
+    {
+      "name": "ordinary_close",
+      "status": "pass",
+      "checks_so_far": 14,
+      "detail": null
+    },
+    {
+      "name": "ordinary_drop",
+      "status": "pass",
+      "checks_so_far": 28,
+      "detail": null
+    },
+    {
+      "name": "request_cap",
+      "status": "pass",
+      "checks_so_far": 42,
+      "detail": null
+    },
+    {
+      "name": "invalid_limit",
+      "status": "pass",
+      "checks_so_far": 49,
+      "detail": null
+    },
+    {
+      "name": "maximum_limit",
+      "status": "pass",
+      "checks_so_far": 55,
+      "detail": null
+    },
+    {
+      "name": "missing_context",
+      "status": "pass",
+      "checks_so_far": 61,
+      "detail": null
+    },
+    {
+      "name": "admission_revoke",
+      "status": "pass",
+      "checks_so_far": 74,
+      "detail": null
+    },
+    {
+      "name": "admission_unbind",
+      "status": "pass",
+      "checks_so_far": 87,
+      "detail": null
+    },
+    {
+      "name": "rebound_root",
+      "status": "pass",
+      "checks_so_far": 98,
+      "detail": null
+    },
+    {
+      "name": "corrupt_record",
+      "status": "pass",
+      "checks_so_far": 109,
+      "detail": null
+    },
+    {
+      "name": "admitted_unbind_gc",
+      "status": "pass",
+      "checks_so_far": 124,
+      "detail": {
+        "admitted_read_survived_unbind_gc": true
+      }
+    },
+    {
+      "name": "cancel_after_admission",
+      "status": "pass",
+      "checks_so_far": 137,
+      "detail": null
+    },
+    {
+      "name": "kill_committed_owner",
+      "status": "pass",
+      "checks_so_far": 147,
+      "detail": null
+    },
+    {
+      "name": "kill_before_commit",
+      "status": "pass",
+      "checks_so_far": 154,
+      "detail": null
+    },
+    {
+      "name": "two_owners",
+      "status": "pass",
+      "checks_so_far": 168,
+      "detail": null
+    },
+    {
+      "name": "concurrent_gc_reads",
+      "status": "pass",
+      "checks_so_far": 1081,
+      "detail": null
+    }
+  ],
+  "checks": 1081
+}
