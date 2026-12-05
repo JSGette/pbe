@@ -1,0 +1,365 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+    "--ignore_all_rc_files",
+    "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-normal-check-v1\\projected\\base\\bazel-root",
+    "--batch",
+    "build",
+    "//:leaf",
+    "//:single",
+    "//:empty",
+    "//:bundle",
+    "//:as_data",
+    "//:left",
+    "//:right",
+    "//:diamond",
+    "--aspects=//:slice_oracle.bzl%export",
+    "--output_groups=slice_oracle",
+    "--incompatible_filegroup_runfiles_for_data=true",
+    "--incompatible_always_include_files_in_data=true",
+    "--lockfile_mode=off",
+    "--noshow_progress",
+    "--color=no",
+    "--curses=no",
+    "--remote_cache=",
+    "--disk_cache="
+  ],
+  "wall_ns": 7383731800,
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "Extracting Bazel installation...\r\nOpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.\nINFO: Analyzed 8 targets (5 packages loaded, 19 targets configured, 8 aspect applications).\r\nINFO: Found 8 targets...\r\nINFO: Elapsed time: 6.469s, Critical Path: 0.02s\r\nINFO: 9 processes: 9 internal.\r\nINFO: Build completed successfully, 9 total actions\r\n",
+  "providers": {
+    "leaf": {
+      "data_runfiles": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "default_runfiles": [
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "executable": null,
+      "files": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        }
+      ],
+      "label": "//:leaf",
+      "workspace_name": "_main"
+    },
+    "single": {
+      "data_runfiles": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        }
+      ],
+      "default_runfiles": [],
+      "executable": {
+        "owner": "//:inputs/a.txt",
+        "path": "inputs/a.txt",
+        "source": true
+      },
+      "files": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        }
+      ],
+      "label": "//:single",
+      "workspace_name": "_main"
+    },
+    "empty": {
+      "data_runfiles": [],
+      "default_runfiles": [],
+      "executable": null,
+      "files": [],
+      "label": "//:empty",
+      "workspace_name": "_main"
+    },
+    "bundle": {
+      "data_runfiles": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/c.txt",
+          "path": "inputs/c.txt",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/top.dat",
+          "path": "runtime/top.dat",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "default_runfiles": [
+        {
+          "owner": "//:runtime/top.dat",
+          "path": "runtime/top.dat",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "executable": null,
+      "files": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/c.txt",
+          "path": "inputs/c.txt",
+          "source": true
+        }
+      ],
+      "label": "//:bundle",
+      "workspace_name": "_main"
+    },
+    "as_data": {
+      "data_runfiles": [
+        {
+          "owner": "//:inputs/c.txt",
+          "path": "inputs/c.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "default_runfiles": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "executable": {
+        "owner": "//:inputs/c.txt",
+        "path": "inputs/c.txt",
+        "source": true
+      },
+      "files": [
+        {
+          "owner": "//:inputs/c.txt",
+          "path": "inputs/c.txt",
+          "source": true
+        }
+      ],
+      "label": "//:as_data",
+      "workspace_name": "_main"
+    },
+    "left": {
+      "data_runfiles": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "default_runfiles": [
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "executable": null,
+      "files": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        }
+      ],
+      "label": "//:left",
+      "workspace_name": "_main"
+    },
+    "right": {
+      "data_runfiles": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "default_runfiles": [
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "executable": null,
+      "files": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        }
+      ],
+      "label": "//:right",
+      "workspace_name": "_main"
+    },
+    "diamond": {
+      "data_runfiles": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/c.txt",
+          "path": "inputs/c.txt",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "default_runfiles": [
+        {
+          "owner": "//:inputs/c.txt",
+          "path": "inputs/c.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        },
+        {
+          "owner": "//:runtime/leaf.dat",
+          "path": "runtime/leaf.dat",
+          "source": true
+        }
+      ],
+      "executable": null,
+      "files": [
+        {
+          "owner": "//:inputs/a.txt",
+          "path": "inputs/a.txt",
+          "source": true
+        },
+        {
+          "owner": "//:inputs/b.txt",
+          "path": "inputs/b.txt",
+          "source": true
+        }
+      ],
+      "label": "//:diamond",
+      "workspace_name": "_main"
+    }
+  }
+}

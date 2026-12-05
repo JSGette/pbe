@@ -1,0 +1,138 @@
+"""Finite projected/full validation and separately scheduled paired measurements."""
+import argparse,json,sqlite3,sys,traceback
+from pathlib import Path
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1]
+sys.path.insert(0,str(ROOT/"research/slice"));sys.path.insert(0,str(ROOT/"research"))
+from measure import Runner,quarantine,sha
+from check import source_snapshot,assert_exact
+from oracle import run_oracle
+from accounting import run as accounting
+from allocations import run as allocations
+LIMIT=8*1024**2
+
+def write(path,value):path.write_text(json.dumps(value,indent=2),encoding="utf-8",newline="\n")
+def snapshot(output):
+    result=source_snapshot(output)
+    for path in (HERE/"run.py",HERE/"PROTOCOL.md",HERE/"prepare.py",ROOT/"research/allocations/build.py",ROOT/"research/allocations/run.py",ROOT/"research/accounting/run.py"):
+        digest=sha(path);dest=output/"sources"/digest/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());result[path.relative_to(ROOT).as_posix()]=digest
+    return result
+def sqlite(value):
+    s=value["sqlite_memory"];before=s["before_close"];after=s["after_close"]
+    assert 0<before["current_bytes"]<=before["peak_bytes"]
+    assert 0<=after["current_bytes"]<=before["current_bytes"] and after["peak_bytes"]>=before["peak_bytes"]
+    assert before["connection_cache_bytes"]>0 and before["connection_schema_bytes"]>0
+    return s
+def metrics(value,project,probe):
+    sqlite(value)
+    a=value if value["command"]=="census" else value["result"]["accounting"]
+    assert a["project_records"]==project and a["allocation_probe_enabled"]==probe
+    assert a["after_drop"]["used"]==0 and a["budget"]["peak"]<=a["budget"]["limit"]
+    if probe:allocations.observed(a)
+    return a
+def failed(row,probe):
+    s,_=json.JSONDecoder().raw_decode(row["stderr"].split("sqlite_cleanup=",1)[1]);sqlite({"sqlite_memory":s})
+    prefix="accounted_consumer_cleanup=" if "accounted_consumer_cleanup=" in row["stderr"] else "accounted_census_cleanup="
+    a,_=json.JSONDecoder().raw_decode(row["stderr"].split(prefix,1)[1])
+    assert a["after_drop"]["used"]==0
+    if probe:allocations.observed(a)
+    return a
+def bounded(db,context,dest,project,limit=LIMIT):
+    return accounting.bounded(db,context,dest,limit=limit)+(["--project-records"] if project else [])
+def census(db,project,limit=LIMIT):
+    return ["census","--db",db,"--memory-budget",limit,"--cache-bytes",131072]+(["--project-records"] if project else [])
+
+class CheckedRunner(Runner):
+    def __init__(self,exe,out,project,probe):super().__init__(exe,out);self.project=project;self.probe=probe
+    def call(self,command,**kw):
+        command=list(command)
+        if self.project and command[0] in ("consume-bounded","census") and "--project-records" not in command:command.append("--project-records")
+        row=super().call(command,**kw)
+        if row["exit_code"]==0:
+            sqlite(row["value"])
+            if command[0] in ("consume-bounded","census"):metrics(row["value"],self.project,self.probe)
+        return row
+
+def checks(args,scratch,out):
+    result={}
+    original=accounting.bounded
+    try:
+        for project,mode in ((False,"full"),(True,"projected")):
+            accounting.bounded=(lambda *a,**kw:original(*a,**kw)+["--project-records"]) if project else original
+            child=scratch/mode;child.mkdir();dest=out/mode;dest.mkdir()
+            runner=CheckedRunner(args.exe,dest,project,args.probe)
+            result[mode]=accounting.correctness(args,child,dest,runner)
+            assert result[mode]["status"]=="pass" and len(result[mode]["accounting_checks"])==14
+            write(dest/"check.json",result[mode])
+    finally:accounting.bounded=original
+    return {"modes":result,"groups":70}
+
+def shapes():
+    enc=lambda v:json.dumps(v,ensure_ascii=True,separators=(",",":")).encode()
+    base={"schema":"sealed-source/v1","module":"a"*64,"configuration":"b"*64,"sources":{"alpha":"b"*64}}
+    for n in (0,1,3,4,5,7,8,9,63,64,65,4097,10000):
+        yield f"ids-{n}","depset",enc({"order":"default","element_type":"Artifact","items":[f"{i:064x}" for i in range(n)]}),None,False,False
+    for name,value in (("wide",{f"src{i:05d}":"a"*64 for i in range(10000)}),("escaped",{"\n😀\\":"\t\""*10000}),("long-single-escape",{"x"*250000+"\n":"v"}),("duplicate-map",None)):
+        data=enc({**base,"sources":value}) if value is not None else enc(base).replace(b'"alpha":',b'"alpha":"x","alpha":')
+        yield "context-"+name,"context",data,None,False,False
+    for field in base:
+        missing=dict(base);missing.pop(field)
+        yield "missing-"+field,"context",enc(missing),None,True,False
+        good=enc(base);duplicate=b'{'+enc(field)+b':'+enc(base[field])+b','+good[1:]
+        yield "duplicate-"+field,"context",duplicate,None,True,False
+    for name,change in (("bad-source",{"sources":{"alpha":42}}),("bad-map",{"sources":[]}),("huge-header",{"module":"a"*100000}),("bad-schema",{"schema":"other"})):
+        yield name,"context",enc({**base,**change}),None,True,False
+    for i,item in enumerate(("","a","G"*64,"a"*65)):
+        yield f"bad-id-{i}","depset",enc({"order":"default","element_type":"Artifact","items":[item]}),None,True,False
+    yield "escaped-valid-id","depset",b'{"order":"default","element_type":"Artifact","items":["'+b'\\u0061'*64+b'"]}',None,False,False
+    yield "truncated-context","context",enc(base)[:-2],None,True,False
+    yield "discarded-source-corruption","context",enc(base),None,True,True
+    yield "refs-delimiter","context",enc(base),b'["'+b'a'*64+b'",',True,False
+    yield "refs-escape","context",enc(base),b'["'+b'\\u0061'*64+b'"]',True,False
+    yield "unknown-escaped-field","context",enc({**base,"x"*100000+"\n":None}),None,False,False
+
+def study(args,scratch,out,runner):
+    assert args.probe,"study uses allocator-observed binary"
+    graphs=[]
+    for files in (1000,5000,10000):
+        work=scratch/f"workspace-{files}";manifest=allocations.workload(work,files/
+"""Authorized PoC publication; self-certifying Git actions have external receipts."""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+ROOT=Path(__file__).resolve().parents[2]
+BRANCH="poc/m0-benchmarks-20261205";PREFIX="pbe-allocations"
+sys.stdout.reconfigure(encoding="utf-8",errors="backslashreplace")
+sys.stderr.reconfigure(encoding="utf-8",errors="backslashreplace")
+p=argparse.ArgumentParser();p.add_argument("--outputs",required=True);p.add_argument("--resume",action="store_true");a=p.parse_args()
+out=Path(a.outputs).resolve();out.mkdir(parents=True,exist_ok=True)
+receipt=out/(PREFIX+"-publication-actions.jsonl");result_path=out/(PREFIX+"-publication.json")
+assert not result_path.exists(),"publication already completed"
+assert not receipt.exists() or a.resume,"inspect failed publication before --resume; never overwrite receipts"
+def now():return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def append(row):
+    with receipt.open("a",encoding="utf-8") as f:
+        f.write(json.dumps({"utc":now(),**row},ensure_ascii=False)+"\n");f.flush();os.fsync(f.fileno())
+def command(argv):
+    append({"kind":"command_started","cwd":str(ROOT),"argv":argv});start=time.perf_counter()
+    r=subprocess.run(argv,cwd=ROOT,capture_output=True,encoding="utf-8",errors="replace")
+    append({"kind":"command_finished","argv":argv,"exit_code":r.returncode,"wall_seconds":time.perf_counter()-start,"stdout":r.stdout,"stderr":r.stderr})
+    print(r.stdout[-2000:]);print(r.stderr[-2000:]);r.check_returncode();return r.stdout.strip()
+assert command(["git","branch","--show-current"])==BRANCH
+plan={"utc":now(),"branch":BRANCH,"external_receipt":str(receipt),
+      "policy":"non-force push, no main/SkyWalker changes; external receipt avoids self-SHA recursion",
+      "commands":[
+          ["git","add","--","README.md","docs/architecture/RFC-001.md","research"],
+          ["git","diff","--cached","--check","--","README.md","docs/architecture/RFC-001.md","research/native","research/allocations/*.py","research/allocations/*.md","research/accounting/run.py","research/accounting/verify.py","research/slice/measure.py"],
+          ["git","commit","-m","research: measure decoder allocations and validate 5000-source graphs"],
+          ["git","push","origin",BRANCH],
+          ["git","rev-parse","HEAD"],
+          ["git","ls

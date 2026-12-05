@@ -1,0 +1,15 @@
+1.0.154
+src/read.rs 523eec008a92c1be499978ee96bce7a8dc7d6ddff9a63b5ed404c19d01fb953a
+548 scratch.extend_from_slice(&self.slice[start..self.index]);
+554 scratch.extend_from_slice(&self.slice[start..self.index]);
+src/de.rs cb55666913c47d86130e7bd48a9c35081ea9a4bb0e2c45ab6429912d905629c5
+305 self.scratch.clear();
+690 self.scratch.clear();
+825 self.scratch.clear();
+829 self.scratch.extend_from_slice(significand.as_bytes());
+1103 self.scratch.clear();
+1427 self.scratch.clear();
+1538 self.scratch.clear();
+1647 self.scratch.clear();
+2220 self.de.scratch.clear();
+2266 self.de.scratch.clear();

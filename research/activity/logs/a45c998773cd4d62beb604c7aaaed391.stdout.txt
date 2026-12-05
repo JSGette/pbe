@@ -1,0 +1,61 @@
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:67:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'de, 's, str>>;
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:76:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:222:    fn parse_str_bytes<'s, T, F>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:235:                scratch.push(ch);
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:249:                    scratch.push(ch);
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:339:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'de, 's, str>> {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:340:        self.parse_str_bytes(scratch, true, as_str)
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:344:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:348:        self.parse_str_bytes(scratch, false, |_, bytes| Ok(bytes))
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:521:    fn parse_str_bytes<'s, T, F>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:548:                        scratch.extend_from_slice(&self.slice[start..self.index]);
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:554:                    scratch.extend_from_slice(&self.slice[start..self.index]);
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:614:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'a, 's, str>> {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:615:        self.parse_str_bytes(scratch, true, as_str)
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:618:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:622:        self.parse_str_bytes(scratch, false, |_, bytes| Ok(bytes))
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:744:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'a, 's, str>> {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:745:        self.delegate.parse_str_bytes(scratch, true, |_, bytes| {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:753:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:825:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'de, 's, str>> {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:829:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:933:        b'"' => scratch.push(b'"'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:934:        b'\\' => scratch.push(b'\\'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:935:        b'/' => scratch.push(b'/'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:936:        b'b' => scratch.push(b'\x08'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:937:        b'f' => scratch.push(b'\x0c'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:938:        b'n' => scratch.push(b'\n'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:939:        b'r' => scratch.push(b'\r'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:940:        b't' => scratch.push(b'\t'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.154\src\read.rs:1031:        scratch.push(n as u8);
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:67:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'de, 's, str>>;
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:76:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:218:    fn parse_str_bytes<'s, T, F>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:231:                scratch.push(ch);
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:245:                    scratch.push(ch);
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:335:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'de, 's, str>> {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:336:        self.parse_str_bytes(scratch, true, as_str)
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:340:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:344:        self.parse_str_bytes(scratch, false, |_, bytes| Ok(bytes))
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:494:    fn parse_str_bytes<'s, T, F>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:521:                        scratch.extend_from_slice(&self.slice[start..self.index]);
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:527:                    scratch.extend_from_slice(&self.slice[start..self.index]);
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:587:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'a, 's, str>> {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:588:        self.parse_str_bytes(scratch, true, as_str)
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:591:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:595:        self.parse_str_bytes(scratch, false, |_, bytes| Ok(bytes))
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:709:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'a, 's, str>> {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:710:        self.delegate.parse_str_bytes(scratch, true, |_, bytes| {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:718:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:790:    fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'de, 's, str>> {
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:794:    fn parse_str_raw<'s>(
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:882:        b'"' => scratch.push(b'"'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:883:        b'\\' => scratch.push(b'\\'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:884:        b'/' => scratch.push(b'/'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:885:        b'b' => scratch.push(b'\x08'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:886:        b'f' => scratch.push(b'\x0c'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:887:        b'n' => scratch.push(b'\n'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:888:        b'r' => scratch.push(b'\r'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:889:        b't' => scratch.push(b'\t'),
+C:/Users/jgett/.cargo/registry/src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.151\src\read.rs:980:        scratch.push(n as u8);
+45:pub fn logical(path:&str)->Result<()> {

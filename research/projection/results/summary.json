@@ -1,0 +1,791 @@
+{
+  "hosts": {
+    "windows": {
+      "graphs": [
+        {
+          "files": 1000,
+          "modes": {
+            "full": {
+              "budget_peak": 5921215,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 2016,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 335799,
+                  "max_reservation_fraction": 0.05674738180522781,
+                  "min_reservation_slack": 5581637,
+                  "requested_bytes": 335799
+                },
+                "decoded_capacity_bytes": 131440,
+                "decoded_value_bytes": 131440,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 131440,
+                "projected_source_entries": 0,
+                "refs_bytes": 67135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 4349,
+                  "attempts": 33,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 247335,
+                  "max_reservation_fraction": 0.05653157867196902,
+                  "min_reservation_slack": 11603,
+                  "requested_bytes": 1021911
+                },
+                "decoded_capacity_bytes": 373183,
+                "decoded_value_bytes": 373183,
+                "encoded_bytes": 269815,
+                "loads": 33,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 268033
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 1301816
+                },
+                "before_close": {
+                  "connection_cache_bytes": 1075696,
+                  "connection_schema_bytes": 4800,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 1146080,
+                  "peak_bytes": 1301816,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 2081
+            },
+            "projected": {
+              "budget_peak": 701208,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 155687,
+                  "max_reservation_fraction": 0.23321589176201304,
+                  "min_reservation_slack": 511879,
+                  "requested_bytes": 155687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 4349,
+                  "attempts": 33,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 247335,
+                  "max_reservation_fraction": 0.36738700103917415,
+                  "min_reservation_slack": 4635,
+                  "requested_bytes": 1021911
+                },
+                "decoded_capacity_bytes": 373183,
+                "decoded_value_bytes": 373183,
+                "encoded_bytes": 269815,
+                "loads": 33,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 268033
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 1301816
+                },
+                "before_close": {
+                  "connection_cache_bytes": 1075696,
+                  "connection_schema_bytes": 4800,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 1146080,
+                  "peak_bytes": 1301816,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 2081
+            }
+          }
+        },
+        {
+          "files": 5000,
+          "modes": {
+            "full": {
+              "budget_peak": 29521215,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 10019,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1971927,
+                  "max_reservation_fraction": 0.06680549760487327,
+                  "min_reservation_slack": 27545509,
+                  "requested_bytes": 1971927
+                },
+                "decoded_capacity_bytes": 803504,
+                "decoded_value_bytes": 803504,
+                "encoded_bytes": 440200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 803504,
+                "projected_source_entries": 0,
+                "refs_bytes": 335135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 21597,
+                  "attempts": 153,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1383399,
+                  "max_reservation_fraction": 0.06088253363723647,
+                  "min_reservation_slack": 11603,
+                  "requested_bytes": 5401503
+                },
+                "decoded_capacity_bytes": 2011079,
+                "decoded_value_bytes": 2011079,
+                "encoded_bytes": 1348415,
+                "loads": 153,
+                "max_decoded_capacity_bytes": 516767,
+                "projected_source_entries": 0,
+                "refs_bytes": 1340153
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 5964664
+                },
+                "before_close": {
+                  "connection_cache_bytes": 5088240,
+                  "connection_schema_bytes": 4800,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 5187712,
+                  "peak_bytes": 5964664,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 10361
+            },
+            "projected": {
+              "budget_peak": 3440335,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 775687,
+                  "max_reservation_fraction": 0.2339531169037202,
+                  "min_reservation_slack": 2539879,
+                  "requested_bytes": 775687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 440200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 5000,
+                "refs_bytes": 335135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 21597,
+                  "attempts": 153,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1383399,
+                  "max_reservation_fraction": 0.4135752135326365,
+                  "min_reservation_slack": 4635,
+                  "requested_bytes": 5401503
+                },
+                "decoded_capacity_bytes": 2011079,
+                "decoded_value_bytes": 2011079,
+                "encoded_bytes": 1348415,
+                "loads": 153,
+                "max_decoded_capacity_bytes": 516767,
+                "projected_source_entries": 0,
+                "refs_bytes": 1340153
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 5964664
+                },
+                "before_close": {
+                  "connection_cache_bytes": 5088240,
+                  "connection_schema_bytes": 4800,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 5187712,
+                  "peak_bytes": 5964664,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 10361
+            }
+          }
+        },
+        {
+          "files": 10000,
+          "modes": {
+            "full": {
+              "budget_peak": 59021215,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 20020,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 3943359,
+                  "max_reservation_fraction": 0.06681684714327474,
+                  "min_reservation_slack": 55074077,
+                  "requested_bytes": 3943359
+                },
+                "decoded_capacity_bytes": 1606720,
+                "decoded_value_bytes": 1606720,
+                "encoded_bytes": 880200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 1606720,
+                "projected_source_entries": 0,
+                "refs_bytes": 670135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 43150,
+                  "attempts": 303,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 2766615,
+                  "max_reservation_fraction": 0.06088876091117179,
+                  "min_reservation_slack": 11603,
+                  "requested_bytes": 10802457
+                },
+                "decoded_capacity_bytes": 4021681,
+                "decoded_value_bytes": 4021681,
+                "encoded_bytes": 2696665,
+                "loads": 303,
+                "max_decoded_capacity_bytes": 1033375,
+                "projected_source_entries": 0,
+                "refs_bytes": 2680303
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 10292360
+                },
+                "before_close": {
+                  "connection_cache_bytes": 8626416,
+                  "connection_schema_bytes": 4800,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 8738896,
+                  "peak_bytes": 10292360,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 20711
+            },
+            "projected": {
+              "budget_peak": 6739656,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1550687,
+                  "max_reservation_fraction": 0.23404596678985615,
+                  "min_reservation_slack": 5074879,
+                  "requested_bytes": 1550687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 880200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 10000,
+                "refs_bytes": 670135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 43150,
+                  "attempts": 303,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 2766615,
+                  "max_reservation_fraction": 0.4138303991630632,
+                  "min_reservation_slack": 4635,
+                  "requested_bytes": 10802457
+                },
+                "decoded_capacity_bytes": 4021681,
+                "decoded_value_bytes": 4021681,
+                "encoded_bytes": 2696665,
+                "loads": 303,
+                "max_decoded_capacity_bytes": 1033375,
+                "projected_source_entries": 0,
+                "refs_bytes": 2680303
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 10292360
+                },
+                "before_close": {
+                  "connection_cache_bytes": 8626416,
+                  "connection_schema_bytes": 4800,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 8738896,
+                  "peak_bytes": 10292360,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 20711
+            }
+          }
+        }
+      ],
+      "cases": 39,
+      "pairs": {
+        "full": {
+          "process_wall_ns": {
+            "median": 2033547650.0,
+            "min": 2022834500,
+            "p95": 2059056400,
+            "max": 2059056400
+          },
+          "os_process_cpu_ns": {
+            "median": 898437500.0,
+            "min": 812500000,
+            "p95": 937500000,
+            "max": 937500000
+          },
+          "os_peak_rss_bytes_at_completion": {
+            "median": 8230912.0,
+            "min": 8192000,
+            "p95": 8245248,
+            "max": 8245248
+          }
+        },
+        "projected": {
+          "process_wall_ns": {
+            "median": 2054733650.0,
+            "min": 2040624800,
+            "p95": 2088509900,
+            "max": 2088509900
+          },
+          "os_process_cpu_ns": {
+            "median": 898437500.0,
+            "min": 750000000,
+            "p95": 968750000,
+            "max": 968750000
+          },
+          "os_peak_rss_bytes_at_completion": {
+            "median": 8239104.0,
+            "min": 8216576,
+            "p95": 8245248,
+            "max": 8245248
+          }
+        }
+      },
+      "paired_wall_full_over_projected": {
+        "median": 0.9892931220050668,
+        "min": 0.9816615185783893,
+        "p95": 1.0009224372955554,
+        "max": 1.0009224372955554
+      }
+    },
+    "wsl": {
+      "graphs": [
+        {
+          "files": 1000,
+          "modes": {
+            "full": {
+              "budget_peak": 5921215,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 2016,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 335799,
+                  "max_reservation_fraction": 0.05674738180522781,
+                  "min_reservation_slack": 5581637,
+                  "requested_bytes": 335799
+                },
+                "decoded_capacity_bytes": 131440,
+                "decoded_value_bytes": 131440,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 131440,
+                "projected_source_entries": 0,
+                "refs_bytes": 67135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 4349,
+                  "attempts": 33,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 247335,
+                  "max_reservation_fraction": 0.05653157867196902,
+                  "min_reservation_slack": 11603,
+                  "requested_bytes": 1021911
+                },
+                "decoded_capacity_bytes": 373183,
+                "decoded_value_bytes": 373183,
+                "encoded_bytes": 269815,
+                "loads": 33,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 268033
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 1292920
+                },
+                "before_close": {
+                  "connection_cache_bytes": 1066944,
+                  "connection_schema_bytes": 4616,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 1137184,
+                  "peak_bytes": 1292920,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 2081
+            },
+            "projected": {
+              "budget_peak": 701208,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 155687,
+                  "max_reservation_fraction": 0.23321589176201304,
+                  "min_reservation_slack": 511879,
+                  "requested_bytes": 155687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 4349,
+                  "attempts": 33,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 247335,
+                  "max_reservation_fraction": 0.36738700103917415,
+                  "min_reservation_slack": 4635,
+                  "requested_bytes": 1021911
+                },
+                "decoded_capacity_bytes": 373183,
+                "decoded_value_bytes": 373183,
+                "encoded_bytes": 269815,
+                "loads": 33,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 268033
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 1292920
+                },
+                "before_close": {
+                  "connection_cache_bytes": 1066944,
+                  "connection_schema_bytes": 4616,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 1137184,
+                  "peak_bytes": 1292920,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 2081
+            }
+          }
+        },
+        {
+          "files": 5000,
+          "modes": {
+            "full": {
+              "budget_peak": 29521215,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 10019,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1971927,
+                  "max_reservation_fraction": 0.06680549760487327,
+                  "min_reservation_slack": 27545509,
+                  "requested_bytes": 1971927
+                },
+                "decoded_capacity_bytes": 803504,
+                "decoded_value_bytes": 803504,
+                "encoded_bytes": 440200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 803504,
+                "projected_source_entries": 0,
+                "refs_bytes": 335135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 21597,
+                  "attempts": 153,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1383399,
+                  "max_reservation_fraction": 0.06088253363723647,
+                  "min_reservation_slack": 11603,
+                  "requested_bytes": 5401503
+                },
+                "decoded_capacity_bytes": 2011079,
+                "decoded_value_bytes": 2011079,
+                "encoded_bytes": 1348415,
+                "loads": 153,
+                "max_decoded_capacity_bytes": 516767,
+                "projected_source_entries": 0,
+                "refs_bytes": 1340153
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 6021288
+                },
+                "before_close": {
+                  "connection_cache_bytes": 5144768,
+                  "connection_schema_bytes": 4616,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 5244336,
+                  "peak_bytes": 6021288,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 10361
+            },
+            "projected": {
+              "budget_peak": 3440333,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 775687,
+                  "max_reservation_fraction": 0.2339531169037202,
+                  "min_reservation_slack": 2539879,
+                  "requested_bytes": 775687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 440200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 5000,
+                "refs_bytes": 335135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 21597,
+                  "attempts": 153,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1383399,
+                  "max_reservation_fraction": 0.4135752135326365,
+                  "min_reservation_slack": 4635,
+                  "requested_bytes": 5401503
+                },
+                "decoded_capacity_bytes": 2011079,
+                "decoded_value_bytes": 2011079,
+                "encoded_bytes": 1348415,
+                "loads": 153,
+                "max_decoded_capacity_bytes": 516767,
+                "projected_source_entries": 0,
+                "refs_bytes": 1340153
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 6021288
+                },
+                "before_close": {
+                  "connection_cache_bytes": 5144768,
+                  "connection_schema_bytes": 4616,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 5244336,
+                  "peak_bytes": 6021288,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 10361
+            }
+          }
+        },
+        {
+          "files": 10000,
+          "modes": {
+            "full": {
+              "budget_peak": 59021215,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 20020,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 3943359,
+                  "max_reservation_fraction": 0.06681684714327474,
+                  "min_reservation_slack": 55074077,
+                  "requested_bytes": 3943359
+                },
+                "decoded_capacity_bytes": 1606720,
+                "decoded_value_bytes": 1606720,
+                "encoded_bytes": 880200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 1606720,
+                "projected_source_entries": 0,
+                "refs_bytes": 670135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 43150,
+                  "attempts": 303,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 2766615,
+                  "max_reservation_fraction": 0.06088876091117179,
+                  "min_reservation_slack": 11603,
+                  "requested_bytes": 10802457
+                },
+                "decoded_capacity_bytes": 4021681,
+                "decoded_value_bytes": 4021681,
+                "encoded_bytes": 2696665,
+                "loads": 303,
+                "max_decoded_capacity_bytes": 1033375,
+                "projected_source_entries": 0,
+                "refs_bytes": 2680303
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 10292208
+                },
+                "before_close": {
+                  "connection_cache_bytes": 8626368,
+                  "connection_schema_bytes": 4616,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 8738744,
+                  "peak_bytes": 10292208,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 20711
+            },
+            "projected": {
+              "budget_peak": 6739656,
+              "context": {
+                "allocation_probe": {
+                  "allocation_calls": 7,
+                  "attempts": 1,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 1550687,
+                  "max_reservation_fraction": 0.23404596678985615,
+                  "min_reservation_slack": 5074879,
+                  "requested_bytes": 1550687
+                },
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 880200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 10000,
+                "refs_bytes": 670135
+              },
+              "depset": {
+                "allocation_probe": {
+                  "allocation_calls": 43150,
+                  "attempts": 303,
+                  "failed_decodes": 0,
+                  "max_requested_bytes": 2766615,
+                  "max_reservation_fraction": 0.4138303991630632,
+                  "min_reservation_slack": 4635,
+                  "requested_bytes": 10802457
+                },
+                "decoded_capacity_bytes": 4021681,
+                "decoded_value_bytes": 4021681,
+                "encoded_bytes": 2696665,
+                "loads": 303,
+                "max_decoded_capacity_bytes": 1033375,
+                "projected_source_entries": 0,
+                "refs_bytes": 2680303
+              },
+              "sqlite": {
+                "after_close": {
+                  "current_bytes": 0,
+                  "peak_bytes": 10292208
+                },
+                "before_close": {
+                  "connection_cache_bytes": 8626368,
+                  "connection_schema_bytes": 4616,
+                  "connection_statement_bytes": 0,
+                  "current_bytes": 8738744,
+                  "peak_bytes": 10292208,
+                  "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+                }
+              },
+              "records": 20711
+            }
+          }
+        }
+      ],
+      "cases": 39,
+      "pairs": {
+        "full": {
+          "process_wall_ns": {
+            "median": 2244636074.0,
+            "min": 2220976978,
+            "p95": 2275357495,
+            "max": 2275357495
+          },
+          "os_process_cpu_ns": {
+            "median": 245719499.5,
+            "min": 241500999,
+            "p95": 248393999,
+            "max": 248393999
+          },
+          "os_peak_rss_bytes_at_completion": {
+            "median": 7864320.0,
+            "min": 7864320,
+            "p95": 8388608,
+            "max": 8388608
+          }
+        },
+        "projected": {
+          "process_wall_ns": {
+            "median": 2243057579.0,
+            "min": 2191417936,
+            "p95": 2250132512,
+            "max": 2250132512
+          },
+          "os_process_cpu_ns": {
+            "median": 243558500.0,
+            "min": 238985999,
+            "p95": 246812999,
+            "max": 246812999
+          },
+          "os_peak_rss_bytes_at_completion": {
+            "median": 7864320.0,
+            "min": 7602176,
+            "p95": 8126464,
+            "max": 8126464
+          }
+        }
+      },
+      "paired_wall_full_over_projected": {
+        "median": 1.0006120617648349,
+        "min": 0.9968090794671034,
+        "p95": 1.0266749076201775,
+        "max": 1.0266749076201775
+      }
+    }
+  },
+  "m0": "incomplete",
+  "qualification": "FINITE_PROJECTED_RECORDS_PASS",
+  "audit_checks": 1478
+}

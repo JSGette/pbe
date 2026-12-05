@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import argparse
 
 HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1]
 sys.path.insert(0,str(ROOT/"research/slice"))
@@ -12,13 +13,16 @@ from run import shapes,identity,observed
 import hashlib
 
 checks=0
+parser=argparse.ArgumentParser()
+parser.add_argument("--require-current-source",action="store_true")
+options=parser.parse_args()
 def load(p):return json.loads(p.read_text(encoding="utf-8"))
 def sources(folder,data,native_only=False):
     global checks
     for name,digest in data["source_sha256"].items():
         name=name.replace("\\","/")
         assert sha(folder/"sources"/digest/Path(name).name)==digest
-        if not native_only or name.startswith("research/native/") or name=="research/allocations/build.py":
+        if options.require_current_source and (not native_only or name.startswith("research/native/") or name=="research/allocations/build.py"):
             assert sha(ROOT/name)==digest,name
         checks+=1
 

@@ -1,0 +1,64 @@
+//! Comparison-only delivery helper for a real Bazel exported DefaultInfo.
+#[path="../slice/mod.rs"] mod slice;
+use anyhow::{Context,Result,ensure};
+use serde::{Deserialize,Serialize};
+use std::{collections::BTreeMap,fs::{self,File,OpenOptions},io::Write,path::Path};
+#[derive(Deserialize,Serialize)]
+struct Artifact {path:String,owner:String,source:bool}
+#[derive(Deserialize,Serialize)]
+struct Provider {label:String,workspace_name:String,files:Vec<Artifact>,default_runfiles:Vec<Artifact>,data_runfiles:Vec<Artifact>,executable:Option<Artifact>}
+fn run()->Result<()> {
+    let mut args=std::env::args().skip(1);let mut opts=BTreeMap::new();
+    while let Some(key)=args.next(){opts.insert(key,args.next().context("missing option value")?);}
+    let root=Path::new(opts.get("--workspace").context("--workspace required")?);
+    let out=Path::new(opts.get("--out").context("--out required")?);
+    let provider:Provider=serde_json::from_slice(&fs::read(opts.get("--provider").context("--provider required")?)?)?;
+    let hashes:BTreeMap<String,String>=serde_json::from_slice(&fs::read(opts.get("--hashes").context("--hashes required")?)?)?;
+    ensure!(provider.workspace_name=="_main","unsupported workspace");fs::create_dir(out)?;
+    let mut manifest=File::create(out.join("provider.json"))?;serde_json::to_writer(&mut manifest,&provider)?;manifest.sync_all()?;
+    let mut count=0;
+    for (field,artifacts) in [("files",&provider.files),("default_runfiles",&provider.default_runfiles),("data_runfiles",&provider.data_runfiles)] {
+        for artifact in artifacts {
+            slice::filegroup::logical(&artifact.path)?;ensure!(artifact.source && artifact.owner==format!("//:{}",artifact.path),"unsupported artifact");
+            let source=root.join(&artifact.path);let bytes=fs::read(&source)?;
+            ensure!(hashes.get(&artifact.path)==Some(&slice::store::hash(&bytes)),"source digest mismatch");
+            let base=out.join(field);let base=if field=="files" {base}else{base.join("_main")};let path=base.join(&artifact.path);
+            fs::create_dir_all(path.parent().unwrap())?;let mut file=OpenOptions::new().write(true).create_new(true).open(path)?;
+            file.write_all(&bytes)?;file.sync_all()?;
+            #[cfg(unix)] {use std::os::unix::fs::PermissionsExt;let executable=fs::metadata(source)?.permissions().mode()&0o111!=0;file.set_permissions(fs::Permissions::from_mode(if executable {0o755}else{0o644}))?;}
+            count+=1;
+        }
+    }
+    println!("{}",serde_json::json!({"command":"materialize","materialized_files":count}));Ok(())
+}
+fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}
+
+-remote","origin","refs/heads/"+BRANCH],
+          ["git","status","--porcelain"],
+      ]}
+plan_path=ROOT/"research/activity/ALLOCATION_PUBLICATION_PLAN.json"
+if plan_path.exists():
+    assert a.resume;plan=json.loads(plan_path.read_text(encoding="utf-8"))
+    append({"kind":"publication_plan_resumed","path":str(plan_path),"sha256":sha(plan_path)})
+else:
+    plan_path.write_text(json.dumps(plan,indent=2),encoding="utf-8")
+    append({"kind":"publication_plan_written","path":str(plan_path),"sha256":sha(plan_path)})
+for argv in plan["commands"][:4]:command(argv)
+head=command(plan["commands"][4]);remote=command(plan["commands"][5]);status=command(plan["commands"][6])
+assert head==remote.split()[0] and not status
+base="https://github.com/JSGette/pbe/blob/"+head+"/"
+for name in ("REPORT.md","CLOSURE.md","REPLAY.md"):
+    source=ROOT/"research/allocations"/name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(("http:","https:","#")):return match.group(0)
+        return "]("+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+")"
+    dest=out/(PREFIX+"-"+name.lower())
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding="utf-8")),encoding="utf-8")
+    append({"kind":"deliverable_written","path":str(dest),"sha256":sha(dest)})
+result={"utc":now(),"commit":head,"remote_head":remote.split()[0],"worktree":"clean",
+        "branch_url":"https://github.com/JSGette/pbe/tree/"+BRANCH,"report_url":base+"research/allocations/REPORT.md",
+        "rfc_url":base+"docs/architecture/RFC-001.md","journal_url":base+"research/activity/actions.jsonl",
+        "allocation_study":"pass","m0":"incomplete","receipt_sha256":sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding="utf-8");print(json.dumps(result))
+

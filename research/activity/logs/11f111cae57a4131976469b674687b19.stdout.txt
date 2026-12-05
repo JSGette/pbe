@@ -1,0 +1,41 @@
+def study(args,scratch,out,runner):
+    assert args.probe,"study uses allocator-observed binary"
+    graphs=[]
+    for files in (1000,5000,10000):
+        work=scratch/f"workspace-{files}";manifest=allocations.workload(work,files//100)
+        write(out/f"manifest-{files}.json",manifest)
+        oracle=run_oracle(work,args.bazel,scratch/f"bazel-{files}",["bundle"]);write(out/f"oracle-{files}.json",oracle);assert oracle["exit_code"]==0
+        runner.log({"kind":"bazel_oracle","argv":oracle["argv"],"exit_code":0,"receipt":f"oracle-{files}.json"})
+        db=scratch/f"graph-{files}.db";sealed=runner.call(["produce","--db",db,"--workspace",work,"--targets","bundle"])["value"];sqlite(sealed)
+        quarantine(work,scratch,runner.log);context=sealed["context"];hashes={k:v for k,v in manifest.items() if k.startswith("inputs/")}
+        rejection=None
+        if files>1000:
+            rejection=runner.call(bounded(db,context,scratch/f"denied-{files}",False),expect=1);a=failed(rejection,True)
+            assert "request exceeds byte-domain limit" in rejection["stderr"] and a["payload_reads"]==2
+            assert runner.call(["counts","--db",db])["value"]["leases"]==0
+        modes={}
+        for project,mode,limit in ((False,"full",64*1024**2),(True,"projected",LIMIT)):
+            dest=scratch/f"{mode}-{files}";row=runner.call(bounded(db,context,dest,project,limit));value=row["value"]
+            assert_exact(value);a=metrics(value,project,True);assert value["result"]["materialized_files"]==files*2
+            accounting.outputs(dest,oracle["providers"]["bundle"],hashes)
+            c=runner.call(census(db,project,limit));metrics(c["value"],project,True)
+            assert c["value"]["families"]["context"]["projected_source_entries"]==(files if project else 0)
+            modes[mode]={"consume":row,"census":c}
+        counts=runner.call(["counts","--db",db])["value"];assert counts["leases"]==0
+        graphs.append({"files":files,"modes":modes,"rejection":rejection,"counts":counts,"manifest_sha256":sha(out/f"manifest-{files}.json"),"oracle_sha256":sha(out/f"oracle-{files}.json")})
+    cases=[]
+    for name,kind,original,refs,expect_error,tamper in shapes():
+        db=scratch/(name+".db");runner.call(["counts","--db",db])
+        data=original.replace(b"alpha",b"omega",1) if tamper else original
+        encoded_refs=b"[]" if refs is None else refs
+        ident=allocations.identity(kind,original,[])
+        with sqlite3.connect(db) as conn:conn.execute("INSERT INTO records VALUES (?,?,?,?)",(ident,kind,data,encoded_refs))
+        import hashlib
+        fixture={"name":name,"kind":kind,"data_sha256":hashlib.sha256(data).hexdigest(),"refs_sha256":hashlib.sha256(encoded_refs).hexdigest(),"id":ident,"expected_error":expect_error}
+        runner.log({"kind":"decoder_fixture_inserted",**fixture})
+        row=runner.call(census(db,True),expect=int(expect_error));a=failed(row,True) if expect_error else metrics(row["value"],True,True)
+        assert a["families"][kind]["allocation_probe"]["failed_decodes"]==int(expect_error)
+        cases.append({**fixture,"metrics":a,"receipt_id":row["id"]})
+    return {"graphs":graphs,"cases":cases}
+
+

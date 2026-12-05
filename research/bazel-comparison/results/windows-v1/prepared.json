@@ -1,0 +1,408 @@
+{
+  "status": "pass",
+  "source_sha256": {
+    "research\\native\\src\\slice\\accounted.rs": "f9fec2d381d9b5e2fa07b885f496707710079288cd2aadc84746487f5244778f",
+    "research\\native\\src\\slice\\allocation_probe.rs": "f78dc3b80fe39d8c347e770bd088337c6e5e759d8869bb4a8e455ddfd36d6e1e",
+    "research\\native\\src\\slice\\budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research\\native\\src\\slice\\filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research\\native\\src\\slice\\mod.rs": "ca0e3db4714f6eec53bd53046970e2eddb25ec3ef9f1de8a1a4417a82ad55421",
+    "research\\native\\src\\slice\\projection.rs": "48cb72c4012a111ec76679dacb6ae1db13bb20245356acdf1e2be18ce01bb29a",
+    "research\\native\\src\\slice\\sqlite_memory.rs": "5cc8a7bb52303bf3a9b198756fc5434a13e5a4ba7ef143a535adf96d7ea682ef",
+    "research\\native\\src\\slice\\store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research\\native\\src\\bin\\pbe-slice.rs": "d657478d12ae163efa42c45cd69317c3c7dd127b9759265db1686435d6f72a0e",
+    "research\\native\\Cargo.toml": "16235a646c9cbf78dfd0853b1b69213ee96115521997973545a0755e4dbeddf2",
+    "research\\native\\Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+    "research\\slice\\PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+    "research\\slice\\oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77",
+    "research\\slice\\oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+    "research\\slice\\check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+    "research\\slice\\measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d",
+    "research/bazel-comparison/run.py": "a867e0bc0d29f8399c8ebe034e28abdc4a6f2f0d36834a127e74c3f2220f322f",
+    "research/bazel-comparison/PROTOCOL.md": "2fa85230224e8ed4e8a71d7bd289596ccd18cc3d598ced870a21e887e7f3b848",
+    "research/bazel-comparison/build.py": "2eab199bb60737939d889125e49a281a7fa8d56930fc17d9c858ad8957ba0606",
+    "research/native/src/bin/pbe-materialize.rs": "cfc7fa5ee953ef928db5cac64c745724f80bceec09262fe435cbbd5730b9b751",
+    "research/allocations/run.py": "d7cfcaa619e22a481aea48b397315beb60ef88a24b1bd2c31327894f0640c53f"
+  },
+  "binary_sha256": {
+    "exe": "9dcaa71466c8693fd13a5c6dcd2723192706fe568a031c56fac71eaa98a53560",
+    "bazel": "9047d4453819a4215b7f95f97f38d084fc199a62dc961bce2244a4b0c975304b",
+    "materializer": "21e0e861a5c5a52efa884a64013e49847c4fb5739f72a9cb417e0c0ab86321ee"
+  },
+  "correctness_sha256": "9e1abf270f19724dd9ac779be0cf85add220e1f314dcb13fce63bf13eca5aa80",
+  "context": "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+  "preflight_bazel": {
+    "tag": "preflight-bazel",
+    "wall_ns": 10464004600,
+    "observer_cpu_ns": 4015625000,
+    "sampled_peak_rss_sum": 405905408,
+    "sample_count": 328,
+    "sampling_period_ms": 10,
+    "server_rss_before": 0,
+    "server_rss_after": 0,
+    "processes": {
+      "39216": {
+        "created": 1796482627.6952157,
+        "role": "stage-build",
+        "name": "bazel-9.3.3-windows-x86_64.exe"
+      },
+      "36132": {
+        "created": 1796482628.1916523,
+        "role": "descendant",
+        "name": "java.exe"
+      },
+      "38352": {
+        "created": 1796482634.7242165,
+        "role": "stage-materialize",
+        "name": "materialize.exe"
+      }
+    },
+    "stages": [
+      {
+        "kind": "finish",
+        "id": "preflight-bazel-build",
+        "argv": [
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+          "--ignore_all_rc_files",
+          "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+          "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\preflight-base",
+          "--batch",
+          "build",
+          "//:bundle",
+          "--aspects=//:slice_oracle.bzl%export",
+          "--output_groups=slice_oracle",
+          "--incompatible_filegroup_runfiles_for_data=true",
+          "--incompatible_always_include_files_in_data=true",
+          "--lockfile_mode=off",
+          "--noshow_progress",
+          "--color=no",
+          "--curses=no",
+          "--remote_cache=",
+          "--disk_cache="
+        ],
+        "exit_code": 0,
+        "wall_ns": 6937425700,
+        "stdout": "preflight-bazel-build.stdout.txt",
+        "stderr": "preflight-bazel-build.stderr.txt",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "85971733e11fc13c0124f9bd42482a9d3a29ef73c369eb4da5ec5ded8bca9120"
+      },
+      {
+        "kind": "finish",
+        "id": "preflight-bazel-materialize",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+          "--workspace",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "--provider",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+          "--hashes",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+          "--out",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\preflight-bazel-out"
+        ],
+        "exit_code": 0,
+        "wall_ns": 3508261600,
+        "stdout": "preflight-bazel-materialize.stdout.txt",
+        "stderr": "preflight-bazel-materialize.stderr.txt",
+        "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "trace": "preflight-bazel.memory.jsonl",
+    "trace_sha256": "4ca8eaa7e08a87c86976e893b535c0a0c7439cee2951dd5f5e84e269ee161d5e",
+    "value": [
+      "",
+      "{\"command\":\"materialize\",\"materialized_files\":2000}\n"
+    ]
+  },
+  "preflight_pbe": {
+    "tag": "preflight-pbe",
+    "wall_ns": 3881483700,
+    "observer_cpu_ns": 1546875000,
+    "sampled_peak_rss_sum": 17063936,
+    "sample_count": 121,
+    "sampling_period_ms": 10,
+    "server_rss_before": 0,
+    "server_rss_after": 0,
+    "processes": {
+      "29692": {
+        "created": 1796482638.2433443,
+        "role": "stage-produce",
+        "name": "normal.exe"
+      },
+      "29240": {
+        "created": 1796482639.7862575,
+        "role": "stage-consume",
+        "name": "normal.exe"
+      }
+    },
+    "stages": [
+      {
+        "kind": "finish",
+        "id": "preflight-pbe-produce",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+          "produce",
+          "--db",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+          "--workspace",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm-pbe-workspace",
+          "--targets",
+          "bundle"
+        ],
+        "exit_code": 0,
+        "wall_ns": 1534382400,
+        "stdout": "preflight-pbe-produce.stdout.txt",
+        "stderr": "preflight-pbe-produce.stderr.txt",
+        "stdout_sha256": "db959638b9fa3b57f2ff39d5a4806ee8e85b9cbe47731f6f0c9ce2f389745d5a",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "kind": "finish",
+        "id": "preflight-pbe-consume",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\preflight-pbe-out",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--project-records"
+        ],
+        "exit_code": 0,
+        "wall_ns": 2332170500,
+        "stdout": "preflight-pbe-consume.stdout.txt",
+        "stderr": "preflight-pbe-consume.stderr.txt",
+        "stdout_sha256": "e5ad092475de385933483d70ca24302a3a37f319953d8e4730d114dba8a92338",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "trace": "preflight-pbe.memory.jsonl",
+    "trace_sha256": "53390f967372581cf3a6c218050f8ce1795286dfe6184c5dc12958b3e4e64a22",
+    "value": {
+      "context": "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+      "consume": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2319822500,
+        "open_ns": 1137500,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2314239900,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 24600,
+              "lookup_ns": 2350200,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 672200
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  },
+  "materializer_error": {
+    "tag": "preflight-materializer-error",
+    "wall_ns": 87108300,
+    "observer_cpu_ns": 31250000,
+    "sampled_peak_rss_sum": 5586944,
+    "sample_count": 5,
+    "sampling_period_ms": 10,
+    "server_rss_before": 0,
+    "server_rss_after": 0,
+    "processes": {
+      "33304": {
+        "created": 1796482642.2172463,
+        "role": "stage-bad-hash",
+        "name": "materialize.exe"
+      }
+    },
+    "stages": [
+      {
+        "kind": "finish",
+        "id": "preflight-materializer-error-bad-hash",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+          "--workspace",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "--provider",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+          "--hashes",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\wrong-hashes.json",
+          "--out",
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\wrong-out"
+        ],
+        "exit_code": 1,
+        "wall_ns": 81722500,
+        "stdout": "preflight-materializer-error-bad-hash.stdout.txt",
+        "stderr": "preflight-materializer-error-bad-hash.stderr.txt",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "34c6af7544f8c0dad4543b5f05dd6af352684b25333fdea43447dbf62ef22ceb"
+      }
+    ],
+    "trace": "preflight-materializer-error.memory.jsonl",
+    "trace_sha256": "0693a69c6e9d492803f5a69eadb79c298c0de7bf88874b8460dfffa8f4c59295",
+    "value": ""
+  },
+  "manifest_sha256": "ff0582f87c2d6a459c89a8ad401f44c1f1f83e581c68a676c8b02860b5240851",
+  "provider_sha256": "5af38f4127ebc046f3f04e2effafa8e272b548df39e11acb510ebc80d6e6c17a"
+}

@@ -1,0 +1,2742 @@
+[
+  {
+    "index": 0,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-0-pbe",
+      "wall_ns": 2069353100,
+      "stages": [
+        {
+          "id": "warm-0-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-0-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2065127400,
+          "stdout": "warm-0-pbe-consume.stdout.txt",
+          "stderr": "warm-0-pbe-consume.stderr.txt",
+          "stdout_sha256": "c7825523093551e9a63c47f827bbab28d4e1e8edd797a5b7f69af167dacae8e1",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2056378100,
+        "open_ns": 1177600,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2051119700,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 27300,
+              "lookup_ns": 2243700,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 543200
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-0-bazel",
+      "wall_ns": 2141791700,
+      "stages": [
+        {
+          "id": "warm-0-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 89977700,
+          "stdout": "warm-0-bazel-build.stdout.txt",
+          "stderr": "warm-0-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "b4c2fc58762a704550e6c5c1b32e40035c676ad6dde6c70c3bb72019e4ca9641",
+          "timed_out": false
+        },
+        {
+          "id": "warm-0-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-0-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2046509400,
+          "stdout": "warm-0-bazel-materialize.stdout.txt",
+          "stderr": "warm-0-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 1,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-1-bazel",
+      "wall_ns": 2126163500,
+      "stages": [
+        {
+          "id": "warm-1-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 78467200,
+          "stdout": "warm-1-bazel-build.stdout.txt",
+          "stderr": "warm-1-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "43e461d82d5f451cc391d6538a75638a8ea5c4f998ab81c3ebcf52c2675d8275",
+          "timed_out": false
+        },
+        {
+          "id": "warm-1-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-1-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2045534700,
+          "stdout": "warm-1-bazel-materialize.stdout.txt",
+          "stderr": "warm-1-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-1-pbe",
+      "wall_ns": 2082513500,
+      "stages": [
+        {
+          "id": "warm-1-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-1-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2078912200,
+          "stdout": "warm-1-pbe-consume.stdout.txt",
+          "stderr": "warm-1-pbe-consume.stderr.txt",
+          "stdout_sha256": "0cd8571a00128ba04658a2be69fb64a9e016309451ee3a8ec00ec4fdcd5b7ecb",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2069932500,
+        "open_ns": 1205900,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2064476200,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 30400,
+              "lookup_ns": 2367700,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 547600
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  },
+  {
+    "index": 2,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-2-pbe",
+      "wall_ns": 2080889300,
+      "stages": [
+        {
+          "id": "warm-2-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-2-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2077066700,
+          "stdout": "warm-2-pbe-consume.stdout.txt",
+          "stderr": "warm-2-pbe-consume.stderr.txt",
+          "stdout_sha256": "f0de774252811ee0d582610abdb1b25db82174a2ff7bdf4a7ba6c5d9c12452ba",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2068303700,
+        "open_ns": 1134700,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2062947200,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 26400,
+              "lookup_ns": 2279500,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 548000
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-2-bazel",
+      "wall_ns": 2115674000,
+      "stages": [
+        {
+          "id": "warm-2-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 79634700,
+          "stdout": "warm-2-bazel-build.stdout.txt",
+          "stderr": "warm-2-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "43e461d82d5f451cc391d6538a75638a8ea5c4f998ab81c3ebcf52c2675d8275",
+          "timed_out": false
+        },
+        {
+          "id": "warm-2-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-2-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2033994100,
+          "stdout": "warm-2-bazel-materialize.stdout.txt",
+          "stderr": "warm-2-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 3,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-3-bazel",
+      "wall_ns": 2110385800,
+      "stages": [
+        {
+          "id": "warm-3-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 73300200,
+          "stdout": "warm-3-bazel-build.stdout.txt",
+          "stderr": "warm-3-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "1ca1744e6bb6e321251199d19cc745898b59bad00ac9c105b83172bd7bbdac38",
+          "timed_out": false
+        },
+        {
+          "id": "warm-3-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-3-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2031338000,
+          "stdout": "warm-3-bazel-materialize.stdout.txt",
+          "stderr": "warm-3-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-3-pbe",
+      "wall_ns": 2070492600,
+      "stages": [
+        {
+          "id": "warm-3-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-3-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2066721600,
+          "stdout": "warm-3-pbe-consume.stdout.txt",
+          "stderr": "warm-3-pbe-consume.stderr.txt",
+          "stdout_sha256": "994cd804f2ccc637825215960ba06bbc81b5a93eaf1627657ddb58f530df0f5e",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2057263700,
+        "open_ns": 1147200,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2052063300,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 29100,
+              "lookup_ns": 2184800,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 580900
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  },
+  {
+    "index": 4,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-4-pbe",
+      "wall_ns": 2078363000,
+      "stages": [
+        {
+          "id": "warm-4-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-4-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2074643900,
+          "stdout": "warm-4-pbe-consume.stdout.txt",
+          "stderr": "warm-4-pbe-consume.stderr.txt",
+          "stdout_sha256": "8cea1a1664f2c828eb397cf2e3b616edbce7e62af891c80151f3cec402cfff65",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2065935200,
+        "open_ns": 1114300,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2060721800,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 28800,
+              "lookup_ns": 2241400,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 596900
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-4-bazel",
+      "wall_ns": 2121941000,
+      "stages": [
+        {
+          "id": "warm-4-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 74893000,
+          "stdout": "warm-4-bazel-build.stdout.txt",
+          "stderr": "warm-4-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "8b51058f6dd5fe9280572abfe56c8efc7ad1236484c4cdc3508a7e634dd7816f",
+          "timed_out": false
+        },
+        {
+          "id": "warm-4-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-4-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2040954900,
+          "stdout": "warm-4-bazel-materialize.stdout.txt",
+          "stderr": "warm-4-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 5,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-5-bazel",
+      "wall_ns": 2107159400,
+      "stages": [
+        {
+          "id": "warm-5-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 73271500,
+          "stdout": "warm-5-bazel-build.stdout.txt",
+          "stderr": "warm-5-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "1ca1744e6bb6e321251199d19cc745898b59bad00ac9c105b83172bd7bbdac38",
+          "timed_out": false
+        },
+        {
+          "id": "warm-5-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-5-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2031766800,
+          "stdout": "warm-5-bazel-materialize.stdout.txt",
+          "stderr": "warm-5-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-5-pbe",
+      "wall_ns": 2073395300,
+      "stages": [
+        {
+          "id": "warm-5-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-5-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2068681300,
+          "stdout": "warm-5-pbe-consume.stdout.txt",
+          "stderr": "warm-5-pbe-consume.stderr.txt",
+          "stdout_sha256": "7d24af773dad77c427ef65e24b42ccc26b43fe1176f143bd215b28d28e654ff9",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2059243100,
+        "open_ns": 1153200,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2054122500,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 26900,
+              "lookup_ns": 2079900,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 592500
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  },
+  {
+    "index": 6,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-6-pbe",
+      "wall_ns": 2074650600,
+      "stages": [
+        {
+          "id": "warm-6-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-6-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2070966200,
+          "stdout": "warm-6-pbe-consume.stdout.txt",
+          "stderr": "warm-6-pbe-consume.stderr.txt",
+          "stdout_sha256": "7f34bc9d802cd6be05a5344e8ba987cb4936fa5e37f3e526ec0d9456ee7ec40a",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2062214000,
+        "open_ns": 1153800,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2057025100,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 26400,
+              "lookup_ns": 2154300,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 576400
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-6-bazel",
+      "wall_ns": 2119845900,
+      "stages": [
+        {
+          "id": "warm-6-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 74884500,
+          "stdout": "warm-6-bazel-build.stdout.txt",
+          "stderr": "warm-6-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "9ab49ed8d018e9aa386edaad60581ab547620acb12bc6062ae4a344f4c4b5fe2",
+          "timed_out": false
+        },
+        {
+          "id": "warm-6-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-6-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2039065300,
+          "stdout": "warm-6-bazel-materialize.stdout.txt",
+          "stderr": "warm-6-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 7,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-7-bazel",
+      "wall_ns": 2095233000,
+      "stages": [
+        {
+          "id": "warm-7-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 73290100,
+          "stdout": "warm-7-bazel-build.stdout.txt",
+          "stderr": "warm-7-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "8e5797736507364f2ff33f8dfec3f72a2f6210113b6e29fd4c641d2df090c34e",
+          "timed_out": false
+        },
+        {
+          "id": "warm-7-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-7-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2015562700,
+          "stdout": "warm-7-bazel-materialize.stdout.txt",
+          "stderr": "warm-7-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-7-pbe",
+      "wall_ns": 2081740100,
+      "stages": [
+        {
+          "id": "warm-7-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-7-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2077741900,
+          "stdout": "warm-7-pbe-consume.stdout.txt",
+          "stderr": "warm-7-pbe-consume.stderr.txt",
+          "stdout_sha256": "261c9ae37b6945ba5617035a0217d1981ccb0cf1f1ce23c512714266bc7bcefd",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2068325200,
+        "open_ns": 1152000,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2063165000,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 29200,
+              "lookup_ns": 2173200,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 535500
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  },
+  {
+    "index": 8,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-8-pbe",
+      "wall_ns": 2074365600,
+      "stages": [
+        {
+          "id": "warm-8-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-8-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2070405100,
+          "stdout": "warm-8-pbe-consume.stdout.txt",
+          "stderr": "warm-8-pbe-consume.stderr.txt",
+          "stdout_sha256": "6b33fad00bbac683dd2eb25276720659cd4a6ade1620f7ec968b198eec12d6a1",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2061610200,
+        "open_ns": 1104000,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2056283600,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 28000,
+              "lookup_ns": 2253300,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 660200
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-8-bazel",
+      "wall_ns": 2119782500,
+      "stages": [
+        {
+          "id": "warm-8-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 74972400,
+          "stdout": "warm-8-bazel-build.stdout.txt",
+          "stderr": "warm-8-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "5b5b5ece94311ed1a1b4bfd164e0aa50bc0af034e02626a3610f8ec4caa04291",
+          "timed_out": false
+        },
+        {
+          "id": "warm-8-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-8-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2038706000,
+          "stdout": "warm-8-bazel-materialize.stdout.txt",
+          "stderr": "warm-8-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 9,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-9-bazel",
+      "wall_ns": 2090387300,
+      "stages": [
+        {
+          "id": "warm-9-bazel-build",
+          "argv": [
+            "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\tools\\bazel-9.3.3-windows-x86_64.exe",
+            "--ignore_all_rc_files",
+            "--output_user_root=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-install",
+            "--output_base=C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 75596400,
+          "stdout": "warm-9-bazel-build.stdout.txt",
+          "stderr": "warm-9-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "9ab49ed8d018e9aa386edaad60581ab547620acb12bc6062ae4a344f4c4b5fe2",
+          "timed_out": false
+        },
+        {
+          "id": "warm-9-bazel-materialize",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\bin\\materialize.exe",
+            "--workspace",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace",
+            "--provider",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\bazel-workspace\\bazel-bin\\bundle.slice-oracle.json",
+            "--hashes",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\input-manifest.json",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-9-bazel-out"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2012764100,
+          "stdout": "warm-9-bazel-materialize.stdout.txt",
+          "stderr": "warm-9-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-9-pbe",
+      "wall_ns": 2078121700,
+      "stages": [
+        {
+          "id": "warm-9-pbe-consume",
+          "argv": [
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\projection\\windows-bin-v1\\normal.exe",
+            "consume-bounded",
+            "--db",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-v1\\warm.db",
+            "--context",
+            "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+            "--label",
+            "//:bundle",
+            "--out",
+            "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\bazel-comparison\\windows-wall-v1\\warm-9-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "wall_ns": 2074015300,
+          "stdout": "warm-9-pbe-consume.stdout.txt",
+          "stderr": "warm-9-pbe-consume.stderr.txt",
+          "stdout_sha256": "4a4a9e0056fdabbb3385f54baa55bdfbb55eaf3dfa3970729f42630f424f29da",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "timed_out": false
+        }
+      ],
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2065114000,
+        "open_ns": 1114900,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 189,
+                "decoded_value_bytes": 189,
+                "encoded_bytes": 202,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 189,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2059718400,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 30400,
+              "lookup_ns": 2286900,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 605300
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1301792
+          },
+          "before_close": {
+            "connection_cache_bytes": 1075680,
+            "connection_schema_bytes": 4800,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1146056,
+            "peak_bytes": 1301792,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,54 @@
+research/native/src/slice/projection.rs:86:                if items.len()==items.capacity() {
+research/native/src/slice/projection.rs:87:                    let capacity=items.capacity().max(2).checked_mul(2).ok_or_else(||serde::de::Error::custom("ID capacity overflow"))?;
+research/native/src/slice/projection.rs:88:                    items.try_reserve_exact(capacity-items.len()).map_err(|_|serde::de::Error::custom("ID allocation failed"))?;
+research/native/src/slice/projection.rs:89:                    if items.capacity()!=capacity {return Err(serde::de::Error::custom("unsupported vector growth"));}
+research/native/src/slice/projection.rs:115:        let decoded:ContextView=serde_json::from_slice(&serde_json::to_vec(&value).unwrap()).unwrap();
+research/native/src/slice/projection.rs:118:        assert!(serde_json::from_slice::<ContextView>(&serde_json::to_vec(&bad).unwrap()).is_err());
+research/native/src/slice/projection.rs:133:    fn validated_ids_preserve_order_and_explicit_growth_boundaries() {
+research/native/src/slice/projection.rs:137:            let set: SetView=serde_json::from_slice(&serde_json::to_vec(&value).unwrap()).unwrap();
+research/native/src/slice/projection.rs:138:            assert_eq!(set.items,items);assert!(set.items.capacity()<=n.max(2)*2);
+research/native/src/slice/accounted.rs:2:use super::{budget::{Budget, Lease}, filegroup, projection, store::{hash, Store}};
+research/native/src/slice/accounted.rs:10:impl Heap for String { fn heap(&self) -> usize { self.capacity() } }
+research/native/src/slice/accounted.rs:11:impl<T: Heap> Heap for Vec<T> { fn heap(&self) -> usize { self.capacity()*size_of::<T>() + self.iter().map(Heap::heap).sum::<usize>() } }
+research/native/src/slice/accounted.rs:58:heap!(projection::ContextView; schema,module,configuration);
+research/native/src/slice/accounted.rs:61:    Definition(Definition), Configuration(Configuration), Context(ContextRecord), ProjectedContext(projection::ContextView), Root(filegroup::Root), Dependencies(Vec<String>) }
+research/native/src/slice/accounted.rs:70:fn decode(kind:&str,bytes:Vec<u8>,project:bool)->Result<Data> {
+research/native/src/slice/accounted.rs:71:    if project && kind=="context" {return Ok(Data::ProjectedContext(serde_json::from_slice(&bytes)?));}
+research/native/src/slice/accounted.rs:72:    if project && kind=="depset" {
+research/native/src/slice/accounted.rs:73:        let view:projection::SetView=serde_json::from_slice(&bytes)?;
+research/native/src/slice/accounted.rs:78:        "configuration"=>Data::Configuration(serde_json::from_slice(&bytes)?),
+research/native/src/slice/accounted.rs:79:        "definition"=>Data::Definition(serde_json::from_slice(&bytes)?),
+research/native/src/slice/accounted.rs:80:        "artifact"=>Data::Artifact(serde_json::from_slice(&bytes)?),
+research/native/src/slice/accounted.rs:81:        "depset"=>Data::Set(serde_json::from_slice(&bytes)?),
+research/native/src/slice/accounted.rs:82:        "provider"=>Data::Provider(serde_json::from_slice(&bytes)?),
+research/native/src/slice/accounted.rs:83:        "dependencies"=>Data::Dependencies(serde_json::from_slice(&bytes)?),
+research/native/src/slice/accounted.rs:84:        "configured-filegroup"=>Data::Node(serde_json::from_slice(&bytes)?),
+research/native/src/slice/accounted.rs:85:        "context"=>Data::Context(serde_json::from_slice(&bytes)?),
+research/native/src/slice/accounted.rs:86:        "target"=>Data::Root(serde_json::from_slice(&bytes)?),
+research/native/src/slice/accounted.rs:100:        ensure!(projection::valid_id(item),"invalid record ID");digest.update(item);
+research/native/src/slice/accounted.rs:102:    let mut encoded=String::with_capacity(64);for b in digest.finalize() {use std::fmt::Write;write!(&mut encoded,"{b:02x}")?;}
+research/native/src/slice/accounted.rs:112:struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_bytes:u64, decoded_capacity_bytes:u64, max_decoded_capacity_bytes:u64, projected_source_entries:u64,
+research/native/src/slice/accounted.rs:120:    project:bool,
+research/native/src/slice/accounted.rs:132:    fn new(store:&'a Store,budget:Budget,target:u64,project:bool)->Result<Self> {
+research/native/src/slice/accounted.rs:135:        let mut slots=Vec::with_capacity(64);slots.resize_with(64,||None);
+research/native/src/slice/accounted.rs:136:        ensure!(slots.capacity()*size_of::<Option<Entry>>()==charge as usize,"unexpected catalog allocation");
+research/native/src/slice/accounted.rs:137:        Ok(Self{project,store,slots,_catalog:lease,budget,target,clock:0,resident:0,hits:0,misses:0,evictions:0,payload_reads:0,families:std::array::from_fn(|_|Family::default())})
+research/native/src/slice/accounted.rs:153:        let (factor,ref_factor)=match (self.project,kind.as_str()) {
+research/native/src/slice/accounted.rs:157:        let reserve=data_len.checked_mul(factor).and_then(|n|refs_len.checked_mul(ref_factor).and_then(|r|n.checked_add(r))).and_then(|n|n.checked_add(4096)).context("record reservation overflow")?;
+research/native/src/slice/accounted.rs:158:        let lease=loop {match self.budget.try_acquire(reserve)? {Some(lease)=>break lease,None=>ensure!(self.evict(),"record admission denied: live handles occupy budget")}};
+research/native/src/slice/accounted.rs:166:            let data=Box::new(decode(&kind,bytes,self.project)?);
+research/native/src/slice/accounted.rs:176:            observed.max_reservation_fraction=observed.max_reservation_fraction.max(traffic.bytes as f64/reserve as f64);
+research/native/src/slice/accounted.rs:177:            let slack=reserve.saturating_sub(traffic.bytes);
+research/native/src/slice/accounted.rs:179:            ensure!(!traffic.overflow && traffic.bytes<=reserve,"observed allocation traffic exceeds reservation: requested={} reserve={reserve}",traffic.bytes);
+research/native/src/slice/accounted.rs:183:        ensure!(charge<=reserve,"decoded capacity exceeds reservation model");
+research/native/src/slice/accounted.rs:188:        let payload_lease=downstream.try_acquire(charge)?.context("reserved child admission failed")?;
+research/native/src/slice/accounted.rs:192:        if let Data::ProjectedContext(context)=record.data.as_ref() {family.projected_source_entries+=context.sources.0 as u64;}
+research/native/src/slice/accounted.rs:194:        family.decoded_capacity_bytes+=charge;family.max_decoded_capacity_bytes=family.max_decoded_capacity_bytes.max(charge);
+research/native/src/slice/accounted.rs:205:            "project_records":self.project,
+research/native/src/slice/accounted.rs:206:            "scope":"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"})
+research/native/src/slice/accounted.rs:224:pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_decoded:bool,project:bool)->Result<Value> {
+research/native/src/slice/accounted.rs:226:    let mut cache=Cache::new(store,budget.clone(),target,project)?;
+research/native/src/slice/accounted.rs:277:pub fn census(store:&Store,limit:u64,target:u64,project:bool)->Result<Value> {
+research/native/src/slice/accounted.rs:278:    let budget=Budget::new(limit)?;let mut cache=Cache::new(store,budget.clone(),target,project)?;let mut cursor=String::new();let mut count=0;
+research/native/src/slice/accounted.rs:293:    fn counted_vectors_include_capacity_not_only_length() {
+research/native/src/slice/accounted.rs:294:        let mut values=Vec::with_capacity(32);values.push(String::from("abc"));

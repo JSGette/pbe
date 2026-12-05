@@ -1,0 +1,253 @@
+diff --git a/research/native/src/bin/pbe-slice.rs b/research/native/src/bin/pbe-slice.rs
+index 805ca98..b83dadf 100644
+--- a/research/native/src/bin/pbe-slice.rs
++++ b/research/native/src/bin/pbe-slice.rs
+@@ -12,9 +12,9 @@ fn ack()->Result<()> {let mut s=String::new();io::stdin().read_line(&mut s)?;Ok(
+ fn run()->Result<()> {
+     let total=Instant::now();let mut args=std::env::args().skip(1);let command=args.next().context("command required")?;
+     let mut options=BTreeMap::new();let mut flags=Vec::new();
+-    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
++    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded","--project-records"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
+     let db=options.get("--db").context("--db required")?;let opening=Instant::now();let mut store=Store::open(Path::new(db))?;let open_ns=opening.elapsed().as_nanos();
+-    let mut result=match command.as_str() {
++    let operation=(||->Result<Value> {Ok(match command.as_str() {
+         "produce"=>{
+             filegroup::enable_source_ingest();
+             let workspace=Path::new(options.get("--workspace").context("--workspace required")?);
+@@ -34,7 +34,7 @@ fn run()->Result<()> {
+                     if command=="consume-bounded" {
+                         accounted::consume(&store,&lease.root,Path::new(options.get("--out").context("--out required")?),
+                             options.get("--memory-budget").context("--memory-budget required")?.parse()?,
+-                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()))
++                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()),flags.contains(&"--project-records".into()))
+                     } else if command=="consume" {filegroup::consume(&store,&root,options.get("--out").map(Path::new))} else {Ok(json!({"root":lease.root,"source_reads":filegroup::source_attempts()}))}
+                 })();
+                 let release_ns=store.release(lease)?;
+@@ -43,12 +43,15 @@ fn run()->Result<()> {
+             json!({"result":value,"samples":samples,"record_reads":store.reads.get()})
+         },
+         "gc"=>store.gc()?,
+-        "census"=>accounted::census(&store,options.get("--memory-budget").context("--memory-budget required")?.parse()?,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?)?,
++        "census"=>accounted::census(&store,options.get("--memory-budget").context("--memory-budget required")?.parse()?,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--project-records".into()))?,
+         "unbind"|"revoke"=>{let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;json!({"changed":store.unbind(context,label,command=="revoke")?})},
+         "counts"=>store.counts()?,
+         _=>bail!("unknown command")
+-    };
+-    drop(store);result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
++    })})();
++    let sqlite_before_close=slice::sqlite_memory::connection(&store.db)?;
++    drop(store);let sqlite=json!({"before_close":sqlite_before_close,"after_close":slice::sqlite_memory::global()});
++    let mut result=operation.map_err(|error|error.context(format!("sqlite_cleanup={sqlite}")))?;
++    result["sqlite_memory"]=sqlite;result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
+     result["command"]=json!(command);result["source_host_access_attempts"]=json!(filegroup::source_attempts());emit(&result)?;
+     if flags.contains(&"--ack".into()) {ack()?;}
+     Ok(())
+diff --git a/research/native/src/slice/accounted.rs b/research/native/src/slice/accounted.rs
+index 7a670be..b8bdb2f 100644
+--- a/research/native/src/slice/accounted.rs
++++ b/research/native/src/slice/accounted.rs
+@@ -1,7 +1,7 @@
+ //! Bounded owned-record domain. SQLite/OS/control allocations are separate costs.
+-use super::{budget::{Budget, Lease}, filegroup, store::{hash, Store}};
++use super::{budget::{Budget, Lease}, filegroup, projection, store::{hash, Store}};
+ use anyhow::{bail, ensure, Context, Result};
+-use serde::{de::{MapAccess, SeqAccess, Visitor}, Deserialize, Deserializer, Serialize};
++use serde::{de::{MapAccess, Visitor}, Deserialize, Deserializer, Serialize};
+ use serde_json::{json, Value};
+ use sha2::{Digest, Sha256};
+ use std::{fmt, fs::{self, File, OpenOptions}, io::Write, mem::size_of, path::Path, sync::Arc, time::Instant};
+@@ -55,18 +55,24 @@ impl<'de> Deserialize<'de> for Pairs {
+ #[derive(Deserialize)]
+ struct ContextRecord { schema:String, module:String, configuration:String, sources:Pairs }
+ heap!(ContextRecord; schema,module,configuration,sources);
++heap!(projection::ContextView; schema,module,configuration);
+ heap!(filegroup::Root; schema,label,node,context);
+ enum Data { Bytes(Vec<u8>), Artifact(Artifact), Set(Set), Provider(Provider), Node(Node),
+-    Definition(Definition), Configuration(Configuration), Context(ContextRecord), Root(filegroup::Root), Dependencies(Vec<String>) }
++    Definition(Definition), Configuration(Configuration), Context(ContextRecord), ProjectedContext(projection::ContextView), Root(filegroup::Root), Dependencies(Vec<String>) }
+ impl Heap for Data {
+     fn heap(&self)->usize { match self {
+         Self::Bytes(x)=>x.heap(),Self::Artifact(x)=>x.heap(),Self::Set(x)=>x.heap(),Self::Provider(x)=>x.heap(),
+         Self::Node(x)=>x.heap(),Self::Definition(x)=>x.heap(),Self::Configuration(x)=>x.heap(),Self::Context(x)=>x.heap(),
+-        Self::Root(x)=>x.heap(),Self::Dependencies(x)=>x.heap(),
++        Self::Root(x)=>x.heap(),Self::Dependencies(x)=>x.heap(),Self::ProjectedContext(x)=>x.heap(),
+     } }
+ }
+ const KINDS:[&str;11]=["module","configuration","definition","blob","artifact","depset","provider","dependencies","configured-filegroup","context","target"];
+-fn decode(kind:&str,bytes:Vec<u8>)->Result<Data> {
++fn decode(kind:&str,bytes:Vec<u8>,project:bool)->Result<Data> {
++    if project && kind=="context" {return Ok(Data::ProjectedContext(serde_json::from_slice(&bytes)?));}
++    if project && kind=="depset" {
++        let view:projection::SetView=serde_json::from_slice(&bytes)?;
++        return Ok(Data::Set(Set{order:view.order,element_type:view.element_type,items:view.items}));
++    }
+     Ok(match kind {
+         "module"|"blob"=>Data::Bytes(bytes),
+         "configuration"=>Data::Configuration(serde_json::from_slice(&bytes)?),
+@@ -84,23 +90,15 @@ fn decode(kind:&str,bytes:Vec<u8>)->Result<Data> {
+ 
+ // Borrow refs directly from the encoded buffer: no temporary Vec<String>.
+ fn integrity(id:&str,kind:&str,data:&[u8],refs:&[u8])->Result<()> {
+-    let count=if refs==b"[]" {0} else {ensure!(refs.len()>=68 && (refs.len()-1)%67==0,"noncanonical refs");(refs.len()-1)/67};
++    let count=if refs==b"[]" {0} else {ensure!(refs.len()>=68 && refs[0]==b'[' && (refs.len()-1)%67==0,"noncanonical refs");(refs.len()-1)/67};
+     let mut digest=Sha256::new();digest.update(b"PBE/native-slice/record/v1\0");
+     digest.update((kind.len() as u64).to_le_bytes());digest.update(kind.as_bytes());
+     digest.update((data.len() as u64).to_le_bytes());digest.update(data);digest.update((count as u64).to_le_bytes());
+-    struct Refs<'a>(&'a mut Sha256);
+-    impl<'de> Visitor<'de> for Refs<'_> {
+-        type Value=usize;
+-        fn expecting(&self,f:&mut fmt::Formatter)->fmt::Result {f.write_str("canonical record IDs")}
+-        fn visit_seq<A:SeqAccess<'de>>(self,mut seq:A)->std::result::Result<usize,A::Error> {
+-            let mut n=0;while let Some(id)=seq.next_element::<&str>()? {
+-                if id.len()!=64 || !id.bytes().all(|b|b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {return Err(serde::de::Error::custom("invalid record ID"));}
+-                self.0.update(id.as_bytes());n+=1;
+-            }Ok(n)
+-        }
++    for i in 0..count {
++        let at=1+i*67;let item=&refs[at+1..at+65];
++        ensure!(refs[at]==b'"' && refs[at+65]==b'"' && refs[at+66]==if i+1==count {b']'} else {b','},"noncanonical refs");
++        ensure!(projection::valid_id(item),"invalid record ID");digest.update(item);
+     }
+-    let mut parser=serde_json::Deserializer::from_slice(refs);
+-    let actual=Deserializer::deserialize_seq(&mut parser,Refs(&mut digest))?;parser.end()?;ensure!(actual==count,"ref count mismatch");
+     let mut encoded=String::with_capacity(64);for b in digest.finalize() {use std::fmt::Write;write!(&mut encoded,"{b:02x}")?;}
+     ensure!(encoded==id,"record integrity mismatch");Ok(())
+ }
+@@ -111,7 +109,7 @@ fn integrity(id:&str,kind:&str,data:&[u8],refs:&[u8])->Result<()> {
+ struct Record { data:Box<Data>, charge:u64, _lease:Lease }
+ struct Entry { id:[u8;32], record:Arc<Record>, clock:u64 }
+ #[derive(Default,Serialize,Clone)]
+-struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_bytes:u64, decoded_capacity_bytes:u64, max_decoded_capacity_bytes:u64,
++struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_bytes:u64, decoded_capacity_bytes:u64, max_decoded_capacity_bytes:u64, projected_source_entries:u64,
+     #[cfg(feature="allocation-probe")]
+     allocation_probe:ProbeFamily }
+ #[cfg(feature="allocation-probe")]
+@@ -119,6 +117,7 @@ struct Family { loads:u64, encoded_bytes:u64, refs_bytes:u64, decoded_value_byte
+ struct ProbeFamily { attempts:u64, failed_decodes:u64, requested_bytes:u64, allocation_calls:u64,
+     max_requested_bytes:u64, max_reservation_fraction:f64, min_reservation_slack:Option<u64> }
+ struct Cache<'a> {
++    project:bool,
+     store:&'a Store, slots:Vec<Option<Entry>>, _catalog:Lease, budget:Budget, target:u64, clock:u64,
+     resident:u64, hits:u64, misses:u64, evictions:u64, payload_reads:u64, families:[Family;11],
+ }
+@@ -130,12 +129,12 @@ fn key(id:&str)->Result<[u8;32]> {
+     }Ok(out)
+ }
+ impl<'a> Cache<'a> {
+-    fn new(store:&'a Store,budget:Budget,target:u64)->Result<Self> {
++    fn new(store:&'a Store,budget:Budget,target:u64,project:bool)->Result<Self> {
+         let charge=(64*size_of::<Option<Entry>>()) as u64;
+         let lease=budget.try_acquire(charge)?.context("cache catalog admission denied")?;
+         let mut slots=Vec::with_capacity(64);slots.resize_with(64,||None);
+         ensure!(slots.capacity()*size_of::<Option<Entry>>()==charge as usize,"unexpected catalog allocation");
+-        Ok(Self{store,slots,_catalog:lease,budget,target,clock:0,resident:0,hits:0,misses:0,evictions:0,payload_reads:0,families:std::array::from_fn(|_|Family::default())})
++        Ok(Self{project,store,slots,_catalog:lease,budget,target,clock:0,resident:0,hits:0,misses:0,evictions:0,payload_reads:0,families:std::array::from_fn(|_|Family::default())})
+     }
+     fn evict(&mut self)->bool {
+         let victim=self.slots.iter().enumerate().filter_map(|(i,e)|e.as_ref().filter(|e|Arc::strong_count(&e.record)==1).map(|e|(i,e.clock))).min_by_key(|x|x.1);
+@@ -151,8 +150,11 @@ impl<'a> Cache<'a> {
+         let data_len=u64::try_from(data_len)?;let refs_len=u64::try_from(refs_len)?;
+         // Conservative model for finite typed strings/vectors plus serde scratch.
+         // Raw byte payloads do not get the JSON expansion factor.
+-        let factor=if kind=="blob" || kind=="module" {1} else {64};
+-        let reserve=data_len.checked_mul(factor).and_then(|n|refs_len.checked_mul(4).and_then(|r|n.checked_add(r))).and_then(|n|n.checked_add(4096)).context("record reservation overflow")?;
++        let (factor,ref_factor)=match (self.project,kind.as_str()) {
++            (true,"context")=>(6,2), (true,"depset")=>(8,2),
++            (_,"blob"|"module")=>(1,4),_=>(64,4),
++        };
++        let reserve=data_len.checked_mul(factor).and_then(|n|refs_len.checked_mul(ref_factor).and_then(|r|n.checked_add(r))).and_then(|n|n.checked_add(4096)).context("record reservation overflow")?;
+         let lease=loop {match self.budget.try_acquire(reserve)? {Some(lease)=>break lease,None=>ensure!(self.evict(),"record admission denied: live handles occupy budget")}};
+         self.payload_reads+=1;self.store.reads.set(self.store.reads.get()+1);
+         #[cfg(feature="allocation-probe")]
+@@ -161,7 +163,7 @@ impl<'a> Cache<'a> {
+             let (bytes,refs):(Vec<u8>,Vec<u8>)=self.store.db.query_row("SELECT data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?)))?;
+             ensure!(bytes.len() as u64==data_len && refs.len() as u64==refs_len,"immutable record changed during admission");
+             integrity(id,&kind,&bytes,&refs)?;
+-            let data=Box::new(decode(&kind,bytes)?);
++            let data=Box::new(decode(&kind,bytes,self.project)?);
+             drop(refs); // all serde scratch and encoded staging die before shrink
+             Ok(data)
+         })();
+@@ -187,6 +189,7 @@ impl<'a> Cache<'a> {
+         let decoded_value_bytes=(size_of::<Data>()+data.heap()) as u64;
+         let record=Arc::new(Record{data,charge,_lease:payload_lease});drop(lease);
+         let family=&mut self.families[family];family.loads+=1;family.encoded_bytes+=data_len;family.refs_bytes+=refs_len;
++        if let Data::ProjectedContext(context)=record.data.as_ref() {family.projected_source_entries+=context.sources.0 as u64;}
+         family.decoded_value_bytes+=decoded_value_bytes;
+         family.decoded_capacity_bytes+=charge;family.max_decoded_capacity_bytes=family.max_decoded_capacity_bytes.max(charge);
+         while self.resident+charge>self.target {if !self.evict() {break;}}
+@@ -199,6 +202,7 @@ impl<'a> Cache<'a> {
+         json!({"hits":self.hits,"misses":self.misses,"evictions":self.evictions,"payload_reads":self.payload_reads,
+             "cache_resident_charge":self.resident,"resident_target":self.target,"families":families,"budget":self.budget.snapshot(),
+             "allocation_probe_enabled":cfg!(feature="allocation-probe"),
++            "project_records":self.project,
+             "scope":"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"})
+     }
+ }
+@@ -217,17 +221,22 @@ fn write_artifact(out:&Path,field:&str,a:&Artifact,bytes:&[u8])->Result<()> {
+     Ok(())
+ }
+ 
+-pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_decoded:bool)->Result<Value> {
++pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_decoded:bool,project:bool)->Result<Value> {
+     let start=Instant::now();let budget=Budget::new(limit)?;
+-    let mut cache=Cache::new(store,budget.clone(),target)?;
++    let mut cache=Cache::new(store,budget.clone(),target,project)?;
+     let operation=(||->Result<Value>{
+         let root_record=cache.get(root_id)?;let root=typed!(root_record,Root);ensure!(root.schema=="filegroup-root/v1","unsupported root schema");
+         let node_record=cache.get(&root.node)?;let node=typed!(node_record,Node);ensure!(node.label==root.label,"label mismatch");
+         {
+-            let context_record=cache.get(&root.context)?;let context=typed!(context_record,Context);
+-            ensure!(context.schema=="sealed-source/v1" && context.configuration==node.configuration,"context mismatch");
++            let context_record=cache.get(&root.context)?;
++            let (schema,configuration,module)=match context_record.data.as_ref() {
++                Data::Context(c)=>(&c.schema,&c.configuration,&c.module),
++                Data::ProjectedContext(c)=>(&c.schema,&c.configuration,&c.module),
++                _=>bail!("record type mismatch"),
++            };
++            ensure!(schema=="sealed-source/v1" && *configuration==node.configuration,"context mismatch");
+             let definition_record=cache.get(&node.definition)?;let definition=typed!(definition_record,Definition);
+-            ensure!(definition.build==context.module && definition.runtime==hash(include_str!("filegroup.rs").as_bytes()),"definition version mismatch");
++            ensure!(definition.build==*module && definition.runtime==hash(include_str!("filegroup.rs").as_bytes()),"definition version mismatch");
+             let module=cache.get(&definition.build)?;let _=typed!(module,Bytes);
+             let configuration_record=cache.get(&node.configuration)?;let configuration=typed!(configuration_record,Configuration);
+             ensure!(configuration.oracle=="9.3.3" && configuration.workspace_name=="_main" && configuration.incompatible_filegroup_runfiles_for_data && configuration.incompatible_always_include_files_in_data,"unsupported configuration");
+@@ -265,8 +274,8 @@ pub fn consume(store:&Store,root_id:&str,out:&Path,limit:u64,target:u64,hold_dec
+     match operation {Ok(mut value)=>{value["accounting"]=metrics;value["consume_ns"]=json!(start.elapsed().as_nanos());Ok(value)},Err(error)=>Err(error.context(format!("accounted_consumer_cleanup={metrics}")))}
+ }
+ 
+-pub fn census(store:&Store,limit:u64,target:u64)->Result<Value> {
+-    let budget=Budget::new(limit)?;let mut cache=Cache::new(store,budget.clone(),target)?;let mut cursor=String::new();let mut count=0;
++pub fn census(store:&Store,limit:u64,target:u64,project:bool)->Result<Value> {
++    let budget=Budget::new(limit)?;let mut cache=Cache::new(store,budget.clone(),target,project)?;let mut cursor=String::new();let mut count=0;
+     let operation=(||->Result<()> {loop {
+         use rusqlite::OptionalExtension;
+         let id:Option<String>=store.db.query_row("SELECT id FROM records WHERE id>? ORDER BY id LIMIT 1",[&cursor],|r|r.get(0)).optional()?;
+@@ -291,4 +300,15 @@ mod tests {
+         let id=super::super::store::identity("blob",data,&refs);let encoded=serde_json::to_vec(&refs).unwrap();
+         integrity(&id,"blob",data,&encoded).unwrap();assert!(integrity(&id,"blob",b"changed",&encoded).is_err());
+     }
++    #[test]
++    fn canonical_refs_reject_whitespace_escapes_and_invalid_delimiters() {
++        let refs=vec!["a".repeat(64),"b".repeat(64)];let data=b"payload";
++        let id=super::super::store::identity("blob",data,&refs);let encoded=serde_json::to_vec(&refs).unwrap();
++        for at in [0,1,65,66,67,68,132,133,134] {
++            let mut bad=encoded.clone();bad[at]=b' ';assert!(integrity(&id,"blob",data,&bad).is_err());
++        }
++        let escaped=format!("[\"{}\",\"{}\"]","\\u0061".repeat(64),"b".repeat(64));
++        assert!(integrity(&id,"blob",data,escaped.as_bytes()).is_err());
++        assert!(integrity(&id,"blob",data,b"[] ").is_err());
++    }
+ }
+diff --git a/research/native/src/slice/mod.rs b/research/native/src/slice/mod.rs
+index 4378895..2eafe25 100644
+--- a/research/native/src/slice/mod.rs
++++ b/research/native/src/slice/mod.rs
+@@ -2,5 +2,7 @@ pub mod store;
+ pub mod filegroup;
+ pub mod budget;
+ pub mod accounted;
++pub mod projection;
++pub mod sqlite_memory;
+ #[cfg(feature="allocation-probe")]
+ pub mod allocation_probe;

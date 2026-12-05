@@ -1,0 +1,140 @@
+# RFC-001 v0.9: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns and layout. There is no recovered v0.5 to silently
+substitute or reconstruct. Version v0.6 records the identifiable adaptation;
+v0.7 adds the native slice evidence in section 12; v0.8 adds explicit decoded
+accounting and compiler-profile evidence in section 13; v0.9 adds allocator
+observations and 5,000-source validation in section 14.
+
+The requested current campaign runs on **native Windows x86_64 and Linux x86_64
+under WSL2**. The owner explicitly deferred Mac validation on 2026-12-05. Linux
+ARM64 is also outside the available current host set. This changes this campaign's
+execution scope, not the four-native-host product requirement. WSL results must
+name their filesystem and kernel; WSL is not native Windows validation. An unrun
+host is `deferred`, never `pass`. Production G0 still requires the original host
+evidence or a separately recorded future scope decision.
+
+Only Bazel **9.3.3**, commit
+`b592da4fc035ac04d163aa8700b594793edadba5`, is the compatibility oracle.
+SkyWalker is an auxiliary implementation and source of reusable contracts. Its
+9.3.2 ancestry cannot qualify 9.3.3 compatibility.
+
+## 2. Preserved architectural requirements
+
+1. Demand drives loading, configuration, providers, action definitions, execution
+   and materialization through one graph. Preserve causal dependencies and effect
+   guards; do not introduce a universal loading/analysis/execution barrier.
+2. A fully sealed context includes source bytes, negative observations, repository
+   mappings, configuration, semantic profile, trust and effect policy. Old roots
+   remain immutable. A mutable worktree or silent watcher is not a sealed context.
+3. Exact `(ContextId, LogicalKey)` lookup returns an admitted immutable result
+   without freshness checks, dependency traversal, source reads, dirty updates or
+   per-child reference updates. Integrity, admission, availability and root leases
+   remain necessary and measured. Cross-context reuse has a different proof path.
+4. Disk is the primary representation for semantic records, dependency lists,
+   continuations, waiting edges and indexes. RAM holds bounded pages and admitted
+   active work. A bounded result cache beside a graph-sized resident graph fails.
+5. One physical producer owns eligible shared work independently of subscribers.
+   Initiator cancellation must not cancel work still needed by another subscriber.
+   Publication is fenced; crash retry does not imply exactly-once external effects.
+6. Preserve Bazel-visible provider identities, depset types/order, omitted fields,
+   runfiles, output claims, errors, actions and selected event contracts. Unknown
+   representations fail explicitly; no generic opaque fallback qualifies closure.
+7. Retain the native Rust direction, narrow C/OS interfaces, portable VFS and
+   vetted storage/crypto/transport dependencies. Custom DB, VM or assembly is an
+   experiment requiring measured benefit, not a mandatory product rewrite.
+8. Native OTel typed facts and exact local receipts precede optional export.
+   Required BEP/exec-log/profile obligations are independent of trace sampling.
+   Telemetry cannot alter semantic identity, action digests or successful results.
+
+## 3. Pinned SkyWalker evidence and its limits
+
+Source inspected:
+ared-authority reservations, budget denial before payload, eviction parity,
+error cleanup and live decoded owners under4 concurrent producers/8 collectors.
+One killed owner is recovered while another remains protected; final rootless
+state is fully reclaimed. This remains finite lifecycle evidence.
+
+At the owner's request, a distinct host-tuned perf profile adds explicit O3,
+fatLTO, one codegen unit, native CPU and optimized native C compilation. Profile
+and binary identity belong in each receipt. Both release and perf remain available
+as controls. Same-consumer, alternating compiler-profile pairs distinguish flag
+observations from changes in consumer design/output representation. No global
+optimality, PGO, cross-language LTO or Bazel end-to-end speedup is claimed.
+
+**ADR-018 — Preserve accounting boundaries in promotion decisions.** Keep the
+bounded consumer as the next memory fixture, and retain its repeated-read/eviction
+cost. Close excluded SQLite/runtime/control and transient decoder domains before
+claiming a process/worker hard budget. Extend large-graph concurrency and scheduler
+coverage without weakening the existing oracle, integrity or root-lifetime contract.
+G0–G6 and deferred Mac/ARM requirements remain unchanged.
+
+## 14. Allocator-observed decoding and the context admission ceiling (v0.9)
+
+The [allocation report](../../research/allocations/REPORT.md) and
+[per-family ledger](../../research/allocations/CLOSURE.md) add an opt-in diagnostic
+System allocator wrapper. It records successful requested Rust allocation bytes
+inside each synchronous admitted load, including full realloc new sizes, serde
+scratch, input/ref buffers, integrity checking and retained Box storage. The sum
+includes already freed buffers: it is a conservative traffic bound for new Rust
+payloads, not an exact live peak, allocator footprint or process-wide memory bound.
+No pointer headers or allocation layout changes are introduced. Normal O3 builds
+omit the feature; host-tuned compiler flags remain as registered in v0.8.
+
+On each of Windows x86_64 and WSL x86_64, normal/probe builds pass 35 black-box
+groups each, plus 7/11 unit tests. Each host passes 38 decoder shapes, including
+four expected rejections with cleanup, and real Bazel parity on 1,000/5,000-source
+graphs. Actual allocation traffic stays within the pre-admitted reservation in
+all these finite cases. Observer pipe deadlocks and partial killed-output parsing
+were repaired; the original failed receipts and final regressions remain evidence.
+
+The 5,000-source graph has 10,361 records and materializes 10,000 files. An 8MiB
+record domain rejects its single context request before reading the context
+payload and releases all leases. The predeclared 64MiB run succeeds. Context
+reservation is 29,517,436 bytes, while observed traffic is 1,971,927 and retained
+owned capacity is 803,504 on both hosts. Thus the current whole-context encoding
+and conservative scratch formula impose an observed admission ceiling. This is
+distinct from temporary exhaustion by other live handles; their `denied` counter
+does not count a request larger than the entire domain.
+
+**ADR-019 — Separate finite allocator evidence from general memory guarantees.**
+Retain the traffic probe as an optional diagnostic and keep both normal and probe
+correctness paths. Do not reduce the reservation multiplier from averages alone.
+Evaluate context projection/chunking or a separately justified decoder bound
+against the same semantic, integrity, transient-memory and lifetime contract.
+SQLite C allocation/cache, allocator internals, pre-existing objects, other
+threads, control/path/diagnostic memory, stacks and producer/runtime still need
+separate accounting and common admission before a total-memory claim. Traffic
+observation does not propagate across threads and cannot qualify future offload
+without an explicit extension. These diagnostic runs do not establish a speedup.
+G0–G6 remain open; Mac/ARM validation remains deferred by the owner.
+
+anch — 2026-12-05
+
+- [Adapted RFC v0.9, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Allocator-observed decoding and 5,000-source validation (Russian)](research/allocations/REPORT.md)
+- [Decoded ByteBudget, concurrent GC and O3/LTO results (Russian)](research/accounting/REPORT.md)
+- [Native Rust filegroup slice: full cost and crash recovery (Russian)](research/slice/REPORT.md)
+- [Native closure ledger](research/slice/CLOSURE.md) and [replay](research/slice/REPLAY.md)
+- [Full research report (Russian)](research/REPORT.md)
+- [P00–P16 diagnostic results and raw evidence](research/results/)
+- [Protocols](research/PROTOCOL.md), [supplemental faults/scale](research/SUPPLEMENT-PROTOCOL.md), [replay](research/REPLAY.md)
+- [Per-action journal](research/activity/README.md)
+- [Partial Bazel conformance lock](conformance/bazel-9.3.3.lock.json)
+
+This branch contains experimental probes, reference models and a finite native
+filegroup producer/consumer slice verified against Bazel on Windows and WSL. A diagnostic pass
+does not qualify M0 or establish Bazel compatibility. Full gates, scale gaps and
+the owner's deferred Mac/ARM validation are explicitly tracked in the report.
+

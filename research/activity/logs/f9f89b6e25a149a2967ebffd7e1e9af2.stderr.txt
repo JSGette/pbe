@@ -1,0 +1,4 @@
+  File "<string>", line 1
+    from pathlib import Path; import json; names=["windows-normal-check-v1/check.json","windows-study-v1/study.json","windows-pairs-v1/benchmark.json","windows-build-v1/build.json"]; root=Path("research/projection/results"); for name in names:  d=json.loads((root/name).read_text()); print(name, list(d)); print(str(d)[:1800]); 
+                                                                                                                                                                                                                                 ^^^
+SyntaxError: invalid syntax

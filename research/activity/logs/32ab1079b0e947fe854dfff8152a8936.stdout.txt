@@ -1,0 +1,84 @@
+    fn parse_str_bytes<'s, T, F>(
+        &'s mut self,
+        scratch: &'s mut Vec<u8>,
+        validate: bool,
+        result: F,
+    ) -> Result<Reference<'a, 's, T>>
+    where
+        T: ?Sized + 's,
+        F: for<'f> FnOnce(&'s Self, &'f [u8]) -> Result<&'f T>,
+    {
+        // Index of the first byte not yet copied into the scratch space.
+        let mut start = self.index;
+
+        loop {
+            self.skip_to_escape(validate);
+            if self.index == self.slice.len() {
+                return error(self, ErrorCode::EofWhileParsingString);
+            }
+            match self.slice[self.index] {
+                b'"' => {
+                    if scratch.is_empty() {
+                        // Fast path: return a slice of the raw JSON without any
+                        // copying.
+                        let borrowed = &self.slice[start..self.index];
+                        self.index += 1;
+                        return result(self, borrowed).map(Reference::Borrowed);
+                    } else {
+                        scratch.extend_from_slice(&self.slice[start..self.index]);
+                        self.index += 1;
+                        return result(self, scratch).map(Reference::Copied);
+                    }
+                }
+                b'\\' => {
+                    scratch.extend_from_slice(&self.slice[start..self.index]);
+                    self.index += 1;
+                    tri!(parse_escape(self, validate, scratch));
+                    start = self.index;
+                }
+                _ => {
+                    self.index += 1;
+                    return error(self, ErrorCode::ControlCharacterWhileParsingString);
+                }
+            }
+        }
+    }
+}
+
+impl<'a> private::Sealed for SliceRead<'a> {}
+
+impl<'a> Read<'a> for SliceRead<'a> {
+    #[inline]
+    fn next(&mut self) -> Result<Option<u8>> {
+//! Bounded owned-record domain. SQLite/OS/control allocations are separate costs.
+use super::{budget::{Budget, Lease}, filegroup, store::{hash, Store}};
+use anyhow::{bail, ensure, Context, Result};
+use serde::{de::{MapAccess, SeqAccess, Visitor}, Deserialize, Deserializer, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::{fmt, fs::{self, File, OpenOptions}, io::Write, mem::size_of, path::Path, sync::Arc, time::Instant};
+
+trait Heap { fn heap(&self) -> usize; }
+impl Heap for String { fn heap(&self) -> usize { self.capacity() } }
+impl<T: Heap> Heap for Vec<T> { fn heap(&self) -> usize { self.capacity()*size_of::<T>() + self.iter().map(Heap::heap).sum::<usize>() } }
+impl Heap for u8 { fn heap(&self) -> usize { 0 } }
+impl Heap for bool { fn heap(&self) -> usize { 0 } }
+impl<T: Heap> Heap for Option<T> { fn heap(&self) -> usize { self.as_ref().map_or(0, Heap::heap) } }
+impl<A: Heap, B: Heap> Heap for (A,B) { fn heap(&self) -> usize { self.0.heap()+self.1.heap() } }
+macro_rules! heap { ($t:ty; $($f:ident),+) => { impl Heap for $t { fn heap(&self)->usize { 0 $(+ self.$f.heap())+ } } }; }
+
+#[derive(Deserialize)]
+struct Artifact { path:String, owner:String, source:bool, sha256:String, blob:String, unix_executable:bool }
+heap!(Artifact; path,owner,sha256,blob);
+pub fn logical(path:&str)->Result<()> {
+    ensure!(!path.is_empty() && path.split('/').all(|c|!c.is_empty() && c!="." && c!=".." && !c.ends_with(['.',' '])),"invalid logical path");
+    ensure!(!path.chars().any(|c|"\\:\0<>\"|?*".contains(c)),"unsupported path character");
+    for part in path.split('/') {
+        let name=part.split('.').next().unwrap().to_ascii_uppercase();
+        ensure!(!["CON","PRN","AUX","NUL"].contains(&name.as_str()) && !(name.len()==4 && (name.starts_with("COM")||name.starts_with("LPT")) && matches!(name.as_bytes()[3],b'1'..=b'9')),"reserved path");
+    }
+    Ok(())
+}
+fn name(label:&str)->Result<String> {
+    let s=label.strip_prefix("//:").or_else(||label.strip_prefix(':')).unwrap_or(label);
+    logical(s)?;Ok(s.into())

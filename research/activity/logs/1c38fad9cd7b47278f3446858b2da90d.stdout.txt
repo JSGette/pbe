@@ -1,0 +1,92 @@
+"""Capture normal unit tests and immutable normal/probe O3 executables."""
+import argparse,json,subprocess,sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1]
+sys.path.insert(0,str(ROOT/"research/slice"))
+from check import source_snapshot
+from measure import sha
+p=argparse.ArgumentParser();p.add_argument("--output",required=True);p.add_argument("--bin-dir",required=True);a=p.parse_args()
+out=Path(a.output).resolve();out.mkdir(parents=True,exist_ok=False)
+bins=Path(a.bin_dir).resolve();bins.mkdir(parents=True,exist_ok=False)
+data={"source_sha256":source_snapshot(out),"build_helper_sha256":sha(ROOT/"research/allocations/build.py"),"commands":[],"binaries":{}}
+for name,options in (("normal-unit",["--test"]),("normal",[]),("probe",["--probe"])):
+    dest=bins/(name+(".exe" if sys.platform=="win32" else ""))
+    argv=[sys.executable,str(ROOT/"research/allocations/build.py"),*options]
+    if name!="normal-unit":argv += ["--copy-to",str(dest)]
+    r=subprocess.run(argv,cwd=ROOT,capture_output=True)
+    (out/(name+".stdout.txt")).write_bytes(r.stdout);(out/(name+".stderr.txt")).write_bytes(r.stderr)
+    data["commands"].append({"argv":argv,"exit_code":r.returncode,"stdout_sha256":sha(out/(name+".stdout.txt")),"stderr_sha256":sha(out/(name+".stderr.txt"))})
+    (out/"build.json").write_text(json.dumps(data,indent=2));r.check_returncode()
+    if name=="normal-unit":assert b"test result: ok. 11 passed" in r.stdout
+    else:data["binaries"][name]={"path":str(dest),"sha256":sha(dest)}
+    print(json.dumps({"step":name,"status":"pass"}),flush=True)
+data["status"]="pass";(out/"build.json").write_text(json.dumps(data,indent=2))
+
+"""Build comparison-only Rust delivery helper under the same normal O3 flags."""
+import argparse,json,os,subprocess,sys,shutil,hashlib
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+p=argparse.ArgumentParser();p.add_argument("--copy-to",required=True);a=p.parse_args()
+env=os.environ.copy();env["RUSTFLAGS"]="-C target-cpu=native";env["CFLAGS"]="/O2 /Ob3 /arch:AVX2" if os.name=="nt" else "-O3 -march=native -mtune=native"
+argv=["cargo","rustc","--locked","--profile","perf","--manifest-path","research/native/Cargo.toml","--bin","pbe-materialize","--","-A","dead_code"]
+print(json.dumps({"argv":argv,"environment_override":{k:env[k] for k in ("RUSTFLAGS","CFLAGS")}}),flush=True)
+subprocess.run(argv,cwd=ROOT,env=env,check=True)
+source=Path(env.get("CARGO_TARGET_DIR",str(ROOT/"research/native/target")))/"perf"/("pbe-materialize.exe" if os.name=="nt" else "pbe-materialize")
+dest=Path(a.copy_to).resolve();assert not dest.exists();dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,dest)
+print(json.dumps({"binary":str(dest),"sha256":hashlib.sha256(dest.read_bytes()).hexdigest()}))
+
+//! Specialized owned views; the caller authenticates the complete encoded record.
+use serde::{de::{MapAccess, SeqAccess, Visitor}, Deserialize, Deserializer};
+use std::fmt;
+
+fn tag<'de,D:Deserializer<'de>>(d:D,expected:&'static str)->Result<String,D::Error> {
+    struct Tag(&'static str);
+    impl<'de> Visitor<'de> for Tag {
+        type Value=String;
+        fn expecting(&self,f:&mut fmt::Formatter)->fmt::Result {f.write_str("supported record tag")}
+        fn visit_str<E:serde::de::Error>(self,value:&str)->Result<String,E> {
+            if value!=self.0 {return Err(E::custom("unsupported record tag"));}Ok(value.to_owned())
+        }
+    }
+    d.deserialize_str(Tag(expected))
+}
+fn schema<'de,D:Deserializer<'de>>(d:D)->Result<String,D::Error> {tag(d,"sealed-source/v1")}
+fn order<'de,D:Deserializer<'de>>(d:D)->Result<String,D::Error> {tag(d,"default")}
+fn element<'de,D:Deserializer<'de>>(d:D)->Result<String,D::Error> {tag(d,"Artifact")}
+pub fn valid_id(value:&[u8])->bool {
+    value.len()==64 && value.iter().all(|b|b.is_ascii_digit() || (b'a'..=b'f').contains(b))
+}
+fn record_id<'de,D:Deserializer<'de>>(d:D)->Result<String,D::Error> {
+    struct Id;
+    impl<'de> Visitor<'de> for Id {
+        type Value=String;
+        fn expecting(&self,f:&mut fmt::Formatter)->fmt::Result {f.write_str("64-byte lowercase hex ID")}
+        fn visit_str<E:serde::de::Error>(self,value:&str)->Result<String,E> {
+            if !valid_id(value.as_bytes()) {return Err(E::custom("invalid record ID"));}
+            Ok(value.to_owned()) // validate before any retained item allocation
+        }
+    }
+    d.deserialize_str(Id)
+}
+struct Id(String);
+impl<'de> Deserialize<'de> for Id {
+    fn deserialize<D:Deserializer<'de>>(d:D)->Result<Self,D::Error> {record_id(d).map(Self)}
+}
+struct StringToken;
+impl<'de> Deserialize<'de> for StringToken {
+    fn deserialize<D:Deserializer<'de>>(d:D)->Result<Self,D::Error> {
+        struct Token;
+        impl<'de> Visitor<'de> for Token {
+            type Value=StringToken;
+            fn expecting(&self,f:&mut fmt::Formatter)->fmt::Result {f.write_str("source-map string")}
+            fn visit_str<E:serde::de::Error>(self,_:&str)->Result<StringToken,E> {Ok(StringToken)}
+        }
+        d.deserialize_str(Token)
+    }
+}
+pub struct SourceCount(pub usize);
+impl<'de> Deserialize<'de> for SourceCount {
+    fn deserialize<D:Deserializer<'de>>(d:D)->Result<Self,D::Error> {
+        struct Sources;
+        impl<'de> Visitor<'de> for Sources {
+            type

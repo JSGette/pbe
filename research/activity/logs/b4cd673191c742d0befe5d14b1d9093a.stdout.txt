@@ -1,0 +1,92 @@
+"""Matched filegroup-delivery pipelines with sampled owned-process memory."""
+import argparse,datetime,json,os,shutil,subprocess,sys,threading,time,traceback,uuid
+from pathlib import Path
+import psutil
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1]
+sys.path.insert(0,str(ROOT/"research/slice"));sys.path.insert(0,str(ROOT/"research"))
+from measure import sha,quarantine
+from check import source_snapshot
+from allocations.run import workload
+from accounting.run import outputs
+
+def write(path,value):path.write_text(json.dumps(value,indent=2),encoding="utf-8",newline="\n")
+def log(out,row):
+    with (out/"commands.jsonl").open("a",encoding="utf-8") as f:
+        f.write(json.dumps({"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),**row})+"\n");f.flush();os.fsync(f.fileno())
+def snapshot(out):
+    result=source_snapshot(out)
+    for path in (HERE/"run.py",HERE/"PROTOCOL.md",HERE/"build.py",ROOT/"research/native/src/bin/pbe-materialize.rs",ROOT/"research/allocations/run.py"):
+        digest=sha(path);dest=out/"sources"/digest/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());result[path.relative_to(ROOT).as_posix()]=digest
+    return result
+
+class Group:
+    def __init__(self,out,tag,server=None):
+        self.out=out;self.tag=tag;self.server=server;self.roots=[];self.known={};self.lock=threading.Lock();self.stop=threading.Event()
+        self.errors=[];self.peak=0;self.samples=0;self.processes={};self.stages=[]
+        self.trace=out/(tag+".memory.jsonl");self.file=self.trace.open("w",encoding="utf-8",newline="\n")
+        if server:self.add(server,"resident-server")
+        self.before=psutil.Process(server).memory_info().rss if server else 0
+        self.started=time.perf_counter_ns();self.observer=time.process_time_ns()
+        self.thread=threading.Thread(target=self.monitor,daemon=True);self.thread.start()
+    def add(self,pid,role):
+        try:
+            process=psutil.Process(pid);created=process.create_time()
+            with self.lock:self.roots.append((pid,created,role))
+        except psutil.NoSuchProcess:pass
+    def sample(self):
+        with self.lock:roots=list(self.roots)
+        for pid,created,role in roots:
+            try:
+                process=psutil.Process(pid)
+                if process.create_time()!=created:continue
+                self.known[(pid,created)]=(process,role)
+                for child in process.children(recursive=True):self.known.setdefault((child.pid,child.create_time()),(child,"descendant"))
+            except psutil.NoSuchProcess:pass
+        members=[]
+        for (pid,created),(process,role) in list(self.known.items()):
+            try:
+                if not process.is_running() or process.create_time()!=created or process.status()==psutil.STATUS_ZOMBIE:continue
+                rss=process.memory_info().rss;name=process.name()
+                members.append({"pid":pid,"created":created,"role":role,"name":name,"rss":rss})
+                self.processes[str(pid)]={"created":created,"role":role,"name":name}
+            except psutil.NoSuchProcess:pass
+        total=sum(p["rss"] for p in members);self.peak=max(self.peak,total);self.samples+=1
+        self.file.write(json.dumps({"elapsed_ns":time.perf_counter_ns()-self.started,"rss_sum":total,"members":members})+"\n")
+    def monitor(self):
+        while not self.stop.is_set():
+            try:self.sample()
+            except Exception as error:self.errors.append(repr(error));return
+            self.stop.wait(.01)
+    def call(self,name,argv,cwd,expect=0):
+        argv=list(map(str,argv));ident=self.tag+"-"+name
+        stdout=self.out/(ident+".stdout.txt");stderr=self.out/(ident+".stderr.txt")
+        log(self.out,{"kind":"start","id":ident,"argv":argv,"cwd":str(cwd),"expected_exit":expect})
+        start=time.perf_counter_ns()
+        with stdout.open("wb") as fo,stderr.open("wb") as fe:
+            process=subprocess.Popen(argv,cwd=cwd,stdin=subprocess.DEVNULL,stdout=fo,stderr=fe)
+            self.add(process.pid,"stage-"+name)
+            try:code=process.wait(timeout=180)
+            except subprocess.TimeoutExpired:process.kill();process.wait();raise
+        wall=time.perf_counter_ns()-start
+        row={"kind":"finish","id":ident,"argv":argv,"exit_code":code,"wall_ns":wall,"stdout":stdout.name,"stderr":stderr.name,"stdout_sha256":sha(stdout),"stderr_sha256":sha(stderr)}
+        log(self.out,row);self.stages.append(row)
+        assert code==expect,(argv,code,stderr.read_text(errors="replace")[-4000:])
+        return stdout.read_text(encoding="utf-8",errors="replace")
+    def finish(self):
+        ended=time.perf_counter_ns();observer=time.process_time_ns()-self.observer
+        self.stop.set();self.thread.join(timeout=10);assert not self.thread.is_alive()
+        self.sample();self.file.close();assert not self.errors,self.errors
+        after=psutil.Process(self.server).memory_info().rss if self.server and psutil.pid_exists(self.server) else 0
+        return {"tag":self.tag,"wall_ns":ended-self.started,"observer_cpu_ns":observer,"sampled_peak_rss_sum":self.peak,
+                "sample_count":self.samples,"sampling_period_ms":10,"server_rss_before":self.before,"server_rss_after":after,
+                "processes":self.processes,"stages":self.stages,"trace":self.trace.name,"trace_sha256":sha(self.trace)}
+
+def request(out,tag,operation,server=None):
+    group=Group(out,tag,server)
+    try:value=operation(group)
+    finally:result=group.finish()
+    result["value"]=value;log(out,{"kind":"request_finished",**result});return result
+
+def startup(args,scratch,base,batch=False):
+    return [args.bazel,"--ignore_all_rc_files","--output_user_root="+str(scratch/"bazel-install"),"--output_base="+str(base)]+(["--batch"] if batch else [])
+def build(args,scratch,base,batch=False):

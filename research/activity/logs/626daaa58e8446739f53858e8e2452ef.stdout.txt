@@ -1,0 +1,113 @@
+diff --git a/research/native/src/bin/pbe-slice.rs b/research/native/src/bin/pbe-slice.rs
+index 805ca98..b83dadf 100644
+--- a/research/native/src/bin/pbe-slice.rs
++++ b/research/native/src/bin/pbe-slice.rs
+@@ -12,9 +12,9 @@ fn ack()->Result<()> {let mut s=String::new();io::stdin().read_line(&mut s)?;Ok(
+ fn run()->Result<()> {
+     let total=Instant::now();let mut args=std::env::args().skip(1);let command=args.next().context("command required")?;
+     let mut options=BTreeMap::new();let mut flags=Vec::new();
+-    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
++    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded","--project-records"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
+     let db=options.get("--db").context("--db required")?;let opening=Instant::now();let mut store=Store::open(Path::new(db))?;let open_ns=opening.elapsed().as_nanos();
+-    let mut result=match command.as_str() {
++    let operation=(||->Result<Value> {Ok(match command.as_str() {
+         "produce"=>{
+             filegroup::enable_source_ingest();
+             let workspace=Path::new(options.get("--workspace").context("--workspace required")?);
+@@ -34,7 +34,7 @@ fn run()->Result<()> {
+                     if command=="consume-bounded" {
+                         accounted::consume(&store,&lease.root,Path::new(options.get("--out").context("--out required")?),
+                             options.get("--memory-budget").context("--memory-budget required")?.parse()?,
+-                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()))
++                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()),flags.contains(&"--project-records".into()))
+                     } else if command=="consume" {filegroup::consume(&store,&root,options.get("--out").map(Path::new))} else {Ok(json!({"root":lease.root,"source_reads":filegroup::source_attempts()}))}
+                 })();
+                 let release_ns=store.release(lease)?;
+@@ -43,12 +43,15 @@ fn run()->Result<()> {
+             json!({"result":value,"samples":samples,"record_reads":store.reads.get()})
+         },
+         "gc"=>store.gc()?,
+-        "census"=>accounted::census(&store,options.get("--memory-budget").context("--memory-budget required")?.parse()?,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?)?,
++        "census"=>accounted::census(&store,options.get("--memory-budget").context("--memory-budget required")?.parse()?,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--project-records".into()))?,
+         "unbind"|"revoke"=>{let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;json!({"changed":store.unbind(context,label,command=="revoke")?})},
+         "counts"=>store.counts()?,
+         _=>bail!("unknown command")
+-    };
+-    drop(store);result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
++    })})();
++    let sqlite_before_close=slice::sqlite_memory::connection(&store.db)?;
++    drop(store);let sqlite=json!({"before_close":sqlite_before_close,"after_close":slice::sqlite_memory::global()});
++    let mut result=operation.map_err(|error|error.context(format!("sqlite_cleanup={sqlite}")))?;
++    result["sqlite_memory"]=sqlite;result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
+     result["command"]=json!(command);result["source_host_access_attempts"]=json!(filegroup::source_attempts());emit(&result)?;
+     if flags.contains(&"--ack".into()) {ack()?;}
+     Ok(())
+
+fn decode(kind:&str,bytes:Vec<u8>,project:bool)->Result<Data> {
+    if project && kind=="context" {return Ok(Data::ProjectedContext(serde_json::from_slice(&bytes)?));}
+    if project && kind=="depset" {
+        let view:projection::SetView=serde_json::from_slice(&bytes)?;
+        return Ok(Data::Set(Set{order:view.order,element_type:view.element_type,items:view.items}));
+    }
+    Ok(match kind {
+        "module"|"blob"=>Data::Bytes(bytes),
+        "configuration"=>Data::Configuration(serde_json::from_slice(&bytes)?),
+        "definition"=>Data::Definition(serde_json::from_slice(&bytes)?),
+        "artifact"=>Data::Artifact(serde_json::from_slice(&bytes)?),
+        "depset"=>Data::Set(serde_json::from_slice(&bytes)?),
+        "provider"=>Data::Provider(serde_json::from_slice(&bytes)?),
+        "dependencies"=>Data::Dependencies(serde_json::from_slice(&bytes)?),
+        "configured-filegroup"=>Data::Node(serde_json::from_slice(&bytes)?),
+        "context"=>Data::Context(serde_json::from_slice(&bytes)?),
+        "target"=>Data::Root(serde_json::from_slice(&bytes)?),
+        _=>bail!("unsupported record kind"),
+    })
+}
+
+// Borrow refs directly from the encoded buffer: no temporary Vec<String>.
+fn integrity(id:&str,kind:&str,data:&[u8],refs:&[u8])->Result<()> {
+    let count=if refs==b"[]" {0} else {ensure!(refs.len()>=68 && refs[0]==b'[' && (refs.len()-1)%67==0,"noncanonical refs");(refs.len()-1)/67};
+    let mut digest=Sha256::new();digest.update(b"PBE/native-slice/record/v1\0");
+    digest.update((kind.len() as u64).to_le_bytes());digest.update(kind.as_bytes());
+    digest.update((data.len() as u64).to_le_bytes());digest.update(data);digest.update((count as u64).to_le_bytes());
+    for i in 0..count {
+        let at=1+i*67;let item=&refs[at+1..at+65];
+        ensure!(refs[at]==b'"' && refs[at+65]==b'"' && refs[at+66]==if i+1==count {b']'} else {b','},"noncanonical refs");
+        ensure!(projection::valid_id(item),"invalid record ID");digest.update(item);
+    }
+    let mut encoded=String::with_capacity(64);for b in digest.finalize() {use std::fmt::Write;write!(&mut encoded,"{b:02x}")?;}
+    ensure!(encoded==id,"record integrity mismatch");Ok(())
+}
+
+// Field order is an ownership invariant: decoded allocations die before credit.
+// Box storage is freed by the first field's drop, before the lease returns credit.
+// Arc<Record> and budget-owner bookkeeping are outside the decoded-data domain.
+struct Record { data:Box<Data>, charge:u64, _lease:Lease }
+struct Entry { id:[u8;32], record:Arc<Record>, clock:u64 }
+//! SQLite allocator counters, separate from the Rust record domain and RSS.
+use anyhow::{ensure,Result};
+use rusqlite::{ffi,Connection};
+use serde_json::{json,Value};
+
+pub fn global()->Value {
+    // SAFETY: SQLite's process-wide status functions take no pointers; reset=0
+    // observes the existing highwater without changing another measurement.
+    let (current,peak)=unsafe {(ffi::sqlite3_memory_used(),ffi::sqlite3_memory_highwater(0))};
+    json!({"current_bytes":current,"peak_bytes":peak})
+}
+pub fn connection(db:&Connection)->Result<Value> {
+    fn status(db:&Connection,verb:i32)->Result<i32> {
+        let(mut current,mut highwater)=(0,0);
+        // SAFETY: handle belongs to the borrowed live connection. Output pointers
+        // are valid local i32s. No connection mutation or ownership transfer.
+        let code=unsafe {ffi::sqlite3_db_status(db.handle(),verb,&mut current,&mut highwater,0)};
+        ensure!(code==ffi::SQLITE_OK,"SQLite memory status unavailable: {code}");Ok(current)
+    }
+    let mut value=global();
+    value["connection_cache_bytes"]=json!(status(db,ffi::SQLITE_DBSTATUS_CACHE_USED)?);
+    value["connection_schema_bytes"]=json!(status(db,ffi::SQLITE_DBSTATUS_SCHEMA_USED)?);
+    value["connection_statement_bytes"]=json!(status(db,ffi::SQLITE_DBSTATUS_STMT_USED)?);
+    value["scope"]=json!("SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive");
+    Ok(value)
+}
+

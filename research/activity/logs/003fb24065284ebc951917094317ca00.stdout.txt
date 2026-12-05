@@ -1,0 +1,88 @@
+"""Export real Bazel DefaultInfo, never a handwritten expected provider."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import time
+
+HERE=Path(__file__).resolve().parent
+def run_oracle(workspace,bazel,output_root,targets):
+    shutil.copyfile(HERE/"oracle.bzl",workspace/"slice_oracle.bzl")
+    args=[str(bazel),"--ignore_all_rc_files","--output_user_root="+str(output_root),"--batch","build"]
+    args += ["//:"+t for t in targets]
+    args += ["--aspects=//:slice_oracle.bzl%export","--output_groups=slice_oracle","--incompatible_filegroup_runfiles_for_data=true","--incompatible_always_include_files_in_data=true","--lockfile_mode=off","--noshow_progress","--color=no","--curses=no","--remote_cache=","--disk_cache="]
+    start=time.perf_counter_ns();cp=subprocess.run(args,cwd=workspace,capture_output=True,timeout=180)
+    result={"argv":args,"wall_ns":time.perf_counter_ns()-start,"exit_code":cp.returncode,
+            "stdout":cp.stdout.decode(errors="replace"),"stderr":cp.stderr.decode(errors="replace")}
+    if cp.returncode:return result
+    result["providers"]={t:json.loads((workspace/"bazel-bin"/(t+".slice-oracle.json")).read_text(encoding="utf-8")) for t in targets}
+    return result
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser();p.add_argument("--bazel",required=True);p.add_argument("--scratch",required=True);p.add_argument("--output",required=True);args=p.parse_args()
+    scratch=Path(args.scratch).resolve();scratch.mkdir(parents=True,exist_ok=False)
+    workspace=scratch/"workspace";shutil.copytree(HERE/"fixture",workspace)
+    result=run_oracle(workspace,args.bazel,scratch/"bazel-root",["leaf","single","empty","bundle","as_data"])
+    Path(args.output).write_text(json.dumps(result,indent=2),encoding="utf-8")
+    print(json.dumps(result,indent=2));raise SystemExit(result["exit_code"])
+def _label(label):
+    value = str(label)
+    return value[2:] if value.startswith("@@//") else value
+
+def _artifact(file):
+    return {"path": file.short_path, "owner": _label(file.owner), "source": file.is_source}
+
+def _impl(target, ctx):
+    if ctx.rule.kind != "filegroup":
+        fail("slice oracle only admits real native.filegroup")
+    info = target[DefaultInfo]
+    result = {
+        "label": _label(target.label),
+        "files": [_artifact(f) for f in info.files.to_list()],
+        "default_runfiles": [_artifact(f) for f in info.default_runfiles.files.to_list()],
+        "data_runfiles": [_artifact(f) for f in info.data_runfiles.files.to_list()],
+        "executable": _artifact(info.files_to_run.executable) if info.files_to_run.executable else None,
+        "workspace_name": ctx.workspace_name,
+    }
+    out = ctx.actions.declare_file(ctx.label.name + ".slice-oracle.json")
+    ctx.actions.write(out, json.encode(result))
+    return [OutputGroupInfo(slice_oracle = depset([out]))]
+
+export = aspect(implementation = _impl)
+[package]
+name = "pbe-research-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+allocation-probe = []
+
+[dependencies]
+serde_json = "=1.0.154"
+sha2 = "=0.11.3"
+starlark = "=0.14.3"
+anyhow = "=1.0.105"
+serde = { version = "=1.0.229", features = ["derive"] }
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks"] }
+fs2 = "=0.4.3"
+
+[profile.release]
+debug = 1
+
+# Host-tuned research runs. RUSTFLAGS/CFLAGS are set by accounting/build_perf.py.
+[profile.perf]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+incremental = false
+debug = false
+strip = "debuginfo"
+panic = "abort"
+
+[[bin]]
+name = "pbe-native-probe"
+path = "src/main.rs"
+{"utc": "2026-12-05T14:42:12.783523+00:00", "kind": "finish", "id": "04798e8159094965a80f54dfa50d7be9", "argv": ["/var/tmp/pbe-m0-20261205/projection/bin-v1/normal", "counts", "--db", "/var/tmp/pbe-m0-20261205/projection/normal-check-v1/full/concurrent.db", "--ack"], "exit_code": 0, "process_wall_ns": 2610616, "observable_completion_ns": 1345397, "observer_handshake_ns": 146482, "observer_cpu_ns": 782864, "os_process_cpu_ns": 1256999, "os_peak_rss_bytes_at_completion": 6291456, "stdout": "{\"bindings\":0,\"command\":\"counts\",\"edges\":0,\"leases\":0,\"native_wall_ns\":384757,\"open_ns\":304246,\"records\":0,\"source_host_access_attempts\":0,\"sqlite_memory\":{\"after_close\":{\"current_bytes\":0,\"peak_bytes\":156296},\"before_close\":{\"connection_cache_bytes\":26856,\"connection_schema_bytes\":4584,\"connection_statement_bytes\":0,\"current_bytes\":154680,\"peak_bytes\":156296,\"scope\":\"SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive\"}}}\n", "stderr": ""}

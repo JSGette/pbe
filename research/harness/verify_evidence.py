@@ -11,12 +11,18 @@ starts={};finished=set();checks=0
 for row in rows:
     if row["kind"]=="command_started":
         assert row["id"] not in starts;starts[row["id"]]=row
-    elif row["kind"]=="command_finished":
+    elif row["kind"] in ("command_finished","command_reconciled"):
         assert row["id"] in starts and row["id"] not in finished
         finished.add(row["id"]);start=starts[row["id"]]
         for stream in ("stdout","stderr"):
             assert sha(ROOT/start[stream])==row[stream+"_sha256"],row["id"]
             checks+=1
+        if row["kind"]=="command_reconciled":
+            assert row["exit_code"] is None and row["outcome"]=="outer_exit_unavailable_nested_evidence_pass"
+            assert row["retrospective"] and row["reason"]
+            for name,digest in row["evidence_sha256"].items():
+                assert sha(ROOT/name)==digest;checks+=1
+            assert row["evidence_sha256"]
 summary=json.loads((ROOT/"research/results/summary.json").read_text())
 assert summary["qualification"]=="M0_INCOMPLETE"
 for host,value in summary["hosts"].items():
@@ -49,5 +55,6 @@ for name in ("README.md","research/REPORT.md","research/REPLAY.md","docs/archite
         checks+=1
 pending=[starts[k]["action"] for k in starts.keys()-finished]
 assert all(x in ("verify-evidence",) for x in pending),pending
-print(json.dumps({"checks":checks,"journal_rows":len(rows),"completed_commands":len(finished),
+print(json.dumps({"checks":checks,"journal_rows":len(rows),"completed_commands":sum(r["kind"]=="command_finished" for r in rows),
+                  "reconciled_commands":sum(r["kind"]=="command_reconciled" for r in rows),
                   "pending_self_check":pending,"authoritative_diagnostics":34,"status":"evidence_verified","m0":"incomplete"}))

@@ -1,0 +1,18 @@
+        // Only integer lengths/kind are read before admission, not BLOB payloads.
+        let (kind,data_len,refs_len):(String,i64,i64)=self.store.db.query_row("SELECT kind,length(data),length(refs) FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+        let family=KINDS.iter().position(|k|*k==kind).context("unsupported record kind")?;
+        let data_len=u64::try_from(data_len)?;let refs_len=u64::try_from(refs_len)?;
+        // Conservative model for finite typed strings/vectors plus serde scratch.
+        // Raw byte payloads do not get the JSON expansion factor.
+        let (factor,ref_factor)=match (self.project,kind.as_str()) {
+            (true,"context")=>(6,2), (true,"depset")=>(8,2),
+            (_,"blob"|"module")=>(1,4),_=>(64,4),
+        };
+        let reserve=data_len.checked_mul(factor).and_then(|n|refs_len.checked_mul(ref_factor).and_then(|r|n.checked_add(r))).and_then(|n|n.checked_add(4096)).context("record reservation overflow")?;
+        let lease=loop {match self.budget.try_acquire(reserve)? {Some(lease)=>break lease,None=>ensure!(self.evict(),"record admission denied: live handles occupy budget")}};
+        self.payload_reads+=1;self.store.reads.set(self.store.reads.get()+1);
+        #[cfg(feature="allocation-probe")]
+        let probe=super::allocation_probe::Scope::begin().context("nested allocation probe")?;
+        let decoded=(||->Result<Box<Data>> {
+            let (bytes,refs):(Vec<u8>,Vec<u8>)=self.store.db.query_row("SELECT data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?)))?;
+cold-partial.json 7

@@ -1,0 +1,216 @@
+"""Matched filegroup-delivery pipelines with sampled owned-process memory."""
+import argparse,datetime,json,os,shutil,subprocess,sys,threading,time,traceback,uuid
+from pathlib import Path
+import psutil
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1]
+sys.path.insert(0,str(ROOT/"research/slice"));sys.path.insert(0,str(ROOT/"research"))
+from measure import sha,quarantine
+from check import source_snapshot
+from allocations.run import workload
+from accounting.run import outputs
+
+def write(path,value):path.write_text(json.dumps(value,indent=2),encoding="utf-8",newline="\n")
+def log(out,row):
+    with (out/"commands.jsonl").open("a",encoding="utf-8") as f:
+        f.write(json.dumps({"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),**row})+"\n");f.flush();os.fsync(f.fileno())
+def snapshot(out):
+    result=source_snapshot(out)
+    for path in (HERE/"run.py",HERE/"PROTOCOL.md",HERE/"build.py",ROOT/"research/native/src/bin/pbe-materialize.rs",ROOT/"research/allocations/run.py"):
+        digest=sha(path);dest=out/"sources"/digest/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());result[path.relative_to(ROOT).as_posix()]=digest
+    return result
+
+class Group:
+    def __init__(self,out,tag,server=None):
+        self.out=out;self.tag=tag;self.server=server;self.roots=[];self.known={};self.lock=threading.Lock();self.stop=threading.Event()
+        self.errors=[];self.peak=0;self.samples=0;self.processes={};self.stages=[]
+        self.trace=out/(tag+".memory.jsonl");self.file=self.trace.open("w",encoding="utf-8",newline="\n")
+        if server:self.add(server,"resident-server")
+        self.before=psutil.Process(server).memory_info().rss if server else 0
+        self.started=time.perf_counter_ns();self.observer=time.process_time_ns()
+        self.thread=threading.Thread(target=self.monitor,daemon=True);self.thread.start()
+    def add(self,pid,role):
+        try:
+            process=psutil.Process(pid);created=process.create_time()
+            with self.lock:self.roots.append((pid,created,role))
+        except psutil.NoSuchProcess:pass
+    def sample(self):
+        with self.lock:roots=list(self.roots)
+        for pid,created,role in roots:
+            try:
+                process=psutil.Process(pid)
+                if process.create_time()!=created:continue
+                self.known[(pid,created)]=(process,role)
+                for child in process.children(recursive=True):self.known.setdefault((child.pid,child.create_time()),(child,"descendant"))
+            except psutil.NoSuchProcess:pass
+        members=[]
+        for (pid,created),(process,role) in list(self.known.items()):
+            try:
+                if not process.is_running() or process.create_time()!=created or process.status()==psutil.STATUS_ZOMBIE:continue
+                rss=process.memory_info().rss;name=process.name()
+                members.append({"pid":pid,"created":created,"role":role,"name":name,"rss":rss})
+                self.processes[str(pid)]={"created":created,"role":role,"name":name}
+            except psutil.NoSuchProcess:pass
+        total=sum(p["rss"] for p in members);self.peak=max(self.peak,total);self.samples+=1
+        self.file.write(json.dumps({"elapsed_ns":time.perf_counter_ns()-self.started,"rss_sum":total,"members":members})+"\n")
+    def monitor(self):
+        while not self.stop.is_set():
+            try:self.sample()
+            except Exception as error:self.errors.append(repr(error));return
+            self.stop.wait(.01)
+    def call(self,name,argv,cwd,expect=0):
+        argv=list(map(str,argv));ident=self.tag+"-"+name
+        stdout=self.out/(ident+".stdout.txt");stderr=self.out/(ident+".stderr.txt")
+        log(self.out,{"kind":"start","id":ident,"argv":argv,"cwd":str(cwd),"expected_exit":expect})
+        start=time.perf_counter_ns()
+        with stdout.open("wb") as fo,stderr.open("wb") as fe:
+            process=subprocess.Popen(argv,cwd=cwd,stdin=subprocess.DEVNULL,stdout=fo,stderr=fe)
+            self.add(process.pid,"stage-"+name)
+            try:code=process.wait(timeout=180)
+            except subprocess.TimeoutExpired:process.kill();process.wait();raise
+        wall=time.perf_counter_ns()-start
+        row={"kind":"finish","id":ident,"argv":argv,"exit_code":code,"wall_ns":wall,"stdout":stdout.name,"stderr":stderr.name,"stdout_sha256":sha(stdout),"stderr_sha256":sha(stderr)}
+        log(self.out,row);self.stages.append(row)
+        assert code==expect,(argv,code,stderr.read_text(errors="replace")[-4000:])
+        return stdout.read_text(encoding="utf-8",errors="replace")
+    def finish(self):
+        ended=time.perf_counter_ns();observer=time.process_time_ns()-self.observer
+        self.stop.set();self.thread.join(timeout=10);assert not self.thread.is_alive()
+        self.sample();self.file.close();assert not self.errors,self.errors
+        after=psutil.Process(self.server).memory_info().rss if self.server and psutil.pid_exists(self.server) else 0
+        return {"tag":self.tag,"wall_ns":ended-self.started,"observer_cpu_ns":observer,"sampled_peak_rss_sum":self.peak,
+                "sample_count":self.samples,"sampling_period_ms":10,"server_rss_before":self.before,"server_rss_after":after,
+                "processes":self.processes,"stages":self.stages,"trace":self.trace.name,"trace_sha256":sha(self.trace)}
+
+def request(out,tag,operation,server=None):
+    group=Group(out,tag,server)
+    try:value=operation(group)
+    finally:result=group.finish()
+    result["value"]=value;log(out,{"kind":"request_finished",**result});return result
+
+def startup(args,scratch,base,batch=False):
+    return [args.bazel,"--ignore_all_rc_files","--output_user_root="+str(scratch/"bazel-install"),"--output_base="+str(base)]+(["--batch"] if batch else [])
+def build(args,scratch,base,batch=False):
+    return startup(args,scratch,base,batch)+["build","//:bundle","--aspects=//:slice_oracle.bzl%export","--output_groups=slice_oracle","--incompatible_filegroup_runfiles_for_data=true","--incompatible_always_include_files_in_data=true","--lockfile_mode=off","--noshow_progress","--color=no","--curses=no","--remote_cache=","--disk_cache="]
+def materialize(args,scratch,dest,hashes=None):
+    return [args.materializer,"--workspace",scratch/"bazel-workspace","--provider",scratch/"bazel-workspace/bazel-bin/bundle.slice-oracle.json","--hashes",hashes or scratch/"input-manifest.json","--out",dest]
+def consume(args,db,context,dest):
+    return [args.exe,"consume-bounded","--db",db,"--context",context,"--label","//:bundle","--out",dest,"--memory-budget",8388608,"--cache-bytes",131072,"--project-records"]
+def pbe_value(value):
+    a=value["result"]["accounting"];assert a["project_records"] and not a["allocation_probe_enabled"]
+    assert a["after_drop"]["used"]==0 and a["budget"]["peak"]<=8388608 and value["source_host_access_attempts"]==0
+    assert value["result"]["materialized_files"]==2000
+
+def prepare(args,scratch,out):
+# PBE versus Bazel — matched finite filegroup delivery
+
+Registered before comparison implementation/timing, at the owner's explicit
+request. Official Bazel 9.3.3 is pinned by the existing conformance lock; PBE is
+the normal host-tuned O3 projected-record binary validated in the projection
+campaign. No allocator-probe executable in performance measurements.
+
+Workload: the deterministic 1,000-source graph, 256,000 source bytes, ordered
+DefaultInfo fields and 2,000 private output files. This is native filegroup
+analysis/restoration/delivery, not C++/Java compilation. Both pipelines produce
+the same logical provider manifest and byte-identical application files, with
+per-file flush/sync and normalized Unix permissions. Existing Bazel export
+aspect writes the provider JSON; a small Rust helper then copies/hashes/syncs
+source files with the same materialization policy as PBE. Charge the aspect,
+export and helper to Bazel, and all durable store creation/hydration/output to
+PBE as applicable. Report these different implementations explicitly.
+
+Two scenarios, each with 10 alternating engine pairs per OS:
+1. Cold request: PBE fresh SQLite store, fresh producer, fresh projected consumer;
+   Bazel batch build with a fresh output_base, then Rust materialization. The
+   Bazel installed-tool cache is pre-initialized/shared, just as PBE binaries are
+   already installed. No claim of cold OS page cache or cold tool installation.
+2. Warm unchanged request: PBE fresh consumer of an existing sealed store;
+   Bazel request to a prewarmed dedicated resident server, then materialization.
+   Source inputs are immutable for the experiment. PBE's original source path
+   is quarantined after producer shutdown; Bazel retains its source workspace.
+   Exact snapshot restoration and filesystem revalidation are distinct work.
+
+End-to-end wall covers subprocess startup/exit, provider export and all output
+delivery. Also retain per-stage wall. Input fixture creation, installation,
+prewarming, output verification and final server shutdown are outside timed
+requests and logged explicitly. No compilation or other benchmark overlaps;
+Windows then WSL serially on the shared physical machine. Medians, paired
+ratios and nearest-rank p95 are descriptive (10 samples: p95 equals max).
+
+Memory metric common to both: sum of RSS/Windows working set for owned live
+processes, sampled every 10ms, with maximum sample per request. Include Bazel
+client, dedicated JVM/server and transient descendants, plus materializer.
+For PBE include its producer/consumer as they run. Record resident server memory
+before and after each warm request and final shutdown. Persistent disk caches and
+OS page cache are outside this metric; summed RSS can count shared pages more
+than once and sampling can miss brief peaks. Do not call it exact physical RAM
+or JVM heap. Avoid unreliable aggregate CPU claims for detached grandchildren.
+
+Before timing: prove provider/content parity, exercise the materializer error
+path, validate process discovery against the dedicated server PID, and verify
+the sample trace includes a live JVM/server. Use isolated output roots and only
+shut down the server started by this experiment. Keep raw stdout/stderr,
+process traces, exact commands, source/binary/protocol hashes and all failures.
+
+Publish findings as finite scenario comparisons, with materialization/export,
+startup, persistence and memory-scope caveats beside the numbers. No universal
+Bazel speedup, whole-engine compatibility, full-M0 or cross-machine conclusion.
+
+# Projected context, typed depsets and SQLite observation
+
+Registered before implementation. Continue the native slice on Windows x86_64
+and WSL x86_64 with the existing O3/fat-LTO/native CPU/C optimization profile.
+Keep the ordinary full-record path as a control and all earlier receipts intact.
+
+Add an opt-in `--project-records` consumer/census mode. Context retains only its
+schema/module/configuration and a count of source-map entries; the source map
+is fully parsed as string pairs without retaining them. Full raw payload and
+canonical refs are still hashed before decoding. Missing/duplicate required
+fields, non-string map values, malformed JSON and corruption must fail closed.
+Escaped/Unicode source names must remain supported. There is no source read.
+
+Use a typed depset decoder: validate 64-lowercase-hex IDs before allocating their
+owned strings; retain ordered IDs and preserve the original provider semantics.
+Control and projected cache views never share one cache instance. Avoid a store
+schema or producer change. The exact-acquisition gateway remains unchanged.
+
+Predeclare reservation models for the specialized path: context uses 6*D+2*R+4096,
+depset uses 8*D+2*R+4096 (D/R are encoded data/ref lengths). Canonical refs are
+validated directly from their fixed-width encoded bytes, with no JSON scratch.
+For context, source pairs are discarded and bounded header strings retained.
+For depsets, every retained item needs at least 64 encoded payload bytes; use
+explicit geometric Vec growth. The models include input buffers, retained data,
+growth traffic, serde string scratch and fixed overhead. Review the pinned serde
+reader and document the derivation/limits; keep the allocator traffic gate on
+the diagnostic build. These remain implementation-specific bounds with finite
+validation, not a general allocator proof or a process RSS guarantee.
+
+Observe SQLite separately using memory_used/highwater and per-connection cache,
+schema and statement counters. Record before-close and after-close values on
+success and errors. Do not add independent peak values as if simultaneous, or
+claim this instrumentation enforces a shared Rust/SQLite budget.
+
+Acceptance:
+- Focused parser tests cover canonical refs, skipped string types/escapes,
+  required/duplicate fields, ID validation, stable order and Vec growth.
+- Run the existing 35 groups in full/projected modes on normal/probe O3 builds
+  per OS; preserve oracle, admission, corruption, kill/recovery and GC behavior.
+- Native 1k/5k/10k-source graphs: real Bazel oracle, quarantine, full output parity;
+  preserve the 5k full/8MiB rejection and require projected consume/census at 8MiB.
+  A 64MiB full control permits paired output comparison at larger sizes.
+- Adversarial projected records: growth boundaries, Unicode/escaped long source
+  fields, malformed or duplicate context fields, short/non-hex/escaped valid IDs,
+  noncanonical refs and corruption of discarded source-map data.
+- After correctness, 10 alternating full-vs-projected pairs on the same 1k graph,
+  same normal O3 binary, same 8MiB/128KiB limits and output protocol per OS. Run
+  Windows then WSL serially, with no builds/checks overlapping timing. Report
+  wall/CPU/OS highwater, decoded charge, traffic (diagnostic-only) and SQLite
+  memory separately. No Bazel speedup claim or statistical qualification.
+- Audit and publish complete evidence, report, RFC and action journal to the
+  existing authorized PoC branch. Stop this increment at that acceptance.
+
+SQLite common admission, allocator internals/control/producer/runtime memory,
+general restoration, scheduler and larger-than-resident native graphs remain
+open; Mac/ARM remain deferred. Official SQLite API docs were reviewed before
+implementation: [memory counters](https://www.sqlite.org/c3ref/memory_highwater.html),
+[connection counters](https://www.sqlite.org/c3ref/c_dbstatus_options.html).
+

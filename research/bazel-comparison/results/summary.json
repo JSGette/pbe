@@ -1,0 +1,441 @@
+{
+  "hosts": {
+    "windows": {
+      "scenarios": {
+        "cold": {
+          "pbe": {
+            "wall_ns": {
+              "median": 3606381900.0,
+              "min": 3585921500,
+              "p95": 3633242900,
+              "max": 3633242900
+            },
+            "sampled_peak_rss_sum": {
+              "median": 15626240.0,
+              "min": 14811136,
+              "p95": 17461248,
+              "max": 17461248
+            },
+            "observer_cpu_ns": {
+              "median": 1218750000.0,
+              "min": 734375000,
+              "p95": 1640625000,
+              "max": 1640625000
+            },
+            "server_rss_before": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "server_rss_after": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "stage_wall_ns": [
+              {
+                "median": 1518590800.0,
+                "min": 1502390900,
+                "p95": 1545504400,
+                "max": 1545504400
+              },
+              {
+                "median": 2073962150.0,
+                "min": 2059120200,
+                "p95": 2090462800,
+                "max": 2090462800
+              }
+            ]
+          },
+          "bazel": {
+            "wall_ns": {
+              "median": 8038919950.0,
+              "min": 7990406500,
+              "p95": 8177590300,
+              "max": 8177590300
+            },
+            "sampled_peak_rss_sum": {
+              "median": 354805760.0,
+              "min": 310915072,
+              "p95": 402841600,
+              "max": 402841600
+            },
+            "observer_cpu_ns": {
+              "median": 2859375000.0,
+              "min": 2328125000,
+              "p95": 3703125000,
+              "max": 3703125000
+            },
+            "server_rss_before": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "server_rss_after": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "stage_wall_ns": [
+              {
+                "median": 5956707150.0,
+                "min": 5904798400,
+                "p95": 6067055400,
+                "max": 6067055400
+              },
+              {
+                "median": 2074375450.0,
+                "min": 2050023500,
+                "p95": 2151999100,
+                "max": 2151999100
+              }
+            ]
+          },
+          "paired_bazel_over_pbe_wall": {
+            "median": 2.2363008625715737,
+            "min": 2.2019420085379746,
+            "p95": 2.273756573350021,
+            "max": 2.273756573350021
+          },
+          "paired_bazel_over_pbe_rss": {
+            "median": 23.056068595533954,
+            "min": 17.893736805066855,
+            "p95": 25.915678524374176,
+            "max": 25.915678524374176
+          }
+        },
+        "warm": {
+          "pbe": {
+            "wall_ns": {
+              "median": 2090301100.0,
+              "min": 2082746500,
+              "p95": 2097803000,
+              "max": 2097803000
+            },
+            "sampled_peak_rss_sum": {
+              "median": 8103936.0,
+              "min": 7991296,
+              "p95": 8171520,
+              "max": 8171520
+            },
+            "observer_cpu_ns": {
+              "median": 734375000.0,
+              "min": 203125000,
+              "p95": 1000000000,
+              "max": 1000000000
+            },
+            "server_rss_before": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "server_rss_after": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "stage_wall_ns": [
+              {
+                "median": 2084677200.0,
+                "min": 2077503400,
+                "p95": 2092456000,
+                "max": 2092456000
+              }
+            ]
+          },
+          "bazel": {
+            "wall_ns": {
+              "median": 2165605750.0,
+              "min": 2137903100,
+              "p95": 2199679000,
+              "max": 2199679000
+            },
+            "sampled_peak_rss_sum": {
+              "median": 348788736.0,
+              "min": 322596864,
+              "p95": 375382016,
+              "max": 375382016
+            },
+            "observer_cpu_ns": {
+              "median": 1265625000.0,
+              "min": 1109375000,
+              "p95": 1390625000,
+              "max": 1390625000
+            },
+            "server_rss_before": {
+              "median": 322799616.0,
+              "min": 293814272,
+              "p95": 343138304,
+              "max": 343138304
+            },
+            "server_rss_after": {
+              "median": 327170048.0,
+              "min": 293814272,
+              "p95": 369061888,
+              "max": 369061888
+            },
+            "stage_wall_ns": [
+              {
+                "median": 80632050.0,
+                "min": 76314600,
+                "p95": 92126900,
+                "max": 92126900
+              },
+              {
+                "median": 2065373400.0,
+                "min": 2044950200,
+                "p95": 2090597400,
+                "max": 2090597400
+              }
+            ]
+          },
+          "paired_bazel_over_pbe_wall": {
+            "median": 1.0378587597813969,
+            "min": 1.024675574590824,
+            "p95": 1.0505301963694331,
+            "max": 1.0505301963694331
+          },
+          "paired_bazel_over_pbe_rss": {
+            "median": 43.1901014343399,
+            "min": 39.5972850678733,
+            "p95": 46.23915237134208,
+            "max": 46.23915237134208
+          }
+        }
+      },
+      "binary_sha256": {
+        "exe": "9dcaa71466c8693fd13a5c6dcd2723192706fe568a031c56fac71eaa98a53560",
+        "bazel": "9047d4453819a4215b7f95f97f38d084fc199a62dc961bce2244a4b0c975304b",
+        "materializer": "21e0e861a5c5a52efa884a64013e49847c4fb5739f72a9cb417e0c0ab86321ee"
+      },
+      "source_manifest_sha256": "ff0582f87c2d6a459c89a8ad401f44c1f1f83e581c68a676c8b02860b5240851",
+      "provider_sha256": "5af38f4127ebc046f3f04e2effafa8e272b548df39e11acb510ebc80d6e6c17a"
+    },
+    "wsl": {
+      "scenarios": {
+        "cold": {
+          "pbe": {
+            "wall_ns": {
+              "median": 2616946462.0,
+              "min": 2564585860,
+              "p95": 2667393072,
+              "max": 2667393072
+            },
+            "sampled_peak_rss_sum": {
+              "median": 16990208.0,
+              "min": 16728064,
+              "p95": 16994304,
+              "max": 16994304
+            },
+            "observer_cpu_ns": {
+              "median": 83266431.0,
+              "min": 61644440,
+              "p95": 135251626,
+              "max": 135251626
+            },
+            "server_rss_before": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "server_rss_after": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "stage_wall_ns": [
+              {
+                "median": 316638310.0,
+                "min": 266554365,
+                "p95": 317282073,
+                "max": 317282073
+              },
+              {
+                "median": 2270319269.0,
+                "min": 2220150397,
+                "p95": 2320645625,
+                "max": 2320645625
+              }
+            ]
+          },
+          "bazel": {
+            "wall_ns": {
+              "median": 8470815578.0,
+              "min": 8418423928,
+              "p95": 9625947495,
+              "max": 9625947495
+            },
+            "sampled_peak_rss_sum": {
+              "median": 418768896.0,
+              "min": 338083840,
+              "p95": 451407872,
+              "max": 451407872
+            },
+            "observer_cpu_ns": {
+              "median": 288175414.0,
+              "min": 235273757,
+              "p95": 352370390,
+              "max": 352370390
+            },
+            "server_rss_before": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "server_rss_after": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "stage_wall_ns": [
+              {
+                "median": 6304418026.0,
+                "min": 6178113171,
+                "p95": 7130245443,
+                "max": 7130245443
+              },
+              {
+                "median": 2170220613.5,
+                "min": 2119765020,
+                "p95": 2470871881,
+                "max": 2470871881
+              }
+            ]
+          },
+          "paired_bazel_over_pbe_wall": {
+            "median": 3.295591701016989,
+            "min": 3.1758126212903353,
+            "p95": 3.674842927295409,
+            "max": 3.674842927295409
+          },
+          "paired_bazel_over_pbe_rss": {
+            "median": 24.834821651144797,
+            "min": 19.89874638379942,
+            "p95": 26.61689106487148,
+            "max": 26.61689106487148
+          }
+        },
+        "warm": {
+          "pbe": {
+            "wall_ns": {
+              "median": 2282400643.5,
+              "min": 2231720479,
+              "p95": 2284101314,
+              "max": 2284101314
+            },
+            "sampled_peak_rss_sum": {
+              "median": 8126464.0,
+              "min": 7340032,
+              "p95": 8126464,
+              "max": 8126464
+            },
+            "observer_cpu_ns": {
+              "median": 69887643.5,
+              "min": 68426218,
+              "p95": 75223177,
+              "max": 75223177
+            },
+            "server_rss_before": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "server_rss_after": {
+              "median": 0.0,
+              "min": 0,
+              "p95": 0,
+              "max": 0
+            },
+            "stage_wall_ns": [
+              {
+                "median": 2270165943.0,
+                "min": 2220015224,
+                "p95": 2270508143,
+                "max": 2270508143
+              }
+            ]
+          },
+          "bazel": {
+            "wall_ns": {
+              "median": 2256670797.0,
+              "min": 2253339208,
+              "p95": 2355903801,
+              "max": 2355903801
+            },
+            "sampled_peak_rss_sum": {
+              "median": 440225792.0,
+              "min": 411484160,
+              "p95": 475623424,
+              "max": 475623424
+            },
+            "observer_cpu_ns": {
+              "median": 116761606.0,
+              "min": 114777478,
+              "p95": 123673662,
+              "max": 123673662
+            },
+            "server_rss_before": {
+              "median": 421851136.0,
+              "min": 390647808,
+              "p95": 452636672,
+              "max": 452636672
+            },
+            "server_rss_after": {
+              "median": 428556288.0,
+              "min": 398639104,
+              "p95": 471166976,
+              "max": 471166976
+            },
+            "stage_wall_ns": [
+              {
+                "median": 66260691.5,
+                "min": 66040012,
+                "p95": 116638483,
+                "max": 116638483
+              },
+              {
+                "median": 2170067701.0,
+                "min": 2169797055,
+                "p95": 2220399826,
+                "max": 2220399826
+              }
+            ]
+          },
+          "paired_bazel_over_pbe_wall": {
+            "median": 0.9890181952101968,
+            "min": 0.9869881393005714,
+            "p95": 1.0317936330713424,
+            "max": 1.0317936330713424
+          },
+          "paired_bazel_over_pbe_rss": {
+            "median": 55.438727678571425,
+            "min": 51.377016129032256,
+            "p95": 62.56411637931034,
+            "max": 62.56411637931034
+          }
+        }
+      },
+      "binary_sha256": {
+        "exe": "fd7a6c27b7e825c27996f17461e5d4f369d9a15aaff49290b5d7a9dc6d4cba93",
+        "bazel": "24f30faa845410547a4fdeaa8d083e2eb9e95438b996ca76a0102ff8ef171334",
+        "materializer": "428bbc4a90995e0be534037a365b2d5e88b67f11dadfda74ad94e94c970ae01c"
+      },
+      "source_manifest_sha256": "aab4d3b0b5b101b4ede9b7bfeaa0c38dec71749cad4017f80ec999a407a9b9db",
+      "provider_sha256": "5af38f4127ebc046f3f04e2effafa8e272b548df39e11acb510ebc80d6e6c17a"
+    }
+  },
+  "qualification": "FINITE_FILEGROUP_DELIVERY_COMPARISON",
+  "m0": "incomplete",
+  "audit_checks": 370
+}

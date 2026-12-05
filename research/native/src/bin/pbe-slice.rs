@@ -12,9 +12,9 @@ fn ack()->Result<()> {let mut s=String::new();io::stdin().read_line(&mut s)?;Ok(
 fn run()->Result<()> {
     let total=Instant::now();let mut args=std::env::args().skip(1);let command=args.next().context("command required")?;
     let mut options=BTreeMap::new();let mut flags=Vec::new();
-    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
+    while let Some(arg)=args.next() {if ["--ack","--hold","--hold-decoded","--project-records"].contains(&arg.as_str()) {flags.push(arg);} else {options.insert(arg,args.next().context("option value required")?);}}
     let db=options.get("--db").context("--db required")?;let opening=Instant::now();let mut store=Store::open(Path::new(db))?;let open_ns=opening.elapsed().as_nanos();
-    let mut result=match command.as_str() {
+    let operation=(||->Result<Value> {Ok(match command.as_str() {
         "produce"=>{
             filegroup::enable_source_ingest();
             let workspace=Path::new(options.get("--workspace").context("--workspace required")?);
@@ -34,7 +34,7 @@ fn run()->Result<()> {
                     if command=="consume-bounded" {
                         accounted::consume(&store,&lease.root,Path::new(options.get("--out").context("--out required")?),
                             options.get("--memory-budget").context("--memory-budget required")?.parse()?,
-                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()))
+                            options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--hold-decoded".into()),flags.contains(&"--project-records".into()))
                     } else if command=="consume" {filegroup::consume(&store,&root,options.get("--out").map(Path::new))} else {Ok(json!({"root":lease.root,"source_reads":filegroup::source_attempts()}))}
                 })();
                 let release_ns=store.release(lease)?;
@@ -43,12 +43,15 @@ fn run()->Result<()> {
             json!({"result":value,"samples":samples,"record_reads":store.reads.get()})
         },
         "gc"=>store.gc()?,
-        "census"=>accounted::census(&store,options.get("--memory-budget").context("--memory-budget required")?.parse()?,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?)?,
+        "census"=>accounted::census(&store,options.get("--memory-budget").context("--memory-budget required")?.parse()?,options.get("--cache-bytes").context("--cache-bytes required")?.parse()?,flags.contains(&"--project-records".into()))?,
         "unbind"|"revoke"=>{let context=options.get("--context").context("--context required")?;let label=options.get("--label").context("--label required")?;json!({"changed":store.unbind(context,label,command=="revoke")?})},
         "counts"=>store.counts()?,
         _=>bail!("unknown command")
-    };
-    drop(store);result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
+    })})();
+    let sqlite_before_close=slice::sqlite_memory::connection(&store.db)?;
+    drop(store);let sqlite=json!({"before_close":sqlite_before_close,"after_close":slice::sqlite_memory::global()});
+    let mut result=operation.map_err(|error|error.context(format!("sqlite_cleanup={sqlite}")))?;
+    result["sqlite_memory"]=sqlite;result["open_ns"]=json!(open_ns);result["native_wall_ns"]=json!(total.elapsed().as_nanos());
     result["command"]=json!(command);result["source_host_access_attempts"]=json!(filegroup::source_attempts());emit(&result)?;
     if flags.contains(&"--ack".into()) {ack()?;}
     Ok(())

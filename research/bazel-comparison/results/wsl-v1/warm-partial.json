@@ -1,0 +1,3082 @@
+[
+  {
+    "index": 0,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-0-pbe",
+      "wall_ns": 2283309109,
+      "observer_cpu_ns": 69342590,
+      "sampled_peak_rss_sum": 7340032,
+      "sample_count": 221,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "4883": {
+          "created": 1796482939.68,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-0-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-0-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2270093730,
+          "stdout": "warm-0-pbe-consume.stdout.txt",
+          "stderr": "warm-0-pbe-consume.stderr.txt",
+          "stdout_sha256": "d18959216fc53442579a61a3465498ddd193ee34eb3c39cd47b2d48a1c90a4c8",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-0-pbe.memory.jsonl",
+      "trace_sha256": "c9f5b17c8645f5c86054d9c3aa6338fa31a4e720f17a726452bbfb4df25ca10c",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2262386417,
+        "open_ns": 1127446,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2253246506,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 26360,
+              "lookup_ns": 5527736,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1080861
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-0-bazel",
+      "wall_ns": 2355903801,
+      "observer_cpu_ns": 123673662,
+      "sampled_peak_rss_sum": 411484160,
+      "sample_count": 223,
+      "sampling_period_ms": 10,
+      "server_rss_before": 390647808,
+      "server_rss_after": 398639104,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "4887": {
+          "created": 1796482941.99,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "4996": {
+          "created": 1796482942.12,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-0-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 116638483,
+          "stdout": "warm-0-bazel-build.stdout.txt",
+          "stderr": "warm-0-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "b707972d0e2c55c119f92818f5ab7e3166c3773eed4b36175a1379c28d932d9a"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-0-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-0-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2220399826,
+          "stdout": "warm-0-bazel-materialize.stdout.txt",
+          "stderr": "warm-0-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-0-bazel.memory.jsonl",
+      "trace_sha256": "1fbe8f2cd1b4b7aec1a70ee2e86a9751a15fa02785ef6c5cbc6f6a760815945f",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 1,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-1-bazel",
+      "wall_ns": 2256964327,
+      "observer_cpu_ns": 114777478,
+      "sampled_peak_rss_sum": 417513472,
+      "sample_count": 215,
+      "sampling_period_ms": 10,
+      "server_rss_before": 398639104,
+      "server_rss_after": 405110784,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "4998": {
+          "created": 1796482944.38,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "5109": {
+          "created": 1796482944.46,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-1-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 66211696,
+          "stdout": "warm-1-bazel-build.stdout.txt",
+          "stderr": "warm-1-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "4ff9915c803eb6346659c7f663f27eaba4df38d8a014793519afcdeabc644dc0"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-1-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-1-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2170207847,
+          "stdout": "warm-1-bazel-materialize.stdout.txt",
+          "stderr": "warm-1-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-1-bazel.memory.jsonl",
+      "trace_sha256": "907cc2f792b4d3e0f47a462c45610003bf0a5417eb5da18557d22573249bd89c",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-1-pbe",
+      "wall_ns": 2283501697,
+      "observer_cpu_ns": 69531455,
+      "sampled_peak_rss_sum": 8126464,
+      "sample_count": 222,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "5113": {
+          "created": 1796482946.67,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-1-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-1-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2270401610,
+          "stdout": "warm-1-pbe-consume.stdout.txt",
+          "stderr": "warm-1-pbe-consume.stderr.txt",
+          "stdout_sha256": "ec633b210c5dd625c3333fdf016b0a25b1b66ff94a7843e5dafdc62ca9537c2a",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-1-pbe.memory.jsonl",
+      "trace_sha256": "79284050cccd14f8182176b5dc80e8d334bde2ea39c85b2d9b92513e3801bbe8",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2221610265,
+        "open_ns": 293636,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2214725422,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 20060,
+              "lookup_ns": 3877694,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1259529
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  },
+  {
+    "index": 2,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-2-pbe",
+      "wall_ns": 2231720479,
+      "observer_cpu_ns": 69080091,
+      "sampled_peak_rss_sum": 8126464,
+      "sample_count": 216,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "5115": {
+          "created": 1796482948.98,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-2-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-2-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2220471813,
+          "stdout": "warm-2-pbe-consume.stdout.txt",
+          "stderr": "warm-2-pbe-consume.stderr.txt",
+          "stdout_sha256": "b4216910f71fa67ff81a16c29db08ea4d97bd7602952114f854b9feadec5be93",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-2-pbe.memory.jsonl",
+      "trace_sha256": "022728d80673adc028dd1d9972cefbc04b054ae60c337ea374351f547e3d4ebd",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2191966541,
+        "open_ns": 367197,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2184654685,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 43951,
+              "lookup_ns": 4406040,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1219554
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-2-bazel",
+      "wall_ns": 2254927093,
+      "observer_cpu_ns": 115557713,
+      "sampled_peak_rss_sum": 423968768,
+      "sample_count": 214,
+      "sampling_period_ms": 10,
+      "server_rss_before": 405110784,
+      "server_rss_after": 411385856,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "5117": {
+          "created": 1796482951.25,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "5231": {
+          "created": 1796482951.32,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-2-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 66291227,
+          "stdout": "warm-2-bazel-build.stdout.txt",
+          "stderr": "warm-2-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "1c820d36ea741761ae9e676fad839a9a3dc506f2fdb3dbc2e6e9616a263700d7"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-2-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-2-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2169797055,
+          "stdout": "warm-2-bazel-materialize.stdout.txt",
+          "stderr": "warm-2-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-2-bazel.memory.jsonl",
+      "trace_sha256": "5f6d8f1f4a03a8326aff59800c9ac86fe95c413db3cb9e44bd8257471ae0b320",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 3,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-3-bazel",
+      "wall_ns": 2253339208,
+      "observer_cpu_ns": 118754909,
+      "sampled_peak_rss_sum": 431099904,
+      "sample_count": 214,
+      "sampling_period_ms": 10,
+      "server_rss_before": 411385856,
+      "server_rss_after": 419827712,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "5235": {
+          "created": 1796482953.54,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "5348": {
+          "created": 1796482953.61,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-3-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 66230156,
+          "stdout": "warm-3-bazel-build.stdout.txt",
+          "stderr": "warm-3-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "4ff9915c803eb6346659c7f663f27eaba4df38d8a014793519afcdeabc644dc0"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-3-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-3-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2169941233,
+          "stdout": "warm-3-bazel-materialize.stdout.txt",
+          "stderr": "warm-3-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-3-bazel.memory.jsonl",
+      "trace_sha256": "10faff301273244f420feb26a0c428b2aed3bb07c271180cc6e3f58800652b05",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-3-pbe",
+      "wall_ns": 2283045883,
+      "observer_cpu_ns": 69944207,
+      "sampled_peak_rss_sum": 7864320,
+      "sample_count": 221,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "5350": {
+          "created": 1796482955.82,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-3-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-3-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2270157186,
+          "stdout": "warm-3-pbe-consume.stdout.txt",
+          "stderr": "warm-3-pbe-consume.stderr.txt",
+          "stdout_sha256": "900de08e6519d883bf121e9f382c6e5d6feaf9ef0a32c2bc1ebbd67a9076a624",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-3-pbe.memory.jsonl",
+      "trace_sha256": "d13270bc586c1e7b288b5dddd0bd9c07c5d8d944856e6ae27ab09afc0d96fd52",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2263459847,
+        "open_ns": 360217,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2256346961,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 22190,
+              "lookup_ns": 4300317,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1068445
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  },
+  {
+    "index": 4,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-4-pbe",
+      "wall_ns": 2231748084,
+      "observer_cpu_ns": 68426218,
+      "sampled_peak_rss_sum": 8126464,
+      "sample_count": 216,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "5354": {
+          "created": 1796482958.14,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-4-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-4-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2220234364,
+          "stdout": "warm-4-pbe-consume.stdout.txt",
+          "stderr": "warm-4-pbe-consume.stderr.txt",
+          "stdout_sha256": "c38db93afe6b2bceaa28feaec62426dd3249c4f37ded510ee51442ada6c7a76e",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-4-pbe.memory.jsonl",
+      "trace_sha256": "95ddf9f77cc7483be59b4aa2b19d31e88692f7d4ed18fcbb0c82d1ffe343a1bd",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2200541241,
+        "open_ns": 309116,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2193034447,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 23711,
+              "lookup_ns": 4628069,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1233453
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-4-bazel",
+      "wall_ns": 2256637326,
+      "observer_cpu_ns": 117314510,
+      "sampled_peak_rss_sum": 436727808,
+      "sample_count": 214,
+      "sampling_period_ms": 10,
+      "server_rss_before": 419827712,
+      "server_rss_after": 423874560,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "5356": {
+          "created": 1796482960.4,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "5469": {
+          "created": 1796482960.47,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-4-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 66340288,
+          "stdout": "warm-4-bazel-build.stdout.txt",
+          "stderr": "warm-4-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "0f2a89e519d289aa407bebb3693db5dec9bbc973acd9def7fdee08f8cbb1c6aa"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-4-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-4-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2170098475,
+          "stdout": "warm-4-bazel-materialize.stdout.txt",
+          "stderr": "warm-4-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-4-bazel.memory.jsonl",
+      "trace_sha256": "01d66cc21872b9b46b53ef667c4f99f210e6e33fd08a5e3e60fad80bf5a98b3d",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 5,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-5-bazel",
+      "wall_ns": 2254621033,
+      "observer_cpu_ns": 116208702,
+      "sampled_peak_rss_sum": 443723776,
+      "sample_count": 214,
+      "sampling_period_ms": 10,
+      "server_rss_before": 423874560,
+      "server_rss_after": 433238016,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "5473": {
+          "created": 1796482962.69,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "5583": {
+          "created": 1796482962.76,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-5-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 66203875,
+          "stdout": "warm-5-bazel-build.stdout.txt",
+          "stderr": "warm-5-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "4ff9915c803eb6346659c7f663f27eaba4df38d8a014793519afcdeabc644dc0"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-5-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-5-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2169847736,
+          "stdout": "warm-5-bazel-materialize.stdout.txt",
+          "stderr": "warm-5-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-5-bazel.memory.jsonl",
+      "trace_sha256": "eab226cf6ea62d7baf6810a2bd30fd252efe966c58ad6f2c60a4547921e215e9",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-5-pbe",
+      "wall_ns": 2281749388,
+      "observer_cpu_ns": 72649466,
+      "sampled_peak_rss_sum": 8126464,
+      "sample_count": 221,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "5585": {
+          "created": 1796482964.97,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-5-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-5-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2270174700,
+          "stdout": "warm-5-pbe-consume.stdout.txt",
+          "stderr": "warm-5-pbe-consume.stderr.txt",
+          "stdout_sha256": "8a940d8688273c2c212d663dc470f6dc28f50f0511e9dc9360790edee15e8858",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-5-pbe.memory.jsonl",
+      "trace_sha256": "e87d334c45fff89cf6f7d4e51424b6a0fc8b95bfd1dc57724185edd1716849dd",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2246428951,
+        "open_ns": 291615,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2239234272,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 28561,
+              "lookup_ns": 4418175,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1088071
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  },
+  {
+    "index": 6,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-6-pbe",
+      "wall_ns": 2283109750,
+      "observer_cpu_ns": 73220442,
+      "sampled_peak_rss_sum": 7864320,
+      "sample_count": 221,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "5589": {
+          "created": 1796482967.29,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-6-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-6-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2270321359,
+          "stdout": "warm-6-pbe-consume.stdout.txt",
+          "stderr": "warm-6-pbe-consume.stderr.txt",
+          "stdout_sha256": "1314b8a1a5200873a270bddfbdff7691e0b754589d1fbeb90ce24d163cf96f7d",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-6-pbe.memory.jsonl",
+      "trace_sha256": "785f42d491d03edd45f14f7bf38058a023d2b2f04d106769a5cb6210f4126379",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2218688379,
+        "open_ns": 377147,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2211520082,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 21911,
+              "lookup_ns": 4326322,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1123381
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-6-bazel",
+      "wall_ns": 2256695237,
+      "observer_cpu_ns": 115790308,
+      "sampled_peak_rss_sum": 453332992,
+      "sample_count": 214,
+      "sampling_period_ms": 10,
+      "server_rss_before": 433238016,
+      "server_rss_after": 440487936,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "5591": {
+          "created": 1796482969.6,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "5701": {
+          "created": 1796482969.68,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-6-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 66374053,
+          "stdout": "warm-6-bazel-build.stdout.txt",
+          "stderr": "warm-6-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "c61a54c5607e2a82403cb9bc362c2dbfff871017905fbbefb42bceddc178713e"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-6-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-6-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2170323880,
+          "stdout": "warm-6-bazel-materialize.stdout.txt",
+          "stderr": "warm-6-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-6-bazel.memory.jsonl",
+      "trace_sha256": "17a72bead9517f0e48fdcf6d496664015bbd57d5bcf6587b5339fc4b71080899",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 7,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-7-bazel",
+      "wall_ns": 2256646357,
+      "observer_cpu_ns": 119823084,
+      "sampled_peak_rss_sum": 457265152,
+      "sample_count": 214,
+      "sampling_period_ms": 10,
+      "server_rss_before": 440487936,
+      "server_rss_after": 445464576,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "5705": {
+          "created": 1796482971.89,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "5819": {
+          "created": 1796482971.97,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-7-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 66211405,
+          "stdout": "warm-7-bazel-build.stdout.txt",
+          "stderr": "warm-7-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "8e9332156676ff62feea2c8ca79d0711594a1620307115b1dbb2147e8fc6f72f"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-7-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-7-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2170073481,
+          "stdout": "warm-7-bazel-materialize.stdout.txt",
+          "stderr": "warm-7-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-7-bazel.memory.jsonl",
+      "trace_sha256": "a0cf12dd804ecf39df699b1fb04ced41ce7ea39021376f9ba29e0432aad185d7",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-7-pbe",
+      "wall_ns": 2232581755,
+      "observer_cpu_ns": 69831080,
+      "sampled_peak_rss_sum": 8126464,
+      "sample_count": 216,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "5821": {
+          "created": 1796482974.18,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-7-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-7-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2220015224,
+          "stdout": "warm-7-pbe-consume.stdout.txt",
+          "stderr": "warm-7-pbe-consume.stderr.txt",
+          "stdout_sha256": "24e016749bfbdadedf5ca36514453f92e237de536868e26685a4a2cf3adefe03",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-7-pbe.memory.jsonl",
+      "trace_sha256": "d5a3e56444ef9a6082810b38e11ebb76634e32537d7bf2f2bbd691beaafbb453",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2202670141,
+        "open_ns": 309836,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2195692758,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 20380,
+              "lookup_ns": 3859964,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1263314
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  },
+  {
+    "index": 8,
+    "order": [
+      "pbe",
+      "bazel"
+    ],
+    "pbe": {
+      "tag": "warm-8-pbe",
+      "wall_ns": 2284101314,
+      "observer_cpu_ns": 75223177,
+      "sampled_peak_rss_sum": 8126464,
+      "sample_count": 221,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "5823": {
+          "created": 1796482976.44,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-8-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-8-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2270508143,
+          "stdout": "warm-8-pbe-consume.stdout.txt",
+          "stderr": "warm-8-pbe-consume.stderr.txt",
+          "stdout_sha256": "851ecd37e0c391ce651025611139a3c7d4b8ea027128e865fd9b18aac93eb28a",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-8-pbe.memory.jsonl",
+      "trace_sha256": "9352685edf69aa4ea8e4b6a9634dd411fce9a9f240b1911d66663f21d8fbba6b",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2241430119,
+        "open_ns": 300256,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2229237371,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 26541,
+              "lookup_ns": 5344627,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 5196880
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    },
+    "bazel": {
+      "tag": "warm-8-bazel",
+      "wall_ns": 2256712463,
+      "observer_cpu_ns": 118690076,
+      "sampled_peak_rss_sum": 465797120,
+      "sample_count": 214,
+      "sampling_period_ms": 10,
+      "server_rss_before": 445464576,
+      "server_rss_after": 452636672,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "5827": {
+          "created": 1796482978.76,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "5939": {
+          "created": 1796482978.84,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-8-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 66040012,
+          "stdout": "warm-8-bazel-build.stdout.txt",
+          "stderr": "warm-8-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "506e0afbfb8b8a021be57eae20df744d063e8cff259f0132b828aeb55c89ec96"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-8-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-8-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2170061921,
+          "stdout": "warm-8-bazel-materialize.stdout.txt",
+          "stderr": "warm-8-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-8-bazel.memory.jsonl",
+      "trace_sha256": "08a2656ed0603d7bbcb59df2dbed2afc0d7ce72bf2f2b6fe12d67fd248a06489",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    }
+  },
+  {
+    "index": 9,
+    "order": [
+      "bazel",
+      "pbe"
+    ],
+    "bazel": {
+      "tag": "warm-9-bazel",
+      "wall_ns": 2258038663,
+      "observer_cpu_ns": 115819985,
+      "sampled_peak_rss_sum": 475623424,
+      "sample_count": 214,
+      "sampling_period_ms": 10,
+      "server_rss_before": 452636672,
+      "server_rss_after": 471166976,
+      "processes": {
+        "4413": {
+          "created": 1796482932.97,
+          "role": "resident-server",
+          "name": "java"
+        },
+        "5941": {
+          "created": 1796482981.05,
+          "role": "stage-build",
+          "name": "bazel-9.3.3"
+        },
+        "6054": {
+          "created": 1796482981.13,
+          "role": "stage-materialize",
+          "name": "materialize"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-9-bazel-build",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-9.3.3",
+            "--ignore_all_rc_files",
+            "--output_user_root=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-install",
+            "--output_base=/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-base",
+            "build",
+            "//:bundle",
+            "--aspects=//:slice_oracle.bzl%export",
+            "--output_groups=slice_oracle",
+            "--incompatible_filegroup_runfiles_for_data=true",
+            "--incompatible_always_include_files_in_data=true",
+            "--lockfile_mode=off",
+            "--noshow_progress",
+            "--color=no",
+            "--curses=no",
+            "--remote_cache=",
+            "--disk_cache="
+          ],
+          "exit_code": 0,
+          "wall_ns": 66469110,
+          "stdout": "warm-9-bazel-build.stdout.txt",
+          "stderr": "warm-9-bazel-build.stderr.txt",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "46b492918db129cd1ac233c7ce3ebd28f09f9da312a58ccf3d7bbdf08028f5dd"
+        },
+        {
+          "kind": "finish",
+          "id": "warm-9-bazel-materialize",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/bin/materialize",
+            "--workspace",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace",
+            "--provider",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/bazel-workspace/bazel-bin/bundle.slice-oracle.json",
+            "--hashes",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/input-manifest.json",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-9-bazel-out"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2170042044,
+          "stdout": "warm-9-bazel-materialize.stdout.txt",
+          "stderr": "warm-9-bazel-materialize.stderr.txt",
+          "stdout_sha256": "1b688708018fb194f774333dd25ee0e0f01a3e86c08ca3da72eafd341a6de185",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-9-bazel.memory.jsonl",
+      "trace_sha256": "5c5cce6bd39b915f45ef0ba5dbc2bd7645e7569cab12ff2a676ee8a417f8a378",
+      "value": {
+        "command": "materialize",
+        "materialized_files": 2000
+      }
+    },
+    "pbe": {
+      "tag": "warm-9-pbe",
+      "wall_ns": 2281755404,
+      "observer_cpu_ns": 74157105,
+      "sampled_peak_rss_sum": 7602176,
+      "sample_count": 221,
+      "sampling_period_ms": 10,
+      "server_rss_before": 0,
+      "server_rss_after": 0,
+      "processes": {
+        "6058": {
+          "created": 1796482983.34,
+          "role": "stage-consume",
+          "name": "normal"
+        }
+      },
+      "stages": [
+        {
+          "kind": "finish",
+          "id": "warm-9-pbe-consume",
+          "argv": [
+            "/var/tmp/pbe-m0-20261205/projection/bin-v1/normal",
+            "consume-bounded",
+            "--db",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm.db",
+            "--context",
+            "4be794e7b1d6aa138983d6a62f6d578daa05070f6c37dd574100c662d8b00470",
+            "--label",
+            "//:bundle",
+            "--out",
+            "/var/tmp/pbe-m0-20261205/bazel-comparison/wsl-v1/warm-9-pbe-out",
+            "--memory-budget",
+            "8388608",
+            "--cache-bytes",
+            "131072",
+            "--project-records"
+          ],
+          "exit_code": 0,
+          "wall_ns": 2270382301,
+          "stdout": "warm-9-pbe-consume.stdout.txt",
+          "stderr": "warm-9-pbe-consume.stderr.txt",
+          "stdout_sha256": "156154c48c966af97c7510ea1f1aa960c9891d22e0c63e4c3ff9c155b173dff0",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "trace": "warm-9-pbe.memory.jsonl",
+      "trace_sha256": "1e79b46340ccb1a0182f6f22539dba9fb4b438d1578c9e432c787bb026c27e48",
+      "value": {
+        "command": "consume-bounded",
+        "native_wall_ns": 2225994808,
+        "open_ns": 412638,
+        "record_reads": 4011,
+        "result": {
+          "accounting": {
+            "after_drop": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 0
+            },
+            "allocation_probe_enabled": false,
+            "budget": {
+              "denied": 0,
+              "limit": 8388608,
+              "peak": 701208,
+              "used": 114222
+            },
+            "cache_resident_charge": 111150,
+            "evictions": 3946,
+            "families": {
+              "artifact": {
+                "decoded_capacity_bytes": 622000,
+                "decoded_value_bytes": 622000,
+                "encoded_bytes": 498000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 311,
+                "projected_source_entries": 0,
+                "refs_bytes": 136000
+              },
+              "blob": {
+                "decoded_capacity_bytes": 800000,
+                "decoded_value_bytes": 800000,
+                "encoded_bytes": 512000,
+                "loads": 2000,
+                "max_decoded_capacity_bytes": 400,
+                "projected_source_entries": 0,
+                "refs_bytes": 4000
+              },
+              "configuration": {
+                "decoded_capacity_bytes": 187,
+                "decoded_value_bytes": 187,
+                "encoded_bytes": 200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 187,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "configured-filegroup": {
+                "decoded_capacity_bytes": 409,
+                "decoded_value_bytes": 409,
+                "encoded_bytes": 344,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 409,
+                "projected_source_entries": 0,
+                "refs_bytes": 269
+              },
+              "context": {
+                "decoded_capacity_bytes": 288,
+                "decoded_value_bytes": 288,
+                "encoded_bytes": 88200,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 288,
+                "projected_source_entries": 1000,
+                "refs_bytes": 67135
+              },
+              "definition": {
+                "decoded_capacity_bytes": 995,
+                "decoded_value_bytes": 995,
+                "encoded_bytes": 596,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 995,
+                "projected_source_entries": 0,
+                "refs_bytes": 68
+              },
+              "dependencies": {
+                "decoded_capacity_bytes": 0,
+                "decoded_value_bytes": 0,
+                "encoded_bytes": 0,
+                "loads": 0,
+                "max_decoded_capacity_bytes": 0,
+                "projected_source_entries": 0,
+                "refs_bytes": 0
+              },
+              "depset": {
+                "decoded_capacity_bytes": 178013,
+                "decoded_value_bytes": 178013,
+                "encoded_bytes": 134165,
+                "loads": 3,
+                "max_decoded_capacity_bytes": 88735,
+                "projected_source_entries": 0,
+                "refs_bytes": 134003
+              },
+              "module": {
+                "decoded_capacity_bytes": 22596,
+                "decoded_value_bytes": 22596,
+                "encoded_bytes": 22452,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 22596,
+                "projected_source_entries": 0,
+                "refs_bytes": 2
+              },
+              "provider": {
+                "decoded_capacity_bytes": 378,
+                "decoded_value_bytes": 378,
+                "encoded_bytes": 319,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 378,
+                "projected_source_entries": 0,
+                "refs_bytes": 202
+              },
+              "target": {
+                "decoded_capacity_bytes": 298,
+                "decoded_value_bytes": 298,
+                "encoded_bytes": 201,
+                "loads": 1,
+                "max_decoded_capacity_bytes": 298,
+                "projected_source_entries": 0,
+                "refs_bytes": 135
+              }
+            },
+            "hits": 0,
+            "misses": 4010,
+            "payload_reads": 4010,
+            "project_records": true,
+            "resident_target": 131072,
+            "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+          },
+          "consume_ns": 2219032561,
+          "materialized_files": 2000,
+          "source_reads": 0
+        },
+        "samples": [
+          {
+            "lookup": {
+              "integrity_ns": 19910,
+              "lookup_ns": 3924480,
+              "sql_access": {
+                "denied": 0,
+                "reads": {
+                  "bindings": 4,
+                  "records": 5
+                },
+                "writes": {
+                  "leases": 1
+                }
+              }
+            },
+            "release_ns": 1217108
+          }
+        ],
+        "source_host_access_attempts": 0,
+        "sqlite_memory": {
+          "after_close": {
+            "current_bytes": 0,
+            "peak_bytes": 1292912
+          },
+          "before_close": {
+            "connection_cache_bytes": 1066936,
+            "connection_schema_bytes": 4616,
+            "connection_statement_bytes": 0,
+            "current_bytes": 1137176,
+            "peak_bytes": 1292912,
+            "scope": "SQLite allocator including SQLite overhead, excluding underlying system allocator overhead; connection counters approximate and overlapping, not additive"
+          }
+        }
+      }
+    }
+  }
+]
