@@ -1,0 +1,1052 @@
+{
+  "qualification": "EXPLICIT_RECORD_DOMAIN_PASS_M0_INCOMPLETE",
+  "quantiles": "median; nearest-rank empirical p95 (maximum for n10)",
+  "hosts": {
+    "windows": {
+      "modes": {
+        "existing": {
+          "wall_ms": {
+            "n": 10,
+            "min": 1842.856,
+            "p50": 1856.5493,
+            "p95": 1871.3203,
+            "max": 1871.3203
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 703.125,
+            "p50": 781.25,
+            "p95": 875.0,
+            "max": 875.0
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 13.3515625,
+            "p50": 13.36328125,
+            "p95": 13.375,
+            "max": 13.375
+          },
+          "observer_cpu_ms": {
+            "n": 10,
+            "min": 0.0,
+            "p50": 7.8125,
+            "p95": 31.25,
+            "max": 31.25
+          },
+          "observer_handshake_ms": {
+            "n": 10,
+            "min": 0.0503,
+            "p50": 0.052750000000000005,
+            "p95": 0.0588,
+            "max": 0.0588
+          }
+        },
+        "bounded": {
+          "wall_ms": {
+            "n": 10,
+            "min": 1995.0638,
+            "p50": 2015.52025,
+            "p95": 2034.6596,
+            "max": 2034.6596
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 734.375,
+            "p50": 906.25,
+            "p95": 984.375,
+            "max": 984.375
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 8.3515625,
+            "p50": 8.357421875,
+            "p95": 8.37890625,
+            "max": 8.37890625
+          },
+          "observer_cpu_ms": {
+            "n": 10,
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "observer_handshake_ms": {
+            "n": 10,
+            "min": 0.0537,
+            "p50": 0.0606,
+            "p95": 0.0958,
+            "max": 0.0958
+          }
+        }
+      },
+      "paired_wall_ratio_bounded_over_existing": {
+        "n": 10,
+        "min": 1.0709673806242577,
+        "p50": 1.0862363946474627,
+        "p95": 1.1001703737977007,
+        "max": 1.1001703737977007
+      },
+      "admitted_peak_bytes": {
+        "n": 10,
+        "min": 5921215.0,
+        "p50": 5921215.0,
+        "p95": 5921215.0,
+        "max": 5921215.0
+      },
+      "cache_resident_bytes_before_drop": {
+        "n": 10,
+        "min": 111150.0,
+        "p50": 111150.0,
+        "p95": 111150.0,
+        "max": 111150.0
+      },
+      "evictions": {
+        "n": 10,
+        "min": 3946.0,
+        "p50": 3946.0,
+        "p95": 3946.0,
+        "max": 3946.0
+      },
+      "payload_reads": {
+        "n": 10,
+        "min": 4010.0,
+        "p50": 4010.0,
+        "p95": 4010.0,
+        "max": 4010.0
+      },
+      "census": {
+        "after_drop": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 5943713,
+          "used": 0
+        },
+        "budget": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 5943713,
+          "used": 25112
+        },
+        "cache_resident_charge": 22040,
+        "command": "census",
+        "evictions": 2017,
+        "families": {
+          "artifact": {
+            "decoded_capacity_bytes": 311000,
+            "decoded_value_bytes": 311000,
+            "encoded_bytes": 249000,
+            "loads": 1000,
+            "max_decoded_capacity_bytes": 311,
+            "refs_bytes": 68000
+          },
+          "blob": {
+            "decoded_capacity_bytes": 400000,
+            "decoded_value_bytes": 400000,
+            "encoded_bytes": 256000,
+            "loads": 1000,
+            "max_decoded_capacity_bytes": 400,
+            "refs_bytes": 2000
+          },
+          "configuration": {
+            "decoded_capacity_bytes": 189,
+            "decoded_value_bytes": 189,
+            "encoded_bytes": 202,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 189,
+            "refs_bytes": 2
+          },
+          "configured-filegroup": {
+            "decoded_capacity_bytes": 4459,
+            "decoded_value_bytes": 4459,
+            "encoded_bytes": 3744,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 409,
+            "refs_bytes": 2959
+          },
+          "context": {
+            "decoded_capacity_bytes": 131440,
+            "decoded_value_bytes": 131440,
+            "encoded_bytes": 88200,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 131440,
+            "refs_bytes": 67135
+          },
+          "definition": {
+            "decoded_capacity_bytes": 56445,
+            "decoded_value_bytes": 56445,
+            "encoded_bytes": 26906,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 5545,
+            "refs_bytes": 748
+          },
+          "dependencies": {
+            "decoded_capacity_bytes": 97328,
+            "decoded_value_bytes": 97328,
+            "encoded_bytes": 67681,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 9616,
+            "refs_bytes": 67681
+          },
+          "depset": {
+            "decoded_capacity_bytes": 373183,
+            "decoded_value_bytes": 373183,
+            "encoded_bytes": 269815,
+            "loads": 33,
+            "max_decoded_capacity_bytes": 88735,
+            "refs_bytes": 268033
+          },
+          "module": {
+            "decoded_capacity_bytes": 22596,
+            "decoded_value_bytes": 22596,
+            "encoded_bytes": 22452,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 22596,
+            "refs_bytes": 2
+          },
+          "provider": {
+            "decoded_capacity_bytes": 4158,
+            "decoded_value_bytes": 4158,
+            "encoded_bytes": 3509,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 378,
+            "refs_bytes": 2222
+          },
+          "target": {
+            "decoded_capacity_bytes": 298,
+            "decoded_value_bytes": 298,
+            "encoded_bytes": 201,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 298,
+            "refs_bytes": 135
+          }
+        },
+        "hits": 0,
+        "misses": 2081,
+        "native_wall_ns": 35817100,
+        "open_ns": 1394200,
+        "payload_reads": 2081,
+        "resident_target": 131072,
+        "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations",
+        "source_host_access_attempts": 0,
+        "unique_records": 2081
+      },
+      "binary_sha256": "9948ad6092bb2ea0a1666eff0522aa054e4d1f228c3cfb0aaec34f2c638b305e"
+    },
+    "wsl": {
+      "modes": {
+        "existing": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2154.90414,
+            "p50": 2179.6701574999997,
+            "p95": 2188.170702,
+            "max": 2188.170702
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 173.726999,
+            "p50": 179.354499,
+            "p95": 181.688,
+            "max": 181.688
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 13.75,
+            "p50": 13.75,
+            "p95": 14.0,
+            "max": 14.0
+          },
+          "observer_cpu_ms": {
+            "n": 10,
+            "min": 0.878573,
+            "p50": 0.914373,
+            "p95": 1.007871,
+            "max": 1.007871
+          },
+          "observer_handshake_ms": {
+            "n": 10,
+            "min": 0.165003,
+            "p50": 0.171618,
+            "p95": 0.193804,
+            "max": 0.193804
+          }
+        },
+        "bounded": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2214.89874,
+            "p50": 2247.3450755000003,
+            "p95": 2268.536449,
+            "max": 2268.536449
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 249.403,
+            "p50": 252.4754995,
+            "p95": 258.239999,
+            "max": 258.239999
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 9.0,
+            "p50": 9.25,
+            "p95": 9.5,
+            "max": 9.5
+          },
+          "observer_cpu_ms": {
+            "n": 10,
+            "min": 0.584516,
+            "p50": 0.624962,
+            "p95": 0.785381,
+            "max": 0.785381
+          },
+          "observer_handshake_ms": {
+            "n": 10,
+            "min": 0.167413,
+            "p50": 0.174288,
+            "p95": 0.204664,
+            "max": 0.204664
+          }
+        }
+      },
+      "paired_wall_ratio_bounded_over_existing": {
+        "n": 10,
+        "min": 1.018260098867387,
+        "p50": 1.0318197322276557,
+        "p95": 1.0433442303785962,
+        "max": 1.0433442303785962
+      },
+      "admitted_peak_bytes": {
+        "n": 10,
+        "min": 5921215.0,
+        "p50": 5921215.0,
+        "p95": 5921215.0,
+        "max": 5921215.0
+      },
+      "cache_resident_bytes_before_drop": {
+        "n": 10,
+        "min": 111150.0,
+        "p50": 111150.0,
+        "p95": 111150.0,
+        "max": 111150.0
+      },
+      "evictions": {
+        "n": 10,
+        "min": 3946.0,
+        "p50": 3946.0,
+        "p95": 3946.0,
+        "max": 3946.0
+      },
+      "payload_reads": {
+        "n": 10,
+        "min": 4010.0,
+        "p50": 4010.0,
+        "p95": 4010.0,
+        "max": 4010.0
+      },
+      "census": {
+        "after_drop": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 5952551,
+          "used": 0
+        },
+        "budget": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 5952551,
+          "used": 25010
+        },
+        "cache_resident_charge": 21938,
+        "command": "census",
+        "evictions": 2017,
+        "families": {
+          "artifact": {
+            "decoded_capacity_bytes": 311000,
+            "decoded_value_bytes": 311000,
+            "encoded_bytes": 249000,
+            "loads": 1000,
+            "max_decoded_capacity_bytes": 311,
+            "refs_bytes": 68000
+          },
+          "blob": {
+            "decoded_capacity_bytes": 400000,
+            "decoded_value_bytes": 400000,
+            "encoded_bytes": 256000,
+            "loads": 1000,
+            "max_decoded_capacity_bytes": 400,
+            "refs_bytes": 2000
+          },
+          "configuration": {
+            "decoded_capacity_bytes": 187,
+            "decoded_value_bytes": 187,
+            "encoded_bytes": 200,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 187,
+            "refs_bytes": 2
+          },
+          "configured-filegroup": {
+            "decoded_capacity_bytes": 4459,
+            "decoded_value_bytes": 4459,
+            "encoded_bytes": 3744,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 409,
+            "refs_bytes": 2959
+          },
+          "context": {
+            "decoded_capacity_bytes": 131440,
+            "decoded_value_bytes": 131440,
+            "encoded_bytes": 88200,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 131440,
+            "refs_bytes": 67135
+          },
+          "definition": {
+            "decoded_capacity_bytes": 56445,
+            "decoded_value_bytes": 56445,
+            "encoded_bytes": 26906,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 5545,
+            "refs_bytes": 748
+          },
+          "dependencies": {
+            "decoded_capacity_bytes": 97328,
+            "decoded_value_bytes": 97328,
+            "encoded_bytes": 67681,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 9616,
+            "refs_bytes": 67681
+          },
+          "depset": {
+            "decoded_capacity_bytes": 373183,
+            "decoded_value_bytes": 373183,
+            "encoded_bytes": 269815,
+            "loads": 33,
+            "max_decoded_capacity_bytes": 88735,
+            "refs_bytes": 268033
+          },
+          "module": {
+            "decoded_capacity_bytes": 22596,
+            "decoded_value_bytes": 22596,
+            "encoded_bytes": 22452,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 22596,
+            "refs_bytes": 2
+          },
+          "provider": {
+            "decoded_capacity_bytes": 4158,
+            "decoded_value_bytes": 4158,
+            "encoded_bytes": 3509,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 378,
+            "refs_bytes": 2222
+          },
+          "target": {
+            "decoded_capacity_bytes": 298,
+            "decoded_value_bytes": 298,
+            "encoded_bytes": 201,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 298,
+            "refs_bytes": 135
+          }
+        },
+        "hits": 0,
+        "misses": 2081,
+        "native_wall_ns": 20101206,
+        "open_ns": 309666,
+        "payload_reads": 2081,
+        "resident_target": 131072,
+        "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations",
+        "source_host_access_attempts": 0,
+        "unique_records": 2081
+      },
+      "binary_sha256": "3725c79e16b3cafe4fc8bb72d85e0009f46bd4ea55380037635ba4399b51f943"
+    }
+  },
+  "optimized": {
+    "windows": {
+      "modes": {
+        "existing": {
+          "wall_ms": {
+            "n": 10,
+            "min": 1832.1305,
+            "p50": 1838.2042000000001,
+            "p95": 1862.6522,
+            "max": 1862.6522
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 578.125,
+            "p50": 742.1875,
+            "p95": 906.25,
+            "max": 906.25
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 12.81640625,
+            "p50": 12.82421875,
+            "p95": 12.83984375,
+            "max": 12.83984375
+          },
+          "observer_cpu_ms": {
+            "n": 10,
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          },
+          "observer_handshake_ms": {
+            "n": 10,
+            "min": 0.0514,
+            "p50": 0.05575,
+            "p95": 0.0596,
+            "max": 0.0596
+          }
+        },
+        "bounded": {
+          "wall_ms": {
+            "n": 10,
+            "min": 1973.1543,
+            "p50": 1997.6927,
+            "p95": 2008.5262,
+            "max": 2008.5262
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 734.375,
+            "p50": 835.9375,
+            "p95": 1078.125,
+            "max": 1078.125
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 7.8359375,
+            "p50": 7.849609375,
+            "p95": 7.87890625,
+            "max": 7.87890625
+          },
+          "observer_cpu_ms": {
+            "n": 10,
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "observer_handshake_ms": {
+            "n": 10,
+            "min": 0.0551,
+            "p50": 0.057800000000000004,
+            "p95": 0.099,
+            "max": 0.099
+          }
+        }
+      },
+      "paired_wall_ratio_bounded_over_existing": {
+        "n": 10,
+        "min": 1.0733511682278376,
+        "p50": 1.0854898172446124,
+        "p95": 1.0918267896606955,
+        "max": 1.0918267896606955
+      },
+      "admitted_peak_bytes": {
+        "n": 10,
+        "min": 5921215.0,
+        "p50": 5921215.0,
+        "p95": 5921215.0,
+        "max": 5921215.0
+      },
+      "cache_resident_bytes_before_drop": {
+        "n": 10,
+        "min": 111150.0,
+        "p50": 111150.0,
+        "p95": 111150.0,
+        "max": 111150.0
+      },
+      "evictions": {
+        "n": 10,
+        "min": 3946.0,
+        "p50": 3946.0,
+        "p95": 3946.0,
+        "max": 3946.0
+      },
+      "payload_reads": {
+        "n": 10,
+        "min": 4010.0,
+        "p50": 4010.0,
+        "p95": 4010.0,
+        "max": 4010.0
+      },
+      "census": {
+        "after_drop": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 5943713,
+          "used": 0
+        },
+        "budget": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 5943713,
+          "used": 25112
+        },
+        "cache_resident_charge": 22040,
+        "command": "census",
+        "evictions": 2017,
+        "families": {
+          "artifact": {
+            "decoded_capacity_bytes": 311000,
+            "decoded_value_bytes": 311000,
+            "encoded_bytes": 249000,
+            "loads": 1000,
+            "max_decoded_capacity_bytes": 311,
+            "refs_bytes": 68000
+          },
+          "blob": {
+            "decoded_capacity_bytes": 400000,
+            "decoded_value_bytes": 400000,
+            "encoded_bytes": 256000,
+            "loads": 1000,
+            "max_decoded_capacity_bytes": 400,
+            "refs_bytes": 2000
+          },
+          "configuration": {
+            "decoded_capacity_bytes": 189,
+            "decoded_value_bytes": 189,
+            "encoded_bytes": 202,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 189,
+            "refs_bytes": 2
+          },
+          "configured-filegroup": {
+            "decoded_capacity_bytes": 4459,
+            "decoded_value_bytes": 4459,
+            "encoded_bytes": 3744,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 409,
+            "refs_bytes": 2959
+          },
+          "context": {
+            "decoded_capacity_bytes": 131440,
+            "decoded_value_bytes": 131440,
+            "encoded_bytes": 88200,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 131440,
+            "refs_bytes": 67135
+          },
+          "definition": {
+            "decoded_capacity_bytes": 56445,
+            "decoded_value_bytes": 56445,
+            "encoded_bytes": 26906,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 5545,
+            "refs_bytes": 748
+          },
+          "dependencies": {
+            "decoded_capacity_bytes": 97328,
+            "decoded_value_bytes": 97328,
+            "encoded_bytes": 67681,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 9616,
+            "refs_bytes": 67681
+          },
+          "depset": {
+            "decoded_capacity_bytes": 373183,
+            "decoded_value_bytes": 373183,
+            "encoded_bytes": 269815,
+            "loads": 33,
+            "max_decoded_capacity_bytes": 88735,
+            "refs_bytes": 268033
+          },
+          "module": {
+            "decoded_capacity_bytes": 22596,
+            "decoded_value_bytes": 22596,
+            "encoded_bytes": 22452,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 22596,
+            "refs_bytes": 2
+          },
+          "provider": {
+            "decoded_capacity_bytes": 4158,
+            "decoded_value_bytes": 4158,
+            "encoded_bytes": 3509,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 378,
+            "refs_bytes": 2222
+          },
+          "target": {
+            "decoded_capacity_bytes": 298,
+            "decoded_value_bytes": 298,
+            "encoded_bytes": 201,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 298,
+            "refs_bytes": 135
+          }
+        },
+        "hits": 0,
+        "misses": 2081,
+        "native_wall_ns": 34687800,
+        "open_ns": 1164600,
+        "payload_reads": 2081,
+        "resident_target": 131072,
+        "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations",
+        "source_host_access_attempts": 0,
+        "unique_records": 2081
+      },
+      "binary_sha256": "b63b9f25b1a2de4041e5023e57871c3cd5f52e5f35c412c17b9a5b2779b3f2e6"
+    },
+    "wsl": {
+      "modes": {
+        "existing": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2141.790443,
+            "p50": 2178.6162575,
+            "p95": 2203.005383,
+            "max": 2203.005383
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 172.328,
+            "p50": 176.817999,
+            "p95": 181.448,
+            "max": 181.448
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 12.0,
+            "p50": 12.25,
+            "p95": 12.25,
+            "max": 12.25
+          },
+          "observer_cpu_ms": {
+            "n": 10,
+            "min": 0.86017,
+            "p50": 0.9293335,
+            "p95": 0.982773,
+            "max": 0.982773
+          },
+          "observer_handshake_ms": {
+            "n": 10,
+            "min": 0.166744,
+            "p50": 0.174038,
+            "p95": 0.188504,
+            "max": 0.188504
+          }
+        },
+        "bounded": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2233.476073,
+            "p50": 2263.8966185,
+            "p95": 2282.987892,
+            "max": 2282.987892
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 240.102,
+            "p50": 248.492999,
+            "p95": 251.592999,
+            "max": 251.592999
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 7.5,
+            "p50": 7.75,
+            "p95": 8.0,
+            "max": 8.0
+          },
+          "observer_cpu_ms": {
+            "n": 10,
+            "min": 0.57704,
+            "p50": 0.619355,
+            "p95": 0.757624,
+            "max": 0.757624
+          },
+          "observer_handshake_ms": {
+            "n": 10,
+            "min": 0.166733,
+            "p50": 0.1718535,
+            "p95": 0.213564,
+            "max": 0.213564
+          }
+        }
+      },
+      "paired_wall_ratio_bounded_over_existing": {
+        "n": 10,
+        "min": 1.0208078217230383,
+        "p50": 1.0404160526333266,
+        "p95": 1.0615839663454225,
+        "max": 1.0615839663454225
+      },
+      "admitted_peak_bytes": {
+        "n": 10,
+        "min": 5921215.0,
+        "p50": 5921215.0,
+        "p95": 5921215.0,
+        "max": 5921215.0
+      },
+      "cache_resident_bytes_before_drop": {
+        "n": 10,
+        "min": 111150.0,
+        "p50": 111150.0,
+        "p95": 111150.0,
+        "max": 111150.0
+      },
+      "evictions": {
+        "n": 10,
+        "min": 3946.0,
+        "p50": 3946.0,
+        "p95": 3946.0,
+        "max": 3946.0
+      },
+      "payload_reads": {
+        "n": 10,
+        "min": 4010.0,
+        "p50": 4010.0,
+        "p95": 4010.0,
+        "max": 4010.0
+      },
+      "census": {
+        "after_drop": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 5952551,
+          "used": 0
+        },
+        "budget": {
+          "denied": 0,
+          "limit": 8388608,
+          "peak": 5952551,
+          "used": 25010
+        },
+        "cache_resident_charge": 21938,
+        "command": "census",
+        "evictions": 2017,
+        "families": {
+          "artifact": {
+            "decoded_capacity_bytes": 311000,
+            "decoded_value_bytes": 311000,
+            "encoded_bytes": 249000,
+            "loads": 1000,
+            "max_decoded_capacity_bytes": 311,
+            "refs_bytes": 68000
+          },
+          "blob": {
+            "decoded_capacity_bytes": 400000,
+            "decoded_value_bytes": 400000,
+            "encoded_bytes": 256000,
+            "loads": 1000,
+            "max_decoded_capacity_bytes": 400,
+            "refs_bytes": 2000
+          },
+          "configuration": {
+            "decoded_capacity_bytes": 187,
+            "decoded_value_bytes": 187,
+            "encoded_bytes": 200,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 187,
+            "refs_bytes": 2
+          },
+          "configured-filegroup": {
+            "decoded_capacity_bytes": 4459,
+            "decoded_value_bytes": 4459,
+            "encoded_bytes": 3744,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 409,
+            "refs_bytes": 2959
+          },
+          "context": {
+            "decoded_capacity_bytes": 131440,
+            "decoded_value_bytes": 131440,
+            "encoded_bytes": 88200,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 131440,
+            "refs_bytes": 67135
+          },
+          "definition": {
+            "decoded_capacity_bytes": 56445,
+            "decoded_value_bytes": 56445,
+            "encoded_bytes": 26906,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 5545,
+            "refs_bytes": 748
+          },
+          "dependencies": {
+            "decoded_capacity_bytes": 97328,
+            "decoded_value_bytes": 97328,
+            "encoded_bytes": 67681,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 9616,
+            "refs_bytes": 67681
+          },
+          "depset": {
+            "decoded_capacity_bytes": 373183,
+            "decoded_value_bytes": 373183,
+            "encoded_bytes": 269815,
+            "loads": 33,
+            "max_decoded_capacity_bytes": 88735,
+            "refs_bytes": 268033
+          },
+          "module": {
+            "decoded_capacity_bytes": 22596,
+            "decoded_value_bytes": 22596,
+            "encoded_bytes": 22452,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 22596,
+            "refs_bytes": 2
+          },
+          "provider": {
+            "decoded_capacity_bytes": 4158,
+            "decoded_value_bytes": 4158,
+            "encoded_bytes": 3509,
+            "loads": 11,
+            "max_decoded_capacity_bytes": 378,
+            "refs_bytes": 2222
+          },
+          "target": {
+            "decoded_capacity_bytes": 298,
+            "decoded_value_bytes": 298,
+            "encoded_bytes": 201,
+            "loads": 1,
+            "max_decoded_capacity_bytes": 298,
+            "refs_bytes": 135
+          }
+        },
+        "hits": 0,
+        "misses": 2081,
+        "native_wall_ns": 19135217,
+        "open_ns": 301826,
+        "payload_reads": 2081,
+        "resident_target": 131072,
+        "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations",
+        "source_host_access_attempts": 0,
+        "unique_records": 2081
+      },
+      "binary_sha256": "7272e885c4aa7f99177ae05f5f9d99dcd963598f98ab560ef9bddcd570ca70d8"
+    }
+  },
+  "compiler_comparison": {
+    "windows": {
+      "modes": {
+        "release": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2021.8463,
+            "p50": 2078.6829500000003,
+            "p95": 2766.5801,
+            "max": 2766.5801
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 703.125,
+            "p50": 906.25,
+            "p95": 1046.875,
+            "max": 1046.875
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 8.37109375,
+            "p50": 8.37890625,
+            "p95": 8.390625,
+            "max": 8.390625
+          }
+        },
+        "perf": {
+          "wall_ms": {
+            "n": 10,
+            "min": 1997.8558,
+            "p50": 2037.1601,
+            "p95": 2648.1327,
+            "max": 2648.1327
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 718.75,
+            "p50": 882.8125,
+            "p95": 1062.5,
+            "max": 1062.5
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 7.84765625,
+            "p50": 7.875,
+            "p95": 7.890625,
+            "max": 7.890625
+          }
+        }
+      },
+      "paired_wall_ratio_perf_over_release": {
+        "n": 10,
+        "min": 0.7930808034194651,
+        "p50": 0.987922960652784,
+        "p95": 1.2251900233260233,
+        "max": 1.2251900233260233
+      },
+      "binary_bytes": {
+        "release": 9347072,
+        "perf": 6988800
+      }
+    },
+    "wsl": {
+      "modes": {
+        "release": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2224.50696,
+            "p50": 2257.9614545,
+            "p95": 2459.763552,
+            "max": 2459.763552
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 249.632999,
+            "p50": 252.3639995,
+            "p95": 257.525,
+            "max": 257.525
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 9.0,
+            "p50": 9.375,
+            "p95": 9.5,
+            "max": 9.5
+          }
+        },
+        "perf": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2235.113579,
+            "p50": 2264.66026,
+            "p95": 2466.599505,
+            "max": 2466.599505
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 245.511999,
+            "p50": 248.9795,
+            "p95": 255.161,
+            "max": 255.161
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 7.5,
+            "p50": 7.75,
+            "p95": 7.75,
+            "max": 7.75
+          }
+        }
+      },
+      "paired_wall_ratio_perf_over_release": {
+        "n": 10,
+        "min": 0.9843061881686811,
+        "p50": 1.002613375899787,
+        "p95": 1.048929659314624,
+        "max": 1.048929659314624
+      },
+      "binary_bytes": {
+        "release": 84716416,
+        "perf": 9688056
+      }
+    }
+  }
+}

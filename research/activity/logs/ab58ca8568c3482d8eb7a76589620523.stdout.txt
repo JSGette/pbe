@@ -1,0 +1,23 @@
+research/slice/CLOSURE.md:33:sizes and native process high-water memory are separate measurements.
+research/slice/CLOSURE.md:35:**Decoded sizes are not measured per family.** There is no total decoded-byte
+research/slice/CLOSURE.md:36:budget or ByteBudget integration in this slice. High-water process RSS cannot be
+research/slice/CLOSURE.md:39:bounded admission remain M0 work.
+research/slice/CLOSURE.md:44:admission but still retains the binding's records until unbind. Live leases keep
+docs/architecture/RFC-001.md:10:interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+docs/architecture/RFC-001.md:41:   per-child reference updates. Integrity, admission, availability and root leases
+docs/architecture/RFC-001.md:97:| `ByteBudget.java` and tests | Port reservation-before-allocation, sub-budget borrowing and delayed release semantics | Include scratch/copies/library caches; counters do not measure total OS memory |
+docs/architecture/RFC-001.md:120:`family, schema, identity, retained roots, encoded bytes, decoded bytes,
+docs/architecture/RFC-001.md:123:For every claimed supported closure, destroy the producer process and its decoded
+docs/architecture/RFC-001.md:129:modules, interning, scratch, waits, queries and diagnostics in the memory scope.
+docs/architecture/RFC-001.md:147:| P04 Exact hit | Reuse lifetime/admission counterexamples | Fresh-process hit at depth 1M with source trap and exact zero counters; corruption/revocation/conflicting binding/GC tests |
+docs/architecture/RFC-001.md:148:| P05 Evaluator | Byte admission, continuation and pager lifecycle contracts | Streamable deep/wide graphs, disk-backed waits, cycles, cancellation, bounded memory including all owners |
+docs/architecture/RFC-001.md:163:then chosen P12 composition and S01-S20. A diagnostic scaled run can execute early
+docs/architecture/RFC-001.md:170:Capture demand, cache resolution, queue admission, dispatch, worker start/end,
+docs/architecture/RFC-001.md:185:alone proves the total-memory gate. WSL ext4 and Windows NTFS are separate storage
+docs/architecture/RFC-001.md:207:- P00-P16 per-gate evidence, S01-S20 coverage and full raw receipts/checksums.
+docs/architecture/RFC-001.md:237:- [ByteBudget](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/src/main/java/com/google/devtools/build/lib/skywalker/ByteBudget.java)
+docs/architecture/RFC-001.md:251:See the report's S01-S20 coverage ledger for every unexecuted requirement.
+docs/architecture/RFC-001.md:290:per host retain native CPU/high-water memory, stage and whole process time, and
+docs/architecture/RFC-001.md:297:existing typed graph with decoded-byte charges, ByteBudget admission/eviction and
+docs/architecture/RFC-001.md:298:concurrent owner traces before claiming bounded-memory behavior. Encoded byte
+docs/architecture/RFC-001.md:299:counts and process RSS are not substitutes for decoded charges. Flat depsets,

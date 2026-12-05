@@ -15,6 +15,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 fn hex(data:&[u8])->String {const DIGITS:&[u8]=b"0123456789abcdef";let mut s=String::with_capacity(data.len()*2);for b in data {s.push(DIGITS[(b>>4) as usize] as char);s.push(DIGITS[(b&15) as usize] as char);}s}
 pub fn hash(data: &[u8]) -> String { hex(&Sha256::digest(data)) }
+fn remove_released_lock(path: &Path) -> Result<()> {
+    match fs::remove_file(path) { Ok(())=>Ok(()), Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(()), Err(e)=>Err(e.into()) }
+}
 pub fn identity(kind: &str, data: &[u8], refs: &[String]) -> String {
     let mut h=Sha256::new();h.update(b"PBE/native-slice/record/v1\0");
     h.update((kind.len() as u64).to_le_bytes());h.update(kind.as_bytes());
@@ -126,7 +129,7 @@ impl Store {
     }
     pub fn release(&self,lease:Lease)->Result<u128> {
         let start=Instant::now();self.transaction(||{self.db.execute("DELETE FROM leases WHERE token=?",[&lease.token])?;Ok(())})?;
-        FileExt::unlock(&lease.file)?;drop(lease.file);fs::remove_file(self.locks.join(lease.token))?;Ok(start.elapsed().as_nanos())
+        FileExt::unlock(&lease.file)?;drop(lease.file);remove_released_lock(&self.locks.join(lease.token))?;Ok(start.elapsed().as_nanos())
     }
     pub fn unbind(&self,context:&str,label:&str,revoke:bool)->Result<usize> {
         self.transaction(||Ok(self.db.execute(if revoke {"UPDATE bindings SET admitted=0 WHERE context=? AND label=?"} else {"DELETE FROM bindings WHERE context=? AND label=?"},params![context,label])?))
@@ -167,9 +170,11 @@ impl Store {
                 ensure!(entry.file_type()?.is_file(),"unexpected lease directory entry");
                 let exists:bool=self.db.query_row("SELECT EXISTS(SELECT 1 FROM leases WHERE token=?)",[&token],|r|r.get(0))?;
                 if exists {continue;}
-                let file=OpenOptions::new().read(true).write(true).open(entry.path())?;
+                let file=match OpenOptions::new().read(true).write(true).open(entry.path()) {
+                    Ok(file)=>file,Err(e) if e.kind()==std::io::ErrorKind::NotFound=>continue,Err(e)=>return Err(e.into())
+                };
                 match FileExt::try_lock_exclusive(&file) {
-                    Ok(())=>{drop(file);fs::remove_file(entry.path())?;},
+                    Ok(())=>{drop(file);remove_released_lock(&entry.path())?;},
                     Err(e) if e.raw_os_error()==fs2::lock_contended_error().raw_os_error()=>{},
                     Err(e)=>return Err(e.into())
                 }

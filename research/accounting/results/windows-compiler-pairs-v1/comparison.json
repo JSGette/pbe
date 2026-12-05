@@ -1,0 +1,3558 @@
+{
+  "status": "pass",
+  "pairs": [
+    {
+      "index": 0,
+      "order": [
+        "release",
+        "perf"
+      ],
+      "release": {
+        "kind": "finish",
+        "id": "481bd6ced9fe4132aa2a3fad760830d7",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-0",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2519107500,
+        "observable_completion_ns": 2517436000,
+        "observer_handshake_ns": 102100,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 984375000,
+        "os_peak_rss_bytes_at_completion": 8798208,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2507933400,\"open_ns\":1137900,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2502944000,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":30200,\"lookup_ns\":2020900,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":587200}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2507933400,
+          "open_ns": 1137900,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2502944000,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 30200,
+                "lookup_ns": 2020900,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 587200
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "perf": {
+        "kind": "finish",
+        "id": "aad15ecd21f2460884fae646d08d6c2b",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-0",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 1997855800,
+        "observable_completion_ns": 1996279900,
+        "observer_handshake_ns": 63700,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 1000000000,
+        "os_peak_rss_bytes_at_completion": 8273920,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":1987840200,\"open_ns\":1221000,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":1982530100,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":28800,\"lookup_ns\":2151200,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":598100}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 1987840200,
+          "open_ns": 1221000,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 1982530100,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 28800,
+                "lookup_ns": 2151200,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 598100
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "index": 1,
+      "order": [
+        "perf",
+        "release"
+      ],
+      "perf": {
+        "kind": "finish",
+        "id": "668f8ae5bf2846168cdaed4889e1210b",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-1",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2005135500,
+        "observable_completion_ns": 2003580700,
+        "observer_handshake_ns": 57600,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 1046875000,
+        "os_peak_rss_bytes_at_completion": 8253440,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":1995423200,\"open_ns\":1144200,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":1990357900,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":28900,\"lookup_ns\":2111500,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":553800}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 1995423200,
+          "open_ns": 1144200,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 1990357900,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 28900,
+                "lookup_ns": 2111500,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 553800
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "release": {
+        "kind": "finish",
+        "id": "05e9cc71521943bb87e725783adb4617",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-1",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2031814000,
+        "observable_completion_ns": 2030231500,
+        "observer_handshake_ns": 61400,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 984375000,
+        "os_peak_rss_bytes_at_completion": 8781824,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2021534200,\"open_ns\":1268000,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2016212800,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":33500,\"lookup_ns\":2195000,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":580600}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2021534200,
+          "open_ns": 1268000,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2016212800,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 33500,
+                "lookup_ns": 2195000,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 580600
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "index": 2,
+      "order": [
+        "release",
+        "perf"
+      ],
+      "release": {
+        "kind": "finish",
+        "id": "c940629534224150929d8783b1585fe9",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-2",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2021846300,
+        "observable_completion_ns": 2020246200,
+        "observer_handshake_ns": 59700,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 703125000,
+        "os_peak_rss_bytes_at_completion": 8781824,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2011635400,\"open_ns\":1123400,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2006442600,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":30700,\"lookup_ns\":2130300,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":678600}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2011635400,
+          "open_ns": 1123400,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2006442600,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 30700,
+                "lookup_ns": 2130300,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 678600
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "perf": {
+        "kind": "finish",
+        "id": "2011fcb19d8d49d7a48b7e918fbc3a06",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-2",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2049320600,
+        "observable_completion_ns": 2047745300,
+        "observer_handshake_ns": 59400,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 718750000,
+        "os_peak_rss_bytes_at_completion": 8265728,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2039519500,\"open_ns\":1243400,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2034308500,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":29100,\"lookup_ns\":2141600,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":546900}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2039519500,
+          "open_ns": 1243400,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2034308500,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 29100,
+                "lookup_ns": 2141600,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 546900
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "index": 3,
+      "order": [
+        "perf",
+        "release"
+      ],
+      "perf": {
+        "kind": "finish",
+        "id": "619ae74b6d234cf9acd3153a77f61b25",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-3",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2061066800,
+        "observable_completion_ns": 2059540700,
+        "observer_handshake_ns": 64300,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 859375000,
+        "os_peak_rss_bytes_at_completion": 8245248,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2051538800,\"open_ns\":1199600,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2046435600,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":28200,\"lookup_ns\":2134300,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":554700}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2051538800,
+          "open_ns": 1199600,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2046435600,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 28200,
+                "lookup_ns": 2134300,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 554700
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "release": {
+        "kind": "finish",
+        "id": "2b4c45126d4142d6874538657759af1a",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-3",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2048806000,
+        "observable_completion_ns": 2047193500,
+        "observer_handshake_ns": 60800,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 750000000,
+        "os_peak_rss_bytes_at_completion": 8785920,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2038702300,\"open_ns\":1149700,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2033529800,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":31700,\"lookup_ns\":2083100,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":652700}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2038702300,
+          "open_ns": 1149700,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2033529800,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 31700,
+                "lookup_ns": 2083100,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 652700
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "index": 4,
+      "order": [
+        "release",
+        "perf"
+      ],
+      "release": {
+        "kind": "finish",
+        "id": "f347a598f336457aa12eeaf6d678ed60",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-4",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2039056400,
+        "observable_completion_ns": 2037462300,
+        "observer_handshake_ns": 55400,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 890625000,
+        "os_peak_rss_bytes_at_completion": 8777728,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2028436700,\"open_ns\":1274400,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2023306700,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":31000,\"lookup_ns\":2154000,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":500900}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2028436700,
+          "open_ns": 1274400,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2023306700,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 31000,
+                "lookup_ns": 2154000,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 500900
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "perf": {
+        "kind": "finish",
+        "id": "379aed2eda4241ff91d8caac68495bd0",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-4",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2071832100,
+        "observable_completion_ns": 2070271500,
+        "observer_handshake_ns": 55800,
+        "observer_cpu_ns": 15625000,
+        "os_process_cpu_ns": 828125000,
+        "os_peak_rss_bytes_at_completion": 8249344,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2061856900,\"open_ns\":1303900,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2056588300,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":28400,\"lookup_ns\":2194600,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":587400}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2061856900,
+          "open_ns": 1303900,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2056588300,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 28400,
+                "lookup_ns": 2194600,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 587400
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "index": 5,
+      "order": [
+        "perf",
+        "release"
+      ],
+      "perf": {
+        "kind": "finish",
+        "id": "8659204daec64fb193dc3134916426f1",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-5",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2006398500,
+        "observable_completion_ns": 2004842400,
+        "observer_handshake_ns": 60600,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 968750000,
+        "os_peak_rss_bytes_at_completion": 8228864,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":1996505200,\"open_ns\":1257500,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":1991211800,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":29100,\"lookup_ns\":2163000,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":576000}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 1996505200,
+          "open_ns": 1257500,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 1991211800,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 29100,
+                "lookup_ns": 2163000,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 576000
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "release": {
+        "kind": "finish",
+        "id": "1f3f50ab9b514b3c96b8714e7654ca45",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-5",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2509314800,
+        "observable_completion_ns": 2507646600,
+        "observer_handshake_ns": 54300,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 890625000,
+        "os_peak_rss_bytes_at_completion": 8790016,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2499246400,\"open_ns\":1339200,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2494053400,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":33200,\"lookup_ns\":2102200,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":539100}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2499246400,
+          "open_ns": 1339200,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2494053400,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 33200,
+                "lookup_ns": 2102200,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 539100
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "index": 6,
+      "order": [
+        "release",
+        "perf"
+      ],
+      "release": {
+        "kind": "finish",
+        "id": "c02ebc84a8f74958970a361a41a5c821",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-6",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2766580100,
+        "observable_completion_ns": 2764998800,
+        "observer_handshake_ns": 52400,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 1031250000,
+        "os_peak_rss_bytes_at_completion": 8798208,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2756747300,\"open_ns\":1149300,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2734270900,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":32200,\"lookup_ns\":19554700,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":527100}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2756747300,
+          "open_ns": 1149300,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2734270900,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 32200,
+                "lookup_ns": 19554700,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 527100
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "perf": {
+        "kind": "finish",
+        "id": "b8bff4ecfdb14396860bb23df6e7c1aa",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-6",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2579823900,
+        "observable_completion_ns": 2578309600,
+        "observer_handshake_ns": 60000,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 843750000,
+        "os_peak_rss_bytes_at_completion": 8265728,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2569590800,\"open_ns\":1173100,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2564480300,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":27500,\"lookup_ns\":2139200,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":524000}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2569590800,
+          "open_ns": 1173100,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2564480300,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 27500,
+                "lookup_ns": 2139200,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 524000
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "index": 7,
+      "order": [
+        "perf",
+        "release"
+      ],
+      "perf": {
+        "kind": "finish",
+        "id": "e34fb9ed7f4545e383f680cc84eb6ada",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-7",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2648132700,
+        "observable_completion_ns": 2646618400,
+        "observer_handshake_ns": 53900,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 828125000,
+        "os_peak_rss_bytes_at_completion": 8228864,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2638698400,\"open_ns\":1120200,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2633653700,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":25400,\"lookup_ns\":2122100,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":518700}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2638698400,
+          "open_ns": 1120200,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2633653700,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 25400,
+                "lookup_ns": 2122100,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 518700
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "release": {
+        "kind": "finish",
+        "id": "b82bcbc311144931a7ca41210d60b911",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-7",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2161405700,
+        "observable_completion_ns": 2159826400,
+        "observer_handshake_ns": 53600,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 1046875000,
+        "os_peak_rss_bytes_at_completion": 8781824,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2151574700,\"open_ns\":1231300,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2146354800,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":30300,\"lookup_ns\":2141700,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":627900}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2151574700,
+          "open_ns": 1231300,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2146354800,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 30300,
+                "lookup_ns": 2141700,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 627900
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "index": 8,
+      "order": [
+        "release",
+        "perf"
+      ],
+      "release": {
+        "kind": "finish",
+        "id": "11193cc8c65f41b0b672d52b0e577e71",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-8",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2047571400,
+        "observable_completion_ns": 2045720300,
+        "observer_handshake_ns": 55900,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 890625000,
+        "os_peak_rss_bytes_at_completion": 8785920,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2037381600,\"open_ns\":1182400,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2032228600,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":31000,\"lookup_ns\":2143400,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":564700}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2037381600,
+          "open_ns": 1182400,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2032228600,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 31000,
+                "lookup_ns": 2143400,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 564700
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "perf": {
+        "kind": "finish",
+        "id": "6dd8726cc17e4bf5a528822342fbbbd1",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-8",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2024999600,
+        "observable_completion_ns": 2023438800,
+        "observer_handshake_ns": 61100,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 1062500000,
+        "os_peak_rss_bytes_at_completion": 8261632,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2015253500,\"open_ns\":1310200,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2009986700,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":26500,\"lookup_ns\":2108300,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":545000}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2015253500,
+          "open_ns": 1310200,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2009986700,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 26500,
+                "lookup_ns": 2108300,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 545000
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    },
+    {
+      "index": 9,
+      "order": [
+        "perf",
+        "release"
+      ],
+      "perf": {
+        "kind": "finish",
+        "id": "fda13647aee44d61aff0ed39adc74721",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\perf\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\perf-9",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2022103600,
+        "observable_completion_ns": 2020538200,
+        "observer_handshake_ns": 59200,
+        "observer_cpu_ns": 15625000,
+        "os_process_cpu_ns": 906250000,
+        "os_peak_rss_bytes_at_completion": 8273920,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2012258200,\"open_ns\":1184900,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2007156800,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":28000,\"lookup_ns\":2069400,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":590900}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2012258200,
+          "open_ns": 1184900,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2007156800,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 28000,
+                "lookup_ns": 2069400,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 590900
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      },
+      "release": {
+        "kind": "finish",
+        "id": "6103fe2b17aa497d88f81fb0fbcc8b33",
+        "argv": [
+          "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\native\\target\\release\\pbe-slice.exe",
+          "consume-bounded",
+          "--db",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\store.db",
+          "--context",
+          "0d71ef08ac81aa5411e53e79efe70b8103b81f37ea5ce50511202b5b3f698295",
+          "--label",
+          "//:bundle",
+          "--out",
+          "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\accounting-compiler-win-v1\\release-9",
+          "--memory-budget",
+          "8388608",
+          "--cache-bytes",
+          "131072",
+          "--ack"
+        ],
+        "exit_code": 0,
+        "process_wall_ns": 2108559900,
+        "observable_completion_ns": 2106926000,
+        "observer_handshake_ns": 59600,
+        "observer_cpu_ns": 0,
+        "os_process_cpu_ns": 921875000,
+        "os_peak_rss_bytes_at_completion": 8798208,
+        "stdout": "{\"command\":\"consume-bounded\",\"native_wall_ns\":2098342100,\"open_ns\":1172700,\"record_reads\":4011,\"result\":{\"accounting\":{\"after_drop\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":0},\"budget\":{\"denied\":0,\"limit\":8388608,\"peak\":5921215,\"used\":114222},\"cache_resident_charge\":111150,\"evictions\":3946,\"families\":{\"artifact\":{\"decoded_capacity_bytes\":622000,\"decoded_value_bytes\":622000,\"encoded_bytes\":498000,\"loads\":2000,\"max_decoded_capacity_bytes\":311,\"refs_bytes\":136000},\"blob\":{\"decoded_capacity_bytes\":800000,\"decoded_value_bytes\":800000,\"encoded_bytes\":512000,\"loads\":2000,\"max_decoded_capacity_bytes\":400,\"refs_bytes\":4000},\"configuration\":{\"decoded_capacity_bytes\":189,\"decoded_value_bytes\":189,\"encoded_bytes\":202,\"loads\":1,\"max_decoded_capacity_bytes\":189,\"refs_bytes\":2},\"configured-filegroup\":{\"decoded_capacity_bytes\":409,\"decoded_value_bytes\":409,\"encoded_bytes\":344,\"loads\":1,\"max_decoded_capacity_bytes\":409,\"refs_bytes\":269},\"context\":{\"decoded_capacity_bytes\":131440,\"decoded_value_bytes\":131440,\"encoded_bytes\":88200,\"loads\":1,\"max_decoded_capacity_bytes\":131440,\"refs_bytes\":67135},\"definition\":{\"decoded_capacity_bytes\":995,\"decoded_value_bytes\":995,\"encoded_bytes\":596,\"loads\":1,\"max_decoded_capacity_bytes\":995,\"refs_bytes\":68},\"dependencies\":{\"decoded_capacity_bytes\":0,\"decoded_value_bytes\":0,\"encoded_bytes\":0,\"loads\":0,\"max_decoded_capacity_bytes\":0,\"refs_bytes\":0},\"depset\":{\"decoded_capacity_bytes\":178013,\"decoded_value_bytes\":178013,\"encoded_bytes\":134165,\"loads\":3,\"max_decoded_capacity_bytes\":88735,\"refs_bytes\":134003},\"module\":{\"decoded_capacity_bytes\":22596,\"decoded_value_bytes\":22596,\"encoded_bytes\":22452,\"loads\":1,\"max_decoded_capacity_bytes\":22596,\"refs_bytes\":2},\"provider\":{\"decoded_capacity_bytes\":378,\"decoded_value_bytes\":378,\"encoded_bytes\":319,\"loads\":1,\"max_decoded_capacity_bytes\":378,\"refs_bytes\":202},\"target\":{\"decoded_capacity_bytes\":298,\"decoded_value_bytes\":298,\"encoded_bytes\":201,\"loads\":1,\"max_decoded_capacity_bytes\":298,\"refs_bytes\":135}},\"hits\":0,\"misses\":4010,\"payload_reads\":4010,\"resident_target\":131072,\"scope\":\"owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations\"},\"consume_ns\":2093261200,\"materialized_files\":2000,\"source_reads\":0},\"samples\":[{\"lookup\":{\"integrity_ns\":31100,\"lookup_ns\":2144800,\"sql_access\":{\"denied\":0,\"reads\":{\"bindings\":4,\"records\":5},\"writes\":{\"leases\":1}}},\"release_ns\":520700}],\"source_host_access_attempts\":0}\n",
+        "stderr": "",
+        "value": {
+          "command": "consume-bounded",
+          "native_wall_ns": 2098342100,
+          "open_ns": 1172700,
+          "record_reads": 4011,
+          "result": {
+            "accounting": {
+              "after_drop": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 0
+              },
+              "budget": {
+                "denied": 0,
+                "limit": 8388608,
+                "peak": 5921215,
+                "used": 114222
+              },
+              "cache_resident_charge": 111150,
+              "evictions": 3946,
+              "families": {
+                "artifact": {
+                  "decoded_capacity_bytes": 622000,
+                  "decoded_value_bytes": 622000,
+                  "encoded_bytes": 498000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 311,
+                  "refs_bytes": 136000
+                },
+                "blob": {
+                  "decoded_capacity_bytes": 800000,
+                  "decoded_value_bytes": 800000,
+                  "encoded_bytes": 512000,
+                  "loads": 2000,
+                  "max_decoded_capacity_bytes": 400,
+                  "refs_bytes": 4000
+                },
+                "configuration": {
+                  "decoded_capacity_bytes": 189,
+                  "decoded_value_bytes": 189,
+                  "encoded_bytes": 202,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 189,
+                  "refs_bytes": 2
+                },
+                "configured-filegroup": {
+                  "decoded_capacity_bytes": 409,
+                  "decoded_value_bytes": 409,
+                  "encoded_bytes": 344,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 409,
+                  "refs_bytes": 269
+                },
+                "context": {
+                  "decoded_capacity_bytes": 131440,
+                  "decoded_value_bytes": 131440,
+                  "encoded_bytes": 88200,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 131440,
+                  "refs_bytes": 67135
+                },
+                "definition": {
+                  "decoded_capacity_bytes": 995,
+                  "decoded_value_bytes": 995,
+                  "encoded_bytes": 596,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 995,
+                  "refs_bytes": 68
+                },
+                "dependencies": {
+                  "decoded_capacity_bytes": 0,
+                  "decoded_value_bytes": 0,
+                  "encoded_bytes": 0,
+                  "loads": 0,
+                  "max_decoded_capacity_bytes": 0,
+                  "refs_bytes": 0
+                },
+                "depset": {
+                  "decoded_capacity_bytes": 178013,
+                  "decoded_value_bytes": 178013,
+                  "encoded_bytes": 134165,
+                  "loads": 3,
+                  "max_decoded_capacity_bytes": 88735,
+                  "refs_bytes": 134003
+                },
+                "module": {
+                  "decoded_capacity_bytes": 22596,
+                  "decoded_value_bytes": 22596,
+                  "encoded_bytes": 22452,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 22596,
+                  "refs_bytes": 2
+                },
+                "provider": {
+                  "decoded_capacity_bytes": 378,
+                  "decoded_value_bytes": 378,
+                  "encoded_bytes": 319,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 378,
+                  "refs_bytes": 202
+                },
+                "target": {
+                  "decoded_capacity_bytes": 298,
+                  "decoded_value_bytes": 298,
+                  "encoded_bytes": 201,
+                  "loads": 1,
+                  "max_decoded_capacity_bytes": 298,
+                  "refs_bytes": 135
+                }
+              },
+              "hits": 0,
+              "misses": 4010,
+              "payload_reads": 4010,
+              "resident_target": 131072,
+              "scope": "owned Box<Data> + String/Vec capacity + staging reservation + fixed cache slots; excludes Arc/lease bookkeeping, SQLite/OS/control/diagnostics/path allocations"
+            },
+            "consume_ns": 2093261200,
+            "materialized_files": 2000,
+            "source_reads": 0
+          },
+          "samples": [
+            {
+              "lookup": {
+                "integrity_ns": 31100,
+                "lookup_ns": 2144800,
+                "sql_access": {
+                  "denied": 0,
+                  "reads": {
+                    "bindings": 4,
+                    "records": 5
+                  },
+                  "writes": {
+                    "leases": 1
+                  }
+                }
+              },
+              "release_ns": 520700
+            }
+          ],
+          "source_host_access_attempts": 0
+        }
+      }
+    }
+  ],
+  "implementation_sha256": {
+    "research/native/src/slice/accounted.rs": "80fca8fb3494f327c7146c2f2518e90179ef2c04d14e7687e7ce080eaef067e4",
+    "research/native/src/slice/budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research/native/src/slice/filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research/native/src/slice/mod.rs": "511e55befa13461b68cff5691eacdd9a79f2b5c7286eed68b604d3c84b2a7aec",
+    "research/native/src/slice/store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research/native/src/bin/pbe-slice.rs": "1822ad2ecf07b95661637bc0274d2489eb7db80861d84b7f3b2b12e64e1a30f0"
+  },
+  "source_sha256": {
+    "research\\native\\src\\slice\\accounted.rs": "80fca8fb3494f327c7146c2f2518e90179ef2c04d14e7687e7ce080eaef067e4",
+    "research\\native\\src\\slice\\budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research\\native\\src\\slice\\filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research\\native\\src\\slice\\mod.rs": "511e55befa13461b68cff5691eacdd9a79f2b5c7286eed68b604d3c84b2a7aec",
+    "research\\native\\src\\slice\\store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research\\native\\src\\bin\\pbe-slice.rs": "1822ad2ecf07b95661637bc0274d2489eb7db80861d84b7f3b2b12e64e1a30f0",
+    "research\\native\\Cargo.toml": "e9d5c7f5e6141631bed9383d66f92d5a1e835cdbee6c5543cf6e50544ff0f091",
+    "research\\native\\Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+    "research\\slice\\PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+    "research\\slice\\oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77",
+    "research\\slice\\oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+    "research\\slice\\check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+    "research\\slice\\measure.py": "97a4454a6135d271dd659576cc96a12bcbab531e189c951e5eb640c55b8ef9a8",
+    "research/accounting/run.py": "588879d902bf86b076918dec81b76800565828ad8e3401d474efb3ad454d9c91",
+    "research/accounting/PROTOCOL.md": "f7b0831b7758a4c37ba3f2a654b09f14163d09bf1299c5e5c8a10bc6700e1567",
+    "research/accounting/build_perf.py": "d798b5e5dae30ff8277e59fa8ee413fafe23d4ace7b7e99253827d415fdb5e1f",
+    "research/slice/benchmark.py": "44076e5be85da6ae1c9ab43d52a92f53c930290596d39168d1b08ab6fed83287",
+    "research/accounting/compare_builds.py": "fcd145a5b4c0ec83505f45bf6c19cdb017269b9d367a4220b05ec6632ff74b44",
+    "research/accounting/OPTIMIZATION-PROTOCOL.md": "a4e89d192005b4913047af25a9dd3f064ff8671f0e87c73e4c839d3c4d5b8c6f"
+  },
+  "binary_sha256": {
+    "release": "9948ad6092bb2ea0a1666eff0522aa054e4d1f228c3cfb0aaec34f2c638b305e",
+    "perf": "b63b9f25b1a2de4041e5023e57871c3cd5f52e5f35c412c17b9a5b2779b3f2e6"
+  },
+  "correctness_sha256": {
+    "release": "fa02fe8c89eae181ad113b38ae5575c989c09a29804948898d44afa64ce839a2",
+    "perf": "47843a575f947a30c81c3f399325b270baf6fe26005e55f3c7259d00f380951b"
+  },
+  "binary_bytes": {
+    "release": 9347072,
+    "perf": 6988800
+  },
+  "oracle_sha256": "9047d4453819a4215b7f95f97f38d084fc199a62dc961bce2244a4b0c975304b",
+  "input_manifest_sha256": "4a630a1d00ebdcf4a7189dca93c9c5d87078e3b1ac83fc379cc9d5e9c8b45a3c"
+}

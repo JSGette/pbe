@@ -1,0 +1,350 @@
+{
+  "optimized": {
+    "windows": {
+      "existing": {
+        "wall_ms": {
+          "n": 10,
+          "min": 1832.1305,
+          "p50": 1838.2042000000001,
+          "p95": 1862.6522,
+          "max": 1862.6522
+        },
+        "cpu_ms": {
+          "n": 10,
+          "min": 578.125,
+          "p50": 742.1875,
+          "p95": 906.25,
+          "max": 906.25
+        },
+        "peak_MiB": {
+          "n": 10,
+          "min": 12.81640625,
+          "p50": 12.82421875,
+          "p95": 12.83984375,
+          "max": 12.83984375
+        },
+        "observer_cpu_ms": {
+          "n": 10,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "observer_handshake_ms": {
+          "n": 10,
+          "min": 0.0514,
+          "p50": 0.05575,
+          "p95": 0.0596,
+          "max": 0.0596
+        }
+      },
+      "bounded": {
+        "wall_ms": {
+          "n": 10,
+          "min": 1973.1543,
+          "p50": 1997.6927,
+          "p95": 2008.5262,
+          "max": 2008.5262
+        },
+        "cpu_ms": {
+          "n": 10,
+          "min": 734.375,
+          "p50": 835.9375,
+          "p95": 1078.125,
+          "max": 1078.125
+        },
+        "peak_MiB": {
+          "n": 10,
+          "min": 7.8359375,
+          "p50": 7.849609375,
+          "p95": 7.87890625,
+          "max": 7.87890625
+        },
+        "observer_cpu_ms": {
+          "n": 10,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 15.625,
+          "max": 15.625
+        },
+        "observer_handshake_ms": {
+          "n": 10,
+          "min": 0.0551,
+          "p50": 0.057800000000000004,
+          "p95": 0.099,
+          "max": 0.099
+        }
+      }
+    },
+    "wsl": {
+      "existing": {
+        "wall_ms": {
+          "n": 10,
+          "min": 2141.790443,
+          "p50": 2178.6162575,
+          "p95": 2203.005383,
+          "max": 2203.005383
+        },
+        "cpu_ms": {
+          "n": 10,
+          "min": 172.328,
+          "p50": 176.817999,
+          "p95": 181.448,
+          "max": 181.448
+        },
+        "peak_MiB": {
+          "n": 10,
+          "min": 12.0,
+          "p50": 12.25,
+          "p95": 12.25,
+          "max": 12.25
+        },
+        "observer_cpu_ms": {
+          "n": 10,
+          "min": 0.86017,
+          "p50": 0.9293335,
+          "p95": 0.982773,
+          "max": 0.982773
+        },
+        "observer_handshake_ms": {
+          "n": 10,
+          "min": 0.166744,
+          "p50": 0.174038,
+          "p95": 0.188504,
+          "max": 0.188504
+        }
+      },
+      "bounded": {
+        "wall_ms": {
+          "n": 10,
+          "min": 2233.476073,
+          "p50": 2263.8966185,
+          "p95": 2282.987892,
+          "max": 2282.987892
+        },
+        "cpu_ms": {
+          "n": 10,
+          "min": 240.102,
+          "p50": 248.492999,
+          "p95": 251.592999,
+          "max": 251.592999
+        },
+        "peak_MiB": {
+          "n": 10,
+          "min": 7.5,
+          "p50": 7.75,
+          "p95": 8.0,
+          "max": 8.0
+        },
+        "observer_cpu_ms": {
+          "n": 10,
+          "min": 0.57704,
+          "p50": 0.619355,
+          "p95": 0.757624,
+          "max": 0.757624
+        },
+        "observer_handshake_ms": {
+          "n": 10,
+          "min": 0.166733,
+          "p50": 0.1718535,
+          "p95": 0.213564,
+          "max": 0.213564
+        }
+      }
+    }
+  },
+  "compiler": {
+    "windows": {
+      "modes": {
+        "release": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2021.8463,
+            "p50": 2078.6829500000003,
+            "p95": 2766.5801,
+            "max": 2766.5801
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 703.125,
+            "p50": 906.25,
+            "p95": 1046.875,
+            "max": 1046.875
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 8.37109375,
+            "p50": 8.37890625,
+            "p95": 8.390625,
+            "max": 8.390625
+          }
+        },
+        "perf": {
+          "wall_ms": {
+            "n": 10,
+            "min": 1997.8558,
+            "p50": 2037.1601,
+            "p95": 2648.1327,
+            "max": 2648.1327
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 718.75,
+            "p50": 882.8125,
+            "p95": 1062.5,
+            "max": 1062.5
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 7.84765625,
+            "p50": 7.875,
+            "p95": 7.890625,
+            "max": 7.890625
+          }
+        }
+      },
+      "paired_wall_ratio_perf_over_release": {
+        "n": 10,
+        "min": 0.7930808034194651,
+        "p50": 0.987922960652784,
+        "p95": 1.2251900233260233,
+        "max": 1.2251900233260233
+      },
+      "binary_bytes": {
+        "release": 9347072,
+        "perf": 6988800
+      }
+    },
+    "wsl": {
+      "modes": {
+        "release": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2224.50696,
+            "p50": 2257.9614545,
+            "p95": 2459.763552,
+            "max": 2459.763552
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 249.632999,
+            "p50": 252.3639995,
+            "p95": 257.525,
+            "max": 257.525
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 9.0,
+            "p50": 9.375,
+            "p95": 9.5,
+            "max": 9.5
+          }
+        },
+        "perf": {
+          "wall_ms": {
+            "n": 10,
+            "min": 2235.113579,
+            "p50": 2264.66026,
+            "p95": 2466.599505,
+            "max": 2466.599505
+          },
+          "cpu_ms": {
+            "n": 10,
+            "min": 245.511999,
+            "p50": 248.9795,
+            "p95": 255.161,
+            "max": 255.161
+          },
+          "peak_MiB": {
+            "n": 10,
+            "min": 7.5,
+            "p50": 7.75,
+            "p95": 7.75,
+            "max": 7.75
+          }
+        }
+      },
+      "paired_wall_ratio_perf_over_release": {
+        "n": 10,
+        "min": 0.9843061881686811,
+        "p50": 1.002613375899787,
+        "p95": 1.048929659314624,
+        "max": 1.048929659314624
+      },
+      "binary_bytes": {
+        "release": 84716416,
+        "perf": 9688056
+      }
+    }
+  }
+}
+ byte-identical; оба binary прошли
+проверки. Профили чередуются на одной sealed DB с одинаковым output протоколом.
+[Windows compiler pairs](results/windows-compiler-pairs-v1/comparison.json),
+[WSL compiler pairs](results/wsl-compiler-pairs-v1/comparison.json).
+Медиана попарного wall ratio perf/release: Windows
+0.9879, WSL
+1.0026.
+Значение меньше 1 означает меньший wall в этом наборе. CPU, память и wall следует
+читать раздельно: FS/sync_all остаются существенной частью стоимости. Это оценка
+конкретного профиля, не доказательство глобально оптимальной комбинации флагов.
+
+Учетный peak bounded consumer: Windows
+5921215 bytes, WSL
+5921215 bytes при лимите 8 388 608.
+После завершения used=0. В текущем последовательном обходе кеш дает 0 hits,
+4 010 payload reads и 3 946 evictions: малый resident set требует повторных чтений.
+Это явный обмен памяти на работу; скорость не объявляется улучшенной только из-за
+меньшего RSS. Census перечисляет 2 081 уникальную запись всех 11 семейств.
+
+## Аудит, воспроизведение и следующий незакрытый блок
+
+[Протокол](PROTOCOL.md), [отдельный протокол флагов](OPTIMIZATION-PROTOCOL.md),
+[raw/summary](results/summary.json), [проверка доказательств](verify.py),
+[replay](REPLAY.md), [append-only журнал](../activity/actions.jsonl).
+Сохранены control и perf: суммарно 40 design pairs + 20 compiler pairs,
+120 измеренных fresh consumer процессов. Реальные исходники, binary/oracle/input
+hashes и subprocess receipts включены; итоговые commit/push receipts внешние по
+отношению к удостоверяемому commit.
+
+Остаются: allocator-level проверка transient scratch bound, учет исключенных
+SQLite/runtime/control domains, общий budget нескольких workers, larger-than-cache
+нативные графы, scheduler/fairness/cancellation API, более широкий Bazel/provider
+контракт и G0–G6. Текущий census — offline diagnostic при сохраненном binding,
+не snapshot API поверх одновременно меняющейся DB. Mac/ARM отложены владельцем.
+Следующий полезный шаг — замкнуть SQLite/decoder scratch accounting и проверить
+ограничение на существенно большем графе, сохранив этот oracle/lifetime контракт.
+
+bzl"],
+            ["git", "commit", "-m", "research: validate decoded budgets and optimized native builds"],
+            ["git", "push", "origin", BRANCH],
+            ["git", "rev-parse", "HEAD"],
+            ["git", "ls-remote", "origin", "refs/heads/" + BRANCH],
+            ["git", "status", "--porcelain"],
+        ]}
+plan_path = ROOT / "research/activity/ACCOUNTING_PUBLICATION_PLAN.json"
+plan_path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
+append({"kind": "publication_plan_written", "path": str(plan_path), "sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest()})
+for argv in plan["commands"][:4]:
+    command(argv)
+head = command(plan["commands"][4]); remote = command(plan["commands"][5]); status = command(plan["commands"][6])
+assert remote.split()[0] == head and not status
+base = "https://github.com/JSGette/pbe/blob/" + head + "/"
+for name in ("REPORT.md", "CLOSURE.md", "REPLAY.md"):
+    source = ROOT / "research/accounting" / name
+    def absolute_link(match):
+        target = match.group(1)
+        if target.startswith(("http:", "https:", "#")):
+            return match.group(0)
+        return "](" + base + (source.parent / target).resolve().relative_to(ROOT).as_posix() + ")"
+    destination = output / (PREFIX + "-" + name.lower())
+    destination.write_text(re.sub(r'\]\(([^)]+)\)', absolute_link, source.read_text(encoding="utf-8")), encoding="utf-8")
+    append({"kind": "deliverable_written", "path": str(destination), "sha256": hashlib.sha256(destination.read_bytes()).hexdigest()})
+result = {"utc": now(), "commit": head, "remote_head": remote.split()[0], "worktree": "clean",
+          "branch_url": "https://github.com/JSGette/pbe/tree/" + BRANCH,
+          "report_url": base + "research/accounting/REPORT.md", "rfc_url": base + "docs/architecture/RFC-001.md",
+          "journal_url": base + "research/activity/actions.jsonl", "accounting": "pass", "m0": "incomplete",
+          "receipt_sha256": hashlib.sha256(receipt.read_bytes()).hexdigest()}
+result_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+print(json.dumps(result))
+

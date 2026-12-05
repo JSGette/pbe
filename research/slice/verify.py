@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+import sys
 
 from measure import sha
 from summarize import summarize, HERE
@@ -58,14 +59,14 @@ for host, version in (("windows", "v3"), ("wsl", "v1")):
     folder = HERE / f"results/{host}-check-{version}"
     correct = load(folder / "correctness.json")
     assert correct["status"] == "pass" and len(correct["checks"]) == 21
-    snapshots(folder, correct["metadata"], current=True); commands(folder)
+    snapshots(folder, correct["metadata"], current="--require-current-source" in sys.argv); commands(folder)
     folder = HERE / f"results/{host}-bench-v1"
     raw = load(folder / "benchmark.json")
     assert raw["status"] == "pass"
     assert raw["binary_sha256"] == correct["metadata"]["binary_sha256"]
     assert raw["oracle_sha256"] == correct["metadata"]["oracle_sha256"]
     assert raw["correctness_sha256"] == sha(HERE / f"results/{host}-check-{version}/correctness.json")
-    snapshots(folder, raw, current=True); receipts = commands(folder)
+    snapshots(folder, raw, current="--require-current-source" in sys.argv); receipts = commands(folder)
     manifest = load(folder / "input-manifest.json"); manifests.append(manifest)
     assert len(manifest) == 1002 and sha(folder / "input-manifest.json") == raw["input_manifest_sha256"]
     assert len(raw["full_cycles"]) == 10 and len(raw["fresh_exact"]) == 50

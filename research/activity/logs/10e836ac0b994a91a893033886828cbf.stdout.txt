@@ -1,0 +1,57 @@
+| windows / existing | 1838.204 / 1862.652 | 742.188 / 906.250 | 12.824 / 12.840 |
+| windows / bounded | 1997.693 / 2008.526 | 835.938 / 1078.125 | 7.850 / 7.879 |
+| wsl / existing | 2178.616 / 2203.005 | 176.818 / 181.448 | 12.250 / 12.250 |
+| wsl / bounded | 2263.897 / 2282.988 | 248.493 / 251.593 | 7.750 / 8.000 |
+| windows / existing | 1856.549 / 1871.320 | 781.250 / 875.000 | 13.363 / 13.375 |
+| windows / bounded | 2015.520 / 2034.660 | 906.250 / 984.375 | 8.357 / 8.379 |
+| wsl / existing | 2179.670 / 2188.171 | 179.354 / 181.688 | 13.750 / 14.000 |
+| wsl / bounded | 2247.345 / 2268.536 | 252.475 / 258.240 | 9.250 / 9.500 |
+| windows / release | 2078.683 / 2766.580 | 906.250 / 1046.875 | 8.379 / 8.391 |
+| windows / perf | 2037.160 / 2648.133 | 882.812 / 1062.500 | 7.875 / 7.891 |
+| wsl / release | 2257.961 / 2459.764 | 252.364 / 257.525 | 9.375 / 9.500 |
+| wsl / perf | 2264.660 / 2466.600 | 248.980 / 255.161 | 7.750 / 7.750 |
+"""Publish the authorized native slice with external receipts for self-SHA actions."""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+BRANCH = "poc/m0-benchmarks-20261205"
+PREFIX = "pbe-accounting"
+parser = argparse.ArgumentParser()
+parser.add_argument("--outputs", required=True)
+parser.add_argument("--resume", action="store_true")
+args = parser.parse_args()
+output = Path(args.outputs).resolve(); output.mkdir(parents=True, exist_ok=True)
+receipt = output / (PREFIX + "-publication-actions.jsonl")
+result_path = output / (PREFIX + "-publication.json")
+if receipt.exists() and not args.resume:
+    raise RuntimeError("inspect previous publication and use --resume only after a failed attempt")
+if result_path.exists():
+    raise RuntimeError("native publication already completed")
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def append(row):
+    with receipt.open("a", encoding="utf-8") as file:
+        file.write(json.dumps({"utc": now(), **row}, ensure_ascii=False) + "\n")
+        file.flush(); os.fsync(file.fileno())
+
+
+def command(argv):
+    append({"kind": "command_started", "cwd": str(ROOT), "argv": argv})
+    start = time.perf_counter()
+    result = subprocess.run(argv, cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace")
+    append({"kind": "command_finished", "argv": argv, "exit_code": result.returncode,
+            "wall_seconds": time.perf_counter() - start, "stdout": result.stdout, "stderr": result.stderr})
+    # Full output is retained even when the publication adds many raw files.
+    pri

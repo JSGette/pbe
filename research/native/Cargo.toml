@@ -16,6 +16,17 @@ fs2 = "=0.4.3"
 [profile.release]
 debug = 1
 
+# Host-tuned research runs. RUSTFLAGS/CFLAGS are set by accounting/build_perf.py.
+[profile.perf]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+incremental = false
+debug = false
+strip = "debuginfo"
+panic = "abort"
+
 [[bin]]
 name = "pbe-native-probe"
 path = "src/main.rs"
