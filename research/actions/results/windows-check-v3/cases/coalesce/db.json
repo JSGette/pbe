@@ -1,0 +1,25 @@
+{
+  "attempts": [
+    {
+      "generation": 1,
+      "id": "1-3",
+      "key": "ac02f432d8e9baddf3250b54c02dee0d93d1eafc7258805e79f3427a13ffc8b1",
+      "node": "one",
+      "state": "complete"
+    }
+  ],
+  "plans": [
+    {
+      "context": "cf37ff2e36bb7824cab28d2f21d133abb844136dc1fc431a8306024b7a43ea3b",
+      "data": "{\"protocol\":\"pbe-action-plan/v1\",\"tool\":\"3fe8c751e31beaf95beb8d06e76616edd420bfe3c17b19c8cdf70cea417408e2\",\"sources\":{\"inputs/a\":\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\"},\"plan\":{\"nodes\":[{\"id\":\"one\",\"sources\":[\"inputs/a\"],\"deps\":[],\"flavor\":\"same\"},{\"id\":\"two\",\"sources\":[\"inputs/a\"],\"deps\":[],\"flavor\":\"same\"},{\"id\":\"unused\",\"sources\":[\"inputs/a\"],\"deps\":[],\"flavor\":\"unused\"}],\"roots\":[\"one\",\"two\"]}}"
+    }
+  ],
+  "results": [
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"same\"},\"inputs\":[[\"0.in\",\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"3fe8c751e31beaf95beb8d06e76616edd420bfe3c17b19c8cdf70cea417408e2\"}",
+      "digest": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147",
+      "key": "ac02f432d8e9baddf3250b54c02dee0d93d1eafc7258805e79f3427a13ffc8b1",
+      "record_hash": "a7cbeafed0d1095eb7cb35b2dea70a46c6d0c09233930b0ea56b3ecc0d2cfc2b"
+    }
+  ]
+}

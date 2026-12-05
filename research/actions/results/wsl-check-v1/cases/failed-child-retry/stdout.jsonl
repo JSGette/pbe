@@ -1,0 +1,11 @@
+{"containment":"linux-pdeathsig-sigkill-parent-recheck","context":"5f0b7191bf0f678abecf9808750dd4283ceb63a6f2e089a50ac307fa05581302","event":"plan_sealed","generation":2,"needed":3}
+{"digest":"4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1","event":"cached","key":"a893b993eeaa104b9ba130ed5d37a583b978f1d60928ae1b23d142c1fa7c4019","node":"ok"}
+{"attempt":"2-3","deps":["ok"],"event":"started","key":"ebfc2386a4ce31f3027235b2b722b8293f58ce50acd8b57af13d8d4389ac1ac4","node":"fail"}
+{"attempt":"2-3","event":"spawned","key":"ebfc2386a4ce31f3027235b2b722b8293f58ce50acd8b57af13d8d4389ac1ac4","node":"fail","pid":852}
+{"attempt":"2-3","event":"reaped","node":"fail","success":true}
+{"attempt":"2-3","digest":"eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6","event":"committed","key":"ebfc2386a4ce31f3027235b2b722b8293f58ce50acd8b57af13d8d4389ac1ac4","node":"fail"}
+{"attempt":"2-4","deps":["fail"],"event":"started","key":"6136006a7f2398599ff8e549c5d43dee76298a20cc191856d9f17a0000797e0f","node":"dependent"}
+{"attempt":"2-4","event":"spawned","key":"6136006a7f2398599ff8e549c5d43dee76298a20cc191856d9f17a0000797e0f","node":"dependent","pid":853}
+{"attempt":"2-4","event":"reaped","node":"dependent","success":true}
+{"attempt":"2-4","digest":"4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc","event":"committed","key":"6136006a7f2398599ff8e549c5d43dee76298a20cc191856d9f17a0000797e0f","node":"dependent"}
+{"artifact_store":"cas","cache_hits":1,"context":"5f0b7191bf0f678abecf9808750dd4283ceb63a6f2e089a50ac307fa05581302","elapsed_seconds":0.011070323,"event":"finished","executed":2,"generation":2,"local_ac":"enabled","materialized_output_bytes":0,"max_active":1,"nodes":{"dependent":{"cache_hit":false,"digest":"4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc","key":"6136006a7f2398599ff8e549c5d43dee76298a20cc191856d9f17a0000797e0f"},"fail":{"cache_hit":false,"digest":"eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6","key":"ebfc2386a4ce31f3027235b2b722b8293f58ce50acd8b57af13d8d4389ac1ac4"},"ok":{"cache_hit":true,"digest":"4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1","key":"a893b993eeaa104b9ba130ed5d37a583b978f1d60928ae1b23d142c1fa7c4019"}},"roots":{"dependent":"4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"}}

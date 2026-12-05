@@ -1,0 +1,25 @@
+{
+  "attempts": [
+    {
+      "generation": 1,
+      "id": "1-5",
+      "key": "7587b8a30253354ad09fe01964420ffa5fc114b94937eb83114295bb74a6c4f6",
+      "node": "a",
+      "state": "complete"
+    }
+  ],
+  "plans": [
+    {
+      "context": "6e0ef92e117daaf0b482fdafc2ede1ce31f2747b1611b0b1987fcd718bec6334",
+      "data": "{\"protocol\":\"pbe-action-plan/v1\",\"tool\":\"343fce2ceab682fa64e24c597bddf1ee1d7d5f087755f0fc31c036fab99d1f10\",\"sources\":{\"inputs/a\":\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\",\"inputs/b\":\"e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b\",\"inputs/u\":\"a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020\"},\"plan\":{\"nodes\":[{\"id\":\"a\",\"sources\":[\"inputs/a\"],\"deps\":[],\"flavor\":\"a\"},{\"id\":\"b\",\"sources\":[\"inputs/b\"],\"deps\":[],\"flavor\":\"b\"},{\"id\":\"c\",\"sources\":[\"inputs/a\"],\"deps\":[\"a\"],\"flavor\":\"c\"},{\"id\":\"d\",\"sources\":[\"inputs/a\"],\"deps\":[\"a\",\"b\"],\"flavor\":\"d\"},{\"id\":\"e\",\"sources\":[\"inputs/a\"],\"deps\":[\"c\",\"d\"],\"flavor\":\"e\"},{\"id\":\"unused\",\"sources\":[\"inputs/u\"],\"deps\":[],\"flavor\":\"unused\"}],\"roots\":[\"a\",\"b\",\"c\",\"d\",\"e\"]}}"
+    }
+  ],
+  "results": [
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"a\"},\"inputs\":[[\"0.in\",\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"343fce2ceab682fa64e24c597bddf1ee1d7d5f087755f0fc31c036fab99d1f10\"}",
+      "digest": "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c",
+      "key": "7587b8a30253354ad09fe01964420ffa5fc114b94937eb83114295bb74a6c4f6",
+      "record_hash": "da1cd9854cf178ab676b25466b647061cc36c7854412fd449eeeeb7b35b5bfde"
+    }
+  ]
+}

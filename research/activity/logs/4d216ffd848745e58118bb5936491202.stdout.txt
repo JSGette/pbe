@@ -1,0 +1,5 @@
+research/actions/run.py:70:        env=os.environ.copy();markers=folder/'markers'
+research/actions/run.py:71:        if pause:markers.mkdir();env.update(PBE_LIFETIME_PAUSE=pause,PBE_LIFETIME_MARKERS=str(markers))
+research/actions/run.py:81:                        seen=list(markers.glob('*.json')) if pause else [e for e in events(stdout) if e['event']=='spawned']
+research/actions/run.py:171:    for point in ('actions-after-running','actions-after-output','actions-before-commit','actions-after-commit'):
+research/native/src/actions.rs:153:                lifetime::pause("actions-after-output")?;

@@ -1,0 +1,45 @@
+{
+  "attempts": [
+    {
+      "generation": 1,
+      "id": "1-3",
+      "key": "a097e8f552fd6ff1d375cd4627858811286c21a13cd5bb666c53baf50ed45224",
+      "node": "a",
+      "state": "abandoned"
+    },
+    {
+      "generation": 2,
+      "id": "2-1",
+      "key": "a097e8f552fd6ff1d375cd4627858811286c21a13cd5bb666c53baf50ed45224",
+      "node": "a",
+      "state": "complete"
+    },
+    {
+      "generation": 2,
+      "id": "2-2",
+      "key": "d6e8caecc2cc1609a7b76f8920e76bd87bf4e3402b1b9b5545724ef4691f008b",
+      "node": "b",
+      "state": "complete"
+    }
+  ],
+  "plans": [
+    {
+      "context": "6aa5b6ddc925e31850bac7cc3f401304c66f4ec3e8d28eb4f2ec75f1ee9693ce",
+      "data": "{\"protocol\":\"pbe-action-plan/v1\",\"tool\":\"40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c\",\"sources\":{\"inputs/a\":\"da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee\"},\"plan\":{\"nodes\":[{\"id\":\"a\",\"sources\":[\"inputs/a\"],\"deps\":[],\"flavor\":\"a\"},{\"id\":\"b\",\"sources\":[\"inputs/a\"],\"deps\":[\"a\"],\"flavor\":\"b\"}],\"roots\":[\"b\"]}}"
+    }
+  ],
+  "results": [
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"a\"},\"inputs\":[[\"0.in\",\"da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c\"}",
+      "digest": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+      "key": "a097e8f552fd6ff1d375cd4627858811286c21a13cd5bb666c53baf50ed45224",
+      "record_hash": "84f7510710bb6cd0fd636d38e3cf3c17bdd27dfdb9b5faa47b06345926d41173"
+    },
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"b\"},\"inputs\":[[\"0.in\",\"da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee\"],[\"1.in\",\"51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c\"}",
+      "digest": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678",
+      "key": "d6e8caecc2cc1609a7b76f8920e76bd87bf4e3402b1b9b5545724ef4691f008b",
+      "record_hash": "5f46e986b147c49766dd4f38ccb5625eeba3e4642c14d02382073b74e4350a53"
+    }
+  ]
+}

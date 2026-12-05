@@ -1,0 +1,344 @@
+//! Finite trusted action fixture protocol; not a general Bazel evaluator.
+#![allow(dead_code)]
+use anyhow::{Context,Result,ensure,bail};
+use rusqlite::{Connection,OptionalExtension,params};
+use serde::{Deserialize,Serialize};
+use serde_json::{Value,json};
+use sha2::{Digest,Sha256};
+use std::collections::{BTreeMap,BTreeSet};
+use std::fs::{self,File,OpenOptions};
+use std::io::{Read,Write};
+use std::path::{Component,Path,PathBuf};
+use std::process::{Child,Command,Stdio};
+use std::time::{Duration,Instant};
+use crate::lifetime;
+
+pub fn hex(bytes:&[u8])->String {bytes.iter().map(|b|format!("{b:02x}")).collect()}
+pub fn hash(bytes:&[u8])->String {hex(&Sha256::digest(bytes))}
+pub fn digest(path:&Path)->Result<(String,u64)> {
+    ensure!(fs::symlink_metadata(path)?.file_type().is_file(),"input/output must be a regular file");
+    let mut file=File::open(path)?;let mut h=Sha256::new();let mut size=0;let mut buffer=[0_u8;65536];
+    loop {let n=file.read(&mut buffer)?;if n==0 {break;}h.update(&buffer[..n]);size+=n as u64;}
+    Ok((hex(&h.finalize()),size))
+}
+pub fn emit(event:&str,value:Value)->Result<()> {let mut value=value;value["event"]=json!(event);println!("{value}");std::io::stdout().flush()?;Ok(())}
+fn valid_id(id:&str)->bool {!id.is_empty() && id.len()<=64 && id.bytes().all(|b|b.is_ascii_alphanumeric() || b==b'_' || b==b'-')}
+fn safe_path(value:&str)->bool {!value.is_empty() && !value.contains('\\') && Path::new(value).components().all(|c|matches!(c,Component::Normal(_)))}
+#[derive(Clone,Serialize,Deserialize)] #[serde(deny_unknown_fields)]
+pub struct Node {pub id:String,pub sources:Vec<String>,pub deps:Vec<String>,pub flavor:String}
+#[derive(Clone,Serialize,Deserialize)] #[serde(deny_unknown_fields)]
+pub struct Plan {pub nodes:Vec<Node>,pub roots:Vec<String>}
+#[derive(Serialize,Deserialize)] #[serde(deny_unknown_fields)]
+pub struct Sealed {pub protocol:String,pub tool:String,pub sources:BTreeMap<String,String>,pub plan:Plan}
+impl Plan {
+    pub fn validate(&self)->Result<BTreeSet<String>> {
+        ensure!(!self.nodes.is_empty() && self.nodes.len()<=256 && !self.roots.is_empty() && self.roots.len()<=256,"finite graph size invalid");
+        let mut nodes=BTreeMap::new();
+        for node in &self.nodes {
+            ensure!(valid_id(&node.id) && nodes.insert(node.id.clone(),node).is_none(),"invalid/duplicate node id");
+            ensure!(node.flavor.len()<=4096 && node.sources.len()<=256 && node.deps.len()<=256,"node payload too large");
+            ensure!(node.sources.iter().all(|p|safe_path(p)),"unsafe source path");
+        }
+        fn visit(id:&str,nodes:&BTreeMap<String,&Node>,visiting:&mut BTreeSet<String>,done:&mut BTreeSet<String>)->Result<()> {
+            if done.contains(id) {return Ok(());}
+            ensure!(visiting.insert(id.into()),"dependency cycle");
+            for dep in &nodes.get(id).context("unknown dependency/root")?.deps {visit(dep,nodes,visiting,done)?;}
+            visiting.remove(id);done.insert(id.into());Ok(())
+        }
+        let mut all=BTreeSet::new();for id in nodes.keys() {visit(id,&nodes,&mut BTreeSet::new(),&mut all)?;}
+        let mut needed=BTreeSet::new();for id in &self.roots {visit(id,&nodes,&mut BTreeSet::new(),&mut needed)?;}
+        Ok(needed)
+    }
+}
+pub struct Store {pub root:PathBuf,pub db:Connection,serial:u64,generation:u64}
+impl Store {
+    pub fn open(root:&Path,generation:u64)->Result<Self> {
+        for dir in ["cas","incoming","attempts"] {fs::create_dir_all(root.join(dir))?;ensure!(!fs::symlink_metadata(root.join(dir))?.file_type().is_symlink(),"symlink store directory");}
+        let db=Connection::open(root.join("actions.db"))?;db.busy_timeout(Duration::from_secs(10))?;
+        db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA mmap_size=0;PRAGMA cache_size=-2048;
+            CREATE TABLE IF NOT EXISTS plans(context TEXT PRIMARY KEY,data BLOB NOT NULL) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS results(key TEXT PRIMARY KEY,definition BLOB NOT NULL,digest TEXT NOT NULL,record_hash TEXT NOT NULL) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY,generation INTEGER NOT NULL,node TEXT NOT NULL,key TEXT NOT NULL,state TEXT NOT NULL) WITHOUT ROWID;
+            UPDATE attempts SET state='abandoned' WHERE state='running';")?;
+        Ok(Self{root:root.into(),db,serial:0,generation})
+    }
+    pub fn cas(&self,id:&str)->Result<PathBuf> {
+        ensure!(id.len()==64 && id.bytes().all(|b|b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),"invalid digest");
+        let path=self.root.join("cas").join(id);ensure!(digest(&path)?.0==id,"CAS integrity mismatch");Ok(path)
+    }
+    pub fn ingest(&mut self,source:&Path)->Result<String> {
+        ensure!(fs::symlink_metadata(source)?.file_type().is_file(),"ingest requires regular file");
+        self.serial+=1;let temp=self.root.join("incoming").join(format!("{}-{}",self.generation,self.serial));
+        let mut input=File::open(source)?;let mut output=OpenOptions::new().write(true).create_new(true).open(&temp)?;
+        let mut h=Sha256::new();let mut buffer=[0_u8;65536];
+        loop {let n=input.read(&mut buffer)?;if n==0 {break;}output.write_all(&buffer[..n])?;h.update(&buffer[..n]);}
+        output.sync_all()?;drop(output);let id=hex(&h.finalize());let target=self.root.join("cas").join(&id);
+        if target.exists() {self.cas(&id)?;fs::remove_file(temp)?;}else{fs::rename(temp,target)?;}
+        Ok(id)
+    }
+    pub fn seal(&mut self,plan_path:&Path,workspace:&Path,tool:&Path)->Result<(String,Sealed)> {
+        let mut bytes=Vec::new();File::open(plan_path)?.take(1_048_577).read_to_end(&mut bytes)?;ensure!(bytes.len()<=1_048_576,"manifest exceeds 1MiB");
+        let plan:Plan=serde_json::from_slice(&bytes)?;plan.validate()?;let workspace=workspace.canonicalize()?;
+        let mut sources=BTreeMap::new();
+        for node in &plan.nodes {for name in &node.sources {
+            if sources.contains_key(name) {continue;}
+            let source=workspace.join(name);ensure!(source.canonicalize()?.starts_with(&workspace),"source escapes workspace");
+            sources.insert(name.clone(),self.ingest(&source)?);
+        }}
+        let sealed=Sealed{protocol:"pbe-action-plan/v1".into(),tool:self.ingest(tool)?,sources,plan};let bytes=serde_json::to_vec(&sealed)?;let context=hash(&bytes);
+        self.db.execute("INSERT OR IGNORE INTO plans VALUES (?,?)",params![context,bytes])?;
+        ensure!(self.load(&context)?.tool==sealed.tool,"sealed context collision");Ok((context,sealed))
+    }
+    pub fn load(&self,context:&str)->Result<Sealed> {
+        let bytes:Vec<u8>=self.db.query_row("SELECT data FROM plans WHERE context=?",[context],|r|r.get(0))?;
+        ensure!(hash(&bytes)==context,"sealed plan integrity mismatch");let sealed:Sealed=serde_json::from_slice(&bytes)?;
+        ensure!(sealed.protocol=="pbe-action-plan/v1","unknown sealed protocol");sealed.plan.validate()?;Ok(sealed)
+    }
+    fn result(&self,key:&str,definition:&[u8])->Result<Option<String>> {
+        let row:Option<(Vec<u8>,String,String)>=self.db.query_row("SELECT definition,digest,record_hash FROM results WHERE key=?",[key],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        if let Some((saved,id,record))=row {
+            ensure!(saved==definition && hash(&saved)==key && record==hash(&serde_json::to_vec(&(key,&id))?),"action result integrity mismatch");self.cas(&id)?;Ok(Some(id))
+        }else{Ok(None)}
+    }
+    fn commit(&mut self,key:&str,definition:&[u8],id:&str,attempt:&str)->Result<()> {
+        if let Some(old)=self.result(key,definition)? {ensure!(old==id,"non-deterministic action result");}
+        let record=hash(&serde_json::to_vec(&(key,id))?);let tx=self.db.transaction()?;
+        tx.execute("INSERT OR IGNORE INTO results VALUES (?,?,?,?)",params![key,definition,id,record])?;
+        tx.execute("UPDATE attempts SET state='complete' WHERE id=?",[attempt])?;tx.commit()?;Ok(())
+    }
+}
+#[derive(Clone,Serialize)]
+pub struct Completed {pub key:String,pub digest:String,pub cache_hit:bool}
+struct Active {node:String,key:String,definition:Vec<u8>,attempt:String,dir:PathBuf,child:Child,start:Instant,reaped:bool}
+impl Drop for Active {fn drop(&mut self){if !self.reaped {let _=self.child.kill();let _=self.child.wait();}}}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn node(id:&str,deps:Vec<&str>)->Node {Node{id:id.into(),deps:deps.into_iter().map(String::from).collect(),sources:vec!["inputs/a".into()],flavor:"v".into()}}
+    #[test] fn graph_validation_and_demand() {
+        let mut p=Plan{nodes:vec![node("a",vec![]),node("b",vec!["a"]),node("unused",vec![])],roots:vec!["b".into()]};assert_eq!(p.validate().unwrap().len(),2);
+        p.nodes[0].deps.push("b".into());assert!(p.validate().is_err());p.nodes[0].deps=vec!["missing".into()];assert!(p.validate().is_err());
+    }
+    #[test] fn reject_unsafe_names_and_unknown_fields() {
+        for p in ["../x","/x","a/../x","C:\\x"] {assert!(!safe_path(p));}
+        assert!(!valid_id("../x"));assert!(serde_json::from_str::<Plan>(r#"{"nodes":[],"roots":[],"extra":1}"#).is_err());
+    }
+}
+//! Standalone trusted leaf lifetime and generation fencing, not an RSS quota.
+// This module is shared by two binaries; each intentionally uses only its half.
+// Also avoids the pinned Linux rustc 1.94 dead-code diagnostic ICE (v1 receipt).
+#![allow(dead_code)]
+use anyhow::{Context, Result, ensure};
+use fs2::FileExt;
+use std::fs::{File, OpenOptions};
+use std::io::{Read, Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{Duration, Instant};
+
+fn read_id(file: &mut File) -> Result<u64> {
+    file.seek(SeekFrom::Start(0))?;
+    let mut bytes=Vec::new();file.take(65).read_to_end(&mut bytes)?;
+    ensure!(bytes.len()<=64,"invalid generation metadata");
+    Ok(std::str::from_utf8(&bytes)?.trim().parse().context("invalid generation metadata")?)
+}
+pub struct GenerationLease { _file: File, pub id: u64 }
+impl GenerationLease {
+    pub fn join(path: &Path, expected: u64) -> Result<Self> {
+        pause("worker-before-generation-join")?;
+        let mut file=OpenOptions::new().read(true).write(true).open(path)?;
+        FileExt::lock_shared(&file)?;
+        ensure!(read_id(&mut file)?==expected,"stale worker generation");
+        pause("worker-after-generation-join")?;
+        Ok(Self{_file:file,id:expected})
+    }
+}
+pub struct Recovery {
+    _coordinator: File, _generation: File, pub path: PathBuf, pub id: u64,
+}
+impl Recovery {
+    pub fn open(path: &Path) -> Result<Self> {
+        std::fs::create_dir_all(path)?;
+        let path=path.canonicalize()?;
+        let coordinator=OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path.join("coordinator.lock"))?;
+        FileExt::try_lock_exclusive(&coordinator).context("recovery coordinator already active")?;
+        let generation_path=path.join("generation");
+        let fresh=!generation_path.exists();
+        let mut generation=OpenOptions::new().read(true).write(true).create(true).truncate(false).open(&generation_path)?;
+        let start=Instant::now();
+        loop {
+            match FileExt::try_lock_exclusive(&generation) {
+                Ok(())=>break,
+                Err(error) if error.raw_os_error()==fs2::lock_contended_error().raw_os_error()=>{
+                    ensure!(start.elapsed()<Duration::from_secs(30),"prior generation owners still live");
+                    std::thread::sleep(Duration::from_millis(2));
+                },
+                Err(error)=>return Err(error.into()),
+            }
+        }
+        let previous=if fresh {0}else{read_id(&mut generation)?};
+        let id=previous.checked_add(1).context("generation overflow")?;
+        generation.set_len(0)?;generation.seek(SeekFrom::Start(0))?;
+        writeln!(generation,"{id}")?;generation.sync_all()?;
+        FileExt::unlock(&generation)?;
+        FileExt::lock_shared(&generation)?;
+        Ok(Self{_coordinator:coordinator,_generation:generation,path:generation_path,id})
+    }
+}
+
+#[cfg(feature="lifecycle-probe")]
+pub fn pause(point: &str) -> Result<()> {
+    if std::env::var("PBE_LIFETIME_PAUSE").ok().as_deref()!=Some(point) {return Ok(());}
+    let dir=PathBuf::from(std::env::var_os("PBE_LIFETIME_MARKERS").context("probe marker directory missing")?);
+    let marker=dir.join(format!("{point}-{}.json",std::process::id()));
+    let mut file=OpenOptions::new().write(true).create_new(true).open(&marker)?;
+    writeln!(file,"{{\"point\":\"{point}\",\"pid\":{}}}",std::process::id())?;file.sync_all()?;
+    while !marker.with_extension("continue").exists() {std::thread::sleep(Duration::from_millis(2));}
+    Ok(())
+}
+#[cfg(not(feature="lifecycle-probe"))]
+pub fn pause(_point: &str) -> Result<()> {Ok(())}
+
+#[cfg(target_os="linux")]
+pub struct Containment;
+#[cfg(target_os="linux")]
+impl Containment {
+    pub fn new() -> Result<Self> {Ok(Self)}
+    pub fn name(&self) -> &'static str {"linux-pdeathsig-sigkill-parent-recheck"}
+    pub fn prepare(&self,command:&mut Command) {
+        use std::os::unix::process::CommandExt;
+        unsafe extern "C" {fn prctl(option:i32,...)->i32;fn getppid()->i32;fn _exit(status:i32)->!;}
+        let expected=std::process::id() as i32;
+        // SAFETY: pre_exec only performs syscalls; no allocation, locks or Rust
+        // unwinding. This single-threaded supervisor owns the spawning thread.
+        unsafe {command.pre_exec(move || {
+            if prctl(1,9_u64,0_u64,0_u64,0_u64)!=0 {return Err(std::io::Error::last_os_error());}
+            if getppid()!=expected {_exit(125);}
+            Ok(())
+        });}
+    }
+    pub fn finish(self) -> Result<()> {Ok(())}
+}
+
+#[cfg(windows)]
+mod windows {
+    use super::*;
+    use std::ffi::c_void;
+    type Handle=*mut c_void;
+    #[repr(C)] #[derive(Default)]
+    struct Basic {process_time:i64,job_time:i64,flags:u32,min_working:usize,max_working:usize,active:u32,affinity:usize,priority:u32,scheduling:u32}
+    #[repr(C)] #[derive(Default)]
+    struct Extended {basic:Basic,io:[u64;6],process_memory:usize,job_memory:usize,peak_process:usize,peak_job:usize}
+    #[link(name="kernel32")]
+    unsafe extern "system" {
+        fn CreateJobObjectW(attributes:*const c_void,name:*const u16)->Handle;
+        fn SetInformationJobObject(job:Handle,class:i32,info:*const c_void,length:u32)->i32;
+        fn AssignProcessToJobObject(job:Handle,process:Handle)->i32;
+        fn GetCurrentProcess()->Handle;
+        fn CloseHandle(handle:Handle)->i32;
+    }
+    pub struct Containment {handle:Handle}
+    impl Containment {
+        pub fn new()->Result<Self> {
+            // SAFETY: C-layout structures and synchronous kernel calls. NULL
+            // security attributes create a noninheritable, unnamed handle.
+            unsafe {
+                let handle=CreateJobObjectW(std::ptr::null(),std::ptr::null());
+                ensure!(!handle.is_null(),"CreateJobObject: {}",std::io::Error::last_os_error());
+                let mut limits=Extended::default();limits.basic.flags=0x2000;
+                if SetInformationJobObject(handle,9,&limits as *const _ as *const c_void,std::mem::size_of::<Extended>() as u32)==0 {
+                    let error=std::io::Error::last_os_error();CloseHandle(handle);return Err(error.into());
+                }
+                if AssignProcessToJobObject(handle,GetCurrentProcess())==0 {
+                    let error=std::io::Error::last_os_error();CloseHandle(handle);return Err(error.into());
+                }
+                Ok(Self{handle})
+            }
+        }
+        pub fn name(&self)->&'static str {"windows-inherited-private-kill-on-close-job"}
+        pub fn prepare(&self,_command:&mut Command) {}
+        pub fn finish(self)->Result<()> {
+            // Called only after every direct trusted leaf has been reaped. This
+            // process itself is a member, so disarm before explicitly closing.
+            unsafe {
+                let limits=Extended::default();
+                ensure!(SetInformationJobObject(self.handle,9,&limits as *const _ as *const c_void,std::mem::size_of::<Extended>() as u32)!=0,"disarm Job Object failed");
+                ensure!(CloseHandle(self.handle)!=0,"close Job Object failed");
+            }
+            Ok(())
+        }
+    }
+    // Intentionally no Drop: error/abort paths retain the handle until process
+    // termination. OS closes it and kills members. There is one per CLI run.
+}
+#[cfg(windows)] pub use windows::Containment;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn generation_lock_and_stale_owner() {
+        let dir=std::env::temp_dir().join(format!("pbe-generation-unit-{}",std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let first=Recovery::open(&dir).unwrap();
+        assert!(Recovery::open(&dir).is_err());
+        let lease=GenerationLease::join(&first.path,first.id).unwrap();
+        assert!(GenerationLease::join(&first.path,first.id+1).is_err());
+        drop(lease);drop(first);
+        let second=Recovery::open(&dir).unwrap();assert_eq!(second.id,2);drop(second);
+        std::fs::write(dir.join("generation"),"broken").unwrap();assert!(Recovery::open(&dir).is_err());
+        // Remove only this test's known files and then its empty private folder.
+        std::fs::remove_file(dir.join("generation")).unwrap();std::fs::remove_file(dir.join("coordinator.lock")).unwrap();std::fs::remove_dir(dir).unwrap();
+    }
+}
+[package]
+name = "pbe-research-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+allocation-probe = []
+lifecycle-probe = []
+
+[dependencies]
+serde_json = "=1.0.154"
+sha2 = "=0.11.3"
+starlark = "=0.14.3"
+anyhow = "=1.0.105"
+serde = { version = "=1.0.229", features = ["derive"] }
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks"] }
+fs2 = "=0.4.3"
+
+[profile.release]
+debug = 1
+
+# Host-tuned research runs. RUSTFLAGS/CFLAGS are set by accounting/build_perf.py.
+[profile.perf]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+incremental = false
+debug = false
+strip = "debuginfo"
+panic = "abort"
+
+[[bin]]
+name = "pbe-native-probe"
+path = "src/main.rs"
+{"action": "preregister-executable-dag-checkpoints", "detail": "Registered finite custom action protocol, real Bazel ctx.actions.run oracle, sealed source/tool/plan closure, semantic action keys and WAL/FULL CAS-before-result commit, source-free checkpoint resume, four transaction crash windows plus normal parent death, invalidation/error cases and five 64-action cold/warm/edit cycles per host. Explicitly excludes general rules/REAPI/phase-free discovery and whole-engine memory qualification.", "file_sha256": {"research/actions/PROTOCOL.md": "2d7ad8fc8469743afcfb90b2f9645ecc9b6a1e4dce9e038df49046cd0ab60a29"}, "id": "e100d42e2e044962ada97603b0fd7562", "kind": "note", "recorded_at_utc": "2026-12-05T16:41:44.627090+00:00", "retrospective": false}
+{"action": "implement-action-plan-cas-and-tool", "detail": "Added finite validated DAG/sealed context types, streaming CAS ingest/integrity checks, dedicated WAL/FULL action-result/attempt schema, immutable result publication transaction and deterministic native digest tool. Tool independently joins existing generation fence; normal implementation has no probe pauses. Added graph/path/unknown-field unit checks.", "file_sha256": {"research/native/src/actions.rs": "54c485aac9c878ea6d4f94ed0d2e3664f006fe21981c90072c2d05bf29a51808", "research/native/src/bin/pbe-action-tool.rs": "76f5e1d021189d7ceef9e0c757f695316bab2b0a7ae09cf900ec29b606aab3a9"}, "id": "1bb53b7c7cbb4a9e88a538ed91564a5e", "kind": "note", "recorded_at_utc": "2026-12-05T16:43:15.180563+00:00", "retrospective": false}
+{"action": "recover-context-read-receipt", "detail": "After context compaction two direct read-only PowerShell calls located the journal (first incorrect path failed) and read logger, actions tail and recovery prepare. No files or processes changed. Subsequent actions use logger.", "file_sha256": {}, "id": "b0d46c05b620412da810e8843f2d9881", "kind": "note", "recorded_at_utc": "2026-12-05T16:46:45.726012+00:00", "retrospective": true}
+{"action": "inspect-actions-implementation", "argv": ["powershell", "-NoProfile", "-Command", "Get-Content research/native/src/actions.rs; Get-Content research/native/src/lifetime.rs; Get-Content research/native/Cargo.toml; Get-Content research/activity/actions.jsonl -Tail 4; git status --short; rg --files -g AGENTS.md"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "d470879fb6b54e4d8e52f914f653ba09", "kind": "command_started", "started_at_utc": "2026-12-05T16:46:45.783019+00:00", "stderr": "research/activity/logs/d470879fb6b54e4d8e52f914f653ba09.stderr.txt", "stdout": "research/activity/logs/d470879fb6b54e4d8e52f914f653ba09.stdout.txt", "timeout_seconds": 600}
+ M research/activity/actions.jsonl
+?? research/actions/
+?? research/activity/logs/1338f7424805475985c6ba1e8f2c7e16.stderr.txt
+?? research/activity/logs/1338f7424805475985c6ba1e8f2c7e16.stdout.txt
+?? research/activity/logs/d470879fb6b54e4d8e52f914f653ba09.stderr.txt
+?? research/activity/logs/d470879fb6b54e4d8e52f914f653ba09.stdout.txt
+?? research/activity/logs/f79c827faa2246309cb610a19d4ca34e.stderr.txt
+?? research/activity/logs/f79c827faa2246309cb610a19d4ca34e.stdout.txt
+?? research/native/src/actions.rs
+?? research/native/src/bin/pbe-action-tool.rs

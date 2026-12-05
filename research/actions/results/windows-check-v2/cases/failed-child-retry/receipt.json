@@ -1,0 +1,133 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v2\\normal-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\failed-child\\cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\failed-child\\workspace\\plan.json",
+    "--workspace",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\failed-child\\workspace",
+    "--tool",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\failed-child\\workspace\\tool.exe"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\failed-child\\cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796489767699863200
+    ],
+    "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc.blob": [
+      65,
+      1796489767758985500
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796489767645206400
+    ],
+    "5baeb1798b22a3880c34a7ba4361a2b66f901efebf3912cab05a959ca8a246a6.blob": [
+      224256,
+      1796489767662205500
+    ],
+    "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6.blob": [
+      65,
+      1796489767749426600
+    ]
+  },
+  "cas_objects_before": {
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796489767699863200
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796489767645206400
+    ],
+    "5baeb1798b22a3880c34a7ba4361a2b66f901efebf3912cab05a959ca8a246a6.blob": [
+      224256,
+      1796489767662205500
+    ]
+  },
+  "context": "799ee4125ffbf5f142e705e02c74732011e7d7cac2be0899f24e3bc2c33c402c",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\failed-child",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "dependent": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc",
+    "fail": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6",
+    "ok": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+  },
+  "files": {
+    "db.json": "5434afac2cc7cf35c610cacbf1815045983f4fae2b80fc8b0e4d55a11aebb8c9",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "0bac0268e74a31156503b89ea8fa787066a056b0a9924a6d96c9cd8061333d38"
+  },
+  "finished": {
+    "artifact_store": "cas",
+    "cache_hits": 1,
+    "context": "799ee4125ffbf5f142e705e02c74732011e7d7cac2be0899f24e3bc2c33c402c",
+    "elapsed_seconds": 0.0202565,
+    "event": "finished",
+    "executed": 2,
+    "generation": 2,
+    "local_ac": "enabled",
+    "materialized_output_bytes": 0,
+    "max_active": 1,
+    "nodes": {
+      "dependent": {
+        "cache_hit": false,
+        "digest": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc",
+        "key": "b8ce2e0df3eb812f532718bc52d0aaf60f75437a8524669a33d6e0040c930d11"
+      },
+      "fail": {
+        "cache_hit": false,
+        "digest": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6",
+        "key": "152c274d60b44d6340cd634dcb7f561feabd2630293559805c13626276bf3310"
+      },
+      "ok": {
+        "cache_hit": true,
+        "digest": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1",
+        "key": "2d4c86dcb2481ee759abe2a50eec2ea4d9dc58b61bed6004ff5ce0217850dafe"
+      }
+    },
+    "roots": {
+      "dependent": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    }
+  },
+  "intervention": null,
+  "name": "failed-child-retry",
+  "node_objects": {
+    "dependent": {
+      "bytes": "5fcfc4fcaa2d04b10134c17a8e79a2b772d01560621e29bd2505d07bcf30e5e6\n",
+      "sha256": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    },
+    "fail": {
+      "bytes": "f5380625cb3899f10f1c79042fe49b1677028a890f3e93b66f2fc0abd2b957d4\n",
+      "sha256": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6"
+    },
+    "ok": {
+      "bytes": "a86c5a827d5fc0e379f37fa97aea12623565a6092bb768d7e296a99e0d753d78\n",
+      "sha256": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+    }
+  },
+  "root_objects": {
+    "dependent": {
+      "bytes": "5fcfc4fcaa2d04b10134c17a8e79a2b772d01560621e29bd2505d07bcf30e5e6\n",
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\failed-child\\cas\\blobs\\4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc.blob",
+      "sha256": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    }
+  },
+  "wall_seconds": 0.038105699997686315
+}

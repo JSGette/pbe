@@ -1,0 +1,279 @@
+{
+  "assertions": [
+    {
+      "name": "0-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "0-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "0-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 0",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 0",
+      "pass": true
+    },
+    {
+      "name": "1-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "1-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "1-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 1",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 1",
+      "pass": true
+    },
+    {
+      "name": "2-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "2-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "2-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 2",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 2",
+      "pass": true
+    },
+    {
+      "name": "3-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "3-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "3-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 3",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 3",
+      "pass": true
+    },
+    {
+      "name": "4-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "4-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "4-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 4",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 4",
+      "pass": true
+    }
+  ],
+  "binaries": {
+    "normal": {
+      "supervisor": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v3\\normal-supervisor.exe",
+        "sha256": "d0fd942fe3c555f58ef13547c203e9cec233feb89c175d0775b3b009e9c217c6"
+      },
+      "worker": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v3\\normal-worker.exe",
+        "sha256": "3fe8c751e31beaf95beb8d06e76616edd420bfe3c17b19c8cdf70cea417408e2"
+      }
+    },
+    "probe": {
+      "supervisor": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v3\\probe-supervisor.exe",
+        "sha256": "a39bc13fccf6f1910c5f05992937fdcda2da8716ff2cdcf830b862ba123cdd44"
+      },
+      "worker": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v3\\probe-worker.exe",
+        "sha256": "1449c1153258e96283f2e853bd59437758237f460926f685b2927029a70c8e66"
+      }
+    }
+  },
+  "build": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\actions\\results\\windows-build-v3\\build.json",
+  "build_sha256": "5f532f97363a3e3b6b67bab9d101d22deb3dca74b23fb5f5cf1809df87c9a994",
+  "cases": [
+    {
+      "name": "0-cold",
+      "receipt": "cases\\0-cold\\receipt.json",
+      "sha256": "52225692e4d6e16fc1437ef2d4df098a0f6eb9f4d16af3c80a614e14c99630b9"
+    },
+    {
+      "name": "0-warm",
+      "receipt": "cases\\0-warm\\receipt.json",
+      "sha256": "8273ea69d01e8d1119a7b97168b21923772d9f689ae6b911445af810f21e0809"
+    },
+    {
+      "name": "0-edit",
+      "receipt": "cases\\0-edit\\receipt.json",
+      "sha256": "6db564bbba88aa1f386a3cfd3a37050d50cbedbca8b87a13115319aee71df249"
+    },
+    {
+      "name": "1-cold",
+      "receipt": "cases\\1-cold\\receipt.json",
+      "sha256": "665fee584bd5671fb190e9435c58064df2b92e98d92ef5d7a370506736447903"
+    },
+    {
+      "name": "1-warm",
+      "receipt": "cases\\1-warm\\receipt.json",
+      "sha256": "bd788f7f108a174106b23c18b10738c15a82fa25be622d8c9117323c0b41d8f0"
+    },
+    {
+      "name": "1-edit",
+      "receipt": "cases\\1-edit\\receipt.json",
+      "sha256": "55c5a7b411044ad02e6b66cf04473899cac402dd4f5f1ca09f1cd2c3d326396a"
+    },
+    {
+      "name": "2-cold",
+      "receipt": "cases\\2-cold\\receipt.json",
+      "sha256": "fcc8d8bf1bdf878535887ae98b5fb5d2102361205bc1fd8be25d9000cf6aa51e"
+    },
+    {
+      "name": "2-warm",
+      "receipt": "cases\\2-warm\\receipt.json",
+      "sha256": "39fd85f2fa6d38d6ae16f86d8f16515861242931848d75ef866dfea7ac412d98"
+    },
+    {
+      "name": "2-edit",
+      "receipt": "cases\\2-edit\\receipt.json",
+      "sha256": "5a28ec3d041edebfbd8fd35afcde66ec73eb8147371a14b96c01009db54a1e25"
+    },
+    {
+      "name": "3-cold",
+      "receipt": "cases\\3-cold\\receipt.json",
+      "sha256": "88b066b74dad60a0c970deb7324bf8bc417117c75d6777c43389dfdbdd96f685"
+    },
+    {
+      "name": "3-warm",
+      "receipt": "cases\\3-warm\\receipt.json",
+      "sha256": "a721eb85b54b0991c5d5abea3eb750786424df4200ddc20746384929077fd682"
+    },
+    {
+      "name": "3-edit",
+      "receipt": "cases\\3-edit\\receipt.json",
+      "sha256": "c5db72832107f13505379aa3a8a85237f4a270225c797c47a3880f6d8545298c"
+    },
+    {
+      "name": "4-cold",
+      "receipt": "cases\\4-cold\\receipt.json",
+      "sha256": "a70030946bb314fcae45b22f2dfc57d0e40eed66fbb5993e5d310ebb1d3facf9"
+    },
+    {
+      "name": "4-warm",
+      "receipt": "cases\\4-warm\\receipt.json",
+      "sha256": "aef31e153607180eaf22c612c846d920d6096b54cd2caf439c23df3dab7f0882"
+    },
+    {
+      "name": "4-edit",
+      "receipt": "cases\\4-edit\\receipt.json",
+      "sha256": "c7e41f91ddc22c7a997be3039647c0ffab957f6a5fde6cdc304a97ac20a4e625"
+    }
+  ],
+  "host": "Windows-10-10.0.26200-SP0",
+  "mode": "benchmark",
+  "oracles": [],
+  "sources": {
+    "research/actions/PROTOCOL.md": "6099fee915f1580a06ba4571f59e0b81d1f63442887479f64df34c02d3919a5f",
+    "research/actions/action_fixture.bzl": "0fccd59e407c45be30c01af35529d18f510cbe71a411397c9c87e823a49d1216",
+    "research/actions/make_report.py": "6e49371e9b4a5c43e9916f982e774a037e9af647a9b89fd15269a84a8340d086",
+    "research/actions/prepare.py": "3f9c9ec2b8d256e408574c86153a649b455a362b787e689e83aacf7e74a2ff48",
+    "research/actions/publish.py": "202bdeb6be3a9916c1ee9d9bbba2a4c2b412fe8d986c09da1b12e78c1e03dd48",
+    "research/actions/run.py": "bc2e47bb255d38d1d494031a40c749d55de7ab89eb8997a86b109b5657813714",
+    "research/actions/verify.py": "ad2ff98efe326252505f7a039f6c1ac6e2343e17747cd95fb563882b846f461d",
+    "research/native/src/actions.rs": "5a5c6061ee001f3467a29c44f307e2ae0bb96e27d3617f175a848bdb634650a3",
+    "research/native/src/bin/pbe-action-tool.rs": "02eaa2c4fd57b6c0ad528b0d0df17c8fd3e5965602e1be9e3b41c5433529b0af",
+    "research/native/src/bin/pbe-actions.rs": "a82f709f92b32f0dbddaf9f75eeafd41280ea666f548876d1110033684634808",
+    "research/native/src/lifetime.rs": "ecf7ee6c03b5a41856bf9154a278cefafde33168e034c470fc3a8537957073cd",
+    "research/workers/audit_outputs.py": "d74e46a1fa09389e84aa522cf1fa2d4c8f9a3f1adc1c96074af1557d31a935ba",
+    "research/workers/run.py": "0b179262987ce3c673f3f85921014484fd1271fe86f9d0b529bf20d2df52df0a",
+    "research\\native\\Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+    "research\\native\\Cargo.toml": "42d543e7db61050650bbd0d2c92023da7465f641549d606e4e2fe34144a2eb50",
+    "research\\native\\src\\bin\\pbe-slice.rs": "1b344dcd88726d752abc29392bffa0cbf851861022ec40506b1a9336156ea105",
+    "research\\native\\src\\slice\\accounted.rs": "67c315eeac2031e4c0144ac7de107869c054719f25702f56546ee6dfda55d934",
+    "research\\native\\src\\slice\\allocation_probe.rs": "f78dc3b80fe39d8c347e770bd088337c6e5e759d8869bb4a8e455ddfd36d6e1e",
+    "research\\native\\src\\slice\\budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research\\native\\src\\slice\\filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research\\native\\src\\slice\\mod.rs": "37f630f3eedffc7160f06db06879ce06ec897654b83aebe3473092979872b59b",
+    "research\\native\\src\\slice\\projection.rs": "48cb72c4012a111ec76679dacb6ae1db13bb20245356acdf1e2be18ce01bb29a",
+    "research\\native\\src\\slice\\shared_memory.rs": "b08f51f4fbd3348e17a640fef7bdd1d623e56858dbb3b8a2a153ac62047fb6b1",
+    "research\\native\\src\\slice\\sqlite_memory.rs": "5cc8a7bb52303bf3a9b198756fc5434a13e5a4ba7ef143a535adf96d7ea682ef",
+    "research\\native\\src\\slice\\store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research\\slice\\PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+    "research\\slice\\check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+    "research\\slice\\measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d",
+    "research\\slice\\oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+    "research\\slice\\oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77"
+  },
+  "status": "pass",
+  "timing": {
+    "cold": {
+      "max": 0.46812990000034915,
+      "median": 0.4170392999985779,
+      "min": 0.4006535000007716,
+      "samples": [
+        0.46812990000034915,
+        0.4110909000009997,
+        0.4170392999985779,
+        0.4424939999989874,
+        0.4006535000007716
+      ]
+    },
+    "edit": {
+      "max": 0.18863489999785088,
+      "median": 0.16900469999745837,
+      "min": 0.16446739999810234,
+      "samples": [
+        0.18863489999785088,
+        0.16900469999745837,
+        0.16524639999988722,
+        0.16446739999810234,
+        0.17145349999918835
+      ]
+    },
+    "warm": {
+      "max": 0.027527300000656396,
+      "median": 0.02393139999912819,
+      "min": 0.02180930000031367,
+      "samples": [
+        0.022928799997316673,
+        0.02393139999912819,
+        0.02395780000006198,
+        0.027527300000656396,
+        0.02180930000031367
+      ]
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v2\\normal-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\normal-parent-kill\\cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--context",
+    "e8d68d6c7285056a83f2ea8d76d8d25a1e32265594b4448d66987897506189fc"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\normal-parent-kill\\cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9.blob": [
+      65,
+      1796489769132533500
+    ],
+    "5baeb1798b22a3880c34a7ba4361a2b66f901efebf3912cab05a959ca8a246a6.blob": [
+      224256,
+      1796489768942553100
+    ],
+    "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678.blob": [
+      65,
+      1796489769210660000
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796489768901452800
+    ]
+  },
+  "cas_objects_before": {
+    "5baeb1798b22a3880c34a7ba4361a2b66f901efebf3912cab05a959ca8a246a6.blob": [
+      224256,
+      1796489768942553100
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796489768901452800
+    ]
+  },
+  "context": "e8d68d6c7285056a83f2ea8d76d8d25a1e32265594b4448d66987897506189fc",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\normal-parent-kill",
+  "cwd_layout": [
+    "cas",
+    "quarantined"
+  ],
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "a": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+    "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+  },
+  "files": {
+    "db.json": "7a751865ba6b5c8913837bc54441ecc2306dd0c8e293ebc22f660ce204ddba3a",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "bf21a0f1f71038324fc32ad80eb4b735e8fe2efce0ee1083d32d3b717103bb5b"
+  },
+  "finished": {
+    "artifact_store": "cas",
+    "cache_hits": 0,
+    "context": "e8d68d6c7285056a83f2ea8d76d8d25a1e32265594b4448d66987897506189fc",
+    "elapsed_seconds": 0.1534396,
+    "event": "finished",
+    "executed": 2,
+    "generation": 2,
+    "local_ac": "enabled",
+    "materialized_output_bytes": 0,
+    "max_active": 1,
+    "nodes": {
+      "a": {
+        "cache_hit": false,
+        "digest": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+        "key": "fa3603e8c2b41f3cb6562541bb6b607eb695d2aa0eae6d6469b1124c384e26da"
+      },
+      "b": {
+        "cache_hit": false,
+        "digest": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678",
+        "key": "9420043a1e9b40edbcdf7a0827ddabda3c0036569b3b0b9ecc6b1b30955c6e08"
+      }
+    },
+    "roots": {
+      "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+    }
+  },
+  "intervention": null,
+  "name": "normal-parent-resume",
+  "node_objects": {
+    "a": {
+      "bytes": "63c626e5a27780ad8e93d643481b0ea53e9bfddb153e322bf2f256911ba75967\n",
+      "sha256": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9"
+    },
+    "b": {
+      "bytes": "0fe274cf3f61b8ec3d230bb985d922d453c33135b0d069397284768e9c06e452\n",
+      "sha256": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+    }
+  },
+  "root_objects": {
+    "b": {
+      "bytes": "0fe274cf3f61b8ec3d230bb985d922d453c33135b0d069397284768e9c06e452\n",
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v2\\normal-parent-kill\\cas\\blobs\\cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678.blob",
+      "sha256": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+    }
+  },
+  "wall_seconds": 0.1705346999988251
+}

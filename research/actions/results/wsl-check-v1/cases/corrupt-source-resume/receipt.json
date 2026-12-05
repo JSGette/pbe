@@ -1,0 +1,119 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/actions/bin-v1/normal-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/actions/check-v1/corrupt-source/cas",
+    "--jobs",
+    "2",
+    "--timeout-ms",
+    "30000",
+    "--context",
+    "f48417c4c084157241bd7e3fa74d09834bc04a855376cc22f70c5eeae74475a4"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/actions/check-v1/corrupt-source/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c.blob": [
+      487944,
+      1796489782190298757
+    ],
+    "472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc.blob": [
+      65,
+      1796489782198257179
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      7,
+      1796489782281820606
+    ],
+    "991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358.blob": [
+      65,
+      1796489782206215601
+    ],
+    "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020.blob": [
+      288,
+      1796489782190298757
+    ],
+    "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c.blob": [
+      65,
+      1796489782198257179
+    ],
+    "d7f21543c4142709cb90c2bd6e309f71b0a4d99527c80059583c02c490a374c7.blob": [
+      65,
+      1796489782210194810
+    ],
+    "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b.blob": [
+      288,
+      1796489782190298757
+    ],
+    "fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431.blob": [
+      65,
+      1796489782206215601
+    ]
+  },
+  "cas_objects_before": {
+    "40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c.blob": [
+      487944,
+      1796489782190298757
+    ],
+    "472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc.blob": [
+      65,
+      1796489782198257179
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      7,
+      1796489782281820606
+    ],
+    "991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358.blob": [
+      65,
+      1796489782206215601
+    ],
+    "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020.blob": [
+      288,
+      1796489782190298757
+    ],
+    "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c.blob": [
+      65,
+      1796489782198257179
+    ],
+    "d7f21543c4142709cb90c2bd6e309f71b0a4d99527c80059583c02c490a374c7.blob": [
+      65,
+      1796489782210194810
+    ],
+    "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b.blob": [
+      288,
+      1796489782190298757
+    ],
+    "fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431.blob": [
+      65,
+      1796489782206215601
+    ]
+  },
+  "context": "f48417c4c084157241bd7e3fa74d09834bc04a855376cc22f70c5eeae74475a4",
+  "cwd": "/var/tmp/pbe-m0-20261205/actions/check-v1/corrupt-source",
+  "cwd_layout": [
+    "cas",
+    "quarantined"
+  ],
+  "env_probe": {},
+  "exit_code": 1,
+  "expected": {
+    "a": "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c",
+    "b": "472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc",
+    "c": "991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358",
+    "d": "fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431",
+    "e": "d7f21543c4142709cb90c2bd6e309f71b0a4d99527c80059583c02c490a374c7"
+  },
+  "files": {
+    "db.json": "158eb8a68d25e59119d403c196a16463e4f6461580c33a7d85430ce4f0c2e686",
+    "stderr.txt": "447dd6edc74eee9ec2bbf9590fa62aea814fcc500dd2e11f97e8e8da742c6611",
+    "stdout.jsonl": "b56bc5e20dc7dbc9d5fccaa93c1e1312398311c15cbf3ac26064a1b3cae8d895"
+  },
+  "finished": null,
+  "intervention": null,
+  "name": "corrupt-source-resume",
+  "wall_seconds": 0.007873704999999731
+}

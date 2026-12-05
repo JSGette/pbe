@@ -1,0 +1,84 @@
+{
+  "attempts": [
+    {
+      "generation": 1,
+      "id": "1-5",
+      "key": "edb6a815709c2c7c3a1ac4679846909b08b4eca7058348bc9b0cba4790383e1f",
+      "node": "a",
+      "state": "abandoned"
+    },
+    {
+      "generation": 2,
+      "id": "2-1",
+      "key": "edb6a815709c2c7c3a1ac4679846909b08b4eca7058348bc9b0cba4790383e1f",
+      "node": "a",
+      "state": "complete"
+    },
+    {
+      "generation": 2,
+      "id": "2-2",
+      "key": "8c02f78c26a5e0b3c3578674080941f58d32b34c0e5ecb2a3ae330ff23ebc0f0",
+      "node": "b",
+      "state": "complete"
+    },
+    {
+      "generation": 2,
+      "id": "2-3",
+      "key": "6f3696043981860f010010daf65dd3e78e4a4bbe8bf21434d06107be60c21c9a",
+      "node": "c",
+      "state": "complete"
+    },
+    {
+      "generation": 2,
+      "id": "2-4",
+      "key": "0d079e20747a28b701b454f8492297d8432eafee05dbb84d0f09b7c25dae4ef4",
+      "node": "d",
+      "state": "complete"
+    },
+    {
+      "generation": 2,
+      "id": "2-5",
+      "key": "91f32d5d67e766b8d4f0eae69c25d4de497479a68bcfccacab1f4db3c3ac16d4",
+      "node": "e",
+      "state": "complete"
+    }
+  ],
+  "plans": [
+    {
+      "context": "aba9a3f9edc81f51c476096a76bd44b73be32d7c05ca0b56d7d72930a76789c6",
+      "data": "{\"protocol\":\"pbe-action-plan/v1\",\"tool\":\"dba341dd4088b30771f40f8fa61e338e02d068a7662c6a015a15ae650aa5ee90\",\"sources\":{\"inputs/a\":\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\",\"inputs/b\":\"e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b\",\"inputs/u\":\"a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020\"},\"plan\":{\"nodes\":[{\"id\":\"a\",\"sources\":[\"inputs/a\"],\"deps\":[],\"flavor\":\"a\"},{\"id\":\"b\",\"sources\":[\"inputs/b\"],\"deps\":[],\"flavor\":\"b\"},{\"id\":\"c\",\"sources\":[\"inputs/a\"],\"deps\":[\"a\"],\"flavor\":\"c\"},{\"id\":\"d\",\"sources\":[\"inputs/a\"],\"deps\":[\"a\",\"b\"],\"flavor\":\"d\"},{\"id\":\"e\",\"sources\":[\"inputs/a\"],\"deps\":[\"c\",\"d\"],\"flavor\":\"e\"},{\"id\":\"unused\",\"sources\":[\"inputs/u\"],\"deps\":[],\"flavor\":\"unused\"}],\"roots\":[\"a\",\"b\",\"c\",\"d\",\"e\"]}}"
+    }
+  ],
+  "results": [
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"d\"},\"inputs\":[[\"0.in\",\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\"],[\"1.in\",\"b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c\"],[\"2.in\",\"472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"dba341dd4088b30771f40f8fa61e338e02d068a7662c6a015a15ae650aa5ee90\"}",
+      "digest": "fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431",
+      "key": "0d079e20747a28b701b454f8492297d8432eafee05dbb84d0f09b7c25dae4ef4",
+      "record_hash": "de0be84a24647135499d67ff3f87ad838e4721b296d5eb2a48ebf45fd2e62cbf"
+    },
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"c\"},\"inputs\":[[\"0.in\",\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\"],[\"1.in\",\"b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"dba341dd4088b30771f40f8fa61e338e02d068a7662c6a015a15ae650aa5ee90\"}",
+      "digest": "991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358",
+      "key": "6f3696043981860f010010daf65dd3e78e4a4bbe8bf21434d06107be60c21c9a",
+      "record_hash": "a0956f3a63a91f7032246499b669157d19eef39e6fafdc1293d5cd973186d808"
+    },
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"b\"},\"inputs\":[[\"0.in\",\"e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"dba341dd4088b30771f40f8fa61e338e02d068a7662c6a015a15ae650aa5ee90\"}",
+      "digest": "472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc",
+      "key": "8c02f78c26a5e0b3c3578674080941f58d32b34c0e5ecb2a3ae330ff23ebc0f0",
+      "record_hash": "f59b89f63d24191a3df8ae72682ec73a5023b909d6313ec830f09ee9cd44f09e"
+    },
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"e\"},\"inputs\":[[\"0.in\",\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\"],[\"1.in\",\"991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358\"],[\"2.in\",\"fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"dba341dd4088b30771f40f8fa61e338e02d068a7662c6a015a15ae650aa5ee90\"}",
+      "digest": "d7f21543c4142709cb90c2bd6e309f71b0a4d99527c80059583c02c490a374c7",
+      "key": "91f32d5d67e766b8d4f0eae69c25d4de497479a68bcfccacab1f4db3c3ac16d4",
+      "record_hash": "43c3ba76429d3e6183fc845017feb1f64a97148c4f390afff66aadb058eb0cd4"
+    },
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"a\"},\"inputs\":[[\"0.in\",\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"dba341dd4088b30771f40f8fa61e338e02d068a7662c6a015a15ae650aa5ee90\"}",
+      "digest": "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c",
+      "key": "edb6a815709c2c7c3a1ac4679846909b08b4eca7058348bc9b0cba4790383e1f",
+      "record_hash": "f44c2f56e0df2981b9dba5471569bfdef020ee613d2f169c0ca5c666219829e6"
+    }
+  ]
+}

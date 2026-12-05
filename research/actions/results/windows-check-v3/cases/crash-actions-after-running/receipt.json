@@ -1,0 +1,88 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v3\\probe-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\crash-actions-after-running\\cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\crash-actions-after-running\\workspace\\plan.json",
+    "--workspace",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\crash-actions-after-running\\workspace",
+    "--tool",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\crash-actions-after-running\\workspace\\tool.exe"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\crash-actions-after-running\\cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "1449c1153258e96283f2e853bd59437758237f460926f685b2927029a70c8e66.blob": [
+      230400,
+      1796490260855011700
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796490260834916800
+    ],
+    "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020.blob": [
+      288,
+      1796490260837422900
+    ],
+    "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b.blob": [
+      288,
+      1796490260836419800
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "70c1b56e81caf5ce8a57b1963976caece857eff88390c68960de994f2b2f7ac6",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\crash-actions-after-running",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {
+    "PBE_LIFETIME_MARKERS": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\actions\\results\\windows-check-v3\\cases\\crash-actions-after-running\\markers",
+    "PBE_LIFETIME_PAUSE": "actions-after-running"
+  },
+  "exit_code": 1,
+  "expected": {
+    "a": "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c",
+    "b": "472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc",
+    "c": "991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358",
+    "d": "fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431",
+    "e": "d7f21543c4142709cb90c2bd6e309f71b0a4d99527c80059583c02c490a374c7"
+  },
+  "files": {
+    "db.json": "e53e394f74938746289fbec3ec5598539ce799b493d8d236b6e4bc82ffa45d4d",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "0cc11e3522bdcd60e14a2e82529e1807fda1b1aa69589a41dfc92aa4fb262e7e"
+  },
+  "finished": null,
+  "intervention": {
+    "children": [],
+    "children_still_live": [],
+    "kind": "parent-kill",
+    "markers": [
+      {
+        "data": {
+          "pid": 33672,
+          "point": "actions-after-running"
+        },
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\actions\\results\\windows-check-v3\\cases\\crash-actions-after-running\\markers\\actions-after-running-33672.json",
+        "sha256": "eed9c59f4e8265526d029aca1bdb74482c7834a933a28f4dc7b00b7102b7ffb7"
+      }
+    ],
+    "parent": {
+      "created": 1796490260.82018,
+      "pid": 33672
+    },
+    "point": "actions-after-running"
+  },
+  "name": "crash-actions-after-running",
+  "wall_seconds": 0.07238839999990887
+}

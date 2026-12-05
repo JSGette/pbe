@@ -1,0 +1,133 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/actions/bin-v1/normal-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/workspace/plan.json",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/workspace",
+    "--tool",
+    "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/workspace/tool"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c.blob": [
+      487944,
+      1796489782838910124
+    ],
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796489782842889336
+    ],
+    "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc.blob": [
+      65,
+      1796489782918494343
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796489782838910124
+    ],
+    "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6.blob": [
+      65,
+      1796489782914515130
+    ]
+  },
+  "cas_objects_before": {
+    "40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c.blob": [
+      487944,
+      1796489782838910124
+    ],
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796489782842889336
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796489782838910124
+    ]
+  },
+  "context": "5f0b7191bf0f678abecf9808750dd4283ceb63a6f2e089a50ac307fa05581302",
+  "cwd": "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "dependent": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc",
+    "fail": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6",
+    "ok": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+  },
+  "files": {
+    "db.json": "6b541d5068d0d1cc5f27b87aa61d1cea645fc5fcc6d86a8c84b2405314cbbd96",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "dc12678be0996396aa9f0f254d48f36cbee88b7cef7b8a0028925393534ee60a"
+  },
+  "finished": {
+    "artifact_store": "cas",
+    "cache_hits": 1,
+    "context": "5f0b7191bf0f678abecf9808750dd4283ceb63a6f2e089a50ac307fa05581302",
+    "elapsed_seconds": 0.011070323,
+    "event": "finished",
+    "executed": 2,
+    "generation": 2,
+    "local_ac": "enabled",
+    "materialized_output_bytes": 0,
+    "max_active": 1,
+    "nodes": {
+      "dependent": {
+        "cache_hit": false,
+        "digest": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc",
+        "key": "6136006a7f2398599ff8e549c5d43dee76298a20cc191856d9f17a0000797e0f"
+      },
+      "fail": {
+        "cache_hit": false,
+        "digest": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6",
+        "key": "ebfc2386a4ce31f3027235b2b722b8293f58ce50acd8b57af13d8d4389ac1ac4"
+      },
+      "ok": {
+        "cache_hit": true,
+        "digest": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1",
+        "key": "a893b993eeaa104b9ba130ed5d37a583b978f1d60928ae1b23d142c1fa7c4019"
+      }
+    },
+    "roots": {
+      "dependent": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    }
+  },
+  "intervention": null,
+  "name": "failed-child-retry",
+  "node_objects": {
+    "dependent": {
+      "bytes": "5fcfc4fcaa2d04b10134c17a8e79a2b772d01560621e29bd2505d07bcf30e5e6\n",
+      "sha256": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    },
+    "fail": {
+      "bytes": "f5380625cb3899f10f1c79042fe49b1677028a890f3e93b66f2fc0abd2b957d4\n",
+      "sha256": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6"
+    },
+    "ok": {
+      "bytes": "a86c5a827d5fc0e379f37fa97aea12623565a6092bb768d7e296a99e0d753d78\n",
+      "sha256": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+    }
+  },
+  "root_objects": {
+    "dependent": {
+      "bytes": "5fcfc4fcaa2d04b10134c17a8e79a2b772d01560621e29bd2505d07bcf30e5e6\n",
+      "path": "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/cas/blobs/4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc.blob",
+      "sha256": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    }
+  },
+  "wall_seconds": 0.03608475799999944
+}

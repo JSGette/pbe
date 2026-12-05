@@ -1,0 +1,176 @@
+394: C14                                    Portable VFS/PAL и sealed source        P01/P02/P08/P12; path/oracle/
+589: ActionResult / RepoEffect / TestResult                        Validated operation descriptor, lease и результат
+617:  ExecKey    = (ActionId, trust_domain, endpoint_instance,
+765: SQLite WAL + packs                  Range scan B-tree, atomic multi-table    Single writer, WAL checkpoint/pinned
+1002:ActionResult фиксирует конкретный результат, а повторяемость и право повторно использовать его
+1170:Для ActionResult reuse follows REAPI/Bazel policy; не объявлять все действия математически pure. --
+1268:                                        ExecKey; один producer.               совпадают, он может сохраниться;
+1448:detaches leases; other subscribers continue. Different worktrees/configs share ExecKey only after complete
+1546:     -> verify ActionResult -> immutable artifacts -> private materialization
+1552:cacheability. ActionResult includes output tree/files/symlinks, exit, stdout/stderr refs, producer and
+1555:discovered inputs); local ExecKey may further restrict sharing. Before scheduling compare eligibility and
+1577:Merkle walk. Cache ActionResult metadata may exist without bytes: materializer fetches only demand.
+1896:case_policy , link_policy , clone_file , stable_dir_cursor , watch_checkpoint , sandbox_level )
+2077:P02/P05/P08 and stress matrix §15.5.
+2442:ContextId , InputId , ValueId , BundleId , ExecKey , REAPI ActionDigest or scheduling correctness. A
+2566:announced by at least one parent (multiple parents possible), announced IDs delivered or proper aborted
+2584:cursor per sink with at-least-once retry, sequence checks and dedup where supported; no generic exactly-
+2926:   replay with IDs and at-least-once semantics, not an exactly-once guarantee. Collector persistent queues
+3097: #21689                           Recomputed                              Persist immutable ActionResult and
+3366: P08                         Shared physical action          P02/P05                        Multiworktree/action
+3374: P10                           OTel + lossless BEP projection    P00; P05/P08 synthetic            OTel-first telemetry, G5
+3377: P11                            Real immutable bundle on      P06/P08/P09                  Economics of shared semantic
+3389: P15                          Minimal wire codec and native   P00/P08/P10 interfaces        G6 protocol/SDK decision
+3607:synthetic in-process work, process termination P08 has own bound), no lost wakeups/deadlocks over ≥10k
+3681:P08 — Shared producer ownership, action interoperability and materialization
+3684:constructed ExecKey , immutable pinned action specs/inputs, producer state + lease/generation,
+3712:Gate: single physical producer per healthy eligible overlapping ExecKey , correct result for all surviving
+3768:and synthetic event/action fixtures (or P05/P08 streams); actual pinned BEP proto encoder and BES test
+3797:reset semantics. Default ≤3% CPU / ≤5% p50 wall on P05/P08 representative quiet runs relative to same
+3864:Gate: P01/P02/P04/P05/P07/P08/P09/P10 correctness and applicable performance gates remain true under
+3915:sampling/outage, equivalent privacy and bounded spool. Gate: P10 and P08 protocol guarantees, §12 CPU/
+4081:allow; explicit infra capacity if not run. Soak at least 24h before claiming long-lived production stability; run
+4223: G4 — Phase-free execution & shared    P07/P08 causal overlap, claims/errors/   Redesign ownership/guard
+use anyhow::{bail, ensure, Context, Result};
+use fs2::FileExt;
+use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::cell::Cell;
+use std::collections::BTreeMap;
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+fn hex(data:&[u8])->String {const DIGITS:&[u8]=b"0123456789abcdef";let mut s=String::with_capacity(data.len()*2);for b in data {s.push(DIGITS[(b>>4) as usize] as char);s.push(DIGITS[(b&15) as usize] as char);}s}
+pub fn hash(data: &[u8]) -> String { hex(&Sha256::digest(data)) }
+fn remove_released_lock(path: &Path) -> Result<()> {
+    match fs::remove_file(path) { Ok(())=>Ok(()), Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(()), Err(e)=>Err(e.into()) }
+}
+pub fn identity(kind: &str, data: &[u8], refs: &[String]) -> String {
+    let mut h=Sha256::new();h.update(b"PBE/native-slice/record/v1\0");
+    h.update((kind.len() as u64).to_le_bytes());h.update(kind.as_bytes());
+    h.update((data.len() as u64).to_le_bytes());h.update(data);
+    h.update((refs.len() as u64).to_le_bytes());
+    for r in refs { h.update(r.as_bytes()); }
+    hex(&h.finalize())
+}
+pub fn fault(name: &str) {
+    if std::env::var("PBE_SLICE_FAILPOINT").ok().as_deref()==Some(name) {
+        std::process::exit(if name=="after_commit" {71} else {70});
+    }
+}
+
+pub struct Store { pub db: Connection, pub reads: Cell<u64>, locks: PathBuf }
+pub struct Lease { pub root: String, token: String, file: File }
+#[derive(Default, Debug, Serialize, Deserialize)]
+pub struct Access { pub reads: BTreeMap<String,u64>, pub writes: BTreeMap<String,u64>, pub denied: u64 }
+#[derive(Serialize)]
+pub struct Lookup { pub lookup_ns: u128, pub integrity_ns: u128, pub sql_access: Access }
+
+impl Store {
+    pub fn open(path: &Path) -> Result<Self> {
+        if let Some(parent)=path.parent() { fs::create_dir_all(parent)?; }
+        let locks=path.with_extension("leases");fs::create_dir_all(&locks)?;
+        ensure!(!fs::symlink_metadata(&locks)?.file_type().is_symlink(),"symlink lease directory");
+        let db=Connection::open(path)?;db.busy_timeout(Duration::from_secs(10))?;
+        db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA foreign_keys=ON;PRAGMA mmap_size=0;PRAGMA cache_size=-8192;
+            CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,data BLOB NOT NULL,refs BLOB NOT NULL) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS edges(parent TEXT NOT NULL REFERENCES records(id),ordinal INTEGER NOT NULL,child TEXT NOT NULL REFERENCES records(id),PRIMARY KEY(parent,ordinal)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS edges_child ON edges(child);
+            CREATE TABLE IF NOT EXISTS bindings(context TEXT NOT NULL,label TEXT NOT NULL,root TEXT NOT NULL REFERENCES records(id),admitted INTEGER NOT NULL,PRIMARY KEY(context,label)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS bindings_root ON bindings(root);
+            CREATE TABLE IF NOT EXISTS leases(token TEXT PRIMARY KEY,root TEXT NOT NULL REFERENCES records(id)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS leases_root ON leases(root);")?;
+        Ok(Self{db,locks,reads:Cell::new(0)})
+    }
+    pub fn transaction<T>(&self, f: impl FnOnce()->Result<T>) -> Result<T> {
+        self.db.execute_batch("BEGIN IMMEDIATE")?;
+        match f() {
+            Ok(value)=> { if let Err(e)=self.db.execute_batch("COMMIT") {let _=self.db.execute_batch("ROLLBACK");return Err(e.into());} Ok(value) },
+            Err(error)=> {let _=self.db.execute_batch("ROLLBACK");Err(error)}
+        }
+    }
+    pub fn put(&self, kind: &str, data: &[u8], refs: &[String]) -> Result<String> {
+        ensure!(!self.db.is_autocommit(),"publication requires transaction");
+        let id=identity(kind,data,refs);let encoded=serde_json::to_vec(refs)?;
+        let old: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[&id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        if let Some(old)=old {ensure!(old==(kind.to_owned(),data.to_vec(),encoded),"immutable record collision");return Ok(id);}
+        self.db.execute("INSERT INTO records VALUES (?,?,?,?)",params![id,kind,data,encoded])?;
+        if kind=="target" {fault("after_record");}
+        for (i,r) in refs.iter().enumerate() {self.db.execute("INSERT INTO edges VALUES (?,?,?)",params![id,i64::try_from(i)?,r])?;}
+        if kind=="target" {fault("after_edges");}
+        Ok(id)
+    }
+    pub fn json<T: Serialize>(&self, kind:&str, data:&T, refs:&[String])->Result<String> { self.put(kind,&serde_json::to_vec(data)?,refs) }
+    pub fn get(&self, id: &str, expected: &str)->Result<Vec<u8>> {
+        self.reads.set(self.reads.get()+1);
+        let row: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        let (kind,data,refs)=row.context("missing immutable record")?;
+        let refs:Vec<String>=serde_json::from_slice(&refs)?;
+        ensure!(kind==expected && identity(&kind,&data,&refs)==id,"record integrity/type mismatch");Ok(data)
+    }
+    pub fn decode<T: for<'a> Deserialize<'a>>(&self,id:&str,kind:&str)->Result<T> {Ok(serde_json::from_slice(&self.get(id,kind)?)?)}
+    pub fn bind(&self, context:&str,label:&str,root:&str)->Result<()> {
+        ensure!(!self.db.is_autocommit(),"binding requires transaction");
+        let old:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=?",params![context,label],|r|r.get(0)).optional()?;
+        ensure!(old.as_deref().is_none_or(|x|x==root),"conflicting exact binding");
+        self.db.execute("INSERT OR IGNORE INTO bindings VALUES (?,?,?,1)",params![context,label,root])?;Ok(())
+    }
+    fn new_lock(&self)->Result<(String,File)> {
+        static NEXT:AtomicU64=AtomicU64::new(0);
+        for _ in 0..100 {
+            let token=format!("{:x}-{:x}-{:x}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos(),NEXT.fetch_add(1,Ordering::Relaxed));
+            match OpenOptions::new().read(true).write(true).create_new(true).open(self.locks.join(&token)) {
+                Ok(mut file)=>{FileExt::try_lock_exclusive(&file)?;file.write_all(token.as_bytes())?;file.sync_all()?;return Ok((token,file));},
+                Err(e) if e.kind()==std::io::ErrorKind::AlreadyExists=>continue,
+                Err(e)=>return Err(e.into())
+            }
+        }
+        bail!("lease token collision limit")
+    }
+    pub fn acquire(&mut self,context:&str,label:&str)->Result<(Lease,Vec<u8>,Lookup)> {
+        let access=Arc::new(Mutex::new(Access::default()));let observed=access.clone();
+        self.db.authorizer(Some(move |ctx:AuthContext<'_>| {
+            let mut a=observed.lock().unwrap();let denied=match ctx.action {
+                AuthAction::Read{table_name,..}=>{*a.reads.entry(table_name.into()).or_default()+=1;!matches!(table_name,"records"|"bindings"|"leases")},
+                AuthAction::Insert{table_name}|AuthAction::Delete{table_name}|AuthAction::Update{table_name,..}=>{*a.writes.entry(table_name.into()).or_default()+=1;table_name!="leases"},
+                _=>false
+            };
+            if denied {a.denied+=1;Authorization::Deny} else {Authorization::Allow}
+        }))?;
+        let start=Instant::now();let mut token_to_clean=None;
+        let attempt=self.transaction(||{
+            let root:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=? AND admitted=1",params![context,label],|r|r.get(0)).optional()?;
+"""Export real Bazel DefaultInfo, never a handwritten expected provider."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import time
+
+HERE=Path(__file__).resolve().parent
+def run_oracle(workspace,bazel,output_root,targets):
+    shutil.copyfile(HERE/"oracle.bzl",workspace/"slice_oracle.bzl")
+    args=[str(bazel),"--ignore_all_rc_files","--output_user_root="+str(output_root),"--batch","build"]
+    args += ["//:"+t for t in targets]
+    args += ["--aspects=//:slice_oracle.bzl%export","--output_groups=slice_oracle","--incompatible_filegroup_runfiles_for_data=true","--incompatible_always_include_files_in_data=true","--lockfile_mode=off","--noshow_progress","--color=no","--curses=no","--remote_cache=","--disk_cache="]
+    start=time.perf_counter_ns();cp=subprocess.run(args,cwd=workspace,capture_output=True,timeout=180)
+    result={"argv":args,"wall_ns":time.perf_counter_ns()-start,"exit_code":cp.returncode,
+            "stdout":cp.stdout.decode(errors="replace"),"stderr":cp.stderr.decode(errors="replace")}
+    if cp.returncode:return result
+    result["providers"]={t:json.loads((workspace/"bazel-bin"/(t+".slice-oracle.json")).read_text(encoding="utf-8")) for t in targets}
+    return result
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser();p.add_argument("--bazel",required=True);p.add_argument("--scratch",required=True);p.add_argument("--output",required=True);args=p.parse_args()
+    scratch=Path(args.scratch).resolve();scratch.mkdir(parents=True,exist_ok=False)
+    workspace=scratch/"workspace";shutil.copytree(HERE/"fixture",workspace)
+    result=run_oracle(workspace,args.bazel,scratch/"bazel-root",["leaf","single","empty","bundle","as_data"])
+    Path(args.output).write_text(json.dumps(result,indent=2),encoding="utf-8")
+    print(json.dumps(result,indent=2));raise SystemExit(result["exit_code"])

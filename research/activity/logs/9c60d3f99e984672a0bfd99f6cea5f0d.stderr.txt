@@ -1,0 +1,4 @@
+  File "<string>", line 1
+    from pathlib import Path; import re,json; paths=[Path(p) for p in ['README.md','docs/architecture/RFC-001.md','research/actions/REPORT.md','research/actions/CLOSURE.md','research/actions/REPLAY.md']]; missing=[]; count=0;\nfor p in paths:\n for link in re.findall(r'\]\(([^)]+)\)',p.read_text()):\n  if link.startswith(('http:','https:','#')):continue\n  count+=1\n  if not (p.parent/link.split('#')[0]).exists():missing.append([str(p),link])\nprint(json.dumps({'links':count,'missing':missing})); assert not missing; print(Path('research/actions/REPORT.md').read_text()[:6200])
+                                                                                                                                                                                                                                  ^
+SyntaxError: unexpected character after line continuation character

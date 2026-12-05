@@ -1,0 +1,279 @@
+{
+  "assertions": [
+    {
+      "name": "0-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "0-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "0-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 0",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 0",
+      "pass": true
+    },
+    {
+      "name": "1-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "1-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "1-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 1",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 1",
+      "pass": true
+    },
+    {
+      "name": "2-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "2-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "2-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 2",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 2",
+      "pass": true
+    },
+    {
+      "name": "3-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "3-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "3-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 3",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 3",
+      "pass": true
+    },
+    {
+      "name": "4-cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "4-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "4-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "64 actions cold/warm/edit counts 4",
+      "pass": true
+    },
+    {
+      "name": "warm has no CAS writes 4",
+      "pass": true
+    }
+  ],
+  "binaries": {
+    "normal": {
+      "supervisor": {
+        "path": "/var/tmp/pbe-m0-20261205/actions/bin-v2/normal-supervisor",
+        "sha256": "646dae385d8865008ba261b5a41421932aea1c80fd2902c58e2864c49207077a"
+      },
+      "worker": {
+        "path": "/var/tmp/pbe-m0-20261205/actions/bin-v2/normal-worker",
+        "sha256": "40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c"
+      }
+    },
+    "probe": {
+      "supervisor": {
+        "path": "/var/tmp/pbe-m0-20261205/actions/bin-v2/probe-supervisor",
+        "sha256": "6ec6fa74f2473824f7f4c3bfa79d38f0bd92b678d7084aab0790cdbfa9052058"
+      },
+      "worker": {
+        "path": "/var/tmp/pbe-m0-20261205/actions/bin-v2/probe-worker",
+        "sha256": "3d893e9cc6530cb8a3f70d20890760d0e0f09a00b149ac997a043c515f29803d"
+      }
+    }
+  },
+  "build": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/actions/results/wsl-build-v2/build.json",
+  "build_sha256": "aa77a06e946b97dd0663ece2a01aca913741e96eb1eeb37088508ba64f3808fb",
+  "cases": [
+    {
+      "name": "0-cold",
+      "receipt": "cases/0-cold/receipt.json",
+      "sha256": "13e0f3a350a633811ccdcd27025f85fb15b41583cd589f1ecfac0c2e05c8d5e5"
+    },
+    {
+      "name": "0-warm",
+      "receipt": "cases/0-warm/receipt.json",
+      "sha256": "4a9104a541385e47c487f98198cc702ee307e6b6930b265539a28fc5f1931a4d"
+    },
+    {
+      "name": "0-edit",
+      "receipt": "cases/0-edit/receipt.json",
+      "sha256": "b2e59a92a3b183d27f7d560fb9587e0dd5c512fe275b3740be8cd3f092903dd0"
+    },
+    {
+      "name": "1-cold",
+      "receipt": "cases/1-cold/receipt.json",
+      "sha256": "776e80d667b79cf420d529ccd3e8cc3ccb9ed0a2ae0e00280a9f1ea3d7be3369"
+    },
+    {
+      "name": "1-warm",
+      "receipt": "cases/1-warm/receipt.json",
+      "sha256": "1e1e6ce2e950bc985415c64008ced8bdcfeeba924e114643258c957fcd223eb6"
+    },
+    {
+      "name": "1-edit",
+      "receipt": "cases/1-edit/receipt.json",
+      "sha256": "b546760d4c42138885bcfdb53a48b236600098fbd235a17a3c9c63cff28f1590"
+    },
+    {
+      "name": "2-cold",
+      "receipt": "cases/2-cold/receipt.json",
+      "sha256": "7ae5ba07771544bae946e92b06c5053128292c87f4e486c3d329c16e7b88efc6"
+    },
+    {
+      "name": "2-warm",
+      "receipt": "cases/2-warm/receipt.json",
+      "sha256": "9215d5fd88307dcac9ec40857d29eb236a4fbf6e14283d6569969ddfd0aaba44"
+    },
+    {
+      "name": "2-edit",
+      "receipt": "cases/2-edit/receipt.json",
+      "sha256": "61be2987b4a63a3a194d5b9a0fabfb8159fa95c0610f33dca31f9b4b237e154c"
+    },
+    {
+      "name": "3-cold",
+      "receipt": "cases/3-cold/receipt.json",
+      "sha256": "34bb06b17b04835fb03750aadda60a3e18262208e394909ff4ca6b1823fae59a"
+    },
+    {
+      "name": "3-warm",
+      "receipt": "cases/3-warm/receipt.json",
+      "sha256": "fb8db1b22da41fcac966b5354b530b097b17107e28419068ab612f5f794ea0b3"
+    },
+    {
+      "name": "3-edit",
+      "receipt": "cases/3-edit/receipt.json",
+      "sha256": "6e8c3bc485e061472e97b5fbda407f08a2265e05b15ed228ce2ed9f8a984c8bb"
+    },
+    {
+      "name": "4-cold",
+      "receipt": "cases/4-cold/receipt.json",
+      "sha256": "ad7807ad44d478d3d3824b379b77ec511678ea95559c3cce251a9348b72d5f3b"
+    },
+    {
+      "name": "4-warm",
+      "receipt": "cases/4-warm/receipt.json",
+      "sha256": "4657cb6801a9f10f33692a42d97d75fe0e8792da081c295c575790a6c8c71463"
+    },
+    {
+      "name": "4-edit",
+      "receipt": "cases/4-edit/receipt.json",
+      "sha256": "b8bfaa0f55ee7667c433dbda4599c81a452bea4f411a10519806eea199c9f700"
+    }
+  ],
+  "host": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "mode": "benchmark",
+  "oracles": [],
+  "sources": {
+    "research/actions/PROTOCOL.md": "6099fee915f1580a06ba4571f59e0b81d1f63442887479f64df34c02d3919a5f",
+    "research/actions/action_fixture.bzl": "0fccd59e407c45be30c01af35529d18f510cbe71a411397c9c87e823a49d1216",
+    "research/actions/make_report.py": "6e49371e9b4a5c43e9916f982e774a037e9af647a9b89fd15269a84a8340d086",
+    "research/actions/prepare.py": "3f9c9ec2b8d256e408574c86153a649b455a362b787e689e83aacf7e74a2ff48",
+    "research/actions/publish.py": "202bdeb6be3a9916c1ee9d9bbba2a4c2b412fe8d986c09da1b12e78c1e03dd48",
+    "research/actions/run.py": "bc2e47bb255d38d1d494031a40c749d55de7ab89eb8997a86b109b5657813714",
+    "research/actions/verify.py": "ad2ff98efe326252505f7a039f6c1ac6e2343e17747cd95fb563882b846f461d",
+    "research/native/Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+    "research/native/Cargo.toml": "42d543e7db61050650bbd0d2c92023da7465f641549d606e4e2fe34144a2eb50",
+    "research/native/src/actions.rs": "5a5c6061ee001f3467a29c44f307e2ae0bb96e27d3617f175a848bdb634650a3",
+    "research/native/src/bin/pbe-action-tool.rs": "02eaa2c4fd57b6c0ad528b0d0df17c8fd3e5965602e1be9e3b41c5433529b0af",
+    "research/native/src/bin/pbe-actions.rs": "a82f709f92b32f0dbddaf9f75eeafd41280ea666f548876d1110033684634808",
+    "research/native/src/bin/pbe-slice.rs": "1b344dcd88726d752abc29392bffa0cbf851861022ec40506b1a9336156ea105",
+    "research/native/src/lifetime.rs": "ecf7ee6c03b5a41856bf9154a278cefafde33168e034c470fc3a8537957073cd",
+    "research/native/src/slice/accounted.rs": "67c315eeac2031e4c0144ac7de107869c054719f25702f56546ee6dfda55d934",
+    "research/native/src/slice/allocation_probe.rs": "f78dc3b80fe39d8c347e770bd088337c6e5e759d8869bb4a8e455ddfd36d6e1e",
+    "research/native/src/slice/budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research/native/src/slice/filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research/native/src/slice/mod.rs": "37f630f3eedffc7160f06db06879ce06ec897654b83aebe3473092979872b59b",
+    "research/native/src/slice/projection.rs": "48cb72c4012a111ec76679dacb6ae1db13bb20245356acdf1e2be18ce01bb29a",
+    "research/native/src/slice/shared_memory.rs": "b08f51f4fbd3348e17a640fef7bdd1d623e56858dbb3b8a2a153ac62047fb6b1",
+    "research/native/src/slice/sqlite_memory.rs": "5cc8a7bb52303bf3a9b198756fc5434a13e5a4ba7ef143a535adf96d7ea682ef",
+    "research/native/src/slice/store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research/slice/PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+    "research/slice/check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+    "research/slice/measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d",
+    "research/slice/oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+    "research/slice/oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77",
+    "research/workers/audit_outputs.py": "d74e46a1fa09389e84aa522cf1fa2d4c8f9a3f1adc1c96074af1557d31a935ba",
+    "research/workers/run.py": "0b179262987ce3c673f3f85921014484fd1271fe86f9d0b529bf20d2df52df0a"
+  },
+  "status": "pass",
+  "timing": {
+    "cold": {
+      "max": 0.2780016589999974,
+      "median": 0.266270071000001,
+      "min": 0.260403979000003,
+      "samples": [
+        0.2780016589999974,
+        0.266270071000001,
+        0.2607853789999979,
+        0.27433984999999694,
+        0.260403979000003
+      ]
+    },
+    "edit": {
+      "max": 0.11288640800000138,
+      "median": 0.10533200700000123,
+      "min": 0.10365238500000373,
+      "samples": [
+        0.10527425099999732,
+        0.10533200700000123,
+        0.10793825500000054,
+        0.10365238500000373,
+        0.11288640800000138
+      ]
+    },
+    "warm": {
+      "max": 0.020351775000001737,
+      "median": 0.019781566999995448,
+      "min": 0.01862122699999702,
+      "samples": [
+        0.01862122699999702,
+        0.019781566999995448,
+        0.019575895999999204,
+        0.020351775000001737,
+        0.019857396999995558
+      ]
+    }
+  }
+}

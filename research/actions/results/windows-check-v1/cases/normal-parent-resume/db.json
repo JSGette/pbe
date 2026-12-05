@@ -1,0 +1,45 @@
+{
+  "attempts": [
+    {
+      "generation": 1,
+      "id": "1-3",
+      "key": "fa3603e8c2b41f3cb6562541bb6b607eb695d2aa0eae6d6469b1124c384e26da",
+      "node": "a",
+      "state": "abandoned"
+    },
+    {
+      "generation": 2,
+      "id": "2-1",
+      "key": "fa3603e8c2b41f3cb6562541bb6b607eb695d2aa0eae6d6469b1124c384e26da",
+      "node": "a",
+      "state": "complete"
+    },
+    {
+      "generation": 2,
+      "id": "2-2",
+      "key": "9420043a1e9b40edbcdf7a0827ddabda3c0036569b3b0b9ecc6b1b30955c6e08",
+      "node": "b",
+      "state": "complete"
+    }
+  ],
+  "plans": [
+    {
+      "context": "e8d68d6c7285056a83f2ea8d76d8d25a1e32265594b4448d66987897506189fc",
+      "data": "{\"protocol\":\"pbe-action-plan/v1\",\"tool\":\"5baeb1798b22a3880c34a7ba4361a2b66f901efebf3912cab05a959ca8a246a6\",\"sources\":{\"inputs/a\":\"da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee\"},\"plan\":{\"nodes\":[{\"id\":\"a\",\"sources\":[\"inputs/a\"],\"deps\":[],\"flavor\":\"a\"},{\"id\":\"b\",\"sources\":[\"inputs/a\"],\"deps\":[\"a\"],\"flavor\":\"b\"}],\"roots\":[\"b\"]}}"
+    }
+  ],
+  "results": [
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"b\"},\"inputs\":[[\"0.in\",\"da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee\"],[\"1.in\",\"51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"5baeb1798b22a3880c34a7ba4361a2b66f901efebf3912cab05a959ca8a246a6\"}",
+      "digest": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678",
+      "key": "9420043a1e9b40edbcdf7a0827ddabda3c0036569b3b0b9ecc6b1b30955c6e08",
+      "record_hash": "dbcdc799c97a04f22b70c842652c855bd87780f8363a89c7b4a8b78e4131953d"
+    },
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"a\"},\"inputs\":[[\"0.in\",\"da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"5baeb1798b22a3880c34a7ba4361a2b66f901efebf3912cab05a959ca8a246a6\"}",
+      "digest": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+      "key": "fa3603e8c2b41f3cb6562541bb6b607eb695d2aa0eae6d6469b1124c384e26da",
+      "record_hash": "891a93688f2b2df5b62546bfd359a94e22a3ac2d58a8aaf9e58a8bfeba2212b3"
+    }
+  ]
+}

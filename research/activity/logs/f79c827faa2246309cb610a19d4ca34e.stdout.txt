@@ -1,0 +1,77 @@
+---
+name: lean-build
+description: Build feature work with high overbuilding risk. Use for new behavior, product slices, or integrations where repository reuse, strict scope, and an explicit stop condition matter.
+---
+
+# Lean build
+
+Native Core's architecture-first simplicity remains mandatory. Turn feature into complete narrow outcome fitting system.
+
+- Derive observable acceptance and explicit non-goals from request and repository.
+- Trace entry point through layers owning invariants.
+- Deliver coherent end-to-end path across responsible layers; never force work into one file, direct expression, or local patch.
+- Reuse fitting seam. Refactor when patching duplicates behavior, weakens ownership, or hides root cause.
+- Omit modes, providers, config, extensibility, and polish unless acceptance needs them.
+- Add surface, dependency, service, config, or migration only for lifecycle design or acceptance; state material tradeoff.
+- Keep work runnable; preserve Core safety.
+
+Exercise path. Run focused proof. Stop when acceptance passes. Report only material omissions and trigger.
+
+ M research/activity/actions.jsonl
+?? research/activity/logs/f79c827faa2246309cb610a19d4ca34e.stderr.txt
+?? research/activity/logs/f79c827faa2246309cb610a19d4ca34e.stdout.txt
+
+10:interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+39:1. Demand drives loading, configuration, providers, action definitions, execution
+56:   runfiles, output claims, errors, actions and selected event contracts. Unknown
+63:   Telemetry cannot alter semantic identity, action digests or successful results.
+69:the latest implementation checkpoint is `425086be9595ab9aa54cd3eeddc3487c2946e56a`.
+74:The [checkpoint](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/docs/skywalker/current-state-2026-11-15.md)
+75:reports 15,604 native actions with matching bytes for three Datadog executables,
+76:selected action-result paging, and 23/23 cold runfiles restorations in a separate
+79:737 focused/regression tests at the latest checkpoint, and 6,076 passes plus 32
+80:skips at the earlier broad checkpoint, have distinct provenance. They are
+86:  Actions, custom providers, configured conditions, runfiles support, symlinks and
+104:| `SqliteCompletionStore.java` | Reuse transactional publication/fault scenarios and schema concepts | WAL/FULL, bounded cache, no mmap baseline; replace Java identities with canonical typed IDs |
+105:| `SkyWalkerActionValuePager` / package pager | Reuse hydration coalescing, pin/evict and late-consumer tests | No resident original value, interner or borrowed definition may hide a missing record |
+110:| `SkyWalkerBuildIntegrationTest` / discovery-order tests | Reuse causal latch oracle: cache-miss action completes while unrelated discovery is blocked | Same latch in both arms; release it for timing; do not call cached actions early execution |
+123:fields, depsets/args, artifact owners, action definitions, action results, runfiles,
+139:Action-result eviction alone cannot satisfy it. A census of provider names is an
+157:| P08 Actions | Independent producer/cancellation experiments | Correct ExecKey, private copies, process cleanup, changed-env separation and bidirectional REAPI oracle |
+160:| P11 Real bundle | Reuse genuine filegroup or selected Go closure | Execute unmodified real rules; restored definitions/actions/providers; fresh consumers and full producer/cohort costs |
+162:| P13 Runtime | Port budget/wake contracts; compare standard pool | Same semantic evaluator and work, no unbounded per-node futures; own scheduler only after matched integrated benefit |
+169:then chosen P12 composition and S01-S20. A diagnostic scaled run can execute early
+196:graph-cold/action-cache-warm, process restart, resident no-op, local edit,
+213:- P00-P16 per-gate evidence, S01-S20 coverage and full raw receipts/checksums.
+228:SkyWalker's fixtures, byte-reservation/lifetime algorithms, transactional failure
+234:providers/configured targets/actions. A bounded cache and an action-result count
+257:See the report's S01-S20 coverage ledger for every unexecuted requirement.
+290:transaction reaps only provably dead owners and retains another live owner's
+310:Starlark closure restoration, scheduler, full provider/action compatibility and
+348:claiming a process/worker hard budget. Extend large-graph concurrency and scheduler
+420:The finite admission improvement does not close total-memory or general scheduler
+430:filegroup copy action.
+444:Future promotion needs executable-action and incremental-change workloads,
+488:General worker admission, action/scheduler path, full closure and native scale
+507:arbitrary command runner or a general DAG scheduler. Uniform worker partitions
+531:owners. A future general scheduler must preserve these causal invariants and add
+532:coordinator-death recovery, aggregate runtime accounting, action execution and
+573:task checkpoints, exactly-once actions, generic descendant containment, host/power
+576:legacy mode retains its prior behavior. General action scheduling, native scale,
+
+research/native/src\slice\store.rs
+research/native/src\slice\sqlite_memory.rs
+research/native/src\slice\shared_memory.rs
+research/native/src\slice\projection.rs
+research/native/src\slice\mod.rs
+research/native/src\slice\filegroup.rs
+research/native/src\slice\budget.rs
+research/native/src\slice\allocation_probe.rs
+research/native/src\slice\accounted.rs
+research/native/src\main.rs
+research/native/src\lifetime.rs
+research/native/src\bin\pbe-workers.rs
+research/native/src\bin\pbe-slice.rs
+research/native/src\bin\pbe-materialize.rs
+research/native/src\bin\layout.rs
+

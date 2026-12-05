@@ -1,0 +1,111 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v3\\normal-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\normal-parent-kill\\cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--context",
+    "308440c0730bfe2fd6bd4d58449c80e90ea7729579e30f1d465d1092f7afbfd4"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\normal-parent-kill\\cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "3fe8c751e31beaf95beb8d06e76616edd420bfe3c17b19c8cdf70cea417408e2.blob": [
+      224256,
+      1796490261887576100
+    ],
+    "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9.blob": [
+      65,
+      1796490262077201500
+    ],
+    "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678.blob": [
+      65,
+      1796490262150370100
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796490261844910100
+    ]
+  },
+  "cas_objects_before": {
+    "3fe8c751e31beaf95beb8d06e76616edd420bfe3c17b19c8cdf70cea417408e2.blob": [
+      224256,
+      1796490261887576100
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796490261844910100
+    ]
+  },
+  "context": "308440c0730bfe2fd6bd4d58449c80e90ea7729579e30f1d465d1092f7afbfd4",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\normal-parent-kill",
+  "cwd_layout": [
+    "cas",
+    "quarantined"
+  ],
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "a": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+    "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+  },
+  "files": {
+    "db.json": "23350ff86aa49fca5115caa3ae47b6d5bafd70d44ba13d360c9654172ddb8c4f",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "84d4471bfc7428c169df3b7bd7faa3fd5b3528e1eda74cd137a703c975b9d124"
+  },
+  "finished": {
+    "artifact_store": "cas",
+    "cache_hits": 0,
+    "context": "308440c0730bfe2fd6bd4d58449c80e90ea7729579e30f1d465d1092f7afbfd4",
+    "elapsed_seconds": 0.1460299,
+    "event": "finished",
+    "executed": 2,
+    "generation": 2,
+    "local_ac": "enabled",
+    "materialized_output_bytes": 0,
+    "max_active": 1,
+    "nodes": {
+      "a": {
+        "cache_hit": false,
+        "digest": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+        "key": "dd3f50b7119ea2a9e48c550d9df1db681c2dfbff905e9e34c3e1dd8f5efa09be"
+      },
+      "b": {
+        "cache_hit": false,
+        "digest": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678",
+        "key": "84929ec263ba18d237a09cc503ec2d90837a803fbc953ea5a5aac1d286f10d0f"
+      }
+    },
+    "roots": {
+      "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+    }
+  },
+  "intervention": null,
+  "name": "normal-parent-resume",
+  "node_objects": {
+    "a": {
+      "bytes": "63c626e5a27780ad8e93d643481b0ea53e9bfddb153e322bf2f256911ba75967\n",
+      "sha256": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9"
+    },
+    "b": {
+      "bytes": "0fe274cf3f61b8ec3d230bb985d922d453c33135b0d069397284768e9c06e452\n",
+      "sha256": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+    }
+  },
+  "root_objects": {
+    "b": {
+      "bytes": "0fe274cf3f61b8ec3d230bb985d922d453c33135b0d069397284768e9c06e452\n",
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\normal-parent-kill\\cas\\blobs\\cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678.blob",
+      "sha256": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+    }
+  },
+  "wall_seconds": 0.16110419999677106
+}

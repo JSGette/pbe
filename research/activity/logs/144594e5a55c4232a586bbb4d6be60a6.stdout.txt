@@ -1,0 +1,255 @@
+# RFC-001 v0.13: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns and layout. There is no recovered v0.5 to silently
+substitute or reconstruct. Version v0.6 records the identifiable adaptation;
+v0.7 adds the native slice evidence in section 12; v0.8 adds explicit decoded
+accounting and compiler-profile evidence in section 13; v0.9 adds allocator
+observations and 5,000-source validation in section 14; v0.10 adds projected
+records, SQLite observation and a finite Bazel delivery comparison in section 15;
+v0.11 adds fixed shared record/SQLite admission in section 16; v0.12 adds finite
+supervised worker admission in section 17; v0.13 adds parent-death containment
+and generation-fenced replay in section 18.
+
+The requested current campaign runs on **native Windows x86_64 and Linux x86_64
+under WSL2**. The owner explicitly deferred Mac validation on 2026-12-05. Linux
+ARM64 is also outside the available current host set. This changes this campaign's
+execution scope, not the four-native-host product requirement. WSL results must
+name their filesystem and kernel; WSL is not native Windows validation. An unrun
+host is `deferred`, never `pass`. Production G0 still requires the original host
+evidence or a separately recorded future scope decision.
+
+Only Bazel **9.3.3**, commit
+`b592da4fc035ac04d163aa8700b594793edadba5`, is the compatibility oracle.
+SkyWalker is an auxiliary implementation and source of reusable contracts. Its
+9.3.2 ancestry cannot qualify 9.3.3 compatibility.
+
+## 2. Preserved architectural requirements
+
+1. Demand drives loading, configuration, providers, action definitions, execution
+   and materialization through one graph. Preserve causal dependencies and effect
+   guards; do not introduce a universal loading/analysis/execution barrier.
+2. A fully sealed context includes source bytes, negative observations, repository
+   mappings, configuration, semantic profile, trust and effect policy. Old roots
+   remain immutable. A mutable worktree or silent watcher is not a sealed context.
+3. Exact `(ContextId, LogicalKey)` lookup returns an admitted immutable result
+   without freshness checks, dependency traversal, source reads, dirty updates or
+   per-child reference updates. Integrity, admission, availability and root leases
+   remain necessary and measured. Cross-context reuse has a different proof path.
+4. Disk is the primary representation for semantic records, dependency lists,
+   continuations, waiting edges and indexes. RAM holds bounded pages and admitted
+   active work. A bounded result cache beside a graph-sized resident graph fails.
+5. One physical producer owns eligible shared work independently of subscribers.
+   Initiator cancellation must not cancel work still needed by another subscriber.
+   Publication is fenced; crash retry does not imply exactly-once external effects.
+6. Preserve Bazel-visible provider identities, depset types/order, omitted fields,
+   runfiles, output claims, errors, actions and selected event contracts. Unknown
+   representations fail explicitly; no generic opaque fallback qualifies closure.
+7. Retain the native Rust direction, narrow C/OS interfaces, portable VFS and
+   vetted storage/crypto/transport dependencies. Custom DB, VM or assembly is an
+   experiment requiring measured benefit, not a mandatory product rewrite.
+8. Native OTel typed facts and exact local receipts precede optional export.
+   Required BEP/exec-log/profile obligations are independent of trace sampling.
+   Telemetry cannot alter semantic identity, action digests or successful results.
+
+## 3. Pinned SkyWalker evidence and its limits
+
+Source inspected: [JSGette/bazel, 7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8](https://github.com/JSGette/bazel/tree/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8),
+branch `skywalker/m0-m3-20261113`. This head adds publication/history records;
+the latest implementation checkpoint is `425086be9595ab9aa54cd3eeddc3487c2946e56a`.
+The wide-workload binary is from `37efb74c`; the full 121-target suite and
+10,000-seed campaign belong to `d5210ada`. Do not combine these into a fictitious
+full validation of the latest source.
+
+The [checkpoint](https://github.com/JSGette/bazel/blob/7cc6eebba2b4a5d8e5ac4cc8609521dae52359c8/docs/skywalker/current-state-2026-11-15.md)
+reports 15,604 native actions with matching bytes for three Datadog executables,
+selected action-result paging, and 23/23 cold runfiles restorations in a separate
+late-consumer fixture. The latter used disabled visibility checks and different
+configured identities. Neither count establishes complete semantic closure.
+737 focused/regression tests at the latest checkpoint, and 6,076 passes plus 32
+skips at the earlier broad checkpoint, have distinct provenance. They are
+historical evidence until rerun. M0-M3 remain formally incomplete in that report.
+
+The source independently confirms two major limitations:
+
+- `NativeConfiguredTargetValueCodec` is an admitted native **filegroup subset**.
+  Actions, custom providers, configured conditions, runfiles support, symlinks and
+  callbacks are rejected. This is not a complete Go configured-target codec.
+- `NativeStarlarkInfoCodec` supports exported BUILD-context providers with a finite
+  field set. It checks transitive module digests and supplied native definitions,
+  preserves supported shared values and omitted-vs-None fields, and avoids running
+  provider initializers. Containers, functions, unexported providers and several
+  other shapes are rejected. Definition resolution/lifetime is caller-owned.
+
+The implementation must therefore supply positive **and negative** portability
+evidence before claiming that PBE's immutable representation removes these costs.
+
+## 4. Transfer decisions
+
+| Source in the pinned fork | Transfer to PBE | Required qualification |
+| --- | --- | --- |
+| `script
+ both hosts. This is a fixed
+partition capacity failure, not evidence that every 10MiB allocation is impossible.
+
+**ADR-022 — Qualify fixed domain partitions before dynamic borrowing.**
+Keep this policy opt-in, with explicit record/common/SQLite caps and the
+single-runtime SQLite assumptions. Preserve the negative tight-split result;
+unused record capacity is not implicitly available to SQLite. Future borrowing
+must maintain admission, last-owner release, allocator observability and failure
+recovery. Separate normal O3 legacy/joint pairs report cost of both ownership and
+cache policy; they do not establish whole-engine acceleration or total RSS bounds.
+General worker admission, action/scheduler path, full closure and native scale
+requirements remain open. M0/G0–G6 are not promoted; Mac/ARM remain deferred.
+
+## 17. Finite trusted worker admission (v0.12)
+
+The [worker protocol](../../research/workers/PROTOCOL.md),
+[results](../../research/workers/REPORT.md),
+[ownership ledger](../../research/workers/CLOSURE.md) and
+[replay](../../research/workers/REPLAY.md) qualify one finite FIFO supervisor of
+the existing normal shared-memory consumer. A SkyWalker-derived ByteBudget root
+reserves R+S before each spawn and passes exactly those partitions to the trusted
+leaf process. Successful OS wait precedes release; stdout completion does not
+return credit. Spawn failure returns unused capacity. Observed child failure,
+timeout or cancellation stops admission, kills active children and reaps each
+before releasing its reservation.
+
+The cap applies to reserved record/SQLite capacity of this supervisor's direct
+children. It excludes parent/control/queue/log metadata and the previous child
+runtime/allocator/OS exclusions. It is not RSS, a host-wide quota, a sandbox, an
+arbitrary command runner or a general DAG scheduler. Uniform worker partitions
+remain fixed. Requests are bounded to 1MiB and 1024 jobs. Cancellation and timeout
+checks use a 2ms polling loop, with no hard real-time deadline claim. Force-kill,
+panic-abort or host failure of the supervisor can orphan children; descendant
+containment and persistent coordinator recovery remain open.
+
+The first integration attempt duplicated the consumer's atomic output-directory
+creation. Both original failures are retained; v2 delegates that ownership back
+to the unchanged consumer. Each current host passes six native units and 22
+black-box cases: four cap cases, twelve invalid requests, five controlled failure
+cases and post-interruption GC/replay. Aggregate capacity and wait-before-release
+ordering are independently replayed from raw events; output bytes are reread
+against the saved actual Bazel oracle.
+
+The registered throughput campaign rotates 4/8/16MiB aggregate caps, with 4MiB
+per worker, over four identical 1k-source jobs per batch. These caps permit 1/2/4
+live workers; the 10MiB correctness case permits two. Five rotations per host
+measure a capacity/throughput tradeoff, not speed at constant memory. Child native
+elapsed times are overlapping wall durations, never labelled aggregate CPU.
+
+**ADR-023 — Reap before returning cross-process capacity.** Keep the existing
+in-process ownership authority in the coordinator and escrow each trusted leaf's
+complete declared partitions until OS-confirmed exit. Do not equate completion
+messages, PID disappearance, requested cancellation or timeout expiry with reaped
+owners. A future general scheduler must preserve these causal invariants and add
+coordinator-death recovery, aggregate runtime accounting, action execution and
+persistent dependency scheduling. M0/G0-G6 and deferred Mac/ARM remain open.
+
+## 18. Parent death and generation-fenced full replay (v0.13)
+
+The [protocol](../../research/recovery/PROTOCOL.md),
+[results](../../research/recovery/REPORT.md),
+[ownership ledger](../../research/recovery/CLOSURE.md) and
+[replay](../../research/recovery/REPLAY.md) qualify opt-in `--recover-state DIR`
+for the finite trusted leaf supervisor. Windows establishes a private inherited
+KILL_ON_JOB_CLOSE job before spawning; Linux installs parent-death SIGKILL in
+pre_exec and rechecks the parent PID. Normal Windows shutdown disarms only after
+all direct workers have been reaped. Unsupported OS containment setup fails.
+
+A coordinator file lock rejects concurrent supervisors in the same state. A
+separate generation file is acquired exclusively before advancing/syncing its
+checked counter. Each worker independently acquires a shared lease and validates
+its expected generation before SQLite/record admission, holding it for the run.
+Restart cannot cross the exclusive fence while previous domain owners remain.
+Delayed stale workers reject; corrupt/torn metadata fails closed. State must not
+be removed/replaced during use. PID observations are evidence, not the authority
+for reusing capacity.
+
+On each host, the previous 22 lifecycle cases plus replay/fence/rejection cases
+total 33 batches, with three additional direct invalid-generation worker checks.
+Seven protected parent kills cover four diagnostic windows and three normal file
+deliveries. A pinned old-binary control demonstrates live orphans and explicitly
+cleans them up. Protected tests never kill children from the harness. Linux zombie
+observations mean terminated/nonrunning, not reaped by the dead parent. All eight
+control/fault cases are followed by same-state GC and a full output-verified replay.
+
+Normal and lifecycle-probe builds are separate. Native unit totals are seven
+supervisor and fourteen worker tests per host. Five alternating normal overhead
+pairs use the same binaries, 8MiB aggregate cap and four jobs per batch. Only
+monotonic wall time is compared; CPU/RSS and real-time kill deadlines are not
+inferred. The initial rustc diagnostic ICE and workaround are retained.
+
+**ADR-024 — Fence memory owners independently of coordinator survival.**
+OS parent-death termination supplies liveness for trusted direct leaves; shared
+generation leases supply the cross-restart admission boundary. Keep both. Full
+replay into fresh outputs is the qualified recovery behavior. Automatic persisted
+task checkpoints, exactly-once actions, generic descendant containment, host/power
+failure recovery, total RSS and host-wide admission remain open. This supersedes
+the parent-death gap only for the opt-in qualified leaf scope of section 17;
+legacy mode retains its prior behavior. General action scheduling, native scale,
+full source closure, M0/G0-G6 and deferred Mac/ARM are not promoted.
+
+# PBE — Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch — 2026-12-05
+
+- [Adapted RFC v0.13, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Supervisor-death containment, fenced replay and cost (Russian)](research/recovery/REPORT.md)
+- [Aggregate worker admission, recovery and throughput (Russian)](research/workers/REPORT.md)
+- [Shared record/SQLite budget, OOM recovery and cost (Russian)](research/shared-memory/REPORT.md)
+- [PBE versus Bazel: time and process memory (Russian)](research/bazel-comparison/REPORT.md)
+- [Projected records, SQLite memory and 10,000-source validation (Russian)](research/projection/REPORT.md)
+- [Allocator-observed decoding and 5,000-source validation (Russian)](research/allocations/REPORT.md)
+- [Decoded ByteBudget, concurrent GC and O3/LTO results (Russian)](research/accounting/REPORT.md)
+- [Native Rust filegroup slice: full cost and crash recovery (Russian)](research/slice/REPORT.md)
+- [Native closure ledger](research/slice/CLOSURE.md) and [replay](research/slice/REPLAY.md)
+- [Full research report (Russian)](research/REPORT.md)
+- [P00–P16 diagnostic results and raw evidence](research/results/)
+- [Protocols](research/PROTOCOL.md), [supplemental faults/scale](research/SUPPLEMENT-PROTOCOL.md), [replay](research/REPLAY.md)
+- [Per-action journal](research/activity/README.md)
+- [Partial Bazel conformance lock](conformance/bazel-9.3.3.lock.json)
+
+This branch contains experimental probes, reference models and a finite native
+filegroup producer/consumer slice verified against Bazel on Windows and WSL. A diagnostic pass
+does not qualify M0 or establish Bazel compatibility. Full gates, scale gaps and
+the owner's deferred Mac/ARM validation are explicitly tracked in the report.
+
+> Этап от 2026-12-05: [гибель supervisor, защита workers, поколенческая блокировка и стоимость](recovery/REPORT.md). RFC v0.13; M0 остается незавершенным.
+
+> Предыдущий этап от 2026-12-05: [общий бюджет нескольких workers, восстановление и пропускная способность](workers/REPORT.md). RFC v0.12; M0 остается незавершенным.
+
+> Предыдущий этап от 2026-12-05: [общий бюджет Rust-записей и SQLite, ошибки OOM и стоимость](shared-memory/REPORT.md). RFC v0.11; M0 остается незавершенным.
+
+> Дополнение от 2026-12-05: [полное сравнение PBE и Bazel по времени и памяти](bazel-comparison/REPORT.md), [проекция записей и граф на 10 000 исходников](projection/REPORT.md), [closure](projection/CLOSURE.md) и [повторный запуск](projection/REPLAY.md). RFC обновлен до v0.10. Ниже сохранен исходный отчет диагностической кампании; M0 остается незавершенным.
+
+# PBE: отчет о M0-диагностике и проверке идей P00–P16
+
+Дата: 5 декабря 2026. Ветка: `poc/m0-benchmarks-20261205`.
+
+**Завершен локальный диагностический проход по всем 17 идеям на Windows и WSL:
+34 актуальных результата, по 17 на среду. Полное тестирование по RFC и M0 НЕ
+завершено.** Это полный отчет о выполненной работе, а не утверждение, что вся
+исследовательская программа прошла. Ни один общий gate G0–G6 здесь не объявлен
+пройденным. Mac/Linux ARM64 отложены по указанию владельца; остальные пропуски
+ниже перечислены отдельно и не объясняются отсутствием этих машин.
+
+## Что опубликовано
+
+- [Адаптированный RFC](../docs/architecture/RFC-001.md), исходные PDF и полный
+  извлеченный текст v0.4. SHA-256 PDF:
+  `f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+- [Протокол базовой кампании](PROTOCOL.md), [дополнение и поправки](SUPPLEMENT-PROTOCOL.md),
+  [воспроизведение](REPLAY.md), [частичный conformance lock](../conformance/baze

@@ -1,0 +1,108 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v3\\normal-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\coalesce\\cas",
+    "--jobs",
+    "2",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\coalesce\\workspace\\plan.json",
+    "--workspace",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\coalesce\\workspace",
+    "--tool",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\coalesce\\workspace\\tool.exe"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\coalesce\\cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "3fe8c751e31beaf95beb8d06e76616edd420bfe3c17b19c8cdf70cea417408e2.blob": [
+      224256,
+      1796490259428047200
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796490259413045700
+    ],
+    "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147.blob": [
+      65,
+      1796490259464278600
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "cf37ff2e36bb7824cab28d2f21d133abb844136dc1fc431a8306024b7a43ea3b",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\coalesce",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "one": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147",
+    "two": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147"
+  },
+  "files": {
+    "db.json": "801b8e1f79b49316866e491ec8293759efede4ae7c46a4f8389c47c2ba57a8d2",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "9ca6a1988bc68439be799515c9b357084b16109e851509807f41e5621aab9111"
+  },
+  "finished": {
+    "artifact_store": "cas",
+    "cache_hits": 1,
+    "context": "cf37ff2e36bb7824cab28d2f21d133abb844136dc1fc431a8306024b7a43ea3b",
+    "elapsed_seconds": 0.0277623,
+    "event": "finished",
+    "executed": 1,
+    "generation": 1,
+    "local_ac": "enabled",
+    "materialized_output_bytes": 0,
+    "max_active": 1,
+    "nodes": {
+      "one": {
+        "cache_hit": false,
+        "digest": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147",
+        "key": "ac02f432d8e9baddf3250b54c02dee0d93d1eafc7258805e79f3427a13ffc8b1"
+      },
+      "two": {
+        "cache_hit": true,
+        "digest": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147",
+        "key": "ac02f432d8e9baddf3250b54c02dee0d93d1eafc7258805e79f3427a13ffc8b1"
+      }
+    },
+    "roots": {
+      "one": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147",
+      "two": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147"
+    }
+  },
+  "intervention": null,
+  "name": "coalesce",
+  "node_objects": {
+    "one": {
+      "bytes": "d046d9ddc3176a79cf48e5e2961789e81a2924e7377437c4425f623448ef5c19\n",
+      "sha256": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147"
+    },
+    "two": {
+      "bytes": "d046d9ddc3176a79cf48e5e2961789e81a2924e7377437c4425f623448ef5c19\n",
+      "sha256": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147"
+    }
+  },
+  "root_objects": {
+    "one": {
+      "bytes": "d046d9ddc3176a79cf48e5e2961789e81a2924e7377437c4425f623448ef5c19\n",
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\coalesce\\cas\\blobs\\62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147.blob",
+      "sha256": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147"
+    },
+    "two": {
+      "bytes": "d046d9ddc3176a79cf48e5e2961789e81a2924e7377437c4425f623448ef5c19\n",
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v3\\coalesce\\cas\\blobs\\62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147.blob",
+      "sha256": "62a03283116f7b5ebc5b731775c21dc62fda3c267443968b67b44f811fad3147"
+    }
+  },
+  "wall_seconds": 0.07508539999980712
+}

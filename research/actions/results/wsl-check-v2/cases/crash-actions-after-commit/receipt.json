@@ -1,0 +1,92 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/actions/bin-v2/probe-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/actions/check-v2/crash-actions-after-commit/cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "/var/tmp/pbe-m0-20261205/actions/check-v2/crash-actions-after-commit/workspace/plan.json",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/actions/check-v2/crash-actions-after-commit/workspace",
+    "--tool",
+    "/var/tmp/pbe-m0-20261205/actions/check-v2/crash-actions-after-commit/workspace/tool"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/actions/check-v2/crash-actions-after-commit/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "3d893e9cc6530cb8a3f70d20890760d0e0f09a00b149ac997a043c515f29803d.blob": [
+      492104,
+      1796490275500178346
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796490275496197642
+    ],
+    "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020.blob": [
+      288,
+      1796490275500178346
+    ],
+    "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c.blob": [
+      65,
+      1796490275504159049
+    ],
+    "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b.blob": [
+      288,
+      1796490275496197642
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "aac5da6c0cdc30666af78632ab12bedb9611c7edcd9446a7dd16a3c5f381d451",
+  "cwd": "/var/tmp/pbe-m0-20261205/actions/check-v2/crash-actions-after-commit",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {
+    "PBE_LIFETIME_MARKERS": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/actions/results/wsl-check-v2/cases/crash-actions-after-commit/markers",
+    "PBE_LIFETIME_PAUSE": "actions-after-commit"
+  },
+  "exit_code": -9,
+  "expected": {
+    "a": "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c",
+    "b": "472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc",
+    "c": "991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358",
+    "d": "fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431",
+    "e": "d7f21543c4142709cb90c2bd6e309f71b0a4d99527c80059583c02c490a374c7"
+  },
+  "files": {
+    "db.json": "11f160145cd5b8a78417dac6006fdf617237852164af17b5f54c4354cbb54892",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "0e17a2244ac26d91d2bda0f478ad47a1a943e5960bbff362b08b15ae23055d65"
+  },
+  "finished": null,
+  "intervention": {
+    "children": [],
+    "children_still_live": [],
+    "kind": "parent-kill",
+    "markers": [
+      {
+        "data": {
+          "pid": 863,
+          "point": "actions-after-commit"
+        },
+        "path": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/actions/results/wsl-check-v2/cases/crash-actions-after-commit/markers/actions-after-commit-863.json",
+        "sha256": "0398b6aac8002561a5fc5e5311f8da912e9199bce1037f880916c88635cd56ef"
+      }
+    ],
+    "parent": {
+      "created": 1796490274.63,
+      "pid": 863
+    },
+    "point": "actions-after-commit"
+  },
+  "name": "crash-actions-after-commit",
+  "wall_seconds": 0.036364547999999886
+}

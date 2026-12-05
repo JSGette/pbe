@@ -1,0 +1,61 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-bin-v2\\normal-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v1\\normal-parent-kill\\cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v1\\normal-parent-kill\\workspace\\plan.json",
+    "--workspace",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v1\\normal-parent-kill\\workspace",
+    "--tool",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v1\\normal-parent-kill\\workspace\\tool.exe"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v1\\normal-parent-kill\\cas",
+  "cas_objects_after": {
+    "5baeb1798b22a3880c34a7ba4361a2b66f901efebf3912cab05a959ca8a246a6.blob": [
+      224256,
+      1796489610261073000
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796489610219429900
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "e8d68d6c7285056a83f2ea8d76d8d25a1e32265594b4448d66987897506189fc",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\actions\\windows-check-v1\\normal-parent-kill",
+  "env_probe": {},
+  "exit_code": 1,
+  "expected": {
+    "a": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+    "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+  },
+  "files": {
+    "db.json": "6e6b64c4dc9d308a2dce048bb79a58f1187aafe4c3b54036ca37abf631f64170",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "5c6c5e4c49a8036084ea2701482b96f9ecc3087ebeb696984e09d25361805f52"
+  },
+  "finished": null,
+  "intervention": {
+    "children": [
+      {
+        "created": 1796489610.3248675,
+        "pid": 39228
+      }
+    ],
+    "children_still_live": [],
+    "kind": "parent-kill",
+    "marker_files": [],
+    "parent": {
+      "created": 1796489610.1541333,
+      "pid": 30268
+    },
+    "point": "normal-live-child"
+  },
+  "name": "normal-parent-kill",
+  "wall_seconds": 0.19732960000328603
+}

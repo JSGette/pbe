@@ -1,0 +1,70 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/actions/bin-v2/normal-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/actions/check-v2/normal-parent-kill/cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "/var/tmp/pbe-m0-20261205/actions/check-v2/normal-parent-kill/workspace/plan.json",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/actions/check-v2/normal-parent-kill/workspace",
+    "--tool",
+    "/var/tmp/pbe-m0-20261205/actions/check-v2/normal-parent-kill/workspace/tool"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/actions/check-v2/normal-parent-kill/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c.blob": [
+      487944,
+      1796490275914171501
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796490275886306576
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "6aa5b6ddc925e31850bac7cc3f401304c66f4ec3e8d28eb4f2ec75f1ee9693ce",
+  "cwd": "/var/tmp/pbe-m0-20261205/actions/check-v2/normal-parent-kill",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": -9,
+  "expected": {
+    "a": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+    "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+  },
+  "files": {
+    "db.json": "ac9e3a4ecb15388e09008a86f6960d78a9cdd8d5739d31d51659f3aac56b6688",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "3672286b15f0ced49573919f03ba39b6c4794a4940922848eb74d6dc4fd0eeb5"
+  },
+  "finished": null,
+  "intervention": {
+    "children": [
+      {
+        "created": 1796490275.1,
+        "pid": 871
+      }
+    ],
+    "children_still_live": [],
+    "kind": "parent-kill",
+    "markers": [],
+    "parent": {
+      "created": 1796490274.99,
+      "pid": 870
+    },
+    "point": "normal-live-child"
+  },
+  "name": "normal-parent-kill",
+  "wall_seconds": 0.12542452799999992
+}

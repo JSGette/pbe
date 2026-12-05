@@ -1,0 +1,63 @@
+# RFC-001 v0.13: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns and layout. There is no recovered v0.5 to silently
+substitute or reconstruct. Version v0.6 records the identifiable adaptation;
+v0.7 adds the native slice evidence in section 12; v0.8 adds explicit decoded
+accounting and compiler-profile evidence in section 13; v0.9 adds allocator
+observations and 5,000-source validation in section 14; v0.10 adds projected
+records, SQLite observation and a finite Bazel delivery comparison in section 15;
+v0.11 adds fixed shared record/SQLite admission in section 16; v0.12 adds finite
+supervised worker admission in section 17; v0.13 adds parent-death containment
+and generation-fenced replay in section 18.
+
+The requested current campaign runs on **native Windows x86_64 and Linux x86_64
+under WSL2**. The owner explicitly deferred Mac validation on 2026-12-05. Linux
+ARM64 is also outside the available current host set. This changes this campaign's
+execution scope, not the four-native-host product requirement. WSL results must
+name their filesystem and kernel; WSL is not native Windows validation. An unrun
+host is `deferred`, never `pass`. Production G0 still requires the original host
+evidence or a separately recorded future scope decision.
+
+Only Bazel **9.3.3**, commit
+`b592da4fc035ac04d163aa8700b594793edadba5`, is the compatibility oracle.
+SkyWalker is an auxiliary implementation and source of reusable contracts. Its
+9.3.2 ancestry cannot qualify 9.3.3 compatibility.
+
+## 2. Preserved architectural requirements
+
+1. Demand drives loading, configuration, providers, action definitions, execution
+   and materialization through one graph. Preserve causal dependencies and effect
+   guards; do not introduce a universal loading/analysis/execution barrier.
+2. A fully sealed context includes source bytes, negative observations, repository
+   mappings, configuration, semantic profile, trust and effect policy. Old roots
+   remain immutable. A mutable worktree or silent watcher is not a sealed context.
+3. Exact `(ContextId, LogicalKey)` lookup returns an admitted immutable result
+   without freshness checks, dependency traversal, source reads, dirty updates or
+   per-child reference updates. Integrity, admission, availability and root leases
+   remain necessary and measured. Cross-context reuse has a different proof path.
+4. Disk is the primary representation for semantic records, dependency lists,
+   continuations, waiting edges and indexes. RAM holds bounded pages and admitted
+   active work. A bounded result cache beside a graph-sized resident graph fails.
+5. One physical producer owns eligible shared work independently of subscribers.
+   Initiator cancellation must not cancel work still needed by another subscriber.
+   Publication is fenced; crash retry does not imply exactly-once external effects.
+6. Preserve Bazel-visible provider identities, depset types/order, omitted fields,
+   runfiles, output claims, errors, actions and selected event contracts. Unknown
+   representations fail explicitly; no generic opaque fallback qualifies closure.
+7. Retain the native Rust direction, narrow C/OS interfaces, portable VFS and
+   vetted storage/crypto/transport dependencies. Custom DB, VM or assembly is an
+   experiment requiring measured benefit, not a mandatory product rewrite.
+8. Native OTel typed facts and exact local receipts precede optional export.
+   Required BEP/exec-log/profile obligations are independent of trace sampling.
+   Telemetry cannot alter semantic identi

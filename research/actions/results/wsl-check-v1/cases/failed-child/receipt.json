@@ -1,0 +1,60 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/actions/bin-v1/normal-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/workspace/plan.json",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/workspace",
+    "--tool",
+    "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/workspace/tool"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "40d9b7b0422f9a77bd987fb29f21015357cb35a43b478064069c91843c5b882c.blob": [
+      487944,
+      1796489782838910124
+    ],
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796489782842889336
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796489782838910124
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "8ab4a5cc28e6c84439eadbbb70e8b1163e4b98af69d51331fb0b2f19daa353e2",
+  "cwd": "/var/tmp/pbe-m0-20261205/actions/check-v1/failed-child",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": 1,
+  "expected": {
+    "dependent": "8ba480354a1d623aa432ce16939f2446c9a52bc8255ef121d02636656cfa8e34",
+    "fail": "b501b72e403cde8f2365f864daeffeea544adc8955f6205ea6c94eb218623745",
+    "ok": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+  },
+  "files": {
+    "db.json": "29c60e07cacd6c0671ec412694c4e5b7c62f5f92a4987b3f3be938a181064712",
+    "stderr.txt": "ef56966034e91f570a784b1e98d31433f339410d53d256b21234b658760f130a",
+    "stdout.jsonl": "1f58f709d298a25edffa4e85e7209e4cfe2e2fa0ab7244a5a2b55fa5d0447e42"
+  },
+  "finished": null,
+  "intervention": null,
+  "name": "failed-child",
+  "wall_seconds": 0.036375565000000165
+}

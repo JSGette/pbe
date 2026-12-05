@@ -1,0 +1,23 @@
+   Compiling pbe-research-native v0.1.0 (C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\native)
+error[E0277]: the trait bound `u64: ToSql` is not satisfied
+   --> src\bin\..\actions.rs:182:80
+    |
+182 |             store.db.execute("INSERT INTO attempts VALUES (?,?,?,?,'running')",params![attempt,generation.id,node.id,key])?;
+    |                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ToSql` is not implemented for `u64`
+    |
+    = help: the following other types implement trait `ToSql`:
+              f32
+              f64
+              i16
+              i32
+              i64
+              i8
+              isize
+              u16
+            and 2 others
+    = note: required for the cast from `&u64` to `&dyn ToSql`
+    = note: this error originates in the macro `params` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `pbe-research-native` (bin "pbe-actions" test) due to 1 previous error
+
