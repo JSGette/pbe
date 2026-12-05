@@ -1,0 +1,18 @@
+{
+  "attempts": [
+    {
+      "generation": 1,
+      "id": "1-5",
+      "key": "de5c54ba2d15df298f4e0edb2040a5d1529be444e65c9e76b779b3de754e0cc0",
+      "node": "a",
+      "state": "running"
+    }
+  ],
+  "plans": [
+    {
+      "context": "120f36ce38d6471853559d3dc2fb715229b0834dbe38a32fd8b142d6fc8e06cd",
+      "data": "{\"protocol\":\"pbe-action-plan/v1\",\"tool\":\"074cdd26c0af58447cdb18b6e3600edfebdf3d65f9dfc2b141f418a68e965b49\",\"sources\":{\"inputs/a\":\"4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a\",\"inputs/b\":\"e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b\",\"inputs/u\":\"a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020\"},\"plan\":{\"nodes\":[{\"id\":\"a\",\"sources\":[\"inputs/a\"],\"deps\":[],\"flavor\":\"a\"},{\"id\":\"b\",\"sources\":[\"inputs/b\"],\"deps\":[],\"flavor\":\"b\"},{\"id\":\"c\",\"sources\":[\"inputs/a\"],\"deps\":[\"a\"],\"flavor\":\"c\"},{\"id\":\"d\",\"sources\":[\"inputs/a\"],\"deps\":[\"a\",\"b\"],\"flavor\":\"d\"},{\"id\":\"e\",\"sources\":[\"inputs/a\"],\"deps\":[\"c\",\"d\"],\"flavor\":\"e\"},{\"id\":\"unused\",\"sources\":[\"inputs/u\"],\"deps\":[],\"flavor\":\"unused\"}],\"roots\":[\"a\",\"b\",\"c\",\"d\",\"e\"]}}"
+    }
+  ],
+  "results": []
+}

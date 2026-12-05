@@ -1,0 +1,30 @@
+{
+  "windows": {
+    "cases": 59,
+    "capabilities": [
+      {
+        "name": "posix_execute_bit",
+        "policy": "false on Windows",
+        "status": "not_available"
+      },
+      {
+        "error": "[WinError 1314] A required privilege is not held by the client: 'src/a.txt' -> 'C:\\\\Users\\\\jgett\\\\.codex\\\\worktrees\\\\pbe-m0-20261205\\\\pbe\\\\work\\\\trees\\\\windows-check-v1\\\\symlink\\\\workspace\\\\link'",
+        "name": "filesystem_symlink_rejection",
+        "status": "not_available"
+      }
+    ]
+  },
+  "wsl": {
+    "cases": 61,
+    "capabilities": [
+      {
+        "name": "posix_execute_bit",
+        "status": "tested"
+      },
+      {
+        "name": "filesystem_symlink_rejection",
+        "status": "tested"
+      }
+    ]
+  }
+}

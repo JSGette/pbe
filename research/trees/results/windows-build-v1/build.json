@@ -1,0 +1,264 @@
+{
+  "sources": {
+    "research\\native\\src\\slice\\accounted.rs": "67c315eeac2031e4c0144ac7de107869c054719f25702f56546ee6dfda55d934",
+    "research\\native\\src\\slice\\allocation_probe.rs": "f78dc3b80fe39d8c347e770bd088337c6e5e759d8869bb4a8e455ddfd36d6e1e",
+    "research\\native\\src\\slice\\budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research\\native\\src\\slice\\filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research\\native\\src\\slice\\mod.rs": "37f630f3eedffc7160f06db06879ce06ec897654b83aebe3473092979872b59b",
+    "research\\native\\src\\slice\\projection.rs": "48cb72c4012a111ec76679dacb6ae1db13bb20245356acdf1e2be18ce01bb29a",
+    "research\\native\\src\\slice\\shared_memory.rs": "b08f51f4fbd3348e17a640fef7bdd1d623e56858dbb3b8a2a153ac62047fb6b1",
+    "research\\native\\src\\slice\\sqlite_memory.rs": "5cc8a7bb52303bf3a9b198756fc5434a13e5a4ba7ef143a535adf96d7ea682ef",
+    "research\\native\\src\\slice\\store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research\\native\\src\\bin\\pbe-slice.rs": "1b344dcd88726d752abc29392bffa0cbf851861022ec40506b1a9336156ea105",
+    "research\\native\\Cargo.toml": "42d543e7db61050650bbd0d2c92023da7465f641549d606e4e2fe34144a2eb50",
+    "research\\native\\Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+    "research\\slice\\PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+    "research\\slice\\oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77",
+    "research\\slice\\oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+    "research\\slice\\check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+    "research\\slice\\measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d",
+    "research/native/src/lifetime.rs": "ecf7ee6c03b5a41856bf9154a278cefafde33168e034c470fc3a8537957073cd",
+    "research/native/src/actions.rs": "20d595e38e56ca535346caef452784df2219ee0f5c5ffa82b347b078e511e1e8",
+    "research/native/src/source_tree.rs": "39395151ddf9ce073441f5bb99363a2bb925fcabb1482e596326beba2ec4d6fc",
+    "research/native/src/bin/pbe-tree.rs": "d45ff5d67a0d72e04053a828de388fe9131969cee8b3a939c71248328d74880e",
+    "research/native/src/bin/pbe-actions.rs": "bb072f48e898e2cbb6ff0e1513bf593ceeafecb41e7ce52422b2a6d6c8945e43",
+    "research/native/src/bin/pbe-action-tool.rs": "02eaa2c4fd57b6c0ad528b0d0df17c8fd3e5965602e1be9e3b41c5433529b0af",
+    "research/trees/prepare.py": "7dcf7aa6f24e8280ed273c55019524a42bfb622832a069200a542aa4cef8ca1a",
+    "research/trees/PROTOCOL.md": "d09e317547d4bcb30a5b427a5d0b73ca6274858fec262e02f37ae96b37b16c04",
+    "research/workers/run.py": "0b179262987ce3c673f3f85921014484fd1271fe86f9d0b529bf20d2df52df0a",
+    "research/workers/audit_outputs.py": "d74e46a1fa09389e84aa522cf1fa2d4c8f9a3f1adc1c96074af1557d31a935ba"
+  },
+  "environment": {
+    "RUSTFLAGS": "-C target-cpu=native",
+    "CFLAGS": "/O2 /Ob3 /arch:AVX2"
+  },
+  "commands": [
+    {
+      "name": "version",
+      "argv": [
+        "rustc",
+        "--version",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "expected_tests": null,
+      "stdout_sha256": "e8b20add2bc8286eed0085fbff1207c7d4bed09b98c2dae58cff89dff7d43a99",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "supervisor-unit",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-actions"
+      ],
+      "exit_code": 0,
+      "expected_tests": 6,
+      "stdout_sha256": "a231b529e9865c982a45fb8956c7684ae67fb171543bde37bdbf9ca45c418b8a",
+      "stderr_sha256": "da871cca5ecd77b3f190c83611b8a1e61c3dc11fb0991cea0c60ef0d44aaf787"
+    },
+    {
+      "name": "worker-unit",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-action-tool"
+      ],
+      "exit_code": 0,
+      "expected_tests": 6,
+      "stdout_sha256": "5ef32131f8fe78d82cb4707649ba2390a64d230048cdd75acdfe67215dc30851",
+      "stderr_sha256": "ab697ae198b34d31e997155b2096e939b1024cb782e229b0c6ee1689dbdb483e"
+    },
+    {
+      "name": "tree-unit",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-tree"
+      ],
+      "exit_code": 0,
+      "expected_tests": 6,
+      "stdout_sha256": "a6d717e850cd55fdbfd7be0650af3d436374d153ad1b53d96c14077ae2615933",
+      "stderr_sha256": "0ef27158a2918d705ca623746674ea4d06a5d20ab4483454fd6c37eed3bc8d3d"
+    },
+    {
+      "name": "normal-supervisor",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-actions",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "expected_tests": null,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "2f5522451c937dae09e8bdfdc416f62559c62fc16f80fb424f9b2b7d6ec65190"
+    },
+    {
+      "name": "normal-worker",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-action-tool",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "expected_tests": null,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "27b0f33fc3ff21f1a025721da415db5f4fabd67f0b14999588e4c27f17e443d2"
+    },
+    {
+      "name": "normal-tree",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-tree",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "expected_tests": null,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "13f58cc1f0e04e8cc25712eb7ae131b711f5d2595e6cf746fdddf14c923b3968"
+    },
+    {
+      "name": "probe-supervisor",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-actions",
+        "--features",
+        "lifecycle-probe",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "expected_tests": null,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "2151809445e71f20823ae4ea293e6d4ac399bcf709f0e5bbde04cade0e99d1ef"
+    },
+    {
+      "name": "probe-worker",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-action-tool",
+        "--features",
+        "lifecycle-probe",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "expected_tests": null,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "5e2be278dc529eda99509cd22fafaa0e798778f00168b93ec8ae7be047a66799"
+    },
+    {
+      "name": "probe-tree",
+      "argv": [
+        "cargo",
+        "rustc",
+        "--locked",
+        "--profile",
+        "perf",
+        "--manifest-path",
+        "research/native/Cargo.toml",
+        "--bin",
+        "pbe-tree",
+        "--features",
+        "lifecycle-probe",
+        "--",
+        "-A",
+        "dead_code"
+      ],
+      "exit_code": 0,
+      "expected_tests": null,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e88d12d2ce95243ab8b63e96dcce6b7401f8c3bae8cf838fae3d4e146cfd2d8f"
+    }
+  ],
+  "normal": {
+    "supervisor": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\normal-supervisor.exe",
+      "sha256": "dc72a0a3d93a44aab8e77f1ccbed4c791f2da012149ba1fe3257b83ff486a299"
+    },
+    "worker": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\normal-worker.exe",
+      "sha256": "468855c9f596af7eb5278d291cf68f6ed089155932deb98785000d73d7421cbe"
+    },
+    "tree": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\normal-tree.exe",
+      "sha256": "f3c6409fd1af0030a08f8d5b5c63020fe4b57a17bc850c1d74b58feed16ebf12"
+    }
+  },
+  "probe": {
+    "supervisor": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\probe-supervisor.exe",
+      "sha256": "6494530ad721f12597d0a83e55e94ec97c977c0d6b7147302c9332cc7cb11b51"
+    },
+    "worker": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\probe-worker.exe",
+      "sha256": "074cdd26c0af58447cdb18b6e3600edfebdf3d65f9dfc2b141f418a68e965b49"
+    },
+    "tree": {
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\probe-tree.exe",
+      "sha256": "4a695d8c788d85a275d060dccb61f728a5d31183b60e5d5603a15f0bcf944084"
+    }
+  },
+  "status": "pass"
+}

@@ -1,0 +1,10 @@
+{"containment":"linux-pdeathsig-sigkill-parent-recheck","context":"2d31fba271d805cf2fe2581e66e208f2c07bfb2e2da7688817379464a2bad7d5","event":"plan_sealed","generation":2,"needed":2}
+{"attempt":"2-1","deps":[],"event":"started","key":"7bf337470df5f6d0fec3cc6a6e5395383a855bcc1da186bf3232b232a48718cf","node":"a"}
+{"attempt":"2-1","event":"spawned","key":"7bf337470df5f6d0fec3cc6a6e5395383a855bcc1da186bf3232b232a48718cf","node":"a","pid":858}
+{"attempt":"2-1","event":"reaped","node":"a","success":true}
+{"attempt":"2-1","digest":"51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9","event":"committed","key":"7bf337470df5f6d0fec3cc6a6e5395383a855bcc1da186bf3232b232a48718cf","node":"a"}
+{"attempt":"2-2","deps":["a"],"event":"started","key":"30687c1b6a98cd41cf466e76df4d9597e71364f2a2ee3bdcec7190ecfe2d6eee","node":"b"}
+{"attempt":"2-2","event":"spawned","key":"30687c1b6a98cd41cf466e76df4d9597e71364f2a2ee3bdcec7190ecfe2d6eee","node":"b","pid":859}
+{"attempt":"2-2","event":"reaped","node":"b","success":true}
+{"attempt":"2-2","digest":"cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678","event":"committed","key":"30687c1b6a98cd41cf466e76df4d9597e71364f2a2ee3bdcec7190ecfe2d6eee","node":"b"}
+{"artifact_store":"cas","cache_hits":0,"context":"2d31fba271d805cf2fe2581e66e208f2c07bfb2e2da7688817379464a2bad7d5","elapsed_seconds":0.117129849,"event":"finished","executed":2,"generation":2,"local_ac":"enabled","materialized_output_bytes":0,"max_active":1,"nodes":{"a":{"cache_hit":false,"digest":"51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9","key":"7bf337470df5f6d0fec3cc6a6e5395383a855bcc1da186bf3232b232a48718cf"},"b":{"cache_hit":false,"digest":"cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678","key":"30687c1b6a98cd41cf466e76df4d9597e71364f2a2ee3bdcec7190ecfe2d6eee"}},"roots":{"b":"cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"}}

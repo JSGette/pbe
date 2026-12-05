@@ -1,0 +1,70 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/normal-parent-kill/cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/normal-parent-kill/workspace/plan.json",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/normal-parent-kill/workspace",
+    "--tool",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/normal-parent-kill/workspace/tool"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/normal-parent-kill/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215.blob": [
+      487944,
+      1796491890356988802
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796491890333122657
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "2d31fba271d805cf2fe2581e66e208f2c07bfb2e2da7688817379464a2bad7d5",
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/normal-parent-kill",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": -9,
+  "expected": {
+    "a": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+    "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+  },
+  "files": {
+    "db.json": "e0fe4bb7b8f28bdbb0e99ed8d80715631ebd420539459ae5207f7b5a19445194",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "5e22c2c457e2b6f2b0cbe47434a1cbb0f573e1f1dd44633ca613d75a68a97b90"
+  },
+  "finished": null,
+  "intervention": {
+    "children": [
+      {
+        "created": 1796491890.2,
+        "pid": 856
+      }
+    ],
+    "children_still_live": [],
+    "kind": "parent-kill",
+    "markers": [],
+    "parent": {
+      "created": 1796491890.09,
+      "pid": 855
+    },
+    "point": "normal-live-child"
+  },
+  "name": "normal-parent-kill",
+  "wall_seconds": 0.11858774599999933
+}

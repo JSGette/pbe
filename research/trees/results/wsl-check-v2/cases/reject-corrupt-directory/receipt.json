@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-tree",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/check-v2/corrupt-directory/cas",
+    "--op",
+    "read",
+    "--root",
+    "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+    "--path",
+    "src/a.txt"
+  ],
+  "candidate": null,
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/check-v2/corrupt-directory",
+  "env_probe": {},
+  "exit_code": 1,
+  "expected": null,
+  "files": {
+    "stderr.txt": "3cfa5e3ccc891c15f6a4e06df9236e57065f38302eb50c03b881ed778440a1f1",
+    "stdout.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "finished": null,
+  "intervention": null,
+  "name": "reject-corrupt-directory",
+  "operation": "read",
+  "path_argument": "src/a.txt",
+  "registered_roots": [
+    {
+      "record_hash": "738bb6e71daddc376a02ae789c057391cccfb97f29de5cbc53f67ef65abfcd9c",
+      "root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd"
+    }
+  ],
+  "root_argument": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+  "wall_seconds": 0.0074101449999997016
+}

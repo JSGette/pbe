@@ -1,0 +1,45 @@
+{
+  "attempts": [
+    {
+      "generation": 1,
+      "id": "1-3",
+      "key": "7bf337470df5f6d0fec3cc6a6e5395383a855bcc1da186bf3232b232a48718cf",
+      "node": "a",
+      "state": "abandoned"
+    },
+    {
+      "generation": 2,
+      "id": "2-1",
+      "key": "7bf337470df5f6d0fec3cc6a6e5395383a855bcc1da186bf3232b232a48718cf",
+      "node": "a",
+      "state": "complete"
+    },
+    {
+      "generation": 2,
+      "id": "2-2",
+      "key": "30687c1b6a98cd41cf466e76df4d9597e71364f2a2ee3bdcec7190ecfe2d6eee",
+      "node": "b",
+      "state": "complete"
+    }
+  ],
+  "plans": [
+    {
+      "context": "2d31fba271d805cf2fe2581e66e208f2c07bfb2e2da7688817379464a2bad7d5",
+      "data": "{\"protocol\":\"pbe-action-plan/v1\",\"tool\":\"82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215\",\"sources\":{\"inputs/a\":\"da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee\"},\"plan\":{\"nodes\":[{\"id\":\"a\",\"sources\":[\"inputs/a\"],\"deps\":[],\"flavor\":\"a\"},{\"id\":\"b\",\"sources\":[\"inputs/a\"],\"deps\":[\"a\"],\"flavor\":\"b\"}],\"roots\":[\"b\"]}}"
+    }
+  ],
+  "results": [
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"b\"},\"inputs\":[[\"0.in\",\"da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee\"],[\"1.in\",\"51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215\"}",
+      "digest": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678",
+      "key": "30687c1b6a98cd41cf466e76df4d9597e71364f2a2ee3bdcec7190ecfe2d6eee",
+      "record_hash": "c9c595135807958f88cd870a75d9ff238573ea09050398138e974e10b6622b58"
+    },
+    {
+      "definition": "{\"environment\":{\"PBE_ACTION_FLAVOR\":\"a\"},\"inputs\":[[\"0.in\",\"da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee\"]],\"protocol\":\"pbe-action/v1\",\"tool\":\"82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215\"}",
+      "digest": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+      "key": "7bf337470df5f6d0fec3cc6a6e5395383a855bcc1da186bf3232b232a48718cf",
+      "record_hash": "bbeec5f090b889211da9cd02221ab995d5db36daef8b14be4d7773eeae57a8c8"
+    }
+  ]
+}

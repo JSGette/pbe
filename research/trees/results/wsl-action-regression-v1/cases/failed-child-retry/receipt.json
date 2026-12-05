@@ -1,0 +1,133 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/workspace/plan.json",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/workspace",
+    "--tool",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/workspace/tool"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796491889072942250
+    ],
+    "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc.blob": [
+      65,
+      1796491889148457822
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796491889068967746
+    ],
+    "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215.blob": [
+      487944,
+      1796491889068967746
+    ],
+    "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6.blob": [
+      65,
+      1796491889144483318
+    ]
+  },
+  "cas_objects_before": {
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796491889072942250
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796491889068967746
+    ],
+    "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215.blob": [
+      487944,
+      1796491889068967746
+    ]
+  },
+  "context": "5d34cfb87a8d4871027e3f913b0ce200932424bc5254bbe88933d0ed9c43af6d",
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "dependent": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc",
+    "fail": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6",
+    "ok": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+  },
+  "files": {
+    "db.json": "8163e4d7c829ea09420eb8f4c8630fc88a986d7722263de098a331090d5af156",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "4cec6ada6d21510a71a670f43a1e390a3e23bd7b6b2920e66cc9ad5fc6ff1fc1"
+  },
+  "finished": {
+    "artifact_store": "cas",
+    "cache_hits": 1,
+    "context": "5d34cfb87a8d4871027e3f913b0ce200932424bc5254bbe88933d0ed9c43af6d",
+    "elapsed_seconds": 0.011397576,
+    "event": "finished",
+    "executed": 2,
+    "generation": 2,
+    "local_ac": "enabled",
+    "materialized_output_bytes": 0,
+    "max_active": 1,
+    "nodes": {
+      "dependent": {
+        "cache_hit": false,
+        "digest": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc",
+        "key": "f03383b0c3bb9bbb7416f8f55b0c0ac87a43b224fd23daef0173c855d158cc02"
+      },
+      "fail": {
+        "cache_hit": false,
+        "digest": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6",
+        "key": "dff3e80d7b482d99ec71fa5c77569cd7dd14aae6dbfc8acd278a901f751b817c"
+      },
+      "ok": {
+        "cache_hit": true,
+        "digest": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1",
+        "key": "895c97846f10ab18060ba1be87401166cf1fcf1bda5f23a76655a3df3a0b852a"
+      }
+    },
+    "roots": {
+      "dependent": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    }
+  },
+  "intervention": null,
+  "name": "failed-child-retry",
+  "node_objects": {
+    "dependent": {
+      "bytes": "5fcfc4fcaa2d04b10134c17a8e79a2b772d01560621e29bd2505d07bcf30e5e6\n",
+      "sha256": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    },
+    "fail": {
+      "bytes": "f5380625cb3899f10f1c79042fe49b1677028a890f3e93b66f2fc0abd2b957d4\n",
+      "sha256": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6"
+    },
+    "ok": {
+      "bytes": "a86c5a827d5fc0e379f37fa97aea12623565a6092bb768d7e296a99e0d753d78\n",
+      "sha256": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+    }
+  },
+  "root_objects": {
+    "dependent": {
+      "bytes": "5fcfc4fcaa2d04b10134c17a8e79a2b772d01560621e29bd2505d07bcf30e5e6\n",
+      "path": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/cas/blobs/4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc.blob",
+      "sha256": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    }
+  },
+  "wall_seconds": 0.03648071799999997
+}

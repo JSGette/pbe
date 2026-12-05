@@ -1,0 +1,111 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\normal-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill\\cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--context",
+    "8def4b01aa1b933048f60a6e60fe68bfa88e9b5c389f24a18828f9770f360f82"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill\\cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "468855c9f596af7eb5278d291cf68f6ed089155932deb98785000d73d7421cbe.blob": [
+      224256,
+      1796491874796354200
+    ],
+    "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9.blob": [
+      65,
+      1796491874996098300
+    ],
+    "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678.blob": [
+      65,
+      1796491875077863600
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796491874753716500
+    ]
+  },
+  "cas_objects_before": {
+    "468855c9f596af7eb5278d291cf68f6ed089155932deb98785000d73d7421cbe.blob": [
+      224256,
+      1796491874796354200
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796491874753716500
+    ]
+  },
+  "context": "8def4b01aa1b933048f60a6e60fe68bfa88e9b5c389f24a18828f9770f360f82",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill",
+  "cwd_layout": [
+    "cas",
+    "quarantined"
+  ],
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "a": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+    "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+  },
+  "files": {
+    "db.json": "302a945cec3733ef8c3c802bb07a49cdd54641cf866f01aaa43930536c248da1",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "29adf057a3482e90d63819e39c058f24086d8b4132600c14fd5bac4f317984b8"
+  },
+  "finished": {
+    "artifact_store": "cas",
+    "cache_hits": 0,
+    "context": "8def4b01aa1b933048f60a6e60fe68bfa88e9b5c389f24a18828f9770f360f82",
+    "elapsed_seconds": 0.1612298,
+    "event": "finished",
+    "executed": 2,
+    "generation": 2,
+    "local_ac": "enabled",
+    "materialized_output_bytes": 0,
+    "max_active": 1,
+    "nodes": {
+      "a": {
+        "cache_hit": false,
+        "digest": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+        "key": "72b9f11dd65c20fa6ff82e307a3a4e6178c81a2c58a9a56ebb61c146ea4c97ad"
+      },
+      "b": {
+        "cache_hit": false,
+        "digest": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678",
+        "key": "cce14041e185cf4647e7be09c635a5a787a02e50ac89fdc66fe315333bbd1739"
+      }
+    },
+    "roots": {
+      "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+    }
+  },
+  "intervention": null,
+  "name": "normal-parent-resume",
+  "node_objects": {
+    "a": {
+      "bytes": "63c626e5a27780ad8e93d643481b0ea53e9bfddb153e322bf2f256911ba75967\n",
+      "sha256": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9"
+    },
+    "b": {
+      "bytes": "0fe274cf3f61b8ec3d230bb985d922d453c33135b0d069397284768e9c06e452\n",
+      "sha256": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+    }
+  },
+  "root_objects": {
+    "b": {
+      "bytes": "0fe274cf3f61b8ec3d230bb985d922d453c33135b0d069397284768e9c06e452\n",
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill\\cas\\blobs\\cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678.blob",
+      "sha256": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+    }
+  },
+  "wall_seconds": 0.17723839999962365
+}

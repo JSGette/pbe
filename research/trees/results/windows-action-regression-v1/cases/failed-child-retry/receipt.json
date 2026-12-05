@@ -1,0 +1,133 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\normal-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\failed-child\\cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\failed-child\\workspace\\plan.json",
+    "--workspace",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\failed-child\\workspace",
+    "--tool",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\failed-child\\workspace\\tool.exe"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\failed-child\\cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "468855c9f596af7eb5278d291cf68f6ed089155932deb98785000d73d7421cbe.blob": [
+      224256,
+      1796491873463789100
+    ],
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796491873500353500
+    ],
+    "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc.blob": [
+      65,
+      1796491873560035300
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796491873447791200
+    ],
+    "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6.blob": [
+      65,
+      1796491873550675000
+    ]
+  },
+  "cas_objects_before": {
+    "468855c9f596af7eb5278d291cf68f6ed089155932deb98785000d73d7421cbe.blob": [
+      224256,
+      1796491873463789100
+    ],
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796491873500353500
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796491873447791200
+    ]
+  },
+  "context": "fccb3462f60fe7d1add1d4d4eed7a60a25d5d9573702391615cbc33736fee149",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\failed-child",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "dependent": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc",
+    "fail": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6",
+    "ok": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+  },
+  "files": {
+    "db.json": "0a692e618b5a838a7d060e8d29e1d82109b462898bb6ca16e39ecad458e15ca2",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "a5fc7658b6ec20482632d6d83c01c310aa0df4b65a505046e4044debf4a45bf1"
+  },
+  "finished": {
+    "artifact_store": "cas",
+    "cache_hits": 1,
+    "context": "fccb3462f60fe7d1add1d4d4eed7a60a25d5d9573702391615cbc33736fee149",
+    "elapsed_seconds": 0.0201698,
+    "event": "finished",
+    "executed": 2,
+    "generation": 2,
+    "local_ac": "enabled",
+    "materialized_output_bytes": 0,
+    "max_active": 1,
+    "nodes": {
+      "dependent": {
+        "cache_hit": false,
+        "digest": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc",
+        "key": "a8dda48f7b18402240c92d14a6b3c138a6d54fd8b962e8526137ebc9db2acce1"
+      },
+      "fail": {
+        "cache_hit": false,
+        "digest": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6",
+        "key": "bf166d16986e37f4fdfa805086965e4dc19f406a523b493a85c2331253816f24"
+      },
+      "ok": {
+        "cache_hit": true,
+        "digest": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1",
+        "key": "dbe1880b220ccaa7d1ea147f176dbcd0fc4fb08f72abc3630bdeeb6ed9dcb05d"
+      }
+    },
+    "roots": {
+      "dependent": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    }
+  },
+  "intervention": null,
+  "name": "failed-child-retry",
+  "node_objects": {
+    "dependent": {
+      "bytes": "5fcfc4fcaa2d04b10134c17a8e79a2b772d01560621e29bd2505d07bcf30e5e6\n",
+      "sha256": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    },
+    "fail": {
+      "bytes": "f5380625cb3899f10f1c79042fe49b1677028a890f3e93b66f2fc0abd2b957d4\n",
+      "sha256": "eb534d09b0a5ec36275a5e6161ff8be545766679a06a25682d345ec4ed3c7bc6"
+    },
+    "ok": {
+      "bytes": "a86c5a827d5fc0e379f37fa97aea12623565a6092bb768d7e296a99e0d753d78\n",
+      "sha256": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+    }
+  },
+  "root_objects": {
+    "dependent": {
+      "bytes": "5fcfc4fcaa2d04b10134c17a8e79a2b772d01560621e29bd2505d07bcf30e5e6\n",
+      "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\failed-child\\cas\\blobs\\4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc.blob",
+      "sha256": "4dc7f0c57c683b3c64b9e6078d912aa76403564c793578fc31894e2c795404bc"
+    }
+  },
+  "wall_seconds": 0.037198199999693315
+}

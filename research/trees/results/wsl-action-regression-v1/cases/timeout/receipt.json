@@ -1,0 +1,69 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/probe-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/timeout/cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "100",
+    "--plan",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/timeout/workspace/plan.json",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/timeout/workspace",
+    "--tool",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/timeout/workspace/tool"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/timeout/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796491889227947898
+    ],
+    "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020.blob": [
+      288,
+      1796491889227947898
+    ],
+    "c671f61fc8714dc4e3fe1f3c4cceee10f01de0c51bc07a9d4ab7acf16dad2f82.blob": [
+      492104,
+      1796491889227947898
+    ],
+    "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b.blob": [
+      288,
+      1796491889227947898
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "60bac5c90d517a0524ee5c0667d1f5f0a3bf13f44bc104ee8407ba85bf4a39fa",
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/timeout",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {
+    "PBE_LIFETIME_MARKERS": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/trees/results/wsl-action-regression-v1/cases/timeout/markers",
+    "PBE_LIFETIME_PAUSE": "action-tool-before-output"
+  },
+  "exit_code": 1,
+  "expected": {
+    "a": "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c",
+    "b": "472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc",
+    "c": "991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358",
+    "d": "fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431",
+    "e": "d7f21543c4142709cb90c2bd6e309f71b0a4d99527c80059583c02c490a374c7"
+  },
+  "files": {
+    "db.json": "a7f3fd161732ac5f2ee691d2badecaa0d7e29b849d0fdaa63dbaa5d355c537ef",
+    "stderr.txt": "704e3c89c0bc64e93f1d57a92d679bb8474035551f790e70f3e08cd78ce5653c",
+    "stdout.jsonl": "c2a72b68ffd858c31d2f975328a97d5f8abdbdf93dd9962f181fe17d0167a5f2"
+  },
+  "finished": null,
+  "intervention": null,
+  "name": "timeout",
+  "wall_seconds": 0.16856375799999945
+}

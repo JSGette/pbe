@@ -1,0 +1,70 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\normal-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill\\cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill\\workspace\\plan.json",
+    "--workspace",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill\\workspace",
+    "--tool",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill\\workspace\\tool.exe"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill\\cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "468855c9f596af7eb5278d291cf68f6ed089155932deb98785000d73d7421cbe.blob": [
+      224256,
+      1796491874796354200
+    ],
+    "da70b06992c3535c4d9c94f86420611332c5d5b1502095bc3627456ed14c2aee.blob": [
+      67108864,
+      1796491874753716500
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "8def4b01aa1b933048f60a6e60fe68bfa88e9b5c389f24a18828f9770f360f82",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\normal-parent-kill",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": 1,
+  "expected": {
+    "a": "51bee60ddbfe9c8fcee1bcfc0b612af271f56458c4ab5085c53dad0f472cc4f9",
+    "b": "cffd4625dec57ef512a12c5efd477462ca0d6d67d971a049c6b437200a162678"
+  },
+  "files": {
+    "db.json": "154ccf6a5679627178e4c7959a19dc00fca0baf4f4a7b5028cd2974b0b585c06",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "f2057dfd52e7e944fde486d5ab5207522eb89d1ea80674569f09e338e108ad4c"
+  },
+  "finished": null,
+  "intervention": {
+    "children": [
+      {
+        "created": 1796491874.8617501,
+        "pid": 35764
+      }
+    ],
+    "children_still_live": [],
+    "kind": "parent-kill",
+    "markers": [],
+    "parent": {
+      "created": 1796491874.6889265,
+      "pid": 24112
+    },
+    "point": "normal-live-child"
+  },
+  "name": "normal-parent-kill",
+  "wall_seconds": 0.20639179999852786
+}

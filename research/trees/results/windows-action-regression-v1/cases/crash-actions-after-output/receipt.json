@@ -1,0 +1,97 @@
+{
+  "argv": [
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\probe-supervisor.exe",
+    "--cas",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\crash-actions-after-output\\cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\crash-actions-after-output\\workspace\\plan.json",
+    "--workspace",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\crash-actions-after-output\\workspace",
+    "--tool",
+    "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\crash-actions-after-output\\workspace\\tool.exe"
+  ],
+  "cas": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\crash-actions-after-output\\cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "074cdd26c0af58447cdb18b6e3600edfebdf3d65f9dfc2b141f418a68e965b49.blob": [
+      230400,
+      1796491874046405100
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796491874027991600
+    ],
+    "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020.blob": [
+      288,
+      1796491874030310700
+    ],
+    "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c.blob": [
+      65,
+      1796491874083090200
+    ],
+    "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b.blob": [
+      288,
+      1796491874029308800
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "120f36ce38d6471853559d3dc2fb715229b0834dbe38a32fd8b142d6fc8e06cd",
+  "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-action-regression-v1\\crash-actions-after-output",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {
+    "PBE_LIFETIME_MARKERS": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\trees\\results\\windows-action-regression-v1\\cases\\crash-actions-after-output\\markers",
+    "PBE_LIFETIME_PAUSE": "actions-after-output"
+  },
+  "exit_code": 1,
+  "expected": {
+    "a": "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c",
+    "b": "472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc",
+    "c": "991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358",
+    "d": "fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431",
+    "e": "d7f21543c4142709cb90c2bd6e309f71b0a4d99527c80059583c02c490a374c7"
+  },
+  "files": {
+    "db.json": "de810e59ec47ba8bbc61e24d42a3290d0f7cecf5497d1f2f6a55e0aa990e6048",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "bd685847459f75d4e18f1f17d1e9e213155e0f752213ba799e914e5e9167416a"
+  },
+  "finished": null,
+  "intervention": {
+    "children": [
+      {
+        "created": 1796491874.0754888,
+        "pid": 37672
+      }
+    ],
+    "children_still_live": [],
+    "kind": "parent-kill",
+    "markers": [
+      {
+        "data": {
+          "pid": 37672,
+          "point": "actions-after-output"
+        },
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\trees\\results\\windows-action-regression-v1\\cases\\crash-actions-after-output\\markers\\actions-after-output-37672.json",
+        "sha256": "b2194bfa5eb9631b794b9e3c68973ce77ae8ed9fa0376a35f4fe71b58f26f4a1"
+      }
+    ],
+    "parent": {
+      "created": 1796491874.013093,
+      "pid": 32316
+    },
+    "point": "actions-after-output"
+  },
+  "name": "crash-actions-after-output",
+  "wall_seconds": 0.08966809999765246
+}

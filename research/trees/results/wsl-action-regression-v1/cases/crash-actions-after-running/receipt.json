@@ -1,0 +1,88 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/probe-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/crash-actions-after-running/cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/crash-actions-after-running/workspace/plan.json",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/crash-actions-after-running/workspace",
+    "--tool",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/crash-actions-after-running/workspace/tool"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/crash-actions-after-running/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796491889442571103
+    ],
+    "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020.blob": [
+      288,
+      1796491889442571103
+    ],
+    "c671f61fc8714dc4e3fe1f3c4cceee10f01de0c51bc07a9d4ab7acf16dad2f82.blob": [
+      492104,
+      1796491889446545607
+    ],
+    "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b.blob": [
+      288,
+      1796491889442571103
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "60bac5c90d517a0524ee5c0667d1f5f0a3bf13f44bc104ee8407ba85bf4a39fa",
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/crash-actions-after-running",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {
+    "PBE_LIFETIME_MARKERS": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/trees/results/wsl-action-regression-v1/cases/crash-actions-after-running/markers",
+    "PBE_LIFETIME_PAUSE": "actions-after-running"
+  },
+  "exit_code": -9,
+  "expected": {
+    "a": "b2f9e97aeea3a88f8ce6f4658a53edecfb171ae59dcf79c90cc6472b0588271c",
+    "b": "472cf189f9202c3970bd7434508796f5ad88a5aec2074c15190a08a48fc0f3dc",
+    "c": "991f0afd88c98922b14c597c1c5cff2a2b3d0627dfed44cd78e3ae96a858d358",
+    "d": "fc996dff1ec86f09f5791096070f11fb4850d88ca3d3bafa4ab5e16bfe6b3431",
+    "e": "d7f21543c4142709cb90c2bd6e309f71b0a4d99527c80059583c02c490a374c7"
+  },
+  "files": {
+    "db.json": "e1352f938d2df5609136426cd2cec6a5cc85b832789bb89dbf9e886cc63ebab2",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "4c87456ebd22ef79b128f580d0e761bbe402049e31bef419574fdcacbd5f1aef"
+  },
+  "finished": null,
+  "intervention": {
+    "children": [],
+    "children_still_live": [],
+    "kind": "parent-kill",
+    "markers": [
+      {
+        "data": {
+          "pid": 825,
+          "point": "actions-after-running"
+        },
+        "path": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/trees/results/wsl-action-regression-v1/cases/crash-actions-after-running/markers/actions-after-running-825.json",
+        "sha256": "6687aeacb072d19c1b08c2d3aa79648848923bf60f8cb631e22992199786ecf6"
+      }
+    ],
+    "parent": {
+      "created": 1796491889.24,
+      "pid": 825
+    },
+    "point": "actions-after-running"
+  },
+  "name": "crash-actions-after-running",
+  "wall_seconds": 0.03277517199999913
+}

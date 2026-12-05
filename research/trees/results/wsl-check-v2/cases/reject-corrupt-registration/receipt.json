@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-tree",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/check-v2/corrupt-registration/cas",
+    "--op",
+    "read",
+    "--root",
+    "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+    "--path",
+    "src/a.txt"
+  ],
+  "candidate": null,
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/check-v2/corrupt-registration",
+  "env_probe": {},
+  "exit_code": 1,
+  "expected": null,
+  "files": {
+    "stderr.txt": "51e06321338467d210ed10114ad14b0997d70c4d6be7d44283ba8abb5e0b53e2",
+    "stdout.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "finished": null,
+  "intervention": null,
+  "name": "reject-corrupt-registration",
+  "operation": "read",
+  "path_argument": "src/a.txt",
+  "registered_roots": [
+    {
+      "record_hash": "bad",
+      "root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd"
+    }
+  ],
+  "root_argument": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+  "wall_seconds": 0.007161704999999685
+}

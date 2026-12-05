@@ -12,6 +12,7 @@ use std::path::{Component,Path,PathBuf};
 use std::process::{Child,Command,Stdio};
 use std::time::{Duration,Instant};
 use crate::lifetime;
+#[path="source_tree.rs"] pub mod source_tree;
 
 pub fn hex(bytes:&[u8])->String {bytes.iter().map(|b|format!("{b:02x}")).collect()}
 pub fn hash(bytes:&[u8])->String {hex(&Sha256::digest(bytes))}
@@ -29,7 +30,7 @@ pub struct Node {pub id:String,pub sources:Vec<String>,pub deps:Vec<String>,pub 
 #[derive(Clone,Serialize,Deserialize)] #[serde(deny_unknown_fields)]
 pub struct Plan {pub nodes:Vec<Node>,pub roots:Vec<String>}
 #[derive(Serialize,Deserialize)] #[serde(deny_unknown_fields)]
-pub struct Sealed {pub protocol:String,pub tool:String,pub sources:BTreeMap<String,String>,pub plan:Plan}
+pub struct Sealed {pub protocol:String,pub tool:String,pub sources:BTreeMap<String,String>,pub plan:Plan,#[serde(default,skip_serializing_if="Option::is_none")] pub source_tree:Option<String>}
 impl Plan {
     pub fn validate(&self)->Result<BTreeSet<String>> {
         ensure!(!self.nodes.is_empty() && self.nodes.len()<=256 && !self.roots.is_empty() && self.roots.len()<=256,"finite graph size invalid");
@@ -59,6 +60,7 @@ impl Store {
             CREATE TABLE IF NOT EXISTS plans(context TEXT PRIMARY KEY,data BLOB NOT NULL) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS results(key TEXT PRIMARY KEY,definition BLOB NOT NULL,digest TEXT NOT NULL,record_hash TEXT NOT NULL) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY,generation INTEGER NOT NULL,node TEXT NOT NULL,key TEXT NOT NULL,state TEXT NOT NULL) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS source_snapshots(root TEXT PRIMARY KEY,record_hash TEXT NOT NULL) WITHOUT ROWID;
             UPDATE attempts SET state='abandoned' WHERE state='running';")?;
         Ok(Self{root:root.into(),db,serial:0,generation})
     }
@@ -67,14 +69,17 @@ impl Store {
         let path=self.root.join("blobs").join(format!("{id}.blob"));ensure!(digest(&path)?.0==id,"CAS integrity mismatch");Ok(path)
     }
     pub fn ingest(&mut self,source:&Path)->Result<String> {
+        Ok(self.ingest_status(source)?.0)
+    }
+    pub fn ingest_status(&mut self,source:&Path)->Result<(String,bool)> {
         ensure!(fs::symlink_metadata(source)?.file_type().is_file(),"ingest requires regular file");
         self.serial+=1;let temp=self.root.join("incoming").join(format!("{}-{}",self.generation,self.serial));
         let mut input=File::open(source)?;let mut output=OpenOptions::new().write(true).create_new(true).open(&temp)?;
         let mut h=Sha256::new();let mut buffer=[0_u8;65536];
         loop {let n=input.read(&mut buffer)?;if n==0 {break;}output.write_all(&buffer[..n])?;h.update(&buffer[..n]);}
         output.sync_all()?;drop(output);let id=hex(&h.finalize());let target=self.root.join("blobs").join(format!("{id}.blob"));
-        if target.exists() {self.cas(&id)?;fs::remove_file(temp)?;}else{fs::rename(temp,target)?;}
-        Ok(id)
+        let fresh=!target.exists();if !fresh {self.cas(&id)?;fs::remove_file(temp)?;}else{fs::rename(temp,target)?;}
+        Ok((id,fresh))
     }
     pub fn seal(&mut self,plan_path:&Path,workspace:&Path,tool:&Path)->Result<(String,Sealed)> {
         let mut bytes=Vec::new();File::open(plan_path)?.take(1_048_577).read_to_end(&mut bytes)?;ensure!(bytes.len()<=1_048_576,"manifest exceeds 1MiB");
@@ -85,14 +90,28 @@ impl Store {
             let source=workspace.join(name);ensure!(source.canonicalize()?.starts_with(&workspace),"source escapes workspace");
             sources.insert(name.clone(),self.ingest(&source)?);
         }}
-        let sealed=Sealed{protocol:"pbe-action-plan/v1".into(),tool:self.ingest(tool)?,sources,plan};let bytes=serde_json::to_vec(&sealed)?;let context=hash(&bytes);
+        let sealed=Sealed{protocol:"pbe-action-plan/v1".into(),tool:self.ingest(tool)?,sources,plan,source_tree:None};let bytes=serde_json::to_vec(&sealed)?;let context=hash(&bytes);
         self.db.execute("INSERT OR IGNORE INTO plans VALUES (?,?)",params![context,bytes])?;
         ensure!(self.load(&context)?.tool==sealed.tool,"sealed context collision");Ok((context,sealed))
+    }
+    pub fn seal_tree(&mut self,root:&str,plan_path:&str,tool_path:&str)->Result<(String,Sealed)> {
+        let view=source_tree::View::open(self,root)?;
+        let plan_bytes=view.read(plan_path)?;let plan:Plan=serde_json::from_slice(&plan_bytes)?;plan.validate()?;
+        let tool=view.file(tool_path)?.digest;self.cas(&tool)?;let mut sources=BTreeMap::new();
+        for node in &plan.nodes {for name in &node.sources {sources.insert(name.clone(),view.file(name)?.digest);}}
+        let sealed=Sealed{protocol:"pbe-action-plan/v2".into(),tool,sources,plan,source_tree:Some(root.into())};
+        let bytes=serde_json::to_vec(&sealed)?;let context=hash(&bytes);self.db.execute("INSERT OR IGNORE INTO plans VALUES (?,?)",params![context,bytes])?;
+        self.load(&context)?;Ok((context,sealed))
     }
     pub fn load(&self,context:&str)->Result<Sealed> {
         let bytes:Vec<u8>=self.db.query_row("SELECT data FROM plans WHERE context=?",[context],|r|r.get(0))?;
         ensure!(hash(&bytes)==context,"sealed plan integrity mismatch");let sealed:Sealed=serde_json::from_slice(&bytes)?;
-        ensure!(sealed.protocol=="pbe-action-plan/v1","unknown sealed protocol");sealed.plan.validate()?;Ok(sealed)
+        match (&*sealed.protocol,&sealed.source_tree) {
+            ("pbe-action-plan/v1",None)=>{},
+            ("pbe-action-plan/v2",Some(root))=>{let view=source_tree::View::open(self,root)?;for (name,id) in &sealed.sources {ensure!(view.file(name)?.digest==*id,"source tree binding mismatch");}},
+            _=>bail!("unknown/inconsistent sealed protocol"),
+        }
+        sealed.plan.validate()?;Ok(sealed)
     }
     fn result(&self,key:&str,definition:&[u8])->Result<Option<String>> {
         let row:Option<(Vec<u8>,String,String)>=self.db.query_row("SELECT definition,digest,record_hash FROM results WHERE key=?",[key],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;

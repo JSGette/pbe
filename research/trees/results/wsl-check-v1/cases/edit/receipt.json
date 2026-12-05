@@ -1,0 +1,210 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-tree",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/check-v1/base/cas",
+    "--op",
+    "snapshot",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/check-v1/edit/workspace"
+  ],
+  "candidate": {
+    "event": "source_candidate",
+    "root": "bf171d9973f326ed5ee49570da4e39a34729f28de456b4a2d90d8ee80fec3813",
+    "tree": "36d0b481c72ee4337b5dda1dba104be1c9a05e11e7b7348cd4f494512f4f25dc"
+  },
+  "cas_hashes": {
+    "00d75b5176b48ccc71d91bcc1d7b90fc2820429b1629b77fd1d5f4c5dcee4f6d": "00d75b5176b48ccc71d91bcc1d7b90fc2820429b1629b77fd1d5f4c5dcee4f6d",
+    "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9": "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9",
+    "2541b3a7e5615153b126189c37fb9c0dc79a31e81ccb14c6354f555337d71c50": "2541b3a7e5615153b126189c37fb9c0dc79a31e81ccb14c6354f555337d71c50",
+    "36d0b481c72ee4337b5dda1dba104be1c9a05e11e7b7348cd4f494512f4f25dc": "36d0b481c72ee4337b5dda1dba104be1c9a05e11e7b7348cd4f494512f4f25dc",
+    "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47": "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47",
+    "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e": "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e",
+    "7f8b1dfc466b6249f06cbe55c9174df2578e7754da793fded244ef5cba2a38f1": "7f8b1dfc466b6249f06cbe55c9174df2578e7754da793fded244ef5cba2a38f1",
+    "b563a5e69628743929eddec0ccfeb0745c39577e12a72e84915edd6633cb97f2": "b563a5e69628743929eddec0ccfeb0745c39577e12a72e84915edd6633cb97f2",
+    "bf171d9973f326ed5ee49570da4e39a34729f28de456b4a2d90d8ee80fec3813": "bf171d9973f326ed5ee49570da4e39a34729f28de456b4a2d90d8ee80fec3813",
+    "c0cde77fa8fef97d476c10aad3d2d54fcc2f336140d073651c2dcccf1e379fd6": "c0cde77fa8fef97d476c10aad3d2d54fcc2f336140d073651c2dcccf1e379fd6",
+    "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa"
+  },
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/check-v1/edit",
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "descriptor": {
+      "excludes": [],
+      "profile": "portable-ascii-v1",
+      "protocol": "pbe-source-tree/v1",
+      "tree": "36d0b481c72ee4337b5dda1dba104be1c9a05e11e7b7348cd4f494512f4f25dc"
+    },
+    "directories": {
+      "": "36d0b481c72ee4337b5dda1dba104be1c9a05e11e7b7348cd4f494512f4f25dc",
+      "empty": "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47",
+      "lib": "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e",
+      "src": "2541b3a7e5615153b126189c37fb9c0dc79a31e81ccb14c6354f555337d71c50",
+      "src/nested": "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9"
+    },
+    "files": {
+      ".hidden": {
+        "digest": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa",
+        "executable": false,
+        "size": 7
+      },
+      "README": {
+        "digest": "00d75b5176b48ccc71d91bcc1d7b90fc2820429b1629b77fd1d5f4c5dcee4f6d",
+        "executable": false,
+        "size": 7
+      },
+      "lib/c.bin": {
+        "digest": "b563a5e69628743929eddec0ccfeb0745c39577e12a72e84915edd6633cb97f2",
+        "executable": false,
+        "size": 2
+      },
+      "src/a.txt": {
+        "digest": "7f8b1dfc466b6249f06cbe55c9174df2578e7754da793fded244ef5cba2a38f1",
+        "executable": false,
+        "size": 8
+      },
+      "src/nested/b.txt": {
+        "digest": "c0cde77fa8fef97d476c10aad3d2d54fcc2f336140d073651c2dcccf1e379fd6",
+        "executable": false,
+        "size": 2
+      }
+    },
+    "objects": {
+      "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9": {
+        "entries": [
+          {
+            "digest": "c0cde77fa8fef97d476c10aad3d2d54fcc2f336140d073651c2dcccf1e379fd6",
+            "executable": false,
+            "kind": "file",
+            "name": "b.txt"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "2541b3a7e5615153b126189c37fb9c0dc79a31e81ccb14c6354f555337d71c50": {
+        "entries": [
+          {
+            "digest": "7f8b1dfc466b6249f06cbe55c9174df2578e7754da793fded244ef5cba2a38f1",
+            "executable": false,
+            "kind": "file",
+            "name": "a.txt"
+          },
+          {
+            "digest": "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9",
+            "executable": false,
+            "kind": "directory",
+            "name": "nested"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "36d0b481c72ee4337b5dda1dba104be1c9a05e11e7b7348cd4f494512f4f25dc": {
+        "entries": [
+          {
+            "digest": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa",
+            "executable": false,
+            "kind": "file",
+            "name": ".hidden"
+          },
+          {
+            "digest": "00d75b5176b48ccc71d91bcc1d7b90fc2820429b1629b77fd1d5f4c5dcee4f6d",
+            "executable": false,
+            "kind": "file",
+            "name": "README"
+          },
+          {
+            "digest": "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47",
+            "executable": false,
+            "kind": "directory",
+            "name": "empty"
+          },
+          {
+            "digest": "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e",
+            "executable": false,
+            "kind": "directory",
+            "name": "lib"
+          },
+          {
+            "digest": "2541b3a7e5615153b126189c37fb9c0dc79a31e81ccb14c6354f555337d71c50",
+            "executable": false,
+            "kind": "directory",
+            "name": "src"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47": {
+        "entries": [],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e": {
+        "entries": [
+          {
+            "digest": "b563a5e69628743929eddec0ccfeb0745c39577e12a72e84915edd6633cb97f2",
+            "executable": false,
+            "kind": "file",
+            "name": "c.bin"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "bf171d9973f326ed5ee49570da4e39a34729f28de456b4a2d90d8ee80fec3813": {
+        "excludes": [],
+        "profile": "portable-ascii-v1",
+        "protocol": "pbe-source-tree/v1",
+        "tree": "36d0b481c72ee4337b5dda1dba104be1c9a05e11e7b7348cd4f494512f4f25dc"
+      }
+    },
+    "root": "bf171d9973f326ed5ee49570da4e39a34729f28de456b4a2d90d8ee80fec3813"
+  },
+  "files": {
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "dfdcb697d1cf4c459070d5ae8e788ac0f8fb064de9862424fb5ff97e28af5017"
+  },
+  "finished": {
+    "capture": {
+      "bytes": 26,
+      "directories": 5,
+      "entries": 9,
+      "files": 5,
+      "new_objects": 4,
+      "reused_objects": 7
+    },
+    "event": "tree_finished",
+    "excludes": [],
+    "profile": "portable-ascii-v1",
+    "root": "bf171d9973f326ed5ee49570da4e39a34729f28de456b4a2d90d8ee80fec3813",
+    "tree": "36d0b481c72ee4337b5dda1dba104be1c9a05e11e7b7348cd4f494512f4f25dc",
+    "verification": {
+      "bytes": 26,
+      "directories": 5,
+      "entries": 9,
+      "files": 5,
+      "new_objects": 0,
+      "reused_objects": 0
+    },
+    "workspace_coherence": "two-equal-scans-not-atomic"
+  },
+  "intervention": null,
+  "name": "edit",
+  "operation": "snapshot",
+  "path_argument": "",
+  "registered_roots": [
+    {
+      "record_hash": "738bb6e71daddc376a02ae789c057391cccfb97f29de5cbc53f67ef65abfcd9c",
+      "root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd"
+    },
+    {
+      "record_hash": "6d58b1c44be11b3b9758948bf69c438dbbcd876e17c428ccb6aefd212e9af3fb",
+      "root": "bf171d9973f326ed5ee49570da4e39a34729f28de456b4a2d90d8ee80fec3813"
+    }
+  ],
+  "root_argument": null,
+  "wall_seconds": 0.01713788100000002
+}

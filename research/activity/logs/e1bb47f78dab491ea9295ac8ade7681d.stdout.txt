@@ -1,0 +1,97 @@
+#[path="../lifetime.rs"] mod lifetime;
+#[path="../actions.rs"] mod actions;
+use anyhow::{Context,Result,bail,ensure};
+use std::path::PathBuf;
+fn run()->Result<()> {
+    let mut args=std::env::args_os().skip(1);let mut cas=None;let mut plan=None;let mut workspace=None;let mut tool=None;let mut context=None;let mut jobs=2;let mut timeout=30000;
+    while let Some(key)=args.next() {let value=args.next().context("missing option value")?;match key.to_str() {
+        Some("--cas")=>cas=Some(PathBuf::from(value)),Some("--plan")=>plan=Some(PathBuf::from(value)),Some("--workspace")=>workspace=Some(PathBuf::from(value)),Some("--tool")=>tool=Some(PathBuf::from(value)),
+        Some("--context")=>context=Some(value.into_string().map_err(|_|anyhow::anyhow!("context encoding"))?),Some("--jobs")=>jobs=value.to_str().context("jobs encoding")?.parse()?,Some("--timeout-ms")=>timeout=value.to_str().context("timeout encoding")?.parse::<u64>()?,_=>bail!("unknown option"),
+    }}
+    ensure!((1..=8).contains(&jobs) && timeout>0,"invalid jobs/timeout");
+    ensure!((context.is_some() && plan.is_none() && workspace.is_none() && tool.is_none()) || (context.is_none() && plan.is_some() && workspace.is_some() && tool.is_some()),"provide --context or --plan/--workspace/--tool");
+    // CAS and local AC always exist; location is the only storage mode option.
+    let cas=cas.unwrap_or_else(||PathBuf::from(".pbe-cas"));std::fs::create_dir_all(cas.join("control"))?;let cas=cas.canonicalize()?;
+    let generation=lifetime::Recovery::open(&cas.join("control/lifetime"))?;let containment=lifetime::Containment::new()?;
+    let mut store=actions::Store::open(&cas,generation.id)?;
+    let (context,sealed)=if let Some(context)=context {(context.clone(),store.load(&context)?)}else{store.seal(&plan.unwrap(),&workspace.unwrap(),&tool.unwrap())?};
+    let result=actions::execute(&mut store,&sealed,&context,&generation,&containment,jobs,std::time::Duration::from_millis(timeout))?;
+    containment.finish()?;actions::emit("finished",result)?;Ok(())
+}
+fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}
+
+"""Immutable normal and deterministic lifecycle-probe O3 builds."""
+import argparse,json,os,shutil,subprocess,sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1]
+sys.path.insert(0,str(ROOT/'research/slice'))
+from check import source_snapshot
+from measure import sha
+def snapshot(out):
+    values=source_snapshot(out)
+    for path in [ROOT/'research/native/src/lifetime.rs',ROOT/'research/native/src/actions.rs',ROOT/'research/native/src/bin/pbe-actions.rs',ROOT/'research/native/src/bin/pbe-action-tool.rs',*HERE.glob('*.py'),HERE/'PROTOCOL.md',ROOT/'research/workers/run.py',ROOT/'research/workers/audit_outputs.py']:
+        digest=sha(path);target=out/'sources'/digest/path.name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(path.read_bytes());values[path.relative_to(ROOT).as_posix()]=digest
+    return values
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--output',required=True);p.add_argument('--bin-dir',required=True);a=p.parse_args()
+    out=Path(a.output).resolve();out.mkdir(parents=True,exist_ok=False);bins=Path(a.bin_dir).resolve();bins.mkdir(parents=True,exist_ok=False)
+    env={**os.environ,'RUSTFLAGS':'-C target-cpu=native','CFLAGS':'/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native'}
+    data={'sources':snapshot(out),'environment':{k:env[k] for k in ('RUSTFLAGS','CFLAGS')},'commands':[],'normal':{},'probe':{}}
+    def save(): (out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+    steps=[('version',['rustc','--version','--verbose'],None)]
+    for name,binary,count in [('supervisor','pbe-actions',3),('worker','pbe-action-tool',3)]:
+        steps.append((name+'-unit',['cargo','test','--locked','--profile','perf','--manifest-path','research/native/Cargo.toml','--bin',binary],count))
+    for mode in ('normal','probe'):
+        for name,binary in [('supervisor','pbe-actions'),('worker','pbe-action-tool')]:
+            argv=['cargo','rustc','--locked','--profile','perf','--manifest-path','research/native/Cargo.toml','--bin',binary]
+            if mode=='probe':argv+=['--features','lifecycle-probe']
+            steps.append((mode+'-'+name,argv+['--','-A','dead_code'],None))
+    for name,argv,count in steps:
+        r=subprocess.run(argv,cwd=ROOT,env=env,capture_output=True)
+        for stream,value in [('stdout',r.stdout),('stderr',r.stderr)]:(out/f'{name}.{stream}.txt').write_bytes(value)
+        data['commands'].append({'name':name,'argv':argv,'exit_code':r.returncode,**{s+'_sha256':sha(out/f'{name}.{s}.txt') for s in ('stdout','stderr')}});save();r.check_returncode()
+        if count:assert f'test result: ok. {count} passed'.encode() in r.stdout
+        if name.startswith(('normal-','probe-')):
+            mode,kind=name.split('-');binary='pbe-actions' if kind=='supervisor' else 'pbe-action-tool';extension='.exe' if os.name=='nt' else ''
+            source=Path(env.get('CARGO_TARGET_DIR',ROOT/'research/native/target'))/'perf'/(binary+extension);target=bins/(name+extension);shutil.copy2(source,target);data[mode][kind]={'path':str(target),'sha256':sha(target)};save()
+        print(json.dumps({'step':name,'status':'pass'}),flush=True)
+    data['status']='pass';save()
+if __name__=='__main__':main()
+
+s'] if x['state']=='complete'])==committed)
+    for entry in c['oracles']:
+        path=folder/entry['receipt'];require(sha(path)==entry['sha256']);r=read(path);require(r['exit_code']==0)
+        for name,id in r['files'].items():require(sha(path.parent/name)==id)
+        for name,obj in r['outputs'].items():require(digest(obj['bytes'].encode())==obj['sha256']==r['expected'][name])
+    if c['mode']=='check':
+        require(len(rows)==39 and len(c['oracles'])==1 and kills==5 and children==2)
+        require(next(r for r in rows if r['name']=='source-free-warm')['finished']['executed']==0)
+    else:
+        require(len(rows)==15 and not c['oracles'])
+        for kind in ('cold','warm','edit'):
+            values=[r['wall_seconds'] for r in rows if r['name'].endswith('-'+kind)];t=c['timing'][kind]
+            require(t['samples']==values and t['median']==statistics.median(values) and t['min']==min(values) and t['max']==max(values))
+    return {'campaign':folder.name,'cases':len(rows),'oracles':len(c['oracles']),'parent_kills':kills,'observed_children':children,'spawned_actions':executed,'verified_nodes':nodes,'campaign_sha256':sha(folder/'campaign.json'),'timing':c.get('timing')}
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--campaign',action='append',required=True);p.add_argument('--output',required=True);a=p.parse_args()
+    result={'campaigns':[audit(Path(x)) for x in a.campaign],'audit_checks':checks,'status':'pass'};Path(a.output).write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n');print(json.dumps(result))
+if __name__=='__main__':main()
+
+# Registered local diagnostic campaign, 2026-12-05
+
+This protocol is recorded before measurements. It is a **screening campaign**,
+not a replacement for the RFC's M0 gates or its large stress matrix. Windows
+x86_64 and WSL2 Linux x86_64 are the currently authorized hosts. ARM/macOS are
+deferred by the user. WSL is not independent hardware and not native Linux.
+
+All P00–P16 ideas receive a runnable diagnostic, an explicit result, and a
+qualification decision. A passing small fixture cannot establish a full gate.
+Measurements of Python orchestration are never extrapolated to a native engine.
+Reference alternatives remain selected unless the integrated RFC gate passes.
+
+## Fixed procedure
+
+* Correctness suite before timing; deterministic seeds 0–9999 for conditional
+  invalidation and 0–999 for persistent-map edits; retain every failed attempt.
+* Windows then WSL, serial performance runs. No claim of an idle dedicated host.
+* Five paired samples per comparison, order alternated. Report in

@@ -1,0 +1,46 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-tree",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/check-v1/source-after-publish/cas",
+    "--op",
+    "read",
+    "--root",
+    "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+    "--path",
+    "src/a.txt"
+  ],
+  "candidate": null,
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/check-v1/source-after-publish",
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": null,
+  "files": {
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "ebe447aa013c8c9c5722472b66f37ed0c9c21d384a314f2031ae5b23c8271ca8"
+  },
+  "finished": {
+    "digest": "06f961b802bc46ee168555f066d28f4f0e9afdf3f88174c1ee6f9de004fc30a0",
+    "event": "tree_finished",
+    "hex": "410a",
+    "path": "src/a.txt",
+    "root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+    "size": 2,
+    "witness": [
+      "1820cd4dfb4e586228a21f44be983a2b0d6856f4ca2ea1efd93e60d0810404b0",
+      "969cb7154a70f30b83195efa821658867ecfed2bd44490be3709f2e816f5c825"
+    ]
+  },
+  "intervention": null,
+  "name": "source-after-publish-query",
+  "operation": "read",
+  "path_argument": "src/a.txt",
+  "registered_roots": [
+    {
+      "record_hash": "738bb6e71daddc376a02ae789c057391cccfb97f29de5cbc53f67ef65abfcd9c",
+      "root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd"
+    }
+  ],
+  "root_argument": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+  "wall_seconds": 0.00665661200000045
+}

@@ -1,0 +1,51 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/probe-tree",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/check-v1/source-after-publish/cas",
+    "--op",
+    "snapshot",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/check-v1/source-after-publish/workspace"
+  ],
+  "candidate": {
+    "event": "source_candidate",
+    "root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+    "tree": "1820cd4dfb4e586228a21f44be983a2b0d6856f4ca2ea1efd93e60d0810404b0"
+  },
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/check-v1/source-after-publish",
+  "env_probe": {
+    "PBE_LIFETIME_MARKERS": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/trees/results/wsl-check-v1/cases/source-after-publish/markers",
+    "PBE_LIFETIME_PAUSE": "source-after-publish"
+  },
+  "exit_code": -9,
+  "expected": null,
+  "files": {
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "18f705e17d0bec10e86002aa109ff9b7d044cf10215e9a614abbce316424a270"
+  },
+  "finished": null,
+  "intervention": {
+    "marker": {
+      "data": {
+        "pid": 458,
+        "point": "source-after-publish"
+      },
+      "name": "source-after-publish-458.json",
+      "sha256": "91c0aca332caadc407a50f3308aceba92e42397d40245edb4a84836226aae304"
+    },
+    "operation": "kill",
+    "point": "source-after-publish"
+  },
+  "name": "source-after-publish",
+  "operation": "snapshot",
+  "path_argument": "",
+  "registered_roots": [
+    {
+      "record_hash": "738bb6e71daddc376a02ae789c057391cccfb97f29de5cbc53f67ef65abfcd9c",
+      "root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd"
+    }
+  ],
+  "root_argument": null,
+  "wall_seconds": 0.03613472700000031
+}

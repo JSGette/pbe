@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-tree",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/check-v1/oversize-read/cas",
+    "--op",
+    "read",
+    "--root",
+    "5eaabd5f56bdbdba536e60f1d33db97699eebd390d58fcd09efac7700d3af015",
+    "--path",
+    "large"
+  ],
+  "candidate": null,
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/check-v1/oversize-read",
+  "env_probe": {},
+  "exit_code": 1,
+  "expected": null,
+  "files": {
+    "stderr.txt": "ddea37859372e43a1800e44290fa066a187d30fd76ce1da952a0523821ab47b1",
+    "stdout.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "finished": null,
+  "intervention": null,
+  "name": "reject-large-read",
+  "operation": "read",
+  "path_argument": "large",
+  "registered_roots": [
+    {
+      "record_hash": "0ff7c750d85dd9cdf6922eaba8c67c277a77b01cfa3fd59dd33e6f57ddf55d63",
+      "root": "5eaabd5f56bdbdba536e60f1d33db97699eebd390d58fcd09efac7700d3af015"
+    }
+  ],
+  "root_argument": "5eaabd5f56bdbdba536e60f1d33db97699eebd390d58fcd09efac7700d3af015",
+  "wall_seconds": 0.007707013000000096
+}

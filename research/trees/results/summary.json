@@ -1,0 +1,224 @@
+{
+  "status": "pass",
+  "tree_checks": 99030,
+  "action_checks": 4102,
+  "total_checks": 103132,
+  "campaigns": [
+    {
+      "campaign": "windows-check-v2",
+      "cases": 60,
+      "snapshots": 21,
+      "queries": 12,
+      "negative_or_killed": 27,
+      "capabilities": [
+        {
+          "name": "posix_execute_bit",
+          "policy": "false on Windows",
+          "status": "not_available"
+        },
+        {
+          "error": "[WinError 1314] A required privilege is not held by the client: 'src/a.txt' -> 'C:\\\\Users\\\\jgett\\\\.codex\\\\worktrees\\\\pbe-m0-20261205\\\\pbe\\\\work\\\\trees\\\\windows-check-v2\\\\symlink\\\\workspace\\\\link'",
+          "name": "filesystem_symlink_rejection",
+          "status": "not_available"
+        },
+        {
+          "creation_receipt": "junction-creation.json",
+          "name": "directory_junction_rejection",
+          "sha256": "9116e1e02738d5e028719c3a562d6c6bc94498f4f9f968ca49862d7fa19b723e",
+          "status": "tested"
+        }
+      ],
+      "campaign_sha256": "ab0a329cca0858ad466aadd19e52acc5fd17eafa202df5a3258a9f7182f81a98",
+      "baseline_root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+      "integration": {
+        "campaign": "integration",
+        "cases": 5,
+        "oracles": 1,
+        "parent_kills": 0,
+        "observed_children": 0,
+        "spawned_actions": 9,
+        "verified_nodes": 25,
+        "campaign_sha256": "9aab9e1553a199ab776352e4582556b9e4bf05b323f0c41b6adb70db9d917b5f",
+        "timing": null
+      },
+      "timing": null
+    },
+    {
+      "campaign": "wsl-check-v2",
+      "cases": 61,
+      "snapshots": 22,
+      "queries": 12,
+      "negative_or_killed": 27,
+      "capabilities": [
+        {
+          "name": "posix_execute_bit",
+          "status": "tested"
+        },
+        {
+          "name": "filesystem_symlink_rejection",
+          "status": "tested"
+        }
+      ],
+      "campaign_sha256": "717e5bc7bfaec5d2b651c22ca6f6c6a6836ad44922fe67bd8bfb687bcad9ea0b",
+      "baseline_root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd",
+      "integration": {
+        "campaign": "integration",
+        "cases": 5,
+        "oracles": 1,
+        "parent_kills": 0,
+        "observed_children": 0,
+        "spawned_actions": 9,
+        "verified_nodes": 25,
+        "campaign_sha256": "cd969ab2fbf04db1c107a2036bcf89ea176eb32242ae62942ed260a3e370a0c7",
+        "timing": null
+      },
+      "timing": null
+    },
+    {
+      "campaign": "windows-benchmark-v1",
+      "cases": 20,
+      "snapshots": 15,
+      "queries": 5,
+      "negative_or_killed": 0,
+      "capabilities": [],
+      "campaign_sha256": "fc9cef32665fada5e35d7571fd47e0076902a74f2ffb663e7f00a6369a15c1f7",
+      "baseline_root": null,
+      "integration": null,
+      "timing": {
+        "cold": {
+          "max": 1.3782587999994576,
+          "median": 1.3553312000003643,
+          "min": 1.261037899999792,
+          "samples": [
+            1.366978800000652,
+            1.261037899999792,
+            1.3409822000030545,
+            1.3782587999994576,
+            1.3553312000003643
+          ]
+        },
+        "edit": {
+          "max": 1.1820559000007052,
+          "median": 1.153016899999784,
+          "min": 1.131481200001872,
+          "samples": [
+            1.153016899999784,
+            1.1626636000000872,
+            1.131481200001872,
+            1.1517088000000513,
+            1.1820559000007052
+          ]
+        },
+        "query": {
+          "max": 0.019977299998572562,
+          "median": 0.019480700000713114,
+          "min": 0.018548600000940496,
+          "samples": [
+            0.019977299998572562,
+            0.018548600000940496,
+            0.018840099997760262,
+            0.019480700000713114,
+            0.019683599999552825
+          ]
+        },
+        "unchanged": {
+          "max": 1.1482621999966796,
+          "median": 1.1202135999992606,
+          "min": 1.1106672000023536,
+          "samples": [
+            1.1187715999985812,
+            1.1106672000023536,
+            1.1482621999966796,
+            1.1202135999992606,
+            1.131976399999985
+          ]
+        }
+      }
+    },
+    {
+      "campaign": "wsl-benchmark-v1",
+      "cases": 20,
+      "snapshots": 15,
+      "queries": 5,
+      "negative_or_killed": 0,
+      "capabilities": [],
+      "campaign_sha256": "572b3d956b799896a2305cce80eef332cbd9658c858b8be14206abd65c406921",
+      "baseline_root": null,
+      "integration": null,
+      "timing": {
+        "cold": {
+          "max": 1.1599735419999995,
+          "median": 1.143824109999997,
+          "min": 1.1144586410000001,
+          "samples": [
+            1.1144586410000001,
+            1.1599735419999995,
+            1.1466656410000002,
+            1.1435596570000008,
+            1.143824109999997
+          ]
+        },
+        "edit": {
+          "max": 1.1357506829999977,
+          "median": 1.1176310879999996,
+          "min": 1.0812944370000004,
+          "samples": [
+            1.0812944370000004,
+            1.1044731110000008,
+            1.131327154000001,
+            1.1357506829999977,
+            1.1176310879999996
+          ]
+        },
+        "query": {
+          "max": 0.010355358999998288,
+          "median": 0.010215299999998706,
+          "min": 0.00982126000000072,
+          "samples": [
+            0.00982126000000072,
+            0.009853993000000116,
+            0.010282893000001181,
+            0.010215299999998706,
+            0.010355358999998288
+          ]
+        },
+        "unchanged": {
+          "max": 1.1368706939999988,
+          "median": 1.1270363380000017,
+          "min": 1.080977421,
+          "samples": [
+            1.080977421,
+            1.1338926059999999,
+            1.107517777,
+            1.1270363380000017,
+            1.1368706939999988
+          ]
+        }
+      }
+    }
+  ],
+  "regressions": [
+    {
+      "campaign": "windows-action-regression-v1",
+      "cases": 39,
+      "oracles": 1,
+      "parent_kills": 5,
+      "observed_children": 2,
+      "spawned_actions": 77,
+      "verified_nodes": 92,
+      "campaign_sha256": "bc4e2d03ed6e6da5e900d8c79b74b2491ccbc8091cde1bb427d18c704427b3a3",
+      "timing": null
+    },
+    {
+      "campaign": "wsl-action-regression-v1",
+      "cases": 39,
+      "oracles": 1,
+      "parent_kills": 5,
+      "observed_children": 2,
+      "spawned_actions": 77,
+      "verified_nodes": 92,
+      "campaign_sha256": "e5104665de7b993f42b8c8c24212186444e06dc0c1606c2e7e15c067312550c6",
+      "timing": null
+    }
+  ]
+}

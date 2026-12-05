@@ -1,0 +1,210 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-tree",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/check-v2/execute-bit/cas",
+    "--op",
+    "snapshot",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/check-v2/execute-bit/workspace"
+  ],
+  "candidate": {
+    "event": "source_candidate",
+    "root": "c3f5f17eb46dfc68955e3e6802066b1374bc341544e834461cc2f00978d5b4ad",
+    "tree": "ee07dcc4b590e2fe332df82085d1e1bf34d0a183e6396635696e70fa141a15e5"
+  },
+  "cas_hashes": {
+    "00d75b5176b48ccc71d91bcc1d7b90fc2820429b1629b77fd1d5f4c5dcee4f6d": "00d75b5176b48ccc71d91bcc1d7b90fc2820429b1629b77fd1d5f4c5dcee4f6d",
+    "06f961b802bc46ee168555f066d28f4f0e9afdf3f88174c1ee6f9de004fc30a0": "06f961b802bc46ee168555f066d28f4f0e9afdf3f88174c1ee6f9de004fc30a0",
+    "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9": "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9",
+    "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47": "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47",
+    "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e": "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e",
+    "b563a5e69628743929eddec0ccfeb0745c39577e12a72e84915edd6633cb97f2": "b563a5e69628743929eddec0ccfeb0745c39577e12a72e84915edd6633cb97f2",
+    "bf255f13915f8013026174adad1a3ea72946fce83cbc7065d8843feea5c65f43": "bf255f13915f8013026174adad1a3ea72946fce83cbc7065d8843feea5c65f43",
+    "c0cde77fa8fef97d476c10aad3d2d54fcc2f336140d073651c2dcccf1e379fd6": "c0cde77fa8fef97d476c10aad3d2d54fcc2f336140d073651c2dcccf1e379fd6",
+    "c3f5f17eb46dfc68955e3e6802066b1374bc341544e834461cc2f00978d5b4ad": "c3f5f17eb46dfc68955e3e6802066b1374bc341544e834461cc2f00978d5b4ad",
+    "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa",
+    "ee07dcc4b590e2fe332df82085d1e1bf34d0a183e6396635696e70fa141a15e5": "ee07dcc4b590e2fe332df82085d1e1bf34d0a183e6396635696e70fa141a15e5"
+  },
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/check-v2/execute-bit",
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "descriptor": {
+      "excludes": [],
+      "profile": "portable-ascii-v1",
+      "protocol": "pbe-source-tree/v1",
+      "tree": "ee07dcc4b590e2fe332df82085d1e1bf34d0a183e6396635696e70fa141a15e5"
+    },
+    "directories": {
+      "": "ee07dcc4b590e2fe332df82085d1e1bf34d0a183e6396635696e70fa141a15e5",
+      "empty": "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47",
+      "lib": "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e",
+      "src": "bf255f13915f8013026174adad1a3ea72946fce83cbc7065d8843feea5c65f43",
+      "src/nested": "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9"
+    },
+    "files": {
+      ".hidden": {
+        "digest": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa",
+        "executable": false,
+        "size": 7
+      },
+      "README": {
+        "digest": "00d75b5176b48ccc71d91bcc1d7b90fc2820429b1629b77fd1d5f4c5dcee4f6d",
+        "executable": false,
+        "size": 7
+      },
+      "lib/c.bin": {
+        "digest": "b563a5e69628743929eddec0ccfeb0745c39577e12a72e84915edd6633cb97f2",
+        "executable": false,
+        "size": 2
+      },
+      "src/a.txt": {
+        "digest": "06f961b802bc46ee168555f066d28f4f0e9afdf3f88174c1ee6f9de004fc30a0",
+        "executable": true,
+        "size": 2
+      },
+      "src/nested/b.txt": {
+        "digest": "c0cde77fa8fef97d476c10aad3d2d54fcc2f336140d073651c2dcccf1e379fd6",
+        "executable": false,
+        "size": 2
+      }
+    },
+    "objects": {
+      "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9": {
+        "entries": [
+          {
+            "digest": "c0cde77fa8fef97d476c10aad3d2d54fcc2f336140d073651c2dcccf1e379fd6",
+            "executable": false,
+            "kind": "file",
+            "name": "b.txt"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47": {
+        "entries": [],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e": {
+        "entries": [
+          {
+            "digest": "b563a5e69628743929eddec0ccfeb0745c39577e12a72e84915edd6633cb97f2",
+            "executable": false,
+            "kind": "file",
+            "name": "c.bin"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "bf255f13915f8013026174adad1a3ea72946fce83cbc7065d8843feea5c65f43": {
+        "entries": [
+          {
+            "digest": "06f961b802bc46ee168555f066d28f4f0e9afdf3f88174c1ee6f9de004fc30a0",
+            "executable": true,
+            "kind": "file",
+            "name": "a.txt"
+          },
+          {
+            "digest": "0e0045fc80704131828a8dfcd2291d67cd14ee36b1e26931efc903681450c0e9",
+            "executable": false,
+            "kind": "directory",
+            "name": "nested"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "c3f5f17eb46dfc68955e3e6802066b1374bc341544e834461cc2f00978d5b4ad": {
+        "excludes": [],
+        "profile": "portable-ascii-v1",
+        "protocol": "pbe-source-tree/v1",
+        "tree": "ee07dcc4b590e2fe332df82085d1e1bf34d0a183e6396635696e70fa141a15e5"
+      },
+      "ee07dcc4b590e2fe332df82085d1e1bf34d0a183e6396635696e70fa141a15e5": {
+        "entries": [
+          {
+            "digest": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa",
+            "executable": false,
+            "kind": "file",
+            "name": ".hidden"
+          },
+          {
+            "digest": "00d75b5176b48ccc71d91bcc1d7b90fc2820429b1629b77fd1d5f4c5dcee4f6d",
+            "executable": false,
+            "kind": "file",
+            "name": "README"
+          },
+          {
+            "digest": "3949a89e703716711614c602148b6b44d145809b9b95931618e9285f3467cc47",
+            "executable": false,
+            "kind": "directory",
+            "name": "empty"
+          },
+          {
+            "digest": "6c56e557c6765bdaf8f7b1b4a38227a04608fc5462618ff8fb913ad3b8093a2e",
+            "executable": false,
+            "kind": "directory",
+            "name": "lib"
+          },
+          {
+            "digest": "bf255f13915f8013026174adad1a3ea72946fce83cbc7065d8843feea5c65f43",
+            "executable": false,
+            "kind": "directory",
+            "name": "src"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      }
+    },
+    "root": "c3f5f17eb46dfc68955e3e6802066b1374bc341544e834461cc2f00978d5b4ad"
+  },
+  "files": {
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "922d23ac85dcd84f90808a27a2351a784271a756599730a465cc422c673bebc8"
+  },
+  "finished": {
+    "capture": {
+      "bytes": 20,
+      "directories": 5,
+      "entries": 9,
+      "files": 5,
+      "new_objects": 3,
+      "reused_objects": 8
+    },
+    "event": "tree_finished",
+    "excludes": [],
+    "profile": "portable-ascii-v1",
+    "root": "c3f5f17eb46dfc68955e3e6802066b1374bc341544e834461cc2f00978d5b4ad",
+    "tree": "ee07dcc4b590e2fe332df82085d1e1bf34d0a183e6396635696e70fa141a15e5",
+    "verification": {
+      "bytes": 20,
+      "directories": 5,
+      "entries": 9,
+      "files": 5,
+      "new_objects": 0,
+      "reused_objects": 0
+    },
+    "workspace_coherence": "two-equal-scans-not-atomic"
+  },
+  "intervention": null,
+  "name": "execute-bit-changed",
+  "operation": "snapshot",
+  "path_argument": "",
+  "registered_roots": [
+    {
+      "record_hash": "738bb6e71daddc376a02ae789c057391cccfb97f29de5cbc53f67ef65abfcd9c",
+      "root": "7ce8ef4815ee72ed8614bd45072d6014293c1ec77b4ce0dd6c98961dd1988cdd"
+    },
+    {
+      "record_hash": "45e5cdebc8a019e852aa2c8f184192334503c49cbe71c286ddcee7d616421ae1",
+      "root": "c3f5f17eb46dfc68955e3e6802066b1374bc341544e834461cc2f00978d5b4ad"
+    }
+  ],
+  "root_argument": null,
+  "wall_seconds": 0.01839085000000029
+}

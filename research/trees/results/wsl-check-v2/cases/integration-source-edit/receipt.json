@@ -1,0 +1,176 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-tree",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/check-v2/integration/base/cas",
+    "--op",
+    "snapshot",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/check-v2/integration/source-edit/workspace"
+  ],
+  "candidate": {
+    "event": "source_candidate",
+    "root": "b30fcf47eb4f7067a9c004a459882e335b77c7e32103ebae75d6b6b5663ae093",
+    "tree": "09b3d80a34d685428f432e1b0471a209585e4b13f19d62475efc318470b26b0a"
+  },
+  "cas_hashes": {
+    "09b3d80a34d685428f432e1b0471a209585e4b13f19d62475efc318470b26b0a": "09b3d80a34d685428f432e1b0471a209585e4b13f19d62475efc318470b26b0a",
+    "23c4e5cd99d1afe85ca6ac23c937919d15f102ccaaf73774d3da499b5d024239": "23c4e5cd99d1afe85ca6ac23c937919d15f102ccaaf73774d3da499b5d024239",
+    "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215": "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215",
+    "90392c72d01c15b50a8fdb631ea2ad4681efc47a4bfdbd2411df3caea4786705": "90392c72d01c15b50a8fdb631ea2ad4681efc47a4bfdbd2411df3caea4786705",
+    "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020": "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020",
+    "a911382a76cfb6ed0f605db6a30d0079f38761c87f2b45eabdd25520ed5840d4": "a911382a76cfb6ed0f605db6a30d0079f38761c87f2b45eabdd25520ed5840d4",
+    "b30fcf47eb4f7067a9c004a459882e335b77c7e32103ebae75d6b6b5663ae093": "b30fcf47eb4f7067a9c004a459882e335b77c7e32103ebae75d6b6b5663ae093",
+    "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b": "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b"
+  },
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/check-v2/integration/source-edit",
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "descriptor": {
+      "excludes": [],
+      "profile": "portable-ascii-v1",
+      "protocol": "pbe-source-tree/v1",
+      "tree": "09b3d80a34d685428f432e1b0471a209585e4b13f19d62475efc318470b26b0a"
+    },
+    "directories": {
+      "": "09b3d80a34d685428f432e1b0471a209585e4b13f19d62475efc318470b26b0a",
+      "inputs": "23c4e5cd99d1afe85ca6ac23c937919d15f102ccaaf73774d3da499b5d024239"
+    },
+    "files": {
+      "inputs/a": {
+        "digest": "a911382a76cfb6ed0f605db6a30d0079f38761c87f2b45eabdd25520ed5840d4",
+        "executable": false,
+        "size": 11
+      },
+      "inputs/b": {
+        "digest": "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b",
+        "executable": false,
+        "size": 288
+      },
+      "inputs/u": {
+        "digest": "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020",
+        "executable": false,
+        "size": 288
+      },
+      "plan.json": {
+        "digest": "90392c72d01c15b50a8fdb631ea2ad4681efc47a4bfdbd2411df3caea4786705",
+        "executable": false,
+        "size": 864
+      },
+      "tool": {
+        "digest": "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215",
+        "executable": true,
+        "size": 487944
+      }
+    },
+    "objects": {
+      "09b3d80a34d685428f432e1b0471a209585e4b13f19d62475efc318470b26b0a": {
+        "entries": [
+          {
+            "digest": "23c4e5cd99d1afe85ca6ac23c937919d15f102ccaaf73774d3da499b5d024239",
+            "executable": false,
+            "kind": "directory",
+            "name": "inputs"
+          },
+          {
+            "digest": "90392c72d01c15b50a8fdb631ea2ad4681efc47a4bfdbd2411df3caea4786705",
+            "executable": false,
+            "kind": "file",
+            "name": "plan.json"
+          },
+          {
+            "digest": "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215",
+            "executable": true,
+            "kind": "file",
+            "name": "tool"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "23c4e5cd99d1afe85ca6ac23c937919d15f102ccaaf73774d3da499b5d024239": {
+        "entries": [
+          {
+            "digest": "a911382a76cfb6ed0f605db6a30d0079f38761c87f2b45eabdd25520ed5840d4",
+            "executable": false,
+            "kind": "file",
+            "name": "a"
+          },
+          {
+            "digest": "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b",
+            "executable": false,
+            "kind": "file",
+            "name": "b"
+          },
+          {
+            "digest": "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020",
+            "executable": false,
+            "kind": "file",
+            "name": "u"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "b30fcf47eb4f7067a9c004a459882e335b77c7e32103ebae75d6b6b5663ae093": {
+        "excludes": [],
+        "profile": "portable-ascii-v1",
+        "protocol": "pbe-source-tree/v1",
+        "tree": "09b3d80a34d685428f432e1b0471a209585e4b13f19d62475efc318470b26b0a"
+      }
+    },
+    "root": "b30fcf47eb4f7067a9c004a459882e335b77c7e32103ebae75d6b6b5663ae093"
+  },
+  "files": {
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "d3d6ee9ac2b5e46614f661ad42ea3f4c96e44e718f55b7915549a0f2b8675936"
+  },
+  "finished": {
+    "capture": {
+      "bytes": 489395,
+      "directories": 2,
+      "entries": 6,
+      "files": 5,
+      "new_objects": 4,
+      "reused_objects": 4
+    },
+    "event": "tree_finished",
+    "excludes": [],
+    "profile": "portable-ascii-v1",
+    "root": "b30fcf47eb4f7067a9c004a459882e335b77c7e32103ebae75d6b6b5663ae093",
+    "tree": "09b3d80a34d685428f432e1b0471a209585e4b13f19d62475efc318470b26b0a",
+    "verification": {
+      "bytes": 489395,
+      "directories": 2,
+      "entries": 6,
+      "files": 5,
+      "new_objects": 0,
+      "reused_objects": 0
+    },
+    "workspace_coherence": "two-equal-scans-not-atomic"
+  },
+  "intervention": null,
+  "name": "integration-source-edit",
+  "operation": "snapshot",
+  "path_argument": "",
+  "registered_roots": [
+    {
+      "record_hash": "744896d41eb51709d47dfa3e254d4e7c31eec34182fa1281c2c0a30ad6acc906",
+      "root": "16ea12bf8aca0e31c640319b5d47a5f9e7caf4c266195782442542dc4d6275cc"
+    },
+    {
+      "record_hash": "36dacb1f1836d21f73e685549a2e344e3a5db734206f01f99d9c70d32ca812c3",
+      "root": "9f535941c07bb5ad342a9d66ff10a9f1236cdf90253620605d777c3bde2e290e"
+    },
+    {
+      "record_hash": "25bfccb8ad8dba5f42009474d4fecdcb0561c74f0e4224d07bb5136f7e6112ea",
+      "root": "b30fcf47eb4f7067a9c004a459882e335b77c7e32103ebae75d6b6b5663ae093"
+    }
+  ],
+  "root_argument": null,
+  "wall_seconds": 0.019996699000000007
+}

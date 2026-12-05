@@ -1,0 +1,60 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-supervisor",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/cas",
+    "--jobs",
+    "1",
+    "--timeout-ms",
+    "30000",
+    "--plan",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/workspace/plan.json",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/workspace",
+    "--tool",
+    "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/workspace/tool"
+  ],
+  "cas": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child/cas",
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cas_objects_after": {
+    "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1.blob": [
+      65,
+      1796491889072942250
+    ],
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a.blob": [
+      288,
+      1796491889068967746
+    ],
+    "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215.blob": [
+      487944,
+      1796491889068967746
+    ]
+  },
+  "cas_objects_before": {},
+  "context": "ce53b5163e8b67868d575940a6a8942709aeb14545417cf4cba8c00789d1dc0e",
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/action-regression-v1/failed-child",
+  "cwd_layout": [
+    "cas",
+    "workspace"
+  ],
+  "env_probe": {},
+  "exit_code": 1,
+  "expected": {
+    "dependent": "8ba480354a1d623aa432ce16939f2446c9a52bc8255ef121d02636656cfa8e34",
+    "fail": "b501b72e403cde8f2365f864daeffeea544adc8955f6205ea6c94eb218623745",
+    "ok": "4c8f98482efd0b9c576d7b261cd557e2f6f7d54598a4a450b97dca4265da5eb1"
+  },
+  "files": {
+    "db.json": "4f9ccd769b3f8ee7a4e0b793cf29cf28d553826576931d824f502df6ae90e6fa",
+    "stderr.txt": "ef56966034e91f570a784b1e98d31433f339410d53d256b21234b658760f130a",
+    "stdout.jsonl": "520e1df265c93fb8abae42eb430dccd87ab50d31e6b23810e25dba8373ace742"
+  },
+  "finished": null,
+  "intervention": null,
+  "name": "failed-child",
+  "wall_seconds": 0.036122975999999696
+}

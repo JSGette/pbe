@@ -1,0 +1,607 @@
+{
+  "assertions": [
+    {
+      "name": "actual Bazel byte oracle diamond",
+      "pass": true
+    },
+    {
+      "name": "cold succeeded",
+      "pass": true
+    },
+    {
+      "name": "only reachable nodes run",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "source-free-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "warm AC no execution or artifact rewrite",
+      "pass": true
+    },
+    {
+      "name": "source-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "source-edit exact execution count",
+      "pass": true
+    },
+    {
+      "name": "env-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "env-edit exact execution count",
+      "pass": true
+    },
+    {
+      "name": "tool-relocation succeeded",
+      "pass": true
+    },
+    {
+      "name": "tool-relocation exact execution count",
+      "pass": true
+    },
+    {
+      "name": "tool-byte-edit succeeded",
+      "pass": true
+    },
+    {
+      "name": "tool-byte-edit exact execution count",
+      "pass": true
+    },
+    {
+      "name": "default-location succeeded",
+      "pass": true
+    },
+    {
+      "name": "default-ac-warm succeeded",
+      "pass": true
+    },
+    {
+      "name": "default local AC survives process",
+      "pass": true
+    },
+    {
+      "name": "coalesce succeeded",
+      "pass": true
+    },
+    {
+      "name": "same key coalesced and unrelated root skipped",
+      "pass": true
+    },
+    {
+      "name": "invalid-cycle rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "cycle no dispatch",
+      "pass": true
+    },
+    {
+      "name": "invalid-unknown rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "unknown no dispatch",
+      "pass": true
+    },
+    {
+      "name": "invalid-escape rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "escape no dispatch",
+      "pass": true
+    },
+    {
+      "name": "invalid-duplicate rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "duplicate no dispatch",
+      "pass": true
+    },
+    {
+      "name": "invalid-extra rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "extra no dispatch",
+      "pass": true
+    },
+    {
+      "name": "invalid-oversize rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "oversize no dispatch",
+      "pass": true
+    },
+    {
+      "name": "invalid-jobs rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "jobs no dispatch",
+      "pass": true
+    },
+    {
+      "name": "corrupt-output-seed succeeded",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "corrupt-output-resume rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "output fails before dispatch",
+      "pass": true
+    },
+    {
+      "name": "corrupt-source-seed succeeded",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "corrupt-source-resume rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "source fails before dispatch",
+      "pass": true
+    },
+    {
+      "name": "corrupt-tool-seed succeeded",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "corrupt-tool-resume rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "tool fails before dispatch",
+      "pass": true
+    },
+    {
+      "name": "corrupt-plan-seed succeeded",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "corrupt-plan-resume rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "plan fails before dispatch",
+      "pass": true
+    },
+    {
+      "name": "corrupt-ac-seed succeeded",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "corrupt-ac-resume rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "ac fails before dispatch",
+      "pass": true
+    },
+    {
+      "name": "failed-child rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "failure preserves independent committed result only",
+      "pass": true
+    },
+    {
+      "name": "failed-child-retry succeeded",
+      "pass": true
+    },
+    {
+      "name": "retry reuses committed task",
+      "pass": true
+    },
+    {
+      "name": "timeout rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "timeout has no AC completion",
+      "pass": true
+    },
+    {
+      "name": "crash-actions-after-running rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "resume-actions-after-running succeeded",
+      "pass": true
+    },
+    {
+      "name": "actions-after-running durable checkpoint count",
+      "pass": true
+    },
+    {
+      "name": "actions-after-running no stale running attempts",
+      "pass": true
+    },
+    {
+      "name": "crash-actions-after-output rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "resume-actions-after-output succeeded",
+      "pass": true
+    },
+    {
+      "name": "actions-after-output durable checkpoint count",
+      "pass": true
+    },
+    {
+      "name": "actions-after-output no stale running attempts",
+      "pass": true
+    },
+    {
+      "name": "crash-actions-before-commit rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "resume-actions-before-commit succeeded",
+      "pass": true
+    },
+    {
+      "name": "actions-before-commit durable checkpoint count",
+      "pass": true
+    },
+    {
+      "name": "actions-before-commit no stale running attempts",
+      "pass": true
+    },
+    {
+      "name": "crash-actions-after-commit rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "resume-actions-after-commit succeeded",
+      "pass": true
+    },
+    {
+      "name": "actions-after-commit durable checkpoint count",
+      "pass": true
+    },
+    {
+      "name": "actions-after-commit no stale running attempts",
+      "pass": true
+    },
+    {
+      "name": "normal-parent-kill rejected/killed",
+      "pass": true
+    },
+    {
+      "name": "original workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "normal-parent-resume succeeded",
+      "pass": true
+    },
+    {
+      "name": "normal parent-kill child observed",
+      "pass": true
+    }
+  ],
+  "binaries": {
+    "normal": {
+      "supervisor": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\normal-supervisor.exe",
+        "sha256": "dc72a0a3d93a44aab8e77f1ccbed4c791f2da012149ba1fe3257b83ff486a299"
+      },
+      "tree": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\normal-tree.exe",
+        "sha256": "f3c6409fd1af0030a08f8d5b5c63020fe4b57a17bc850c1d74b58feed16ebf12"
+      },
+      "worker": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\normal-worker.exe",
+        "sha256": "468855c9f596af7eb5278d291cf68f6ed089155932deb98785000d73d7421cbe"
+      }
+    },
+    "probe": {
+      "supervisor": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\probe-supervisor.exe",
+        "sha256": "6494530ad721f12597d0a83e55e94ec97c977c0d6b7147302c9332cc7cb11b51"
+      },
+      "tree": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\probe-tree.exe",
+        "sha256": "4a695d8c788d85a275d060dccb61f728a5d31183b60e5d5603a15f0bcf944084"
+      },
+      "worker": {
+        "path": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\work\\trees\\windows-bin-v1\\probe-worker.exe",
+        "sha256": "074cdd26c0af58447cdb18b6e3600edfebdf3d65f9dfc2b141f418a68e965b49"
+      }
+    }
+  },
+  "build": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe\\research\\trees\\results\\windows-build-v1\\build.json",
+  "build_sha256": "8b17931190bb211c0adcb68976a0d066f38cf0a3bf62830fe768c322cf087aed",
+  "cases": [
+    {
+      "name": "cold",
+      "receipt": "cases\\cold\\receipt.json",
+      "sha256": "292e7b8a3b9d93c90b4c55fd04937bd80ecee0c41f6ec61d02e9f60592148312"
+    },
+    {
+      "name": "source-free-warm",
+      "receipt": "cases\\source-free-warm\\receipt.json",
+      "sha256": "66488082d918e561c8f6295874b811a1f7652c334412a72360a457836c128126"
+    },
+    {
+      "name": "source-edit",
+      "receipt": "cases\\source-edit\\receipt.json",
+      "sha256": "209c1a1e879d33c7f5efa165a4e6e15f1e12175b45d319e77a323596de9da4e6"
+    },
+    {
+      "name": "env-edit",
+      "receipt": "cases\\env-edit\\receipt.json",
+      "sha256": "f1dd6934f67548165883f95e3031459c6f0cc3f0b660a817668bba9c18c884b4"
+    },
+    {
+      "name": "tool-relocation",
+      "receipt": "cases\\tool-relocation\\receipt.json",
+      "sha256": "7cd4b400b3c982224b7f5a476d2cc631b5377291c58049c1d8afe3b55851f31b"
+    },
+    {
+      "name": "tool-byte-edit",
+      "receipt": "cases\\tool-byte-edit\\receipt.json",
+      "sha256": "b4fb2976d871becc96d530d581f9f7954c2b7e24993a5bb1704fa450901cb345"
+    },
+    {
+      "name": "default-location",
+      "receipt": "cases\\default-location\\receipt.json",
+      "sha256": "6b17800812f54fd5146eef9963ebe6bb3c0df57e0b7cf5cde8a20d99a98a6497"
+    },
+    {
+      "name": "default-ac-warm",
+      "receipt": "cases\\default-ac-warm\\receipt.json",
+      "sha256": "b563ba31e16d76265a26f92b2decabff3f1ce8ab6bbb7ae4c999b2c3d202da68"
+    },
+    {
+      "name": "coalesce",
+      "receipt": "cases\\coalesce\\receipt.json",
+      "sha256": "327eb825dcfd6089569a84da43504ae326dece18f853757e0d85b6dcc9e1887b"
+    },
+    {
+      "name": "invalid-cycle",
+      "receipt": "cases\\invalid-cycle\\receipt.json",
+      "sha256": "09927ad0dda02f0de3544c5405443109fb5d3b49a3284c37ea89995fd8a72c65"
+    },
+    {
+      "name": "invalid-unknown",
+      "receipt": "cases\\invalid-unknown\\receipt.json",
+      "sha256": "6686609fd1f805c8a211b8af517d4e3dde35b67957854dd41120e607d0fd9aa9"
+    },
+    {
+      "name": "invalid-escape",
+      "receipt": "cases\\invalid-escape\\receipt.json",
+      "sha256": "d4a5b890016279a71f882db2799cea64111d214b34e2ad45a74b9c67994ab7be"
+    },
+    {
+      "name": "invalid-duplicate",
+      "receipt": "cases\\invalid-duplicate\\receipt.json",
+      "sha256": "69661a42e758fe3c9956f6110b9d2033fb4dd509e7e0c98b490cdf38f50159cc"
+    },
+    {
+      "name": "invalid-extra",
+      "receipt": "cases\\invalid-extra\\receipt.json",
+      "sha256": "15bb4c26c314c4c7b8d7697839ea43c051ad5f33eee87bac67ebb70138c01bb5"
+    },
+    {
+      "name": "invalid-oversize",
+      "receipt": "cases\\invalid-oversize\\receipt.json",
+      "sha256": "1225c444e502cc01b22888031cd49992d185304e54dd943df9efe5a7fa774576"
+    },
+    {
+      "name": "invalid-jobs",
+      "receipt": "cases\\invalid-jobs\\receipt.json",
+      "sha256": "5ef7a75da2a8857655159ad3ca1fae244ffcfea0a230f33dc8a04e136ea61945"
+    },
+    {
+      "name": "corrupt-output-seed",
+      "receipt": "cases\\corrupt-output-seed\\receipt.json",
+      "sha256": "5a2a8c0698d9165b893606d5cf98b597841922327053b99fe2fda2dfbd6db17c"
+    },
+    {
+      "name": "corrupt-output-resume",
+      "receipt": "cases\\corrupt-output-resume\\receipt.json",
+      "sha256": "fba18853f044afd8fd2fe19d7563018d574b59b575992d8535d2e5f5b6f207c3"
+    },
+    {
+      "name": "corrupt-source-seed",
+      "receipt": "cases\\corrupt-source-seed\\receipt.json",
+      "sha256": "3cf1fd5cc983fb210238a90496c5b940179225f554126222bf9525557a78ed44"
+    },
+    {
+      "name": "corrupt-source-resume",
+      "receipt": "cases\\corrupt-source-resume\\receipt.json",
+      "sha256": "3554223643b3242ee7cc9e7c091afd52d5045f5caf6d877341a1e6a07a5bd21a"
+    },
+    {
+      "name": "corrupt-tool-seed",
+      "receipt": "cases\\corrupt-tool-seed\\receipt.json",
+      "sha256": "ce3f173e37ce0192e465648a41fc48e7bc27733180b80b46fcf02c153d0807d5"
+    },
+    {
+      "name": "corrupt-tool-resume",
+      "receipt": "cases\\corrupt-tool-resume\\receipt.json",
+      "sha256": "68c7025e724cccdf864e785b90f98f96a1fcbae45125104164b993d66be8a0b9"
+    },
+    {
+      "name": "corrupt-plan-seed",
+      "receipt": "cases\\corrupt-plan-seed\\receipt.json",
+      "sha256": "c9f477bdc72c209229f9ccb5f0f17640380aaed5875bb1e24b21f3c8a88bb200"
+    },
+    {
+      "name": "corrupt-plan-resume",
+      "receipt": "cases\\corrupt-plan-resume\\receipt.json",
+      "sha256": "49480be0f48b117f4e46557ac23cff154ff1d5c4db1729745bd471b631ea6de9"
+    },
+    {
+      "name": "corrupt-ac-seed",
+      "receipt": "cases\\corrupt-ac-seed\\receipt.json",
+      "sha256": "a40960aef05fe6897f7af238e56d13e960f346d750dd639b555df48fdad9c2b2"
+    },
+    {
+      "name": "corrupt-ac-resume",
+      "receipt": "cases\\corrupt-ac-resume\\receipt.json",
+      "sha256": "1c06811de637da881011bd893df317493ac9cb201c2f5fd707c6a9fdddfca7b9"
+    },
+    {
+      "name": "failed-child",
+      "receipt": "cases\\failed-child\\receipt.json",
+      "sha256": "091453e44fcfdf29b484938b0c01a6a4777604ff6f2d7b316435dadc9f78a852"
+    },
+    {
+      "name": "failed-child-retry",
+      "receipt": "cases\\failed-child-retry\\receipt.json",
+      "sha256": "57009d39e87610c2224ca62a97f0fe30aeffe8cb28a2a2ac04d8597f7f971717"
+    },
+    {
+      "name": "timeout",
+      "receipt": "cases\\timeout\\receipt.json",
+      "sha256": "f95c83393e93a92b08e57b68c92c95be8f1c0a2873f5c8d9c11fed6446a1b25e"
+    },
+    {
+      "name": "crash-actions-after-running",
+      "receipt": "cases\\crash-actions-after-running\\receipt.json",
+      "sha256": "ce19b3db9e47036cd01543963f706b135e26955cece75aaebc1133e4fd031aed"
+    },
+    {
+      "name": "resume-actions-after-running",
+      "receipt": "cases\\resume-actions-after-running\\receipt.json",
+      "sha256": "4577fc80b15af0df9f3ead8d61ceff9c2a8000f42a613406d5a6af0d151c9b6f"
+    },
+    {
+      "name": "crash-actions-after-output",
+      "receipt": "cases\\crash-actions-after-output\\receipt.json",
+      "sha256": "2ce80f9bd4358dc0b3cad1f015e2e8ba14d51fd2c244d51907f8728d7f0ad47e"
+    },
+    {
+      "name": "resume-actions-after-output",
+      "receipt": "cases\\resume-actions-after-output\\receipt.json",
+      "sha256": "0b0c74cb2fab3b0195df2a4bde8405c5a09875cb6b3a0039b480dd25e1b04ebf"
+    },
+    {
+      "name": "crash-actions-before-commit",
+      "receipt": "cases\\crash-actions-before-commit\\receipt.json",
+      "sha256": "cde35088d486db897da881ea796c93994b3923a6b4422006d94bc4bdd2ad6765"
+    },
+    {
+      "name": "resume-actions-before-commit",
+      "receipt": "cases\\resume-actions-before-commit\\receipt.json",
+      "sha256": "fd044d04cf57adaf9fdbe3141a167378330071d49537bbd5ff3de5d9d1aadf62"
+    },
+    {
+      "name": "crash-actions-after-commit",
+      "receipt": "cases\\crash-actions-after-commit\\receipt.json",
+      "sha256": "d0c985fa729b37c84e9bef376444a2656601e04f93aa0931fc54c8b6e88a61e4"
+    },
+    {
+      "name": "resume-actions-after-commit",
+      "receipt": "cases\\resume-actions-after-commit\\receipt.json",
+      "sha256": "699e754d66c006f11919a370987fdbd174013a3ad1ee926473ff5d94d29975c5"
+    },
+    {
+      "name": "normal-parent-kill",
+      "receipt": "cases\\normal-parent-kill\\receipt.json",
+      "sha256": "6df291a16d2fcd007514af3be246fa75953b9668add61743543b3de84dc440b2"
+    },
+    {
+      "name": "normal-parent-resume",
+      "receipt": "cases\\normal-parent-resume\\receipt.json",
+      "sha256": "1992e3fc99e7d566a7dc91d622e989868345b1dae111bab9df18c3ec4493bd35"
+    }
+  ],
+  "host": "Windows-10-10.0.26200-SP0",
+  "mode": "check",
+  "oracles": [
+    {
+      "name": "diamond",
+      "receipt": "oracles\\diamond\\receipt.json",
+      "sha256": "0b7adb1d1f206b68f4b301d11f341183411e61d4de097aba6b8d98df7dfc463b"
+    }
+  ],
+  "sources": {
+    "research/actions/PROTOCOL.md": "6099fee915f1580a06ba4571f59e0b81d1f63442887479f64df34c02d3919a5f",
+    "research/actions/action_fixture.bzl": "0fccd59e407c45be30c01af35529d18f510cbe71a411397c9c87e823a49d1216",
+    "research/actions/make_report.py": "be28730b71aa272291d36bfc8fa217b88bf5f1bc726a76cb06ab8202d3a970ab",
+    "research/actions/prepare.py": "3f9c9ec2b8d256e408574c86153a649b455a362b787e689e83aacf7e74a2ff48",
+    "research/actions/publish.py": "202bdeb6be3a9916c1ee9d9bbba2a4c2b412fe8d986c09da1b12e78c1e03dd48",
+    "research/actions/run.py": "0dfac386113cf0a1307420fd666af666a8f1813b4b7da7dcae3eb82b3d68acbc",
+    "research/actions/verify.py": "8bd731e2556dca590b3dfa19410cde28d215b7ea675f4877ab3223d9c7ef222a",
+    "research/native/src/actions.rs": "20d595e38e56ca535346caef452784df2219ee0f5c5ffa82b347b078e511e1e8",
+    "research/native/src/bin/pbe-action-tool.rs": "02eaa2c4fd57b6c0ad528b0d0df17c8fd3e5965602e1be9e3b41c5433529b0af",
+    "research/native/src/bin/pbe-actions.rs": "bb072f48e898e2cbb6ff0e1513bf593ceeafecb41e7ce52422b2a6d6c8945e43",
+    "research/native/src/lifetime.rs": "ecf7ee6c03b5a41856bf9154a278cefafde33168e034c470fc3a8537957073cd",
+    "research/workers/audit_outputs.py": "d74e46a1fa09389e84aa522cf1fa2d4c8f9a3f1adc1c96074af1557d31a935ba",
+    "research/workers/run.py": "0b179262987ce3c673f3f85921014484fd1271fe86f9d0b529bf20d2df52df0a",
+    "research\\native\\Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+    "research\\native\\Cargo.toml": "42d543e7db61050650bbd0d2c92023da7465f641549d606e4e2fe34144a2eb50",
+    "research\\native\\src\\bin\\pbe-slice.rs": "1b344dcd88726d752abc29392bffa0cbf851861022ec40506b1a9336156ea105",
+    "research\\native\\src\\slice\\accounted.rs": "67c315eeac2031e4c0144ac7de107869c054719f25702f56546ee6dfda55d934",
+    "research\\native\\src\\slice\\allocation_probe.rs": "f78dc3b80fe39d8c347e770bd088337c6e5e759d8869bb4a8e455ddfd36d6e1e",
+    "research\\native\\src\\slice\\budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research\\native\\src\\slice\\filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research\\native\\src\\slice\\mod.rs": "37f630f3eedffc7160f06db06879ce06ec897654b83aebe3473092979872b59b",
+    "research\\native\\src\\slice\\projection.rs": "48cb72c4012a111ec76679dacb6ae1db13bb20245356acdf1e2be18ce01bb29a",
+    "research\\native\\src\\slice\\shared_memory.rs": "b08f51f4fbd3348e17a640fef7bdd1d623e56858dbb3b8a2a153ac62047fb6b1",
+    "research\\native\\src\\slice\\sqlite_memory.rs": "5cc8a7bb52303bf3a9b198756fc5434a13e5a4ba7ef143a535adf96d7ea682ef",
+    "research\\native\\src\\slice\\store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research\\slice\\PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+    "research\\slice\\check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+    "research\\slice\\measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d",
+    "research\\slice\\oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+    "research\\slice\\oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77"
+  },
+  "status": "pass"
+}

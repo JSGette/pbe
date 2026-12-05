@@ -1,0 +1,797 @@
+{
+  "assertions": [
+    {
+      "name": "base expected status",
+      "pass": true
+    },
+    {
+      "name": "unchanged expected status",
+      "pass": true
+    },
+    {
+      "name": "unchanged root and zero new objects",
+      "pass": true
+    },
+    {
+      "name": "reverse-location expected status",
+      "pass": true
+    },
+    {
+      "name": "canonical creation order/location",
+      "pass": true
+    },
+    {
+      "name": "edit expected status",
+      "pass": true
+    },
+    {
+      "name": "edit changes root",
+      "pass": true
+    },
+    {
+      "name": "edit reuses unrelated subtrees",
+      "pass": true
+    },
+    {
+      "name": "one leaf changes leaf-parent-root-descriptor only",
+      "pass": true
+    },
+    {
+      "name": "add expected status",
+      "pass": true
+    },
+    {
+      "name": "add changes root",
+      "pass": true
+    },
+    {
+      "name": "add reuses unrelated subtrees",
+      "pass": true
+    },
+    {
+      "name": "delete expected status",
+      "pass": true
+    },
+    {
+      "name": "delete changes root",
+      "pass": true
+    },
+    {
+      "name": "delete reuses unrelated subtrees",
+      "pass": true
+    },
+    {
+      "name": "rename expected status",
+      "pass": true
+    },
+    {
+      "name": "rename changes root",
+      "pass": true
+    },
+    {
+      "name": "rename reuses unrelated subtrees",
+      "pass": true
+    },
+    {
+      "name": "empty-dir expected status",
+      "pass": true
+    },
+    {
+      "name": "empty-dir changes root",
+      "pass": true
+    },
+    {
+      "name": "empty-dir reuses unrelated subtrees",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "query-8 expected status",
+      "pass": true
+    },
+    {
+      "name": "old root byte read",
+      "pass": true
+    },
+    {
+      "name": "query-9 expected status",
+      "pass": true
+    },
+    {
+      "name": "exact case/missing observation",
+      "pass": true
+    },
+    {
+      "name": "query-10 expected status",
+      "pass": true
+    },
+    {
+      "name": "exact case/missing observation",
+      "pass": true
+    },
+    {
+      "name": "query-11 expected status",
+      "pass": true
+    },
+    {
+      "name": "exact case/missing observation",
+      "pass": true
+    },
+    {
+      "name": "query-12 expected status",
+      "pass": true
+    },
+    {
+      "name": "directory enumeration",
+      "pass": true
+    },
+    {
+      "name": "query-13 expected status",
+      "pass": true
+    },
+    {
+      "name": "directory enumeration",
+      "pass": true
+    },
+    {
+      "name": "query-14 expected status",
+      "pass": true
+    },
+    {
+      "name": "directory enumeration",
+      "pass": true
+    },
+    {
+      "name": "query-15 expected status",
+      "pass": true
+    },
+    {
+      "name": "glob result",
+      "pass": true
+    },
+    {
+      "name": "query-16 expected status",
+      "pass": true
+    },
+    {
+      "name": "glob result",
+      "pass": true
+    },
+    {
+      "name": "query-17 expected status",
+      "pass": true
+    },
+    {
+      "name": "glob result",
+      "pass": true
+    },
+    {
+      "name": "query-18 expected status",
+      "pass": true
+    },
+    {
+      "name": "glob result",
+      "pass": true
+    },
+    {
+      "name": "reject-query-19 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-20 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-21 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-22 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-23 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-24 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-25 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-26 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-27 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-28 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-query-29 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-name-30 expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-name-31 expected status",
+      "pass": true
+    },
+    {
+      "name": "exclude-cas expected status",
+      "pass": true
+    },
+    {
+      "name": "exclude-cas-again expected status",
+      "pass": true
+    },
+    {
+      "name": "explicit CAS exclusion is stable",
+      "pass": true
+    },
+    {
+      "name": "reject-workspace-inside-cas expected status",
+      "pass": true
+    },
+    {
+      "name": "large-file-snapshot expected status",
+      "pass": true
+    },
+    {
+      "name": "reject-large-read expected status",
+      "pass": true
+    },
+    {
+      "name": "execute-bit-base expected status",
+      "pass": true
+    },
+    {
+      "name": "execute-bit-changed expected status",
+      "pass": true
+    },
+    {
+      "name": "execute bit changes root without byte change",
+      "pass": true
+    },
+    {
+      "name": "reject-symlink expected status",
+      "pass": true
+    },
+    {
+      "name": "corrupt-file-seed expected status",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "reject-corrupt-file expected status",
+      "pass": true
+    },
+    {
+      "name": "corrupt-directory-seed expected status",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "reject-corrupt-directory expected status",
+      "pass": true
+    },
+    {
+      "name": "corrupt-descriptor-seed expected status",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "reject-corrupt-descriptor expected status",
+      "pass": true
+    },
+    {
+      "name": "corrupt-registration-seed expected status",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "reject-corrupt-registration expected status",
+      "pass": true
+    },
+    {
+      "name": "corrupt-case-collision-seed expected status",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "reject-corrupt-case-collision expected status",
+      "pass": true
+    },
+    {
+      "name": "corrupt-reserved-name-seed expected status",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "reject-corrupt-reserved-name expected status",
+      "pass": true
+    },
+    {
+      "name": "source-before-validation expected status",
+      "pass": true
+    },
+    {
+      "name": "source-before-validation registration boundary",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "source-before-validation-query expected status",
+      "pass": true
+    },
+    {
+      "name": "source-before-publish expected status",
+      "pass": true
+    },
+    {
+      "name": "source-before-publish registration boundary",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "source-before-publish-query expected status",
+      "pass": true
+    },
+    {
+      "name": "source-after-publish expected status",
+      "pass": true
+    },
+    {
+      "name": "source-after-publish registration boundary",
+      "pass": true
+    },
+    {
+      "name": "workspace quarantined",
+      "pass": true
+    },
+    {
+      "name": "source-after-publish-query expected status",
+      "pass": true
+    },
+    {
+      "name": "published root survives crash source-free",
+      "pass": true
+    },
+    {
+      "name": "integration-snapshot expected status",
+      "pass": true
+    },
+    {
+      "name": "integration-unrelated expected status",
+      "pass": true
+    },
+    {
+      "name": "integration-source-edit expected status",
+      "pass": true
+    }
+  ],
+  "binaries": {
+    "normal": {
+      "supervisor": {
+        "path": "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-supervisor",
+        "sha256": "587c3229755e4f75cbdb832545d1c76e6a3525bdb91fba5aef934affb46483d4"
+      },
+      "tree": {
+        "path": "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-tree",
+        "sha256": "faf2e6ab41cb6fa219e4fb99d0712c76c3d53f8d2a58e97c247bc1f34bd34360"
+      },
+      "worker": {
+        "path": "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-worker",
+        "sha256": "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215"
+      }
+    },
+    "probe": {
+      "supervisor": {
+        "path": "/var/tmp/pbe-m0-20261205/trees/bin-v1/probe-supervisor",
+        "sha256": "0d19ab05700a59cae988bb866cee0a4ad5a057fa41a365e44b4394a4070c38a3"
+      },
+      "tree": {
+        "path": "/var/tmp/pbe-m0-20261205/trees/bin-v1/probe-tree",
+        "sha256": "0c4db7727a07157a4ea4da0783b0a17f8695914b1c6934e62cbe41656814a762"
+      },
+      "worker": {
+        "path": "/var/tmp/pbe-m0-20261205/trees/bin-v1/probe-worker",
+        "sha256": "c671f61fc8714dc4e3fe1f3c4cceee10f01de0c51bc07a9d4ab7acf16dad2f82"
+      }
+    }
+  },
+  "build": "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/trees/results/wsl-build-v1/build.json",
+  "build_sha256": "228f10141505945f955396b788733bdddeaf1f6676f51db0aed33d575598221b",
+  "capabilities": [
+    {
+      "name": "posix_execute_bit",
+      "status": "tested"
+    },
+    {
+      "name": "filesystem_symlink_rejection",
+      "status": "tested"
+    }
+  ],
+  "cases": [
+    {
+      "name": "base",
+      "receipt": "cases/base/receipt.json",
+      "sha256": "1b3ee3c91d09b03810b73d7f24fed54472cd337719e225e20de0dd6d25d32fdd"
+    },
+    {
+      "name": "unchanged",
+      "receipt": "cases/unchanged/receipt.json",
+      "sha256": "b705d3b43d33a46a11fd6595ae2cdfad547cd8cde4bfbc31d5f23288051cd654"
+    },
+    {
+      "name": "reverse-location",
+      "receipt": "cases/reverse-location/receipt.json",
+      "sha256": "f095afadd10d59c57de78177bf8c8f0ec3ef25e9138c72848e54f1535ff7e43c"
+    },
+    {
+      "name": "edit",
+      "receipt": "cases/edit/receipt.json",
+      "sha256": "4b542651e50def2f81cf566715b526406af0eb8566742c6ed7cc5e0013cb8130"
+    },
+    {
+      "name": "add",
+      "receipt": "cases/add/receipt.json",
+      "sha256": "0a46d015a25fa89442fd9773ddaf24b73cbe198972618854332e1182be3ae3b6"
+    },
+    {
+      "name": "delete",
+      "receipt": "cases/delete/receipt.json",
+      "sha256": "6fba6e17ca3036a4fc26ec967af7b001354c35c4daaa6213049921ae82ce16d9"
+    },
+    {
+      "name": "rename",
+      "receipt": "cases/rename/receipt.json",
+      "sha256": "fc10a242b1331454a1bf134b099a3a71e68297870f49cdbce03a94eb74de0de8"
+    },
+    {
+      "name": "empty-dir",
+      "receipt": "cases/empty-dir/receipt.json",
+      "sha256": "dd11e8033ecb86f42a24f38423139909436f99756373fe63f318ac5eea101e01"
+    },
+    {
+      "name": "query-8",
+      "receipt": "cases/query-8/receipt.json",
+      "sha256": "35f400661212c6e4a70bfc0eadb682329fc88e3ba9b93e38bcb393fb0214f80b"
+    },
+    {
+      "name": "query-9",
+      "receipt": "cases/query-9/receipt.json",
+      "sha256": "16527f16a7c4a30a2e17c9eda4711894d9de62d613ed90839b56cc0fb3bd987a"
+    },
+    {
+      "name": "query-10",
+      "receipt": "cases/query-10/receipt.json",
+      "sha256": "c84b79461a9fb0b00a9b7f396c0f19473cd3feacf47b2beec791b7277e3fbfdf"
+    },
+    {
+      "name": "query-11",
+      "receipt": "cases/query-11/receipt.json",
+      "sha256": "717de131e7eecd9f4b5a4f87a867056875d8d660c44efc1fb7a554e3f4316dbc"
+    },
+    {
+      "name": "query-12",
+      "receipt": "cases/query-12/receipt.json",
+      "sha256": "cd9d62578202bf7a8610695a31c11cbf5e04031ceba0eca85739d0618b0a7eb1"
+    },
+    {
+      "name": "query-13",
+      "receipt": "cases/query-13/receipt.json",
+      "sha256": "8587affa4cc979e4ed19667fb5032b38857461cad9e7d52d383d56987dc03c11"
+    },
+    {
+      "name": "query-14",
+      "receipt": "cases/query-14/receipt.json",
+      "sha256": "713fcc1a01201350da8993df6ba1e3644b255f7b6dbe409fe2ffc409788cedcb"
+    },
+    {
+      "name": "query-15",
+      "receipt": "cases/query-15/receipt.json",
+      "sha256": "dd1bd3113a487bc9979ae5789a478babf0379b6ecdb75e3a3fac33ca0226e048"
+    },
+    {
+      "name": "query-16",
+      "receipt": "cases/query-16/receipt.json",
+      "sha256": "693d348641a29effa47da632b448bb0d1097587dd5f706ebde48907e5a464ca4"
+    },
+    {
+      "name": "query-17",
+      "receipt": "cases/query-17/receipt.json",
+      "sha256": "50d57226da0254cce19caf728a5cf02497f27a54f24f29db2d4c1a4a85c2817b"
+    },
+    {
+      "name": "query-18",
+      "receipt": "cases/query-18/receipt.json",
+      "sha256": "ef0d5f2eda35ebbfba21be52099353cf7a38403d6ef56bd847a2e15283874aac"
+    },
+    {
+      "name": "reject-query-19",
+      "receipt": "cases/reject-query-19/receipt.json",
+      "sha256": "4a509e9eaa1dc45fd838c1453cafcc45ed6a496a90f1352b0caf3dea136ef2e9"
+    },
+    {
+      "name": "reject-query-20",
+      "receipt": "cases/reject-query-20/receipt.json",
+      "sha256": "ea5db7feb12db536f5b7931fc8a12e56a5535f1fd76b65feb184f52447d0074e"
+    },
+    {
+      "name": "reject-query-21",
+      "receipt": "cases/reject-query-21/receipt.json",
+      "sha256": "5db4260d2aa347183628d0d137bd77a3e728ef4530a8c7b01491eac649aaa373"
+    },
+    {
+      "name": "reject-query-22",
+      "receipt": "cases/reject-query-22/receipt.json",
+      "sha256": "da8e0dad0bdb1d18474c1c74d3a2a01e8c3ecaa67eac5da97c2e8db0271701bf"
+    },
+    {
+      "name": "reject-query-23",
+      "receipt": "cases/reject-query-23/receipt.json",
+      "sha256": "6e686d0d28a999a0ff62ed5e25001d9bf2c5265fafe8cfe0e25170431ee0d379"
+    },
+    {
+      "name": "reject-query-24",
+      "receipt": "cases/reject-query-24/receipt.json",
+      "sha256": "1a93845bceb51090b79dd103c0e4e6103c9a223d691eac6bb2cf1179c5dad5b5"
+    },
+    {
+      "name": "reject-query-25",
+      "receipt": "cases/reject-query-25/receipt.json",
+      "sha256": "14aea82f5cd8c3321422daf92a7eeccc0ec4d2b6034e9e220ed9ec3206531a9d"
+    },
+    {
+      "name": "reject-query-26",
+      "receipt": "cases/reject-query-26/receipt.json",
+      "sha256": "508f6d270db461b3438279d6de209cb467d4a6a9dc1fb28b8a08e0e40c90c63d"
+    },
+    {
+      "name": "reject-query-27",
+      "receipt": "cases/reject-query-27/receipt.json",
+      "sha256": "6c4c8574748866d244d283423a0e769305cdee23acf453975b2d1e469e8ea949"
+    },
+    {
+      "name": "reject-query-28",
+      "receipt": "cases/reject-query-28/receipt.json",
+      "sha256": "9d30878f6ccdc52e3045feb12e17d6abfca86a3142396045f4ffe8be1509c6f7"
+    },
+    {
+      "name": "reject-query-29",
+      "receipt": "cases/reject-query-29/receipt.json",
+      "sha256": "614600ebcff152d2b2e662a24458aa086cc225234dc7b372cf3bbe93b0eb63e2"
+    },
+    {
+      "name": "reject-name-30",
+      "receipt": "cases/reject-name-30/receipt.json",
+      "sha256": "6a5f06495538b6e607fcf235bd2b04d937a702e2cb78d44f8235449ad491cbe2"
+    },
+    {
+      "name": "reject-name-31",
+      "receipt": "cases/reject-name-31/receipt.json",
+      "sha256": "28d00a88eb86b33e6a0f5278c007dd782019d6297fd6db8ff12abd438aad6826"
+    },
+    {
+      "name": "exclude-cas",
+      "receipt": "cases/exclude-cas/receipt.json",
+      "sha256": "14457f257263185aa0333116bab9dc6dcaa5c5e7bfdd078d30b6377ed3e8c8d1"
+    },
+    {
+      "name": "exclude-cas-again",
+      "receipt": "cases/exclude-cas-again/receipt.json",
+      "sha256": "1f2f2da4c4232ac8e6d75341560caa33d96f4a837116ba25f3769d3b90eee85e"
+    },
+    {
+      "name": "reject-workspace-inside-cas",
+      "receipt": "cases/reject-workspace-inside-cas/receipt.json",
+      "sha256": "37cf85e69318cb7f0f532fd928ad2762e7751df27d8236ca734b4d8de848a22a"
+    },
+    {
+      "name": "large-file-snapshot",
+      "receipt": "cases/large-file-snapshot/receipt.json",
+      "sha256": "0ad8099ca071de444b4c52afee1e4e6cf497213be695b04aac012591552c2fe4"
+    },
+    {
+      "name": "reject-large-read",
+      "receipt": "cases/reject-large-read/receipt.json",
+      "sha256": "1789cf0f0def30d40da7e35bdb57a75857b95d6d5d0be926c8fa704910fda2e7"
+    },
+    {
+      "name": "execute-bit-base",
+      "receipt": "cases/execute-bit-base/receipt.json",
+      "sha256": "5f54b0eb31c570fca6d369a8dfa247f0dba45a71248216ea429e9e07abfe0b7c"
+    },
+    {
+      "name": "execute-bit-changed",
+      "receipt": "cases/execute-bit-changed/receipt.json",
+      "sha256": "d1659c7b216124fa29cc20e1a2e2cb9d6f486c986ca5abdf06a7a690e82556e7"
+    },
+    {
+      "name": "reject-symlink",
+      "receipt": "cases/reject-symlink/receipt.json",
+      "sha256": "362c5ec22497249f0cc06c7f9b140010c179c1d9b200ff0262895b257fbf7b6a"
+    },
+    {
+      "name": "corrupt-file-seed",
+      "receipt": "cases/corrupt-file-seed/receipt.json",
+      "sha256": "0b15534f502464bde29b5a41609db864734d10fcdefe7d44cdfa249eb4bdf6db"
+    },
+    {
+      "name": "reject-corrupt-file",
+      "receipt": "cases/reject-corrupt-file/receipt.json",
+      "sha256": "f8728e801f71d6aaf3e1348f6e21f736d59be2cd72b5b3282ffc691858a32ccd"
+    },
+    {
+      "name": "corrupt-directory-seed",
+      "receipt": "cases/corrupt-directory-seed/receipt.json",
+      "sha256": "8aae32a224d3ae2cd5b5b28ed78987817c17bb39a49c4c7d4c632ad361690223"
+    },
+    {
+      "name": "reject-corrupt-directory",
+      "receipt": "cases/reject-corrupt-directory/receipt.json",
+      "sha256": "dba6f6ddfe7226bba0e6f8599d14d22b1d511515cc5cc77b894d0fac7ef95c6e"
+    },
+    {
+      "name": "corrupt-descriptor-seed",
+      "receipt": "cases/corrupt-descriptor-seed/receipt.json",
+      "sha256": "6faaf253ed5536fa7adc131ca1eb8de8faa0c88a26205eb749fd90ef0cb7b915"
+    },
+    {
+      "name": "reject-corrupt-descriptor",
+      "receipt": "cases/reject-corrupt-descriptor/receipt.json",
+      "sha256": "23671e15e1f37a08859ad64826b75099691ed7f6dd3c65099cf4b63bf1183708"
+    },
+    {
+      "name": "corrupt-registration-seed",
+      "receipt": "cases/corrupt-registration-seed/receipt.json",
+      "sha256": "0ea045af54d3bc92368287498d97af00b7b25a73ef0ec1ab87d4da30362d5ca9"
+    },
+    {
+      "name": "reject-corrupt-registration",
+      "receipt": "cases/reject-corrupt-registration/receipt.json",
+      "sha256": "c6ee52bf0055c0a644fae5d09ebd5268d0bff1ea9838701d5271eb5be97d4d38"
+    },
+    {
+      "name": "corrupt-case-collision-seed",
+      "receipt": "cases/corrupt-case-collision-seed/receipt.json",
+      "sha256": "9c232137007c490614f1547947b007eb03369be09a72e537e82871c6aa60e4ce"
+    },
+    {
+      "name": "reject-corrupt-case-collision",
+      "receipt": "cases/reject-corrupt-case-collision/receipt.json",
+      "sha256": "ffdf21a8d9ab7360481c4924c93ba36e6a587655f0c6758a4b97f72e2b8d58cd"
+    },
+    {
+      "name": "corrupt-reserved-name-seed",
+      "receipt": "cases/corrupt-reserved-name-seed/receipt.json",
+      "sha256": "4b004973a97467a66181cadc78fb697b5fb8d26e10697753a81c251748f88eda"
+    },
+    {
+      "name": "reject-corrupt-reserved-name",
+      "receipt": "cases/reject-corrupt-reserved-name/receipt.json",
+      "sha256": "6fa232bb8586e2f4eeb301235473f5e0c1cea84dbaf998acece484ad0f4e5b4f"
+    },
+    {
+      "name": "source-before-validation",
+      "receipt": "cases/source-before-validation/receipt.json",
+      "sha256": "4b782c8df3a16bfa45a35a8bb58dfe9886860e7e41d47a9868e04302dd2c9555"
+    },
+    {
+      "name": "source-before-validation-query",
+      "receipt": "cases/source-before-validation-query/receipt.json",
+      "sha256": "a8d836d8b4e69ca5ff332d82454c1d0bc33dee6ca0e0f7324cbd91cc254073bd"
+    },
+    {
+      "name": "source-before-publish",
+      "receipt": "cases/source-before-publish/receipt.json",
+      "sha256": "de673aaf58dec3c821c2a2fd03cfebd03e3e9064b79ee772e26a2962661fb1f1"
+    },
+    {
+      "name": "source-before-publish-query",
+      "receipt": "cases/source-before-publish-query/receipt.json",
+      "sha256": "d6ee1a38aadb7a69eb9267dfd3efd3db58dbb0c3d9f607e324982b611200f24a"
+    },
+    {
+      "name": "source-after-publish",
+      "receipt": "cases/source-after-publish/receipt.json",
+      "sha256": "2e45b6717e9aaed64f9b839e3815b1f6e39ca34107f018add4a681c751164d1b"
+    },
+    {
+      "name": "source-after-publish-query",
+      "receipt": "cases/source-after-publish-query/receipt.json",
+      "sha256": "51d700c2616b4e043183d0f451081c42c8d0a3227373c8d8d6fd69cf02a22561"
+    },
+    {
+      "name": "integration-snapshot",
+      "receipt": "cases/integration-snapshot/receipt.json",
+      "sha256": "f6869adf29d73fbec7f19b7242eeacb8b30ab424b8249bdc6c36ac5edf5fd392"
+    },
+    {
+      "name": "integration-unrelated",
+      "receipt": "cases/integration-unrelated/receipt.json",
+      "sha256": "71ad9e749fc0e9e810902934cd575469c1c5b705e04337a2f57f985d13638e81"
+    },
+    {
+      "name": "integration-source-edit",
+      "receipt": "cases/integration-source-edit/receipt.json",
+      "sha256": "20275f589480b7070a45a4f6abc1cafc6b2e47421b67f02d12057906e3d351da"
+    }
+  ],
+  "host": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "integration": {
+    "campaign": "integration/campaign.json",
+    "sha256": "cd969ab2fbf04db1c107a2036bcf89ea176eb32242ae62942ed260a3e370a0c7"
+  },
+  "mode": "check",
+  "sources": {
+    "research/actions/action_fixture.bzl": "0fccd59e407c45be30c01af35529d18f510cbe71a411397c9c87e823a49d1216",
+    "research/actions/run.py": "0dfac386113cf0a1307420fd666af666a8f1813b4b7da7dcae3eb82b3d68acbc",
+    "research/actions/verify.py": "3a71d62aaefaa7f8fc8b1e7b124a8c3b3efc886d74b5cf823769b46afbafaeb5",
+    "research/native/Cargo.lock": "2f9e1429ab3cde13737f13bf21d23492441b74538d0fb22f43dc0b12bf33785b",
+    "research/native/Cargo.toml": "42d543e7db61050650bbd0d2c92023da7465f641549d606e4e2fe34144a2eb50",
+    "research/native/src/actions.rs": "20d595e38e56ca535346caef452784df2219ee0f5c5ffa82b347b078e511e1e8",
+    "research/native/src/bin/pbe-action-tool.rs": "02eaa2c4fd57b6c0ad528b0d0df17c8fd3e5965602e1be9e3b41c5433529b0af",
+    "research/native/src/bin/pbe-actions.rs": "bb072f48e898e2cbb6ff0e1513bf593ceeafecb41e7ce52422b2a6d6c8945e43",
+    "research/native/src/bin/pbe-slice.rs": "1b344dcd88726d752abc29392bffa0cbf851861022ec40506b1a9336156ea105",
+    "research/native/src/bin/pbe-tree.rs": "d45ff5d67a0d72e04053a828de388fe9131969cee8b3a939c71248328d74880e",
+    "research/native/src/lifetime.rs": "ecf7ee6c03b5a41856bf9154a278cefafde33168e034c470fc3a8537957073cd",
+    "research/native/src/slice/accounted.rs": "67c315eeac2031e4c0144ac7de107869c054719f25702f56546ee6dfda55d934",
+    "research/native/src/slice/allocation_probe.rs": "f78dc3b80fe39d8c347e770bd088337c6e5e759d8869bb4a8e455ddfd36d6e1e",
+    "research/native/src/slice/budget.rs": "f36b342a22a9d3fef8073371c2ff77e0611e13264ec26a86ff999495927c0717",
+    "research/native/src/slice/filegroup.rs": "77ce3428b3099168daf7487f186d71db6acec5b978fb19e62ad45fd1d49ea7ec",
+    "research/native/src/slice/mod.rs": "37f630f3eedffc7160f06db06879ce06ec897654b83aebe3473092979872b59b",
+    "research/native/src/slice/projection.rs": "48cb72c4012a111ec76679dacb6ae1db13bb20245356acdf1e2be18ce01bb29a",
+    "research/native/src/slice/shared_memory.rs": "b08f51f4fbd3348e17a640fef7bdd1d623e56858dbb3b8a2a153ac62047fb6b1",
+    "research/native/src/slice/sqlite_memory.rs": "5cc8a7bb52303bf3a9b198756fc5434a13e5a4ba7ef143a535adf96d7ea682ef",
+    "research/native/src/slice/store.rs": "a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc",
+    "research/native/src/source_tree.rs": "39395151ddf9ce073441f5bb99363a2bb925fcabb1482e596326beba2ec4d6fc",
+    "research/slice/PROTOCOL.md": "1567db8d3b84266ebad4ab4dc09676ab7024df5a0b86fa1599d2faf305cf1c10",
+    "research/slice/check.py": "ef03bf1bb181043bd2966fd52ac7ee866c0ee35017b648c74e8b1cb6d56dddba",
+    "research/slice/measure.py": "d30de5fb1902ddd726ec104e2e28642cf63300fb8fd0e654d5f6d4a4c671399d",
+    "research/slice/oracle.bzl": "e257a3077e55304d7ee00587e2c606bdb391220df7708c5e2c1d131115768759",
+    "research/slice/oracle.py": "3084982c55d84d523110a9e7b639b7523579ae6a701024b9279965a4a9612a77",
+    "research/trees/PROTOCOL.md": "9927c0cccba5e643d33795aeef4a6c49c8605fae5e073a11727a82f4cc266bbb",
+    "research/trees/prepare.py": "7dcf7aa6f24e8280ed273c55019524a42bfb622832a069200a542aa4cef8ca1a",
+    "research/trees/run.py": "69b29ba1ec829cdf40cb4b87de572d676cd3799497838a25a544138105867623",
+    "research/workers/audit_outputs.py": "d74e46a1fa09389e84aa522cf1fa2d4c8f9a3f1adc1c96074af1557d31a935ba",
+    "research/workers/run.py": "0b179262987ce3c673f3f85921014484fd1271fe86f9d0b529bf20d2df52df0a"
+  },
+  "status": "pass"
+}

@@ -1,0 +1,184 @@
+{
+  "argv": [
+    "/var/tmp/pbe-m0-20261205/trees/bin-v1/normal-tree",
+    "--cas",
+    "/var/tmp/pbe-m0-20261205/trees/check-v2/integration/base/cas",
+    "--op",
+    "snapshot",
+    "--workspace",
+    "/var/tmp/pbe-m0-20261205/trees/check-v2/integration/unrelated/workspace"
+  ],
+  "candidate": {
+    "event": "source_candidate",
+    "root": "9f535941c07bb5ad342a9d66ff10a9f1236cdf90253620605d777c3bde2e290e",
+    "tree": "16645809cda3d15965449effed632bd1918b942e0f881a656d7464471dc8a26b"
+  },
+  "cas_hashes": {
+    "16645809cda3d15965449effed632bd1918b942e0f881a656d7464471dc8a26b": "16645809cda3d15965449effed632bd1918b942e0f881a656d7464471dc8a26b",
+    "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a": "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a",
+    "7076a774dde53095f3ad1aa8c595106cbcc254eee7becdafa1955fd0e168f0fe": "7076a774dde53095f3ad1aa8c595106cbcc254eee7becdafa1955fd0e168f0fe",
+    "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215": "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215",
+    "90392c72d01c15b50a8fdb631ea2ad4681efc47a4bfdbd2411df3caea4786705": "90392c72d01c15b50a8fdb631ea2ad4681efc47a4bfdbd2411df3caea4786705",
+    "9f535941c07bb5ad342a9d66ff10a9f1236cdf90253620605d777c3bde2e290e": "9f535941c07bb5ad342a9d66ff10a9f1236cdf90253620605d777c3bde2e290e",
+    "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020": "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020",
+    "db963a3536b992b12eaf142758ebf01f3b9e57bd032f565d0d0ff1ceb5e0e1aa": "db963a3536b992b12eaf142758ebf01f3b9e57bd032f565d0d0ff1ceb5e0e1aa",
+    "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b": "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b"
+  },
+  "cas_layout": [
+    "blobs",
+    "control",
+    "incoming"
+  ],
+  "cwd": "/var/tmp/pbe-m0-20261205/trees/check-v2/integration/unrelated",
+  "env_probe": {},
+  "exit_code": 0,
+  "expected": {
+    "descriptor": {
+      "excludes": [],
+      "profile": "portable-ascii-v1",
+      "protocol": "pbe-source-tree/v1",
+      "tree": "16645809cda3d15965449effed632bd1918b942e0f881a656d7464471dc8a26b"
+    },
+    "directories": {
+      "": "16645809cda3d15965449effed632bd1918b942e0f881a656d7464471dc8a26b",
+      "inputs": "7076a774dde53095f3ad1aa8c595106cbcc254eee7becdafa1955fd0e168f0fe"
+    },
+    "files": {
+      "inputs/a": {
+        "digest": "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a",
+        "executable": false,
+        "size": 288
+      },
+      "inputs/b": {
+        "digest": "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b",
+        "executable": false,
+        "size": 288
+      },
+      "inputs/u": {
+        "digest": "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020",
+        "executable": false,
+        "size": 288
+      },
+      "plan.json": {
+        "digest": "90392c72d01c15b50a8fdb631ea2ad4681efc47a4bfdbd2411df3caea4786705",
+        "executable": false,
+        "size": 864
+      },
+      "tool": {
+        "digest": "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215",
+        "executable": true,
+        "size": 487944
+      },
+      "unrelated": {
+        "digest": "db963a3536b992b12eaf142758ebf01f3b9e57bd032f565d0d0ff1ceb5e0e1aa",
+        "executable": false,
+        "size": 19
+      }
+    },
+    "objects": {
+      "16645809cda3d15965449effed632bd1918b942e0f881a656d7464471dc8a26b": {
+        "entries": [
+          {
+            "digest": "7076a774dde53095f3ad1aa8c595106cbcc254eee7becdafa1955fd0e168f0fe",
+            "executable": false,
+            "kind": "directory",
+            "name": "inputs"
+          },
+          {
+            "digest": "90392c72d01c15b50a8fdb631ea2ad4681efc47a4bfdbd2411df3caea4786705",
+            "executable": false,
+            "kind": "file",
+            "name": "plan.json"
+          },
+          {
+            "digest": "82342baf706cf8bc36ecea22cba548e4380121262541ce368c066c7b53583215",
+            "executable": true,
+            "kind": "file",
+            "name": "tool"
+          },
+          {
+            "digest": "db963a3536b992b12eaf142758ebf01f3b9e57bd032f565d0d0ff1ceb5e0e1aa",
+            "executable": false,
+            "kind": "file",
+            "name": "unrelated"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "7076a774dde53095f3ad1aa8c595106cbcc254eee7becdafa1955fd0e168f0fe": {
+        "entries": [
+          {
+            "digest": "4f1f6e1bab67ad2c6f2df0917c65214cb193aac97c71f4c2817f244025ae505a",
+            "executable": false,
+            "kind": "file",
+            "name": "a"
+          },
+          {
+            "digest": "e76459cfa36f2baf308967780143f426287e6b67e7ebf945eb9c6c5ff5259b1b",
+            "executable": false,
+            "kind": "file",
+            "name": "b"
+          },
+          {
+            "digest": "a8ab723ea34e47fa0d01ce8d1449fe7d1e1e362ce9b2bdddfada33d431b59020",
+            "executable": false,
+            "kind": "file",
+            "name": "u"
+          }
+        ],
+        "protocol": "pbe-source-tree/v1"
+      },
+      "9f535941c07bb5ad342a9d66ff10a9f1236cdf90253620605d777c3bde2e290e": {
+        "excludes": [],
+        "profile": "portable-ascii-v1",
+        "protocol": "pbe-source-tree/v1",
+        "tree": "16645809cda3d15965449effed632bd1918b942e0f881a656d7464471dc8a26b"
+      }
+    },
+    "root": "9f535941c07bb5ad342a9d66ff10a9f1236cdf90253620605d777c3bde2e290e"
+  },
+  "files": {
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "ad94d3055ffde9068c18be340c49f1d1e3573550e9d189177db9576bebf48938"
+  },
+  "finished": {
+    "capture": {
+      "bytes": 489691,
+      "directories": 2,
+      "entries": 7,
+      "files": 6,
+      "new_objects": 3,
+      "reused_objects": 6
+    },
+    "event": "tree_finished",
+    "excludes": [],
+    "profile": "portable-ascii-v1",
+    "root": "9f535941c07bb5ad342a9d66ff10a9f1236cdf90253620605d777c3bde2e290e",
+    "tree": "16645809cda3d15965449effed632bd1918b942e0f881a656d7464471dc8a26b",
+    "verification": {
+      "bytes": 489691,
+      "directories": 2,
+      "entries": 7,
+      "files": 6,
+      "new_objects": 0,
+      "reused_objects": 0
+    },
+    "workspace_coherence": "two-equal-scans-not-atomic"
+  },
+  "intervention": null,
+  "name": "integration-unrelated",
+  "operation": "snapshot",
+  "path_argument": "",
+  "registered_roots": [
+    {
+      "record_hash": "744896d41eb51709d47dfa3e254d4e7c31eec34182fa1281c2c0a30ad6acc906",
+      "root": "16ea12bf8aca0e31c640319b5d47a5f9e7caf4c266195782442542dc4d6275cc"
+    },
+    {
+      "record_hash": "36dacb1f1836d21f73e685549a2e344e3a5db734206f01f99d9c70d32ca812c3",
+      "root": "9f535941c07bb5ad342a9d66ff10a9f1236cdf90253620605d777c3bde2e290e"
+    }
+  ],
+  "root_argument": null,
+  "wall_seconds": 0.018632352999999213
+}

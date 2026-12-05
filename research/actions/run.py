@@ -60,12 +60,13 @@ class Campaign:
         if not path.exists():return {}
         with sqlite3.connect(path) as db:
             return {table:[dict(zip([c[0] for c in cursor.description], [v.decode() if isinstance(v,bytes) else v for v in row])) for row in cursor] for table in ('plans','results','attempts') for cursor in [db.execute('SELECT * FROM '+table+' ORDER BY 1')]}
-    def batch(self,name,f,context=None,mode='normal',jobs=2,timeout=30000,pause=None,kill=False,default=False,expected_exit=0):
+    def batch(self,name,f,context=None,mode='normal',jobs=2,timeout=30000,pause=None,kill=False,default=False,expected_exit=0,source_root=None):
         folder=self.out/'cases'/name;folder.mkdir(parents=True,exist_ok=False);stdout=folder/'stdout.jsonl';stderr=folder/'stderr.txt'
         cas=f['folder']/'.pbe-cas' if default else f['cas'];argv=[self.build[mode]['supervisor']['path']]
         if not default:argv+=['--cas',str(cas)]
         argv+=['--jobs',str(jobs),'--timeout-ms',str(timeout)]
         if context:argv+=['--context',context]
+        elif source_root:argv+=['--source-root',source_root,'--plan','plan.json','--tool',f['tool'].name]
         else:argv+=['--plan',str(f['plan_path']),'--workspace',str(f['ws']),'--tool',str(f['tool'])]
         env=os.environ.copy();markers=folder/'markers'
         if pause:markers.mkdir();env.update(PBE_LIFETIME_PAUSE=pause,PBE_LIFETIME_MARKERS=str(markers))
