@@ -1,0 +1,77 @@
+research/M0-GATES.md-59-| Пакет | Текущие доказательства | Что нужно для закрытия |
+research/M0-GATES.md-60-|---|---|---|
+research/M0-GATES.md:61:| G1 / P01–P02 | [s3 ingress/edits](capture/REPORT.md), [n3 paged namespace](namespace/REPORT.md): фактически сохранённые10k/1M/10M entries, bounded iterative pages, same-root oracle, seek/replay,42 qualification records и1591 timing samples/host;1000 snapshots,8/16 readers, faults/quota, matched durable controls. | [n4/n5 paired study](namespace-opt/REPORT.md): ещё240 samples и103 qualification records/host; группировка и совместимый ID уменьшают время и промежуточный мусор, но увеличивают batch RSS. [Codec/tail study](namespace-layout/REPORT.md): сжатие и крупные листья помогают shared-content деревьям, но unique-content depth1024 остаётся контрпримером; [n9a reference pages](namespace-refs/REPORT.md) устранили цепочку (1 leaf + 16 ref pages), но p95 глубокой правки остаётся выше 25 мс и lookup регрессирует. n6a сохранён базовым; [Decode study](namespace-decode/REPORT.md) выделил проверку путей (~89% lookup) и квалифицировал n10a без аллокаций в name_valid; остаточная задержка и полная семантика ещё требуют работы. [Prefix study](namespace-prefix/REPORT.md): windows: deep-edit p95 45.982 ms (<=25 ms: False); wsl: deep-edit p95 15.064 ms (<=25 ms: True). [Широкая матрица n6a/n11a](namespace-format/REPORT.md) завершена; решение: retain-n6a-default-n11a-qualified-candidate. Порог 25 мс сохранён. Полный parent/traversal/BUILD/overlay контракт, source provenance/cooperating ingress и capability matrix остаются открытыми. Два равных live scan могут принять несуществовавшее целое дерево. CAS edits не являются автоматическим capture workspace; native Mac/ARM отложены. G1 не pass. |
+research/M0-GATES.md-62-| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](composition/REPORT.md) теперь проверена: canonical256-bit IDs/bindings/edges, один каталог и metadata arena,35 групп correctness на хост, exact bypass и100k unrelated. Окончательный disk format, квалификация новой схемы до100M, scheduler admission/fairness и менее расточительный reserve ещё открыты. Owner-complete ByteBudget, полный cold/device/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
+research/M0-GATES.md:63:| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+research/M0-GATES.md-64-| G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы. [e3](execution/REPORT.md): snapshot → trusted child → atomic action AC → fresh consumer в общем CAS/arena; dependency causality, cancel/error/timeout, crash/retry, runtime identity, corruption и held-reader/GC | Общий phase-free interpreter и доказательство discovery/execution overlap; claims/errors/effects, независимые producers/cancel и fairness на требуемом масштабе; применимые execution/REAPI и recovery cases. Finite coordinator и встроенный bootstrap tool не доказывают произвольный compiler backend. Учитывать измененную владельцем модель артефактов. |
+research/M0-GATES.md:65:| G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
+research/M0-GATES.md:66:| G6 / P13–P16, расширенный P09 | Dependency ledger, исходные сравнительные probes, O3/LTO, последующий native accounting | Полный component adopt/retain/defer с tuned controls, интеграционными receipts и критериями §10.9.4. Сохранить зрелый reference backend допустимо; пропустить измерение/решение — нет. |
+research/M0-GATES.md:67:| G0 / P12 + stress | Часть вертикальных native сценариев и конечных randomized моделей | G1/G2/G4/G5/G6 pass; G3 pass или мотивированное defer; composition, применимые S01–S20, ADR/риски и review. Пока не выполнено. |
+research/M0-GATES.md-68-
+research/M0-GATES.md-69-## Порядок завершения
+--
+research/M0-GATES.md-78-   надёжный source ingress и полная capability matrix, discovery/execution
+research/M0-GATES.md-79-   overlap, claims/errors/effects и независимая отмена в требуемом объёме.
+research/M0-GATES.md:80:3. Завершить решения G5/G6 и явное решение G3. У каждого применимого пункта
+research/M0-GATES.md-81-   S01–S20 должны быть receipt и вывод; у неприменимого — обоснование.
+research/M0-GATES.md-82-4. Зафиксировать состав композиции и протокол S14: 1k/10k последовательных
+--
+research/M0-GATES.md-87-   (§15.5). Короткий smoke или только запуск процесса не доказывают сутки.
+research/M0-GATES.md-88-5. Свести отчет, проверить воспроизводимость и пройти G0 review. Mac/ARM остаются
+research/M0-GATES.md:89:   отдельным согласованным отложенным пакетом; локальная приемка не заменяет
+research/M0-GATES.md-90-   полный четырехплатформенный G0 исходного RFC.
+research/M0-GATES.md-91-
+--
+research/M0-GATES.md-119-Предыдущий ограниченный эксперимент (завершён v0.34): Профилировать lookup в flat-unique/10000 (k=0): отдельно измерить чтение пакетов, подготовку ссылок, восстановление записей и каноническую проверку; затем проверить узкий кандидат на том же контрпримере и отрицательных контролях.
+research/M0-GATES.md-120-
+research/M0-GATES.md:121:Решение владельца после v0.34: дальнейшая оптимизация namespace отложена.
+research/M0-GATES.md-122-n12a сохранён как квалифицированный локальный decoder; n6a остаётся общей
+research/M0-GATES.md-123-форматной базой. Амплификация чтения плоских листьев — известное ограничение,
+--
+research/M0-GATES.md-128-[диагностика](p03-gate/PROTOCOL.md) с неизменными порогами, проверкой всех байтов
+research/M0-GATES.md-129-и контрольным RocksDB. После этого — владение ByteBudget и композиция G2,
+research/M0-GATES.md:130:coherent source/causal execution G1/G4, решения G3/G5/G6 и финальный G0 review.
+--
+research/REPORT.md-56-34 актуальных результата, по 17 на среду. Полное тестирование по RFC и M0 НЕ
+research/REPORT.md-57-завершено.** Это полный отчет о выполненной работе, а не утверждение, что вся
+research/REPORT.md:58:исследовательская программа прошла. Ни один общий gate G0–G6 здесь не объявлен
+research/REPORT.md:59:пройденным. Mac/Linux ARM64 отложены по указанию владельца; остальные пропуски
+research/REPORT.md-60-ниже перечислены отдельно и не объясняются отсутствием этих машин.
+research/REPORT.md-61-
+--
+research/REPORT.md-178-| P04 Exact hit и root lease | [Windows](results/windows-v1/P04.json) / [WSL](results/wsl-v1/P04.json) — diagnostic pass | Fresh process, SQL authorizer, IO traps; 100k и 1M; revoke/corrupt/GC | Порог задержки не квалифицирован; 100M посторонних и восстановление orphan lease отсутствуют |
+research/REPORT.md-179-| P05 Дисковое состояние и byte budget | [Windows](results/windows-v1/P05.json) / [WSL](results/wsl-v1/P05.json) — diagnostic pass | Цепочка 100k без рекурсии, 10k fan-in/waiters, вложенные leases | Модель, не полный typed evaluator; 1M waiters, fairness и общий лимит 512MiB не доказаны |
+research/REPORT.md:180:| P06 Повторное использование по наблюдениям | [Windows](results/windows-v1/P06.json) / [WSL](results/wsl-v1/P06.json) — diagnostic pass | 10k последовательных правок и отдельно 10k независимых 10-edit schedules | Модель selector/absence/glob/env; capture Starlark и producer+4/+10 на настоящих правилах отсутствуют |
+research/REPORT.md-181-| P07 Запуск до конца discovery | [Windows](results/windows-v1/P07.json) / [WSL](results/wsl-v1/P07.json) — diagnostic pass | Реальный subprocess проходит причинный latch; барьерный контроль не проходит | Discovery синтетическое; это не сравнение PBE с Bazel/Skymeld и не полный 1-секундный gate |
+research/REPORT.md-182-| P08 Общий producer и отмена | [Windows](results/windows-v1/P08.json) / [WSL](results/wsl-v1/P08.json) — diagnostic pass | 64 подписчика → 1 процесс; отмена инициатора; разные env; last cancel cleanup | Нет Job Objects/process groups для потомков и двустороннего REAPI |
+research/REPORT.md-183-| P09 Starlark и поля providers | [Windows](results/windows-v2/P09.json) / [WSL](results/wsl-v1/P09.json) — diagnostic pass | Реальные starlark-rust и Bazel: общий corpus, lambda, 2 отрицательных случая | Модель projection отдельно; нет full API, frozen providers/depsets/runfiles/aliases/closures |
+research/REPORT.md-184-| P10 Телеметрия и обязательный журнал | [Windows](results/windows-v1/P10.json) / [WSL](results/wsl-v1/P10.json) — diagnostic pass | Реальный SDK: HTTP503→200, одинаковый retry payload; 1000 required facts при sampling off | Нет BEP bridge, 100M flood, 16MiB общего бюджета, partial-success/429 и профилирования |
+research/REPORT.md:185:| P11 Настоящая семья правил | [Windows](results/windows-v1/P11.json) / [WSL](results/wsl-v1/P11.json) — diagnostic pass | Неизмененный native.filegroup в Bazel, cquery closure, повтор после edit | Только oracle baseline. PBE не исполняет эти правила; Go/Datadog/cohort еще не проверены |
+research/REPORT.md-186-| P12 Композиция | [Windows](results/windows-v1/P12.json) / [WSL](results/wsl-v1/P12.json) — diagnostic pass | 2 immutable views, edit isolation, переоткрытие соединения, lease+GC+fact | Модель, не native engine; 10 views, fresh-process late-consumption и полный chaos отсутствуют |
+research/REPORT.md:187:| P13 Компактное состояние runtime | [Windows](results/windows-v1/P13.json) / [WSL](results/wsl-v1/P13.json) — diagnostic pass | Нативный Rust: 100k contiguous против boxed, 5 циклов | Только размещение/аллокации; нет matched tuned Tokio/std scheduler. Собственный runtime отложить |
+research/REPORT.md-188-| P14 Компактный codec | [Windows](results/windows-v1/P14.json) / [WSL](results/wsl-v1/P14.json) — diagnostic pass | Нативный Rust, 10k записей, 20k malformed/truncated buffers | Разные decoded representations; нет whole-engine win, Miri/sanitizers/SIMD/allocator matrix. Кандидат, не promotion |
+research/REPORT.md-189-| P15 Узкий wire encoder | [Windows](results/windows-v1/P15.json) / [WSL](results/wsl-v1/P15.json) — diagnostic pass | 1000 сообщений декодированы официальным protobuf; unknown field и 4 malformed | Ручной Python encoder медленнее; сохранить generated protobuf и готовый transport; BEP/REAPI отсутствуют |
+research/REPORT.md:190:| P16 Append catalog | [Windows](results/windows-v2/P16.json) / [WSL](results/wsl-v1/P16.json) — diagnostic pass | 100 публикаций; torn manifest и поврежденный payload отклоняются | Нет восстановления предыдущего root, SQL-транзакций, operational state и concurrent GC; custom store отложить |
+research/REPORT.md-191-
+research/REPORT.md-192-## Большой граф, crash и независимые seeds
+--
+research/REPORT.md-202-
+research/REPORT.md-203-Каждая среда прошла 10000 независимых mutation schedules ×10 edits и 10000
+research/REPORT.md:204:перестановок закрытия owner/заемных leases. В базовом P06 поле `seeds:10000`
+research/REPORT.md-205-ошибочно называло число последовательных edits от одного seed; это явно
+research/REPORT.md-206-исправлено в сводке, а исходные receipts сохранены. Нельзя суммировать эти два
+--
+research/REPORT.md-265-G1: immutable/VFS — модели и статические случаи, hostile-native policy открыт.
+research/REPORT.md-266-G2: disk/evaluator — store механизмы проверены частично, полного evaluator нет.
+research/REPORT.md:267:G3: reuse — модель проверена, реальная экономика/closure отложена.
+research/REPORT.md-268-G4: phase/actions — причинные и cancellation probes, полного native execution нет.
+research/REPORT.md:269:G5: language/telemetry — частичные реальные библиотеки, полного API/BEP нет.
+research/REPORT.md:270:G6: dependency/implementation selection — ledger есть, полный integrated budget
+research/REPORT.md-271-и паритет альтернатив не доказаны. **G0 = NO-GO для заявления о готовом M0.**
+research/REPORT.md-272-
+--
+research/REPORT.md-275-для store/runtime/codec сравнений, owner recovery/process containment и полный
+research/REPORT.md-276-учет OS ресурсов. После этого — исходные масштабы и stress matrix; отдельно
+research/REPORT.md:277:отложенные владельцем Mac/ARM. Прототипирование законченных product-функций до
+research/REPORT.md-278-этого не следует из текущих результатов.
+research/REPORT.md-279-

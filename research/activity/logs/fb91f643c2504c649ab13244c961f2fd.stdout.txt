@@ -1,0 +1,91 @@
+Linux records process CPU/RSS/PSS and cgroup anonymous/file/kernel scope where
+available; observer cost is separate. Neither sampled RSS nor tracked reservations
+alone proves the total-memory gate. WSL ext4 and Windows NTFS are separate storage
+arms; a WSL DB on DrvFS is not silently compared with ext4. No global cache flush,
+foreign daemon kill or destructive filesystem test outside owned scratch paths.
+
+Use the immutable source manifest and selected cache states: application-cold,
+graph-cold/action-cache-warm, process restart, resident no-op, local edit,
+shared-dependency edit and fresh newcomer. Explicit and recursive target selection
+have matched exclusions; minimal/toplevel materialization are separate arms.
+Historical Datadog outputs/ratios cannot stand in for a newly qualified 9.3.3 run.
+
+Each PoC verdict separates `correctness`, `measurement_validity`, `performance`,
+`scale`, `platforms` and `integration`. The aggregate verdict is not PASS when a
+required row is blocked, failed, deferred or unrun. G3 may be explicitly deferred;
+optional custom implementations may be rejected while retaining a qualified
+reference. This is a decision, not fictitious completion of missing experiments.
+
+## 8. M0 deliverables and publication
+
+- Original v0.4, this adaptation and pinned SkyWalker transfer audit.
+- Bazel 9.3.3 source/binary/protocol/flag inventory, with missing pieces visible.
+- Dependency ledger with exact versions/features/licenses and ownership.
+- Immutable preregistrations, deterministic fixtures and replayable test commands.
+- P00-P16 per-gate evidence, S01-S20 coverage and full raw receipts/checksums.
+- Full report including negative results, noise, unsupported shapes, deferred hosts
+  and decisions; no implied product compatibility or global speed claim.
+
+Publish these in `poc/m0-benchmarks-20261205`. Keep source, protocol and measurement
+commits distinct enough to recover what existed before measured runs. No forced
+update of `main`, RFC source branch or SkyWalker branch is authorized by this plan.
+
+## 9. Go/no-go and ADR additions
+
+G1-G6 and G0 remain as v0.4 section 15.8. The local campaign can complete its
+declared scope while overall four-host/scale/product gates remain open. No
+production implementation follows merely from successful local PoCs.
+
+**ADR-013 — Reuse contracts and evidence, not historical qualification.** Adopt
+SkyWalker's fixtures, byte-reservation/lifetime algorithms, transactional failure
+
+M0 remains the research/disposable-PoC milestone defined by original §16.
+Production SourceFs/evaluator implementation belongs to M1/M2. Qualification
+must target the mandatory gates in §15.8 rather than indefinitely expanding
+product features. The [M0 gate ledger](../../research/M0-GATES.md) maps current
+evidence, missing proof and the distinction between local Windows/WSL work and
+the owner's deferred native Mac/ARM validation. It does not relax a threshold.
+
+The [P04 protocol and report](../../research/g2/REPORT.md) use the already
+optimized immutable native pbe-slice reader, independently of the newer finite
+action/source-tree paths. Native schema fixtures contain a 1M dependency chain,
+roots at depths 1/1k/1M, and 0/10M/100M unrelated records. Final inventory is
+101,000,004 records. Each depth/inventory/host has 100 restarted-process reads
+and 100 warm reads, with exact SQL/API census, root identity oracle, negative
+admission/integrity cases, separate open/lease release and OS/SQLite memory.
+The canonical roots are compared across hosts. No engine feature was added.
+The recorded structural checks pass on both hosts. The unchanged warm p95
+proposal passes 9/9 Windows rows and fails 9/9 WSL rows; successful receipt
+verification must not be interpreted as latency-gate acceptance. The measured
+integrity/read component is small relative to leased acquisition. At v0.16,
+lease-file synchronization and SQLite commit were hypotheses for the next
+diagnostic step; the subsequent controlled attribution is recorded in section 22.
+
+The owner requested another SSD for this work. Windows fixtures and copied
+binaries use E: NTFS on WD Blue SN570 NVMe. WSL fixtures use ext4 in the Ubuntu
+VHDX already located on E:; its capacity was increased with the supported WSL
+resize operation. Both hosts share the same physical SSD and run serially.
+This storage change is not an algorithmic speedup versus earlier C: results.
+
+Restart is not a controlled cold OS-page-cache arm. The report evaluates the
+original <=1 ms warm p95 proposal per row and preserves failures. SQL column
+access authorization is not physical page-I/O accounting. Python staged
+fixture preparation is not production publication or a P03 throughput result.
+One-root memory is not P05 evaluator memory. Large values, cold-cache,
+relocation/policy/lifetime composition and detailed page I/O remain separate
+proof obligations; P03 store selection and P05 scheduling remain independent.
+
+G1/G2/G4/G5/G6 must pass, G3 must pass or have an explicit justified defer,
+and P12 composition/applicable S01-S20/ADR review must support G0. Original S14
+qualifies its >=24-hour soak with "if resource allowed"; record the M0 duration,
+resource limits and coverage in evidence/review. Section 15.5 requires at least
+24 hours before claiming long-lived production stability. A short smoke or
+merely starting a process does not prove that duration. Earlier unconditional
+M0 calendar wording was an interpretation error, not an owner amendment.
+M0/G0-G6 are not promoted by this finite reader study.
+vice/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+| G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы. [e3](execution/REPORT.md): snapshot → trusted child → atomic action AC → fresh consumer в общем CAS/arena; dependency causality, cancel/error/timeout, crash/retry, runtime identity, corruption и held-reader/GC | Общий phase-free interpreter и доказательство discovery/execution overlap; claims/errors/effects, независимые producers/cancel и fairness на требуемом масштабе; применимые execution/REAPI и recovery cases. Finite coordinator и встроенный bootstrap tool не доказывают произвольный compiler backend. Учитывать измененную владельцем модель артефактов. |
+| G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
+| G6 / P13–P16, расширенный P09 | Dependency ledger, исходные сравнительные probes, O3/LTO, последующий native accounting | Полный component adopt/retain/defer с tuned controls, интеграционными receipts и критериями §10.9.4. Сохранить зрелый reference backend допустимо; пропустить измерение/решение — нет. |
+| G0 / P12 + stress | Часть вертикальных native сценариев и конечных randomized моделей | G1/G2/G4/G5/G6 pass; G3 pass или мотивирова

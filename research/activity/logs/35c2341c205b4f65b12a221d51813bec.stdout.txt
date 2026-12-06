@@ -1,0 +1,65 @@
+# RFC-001 v0.34: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+
+Latest follow-up: [canonical validation during namespace decode](../../research/namespace-lookup/REPORT.md).
+Section 39 records the n12a candidate, differential proof and targeted performance matrix.
+Full G1/G2/M0 remain open.
+
+Previous follow-up: [broad n6a/n11a format comparison](../../research/namespace-format/REPORT.md).
+Section 38 records the complete depth/cardinality/10M corpus and conservative format decision.
+Full G1/G2/M0 remain open.
+
+Previous follow-up: [complete-component prefix validation](../../research/namespace-prefix/REPORT.md).
+Section 37 qualifies a same-format local optimization; full G1/G2/M0 remain open.
+
+Previous follow-up: [namespace decode and allocation-free name validation](../../research/namespace-decode/REPORT.md).
+S
+# PBE — Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch — 2026-12-05
+
+- [Canonical namespace decoder: performance, memory and differential proof (Russian)](research/namespace-lookup/REPORT.md), [replay](research/namespace-lookup/REPLAY.md)
+- [Broad n6a/n11a format comparison through 10M entries (Russian)](research/namespace-format/REPORT.md), [replay](research/namespace-format/REPLAY.md)
+- [Complete-component prefix validation: correctness, timing and memory](research/namespace-prefix/REPORT.md), [replay](research/namespace-prefix/REPLAY.md)
+- [Namespace decode and allocation-free name validation (Russian)](research/namespace-decode/REPORT.md), [replay](research/namespace-decode/REPLAY.md)
+- [Namespace reference pages: deep edits, point reads, memory and GC (Russian)](research/namespace-refs/REPORT.md), [replay](research/namespace-refs/REPLAY.md)
+- [Bounded WAL checkpoint policies: timing, memory, quota and recovery (Russian)](research/checkpoint/REPORT.md), [replay](research/checkpoint/REPLAY.md)
+- [Adapted RFC v0.34, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Namespace codecs and latency tails: complete Windows/WSL study (Russian)](research/namespace-layout/REPORT.md), [replay](research/namespace-layout/REPLAY.md)
+- [Grouped namespace edits and compatible CAS
+> Новый этап: [проверка каноничности при декодировании namespace](namespace-lookup/REPORT.md), RFC v0.34. 1200 основных замеров Windows/WSL, 170 новых qualification cases и 60 полных аудитов. Решение: adopt-local-canonical-decoder. M0 открыт.
+
+> Предыдущий этап: [широкое сравнение форматов namespace](namespace-format/REPORT.md), RFC v0.33. 800 замеров Windows/WSL до 10M записей и 88 полных аудитов. Решение: retain-n6a-default-n11a-qualified-candidate. Полные G1/G2/M0 открыты.
+
+> Предыдущий этап: [проверка общих компонентов пути](namespace-prefix/REPORT.md), RFC v0.32. 640 замеров и полный набор correctness на Windows/WSL. windows: deep-edit p95 45.982 ms (<=25 ms: False); wsl: deep-edit p95 15.064 ms (<=25 ms: True). Полные G1/G2/M0 открыты.
+
+> Предыдущий этап: [профилирование namespace и проверка имён без аллокаций](namespace-decode/REPORT.md), RFC v0.31. 680 замеров Windows/WSL, нативн
+# ADR-002: сохранить SQLite как reference после native P03
+
+Статус: локальное исследовательское решение, 2026-12-05. Не production promotion.
+
+Сопоставлены native SQLite WAL/FULL WITHOUT ROWID и RocksDB CF/WAL/sync,
+одинаковые canonical payload, pack append+sync-before-index и атомарные metadata
+batches. Фактические inventory1M/10M/100M; repeated full lifecycle с update,
+cursor, delete, relocation, GC/compaction; 32/96/256MiB, concurrent submitters;
+baseline и отдельно forced Bloom/partitioned-filter control.
+
+Full lifecycle SQLite/Rocks ratio составляет 0.993
+на Windows и 0.936 в WSL. Правило пересмотра
+при >20% отставании SQLite в полном trace не сработало в пользу RocksDB.
+Rocks может выигрывать отдельные batched writes; tuned случайное чтение
+существенно ухудшилось. Ни одна из этих отдельных метрик не заменяет lifecycle.
+
+Решение: **retain SQLite reference**, сохранить RocksDB как повторяемый
+альтернативный backend. Не объявлять окончательную победу SQLite: 8-byte
+catalog keys/48-byte locators не равны production256-bit CAS+bindings,
+полная memory ownership, cold/device/power-loss scope не квалифицированы.
+Windows≥100k uniform full reads/s не достигнут. Полные данные и неудачные
+варианты: [REPORT](REPORT.md), [summary](summary.json), [ACCEPTANCE](ACCEPTANCE.md).
+
+Повторный пересмотр требуется при интегрированной CAS-схеме и реальном workload,
+либо при >20% lifecycle regression, превышении memory budget, невозможности
+поддерживать заданные publication/recovery/GC semantics

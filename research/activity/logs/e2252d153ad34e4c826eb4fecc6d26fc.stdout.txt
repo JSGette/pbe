@@ -1,0 +1,10 @@
+impl Store{
+ pub fn open(kind:&str,dir:&Path,budget:u64,quota:u64)->Result<Self>{
+  fs::create_dir_all(dir)?;let lifetime=OpenOptions::new().create(true).read(true).write(true).truncate(false).open(dir.join("gc.lock"))?;fs2::FileExt::lock_shared(&lifetime)?;
+  let backend=Backend::open(kind,dir,budget)?;
+  let generation=backend.get(3,b"active-pack")?.map(|v|u32::from_le_bytes(v.try_into().unwrap())).unwrap_or(0);
+  let pack=OpenOptions::new().create(true).append(true).read(true).open(dir.join(format!("pack-{generation:08}.dat")))?;
+  pack.sync_all()?;let pack_bytes=pack.metadata()?.len();Ok(Self{backend,dir:dir.into(),pack,lifetime,generation,pack_bytes,pack_read_bytes:0,logical_bytes:0,commits:0,quota,budget})
+ }
+ pub fn publish(&mut self
+[{'backend': 'sqlite', 'op': 'read', 'version': 'v9', 'warmup': False, 'rps': 88407.08207916837, 'profile': None}, {'backend': 'sqlite', 'op': 'read', 'version': 'pg0', 'warmup': False, 'rps': 86233.73308417533, 'profile': {'checksum': {'count': 100000, 'ns': 5934900}, 'index': {'count': 100001, 'ns': 700522900}, 'metadata': {'count': 100000, 'ns': 185360100}, 'pack_read': {'count': 100000, 'ns': 239920900}}}, {'backend': 'rocks', 'op': 'read', 'version': 'v9', 'warmup': False, 'rps': 17042.140236499916, 'profile': None}]

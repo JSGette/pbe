@@ -1,0 +1,22 @@
+         P03/P04/P05 store selection, zero       Redesign identity, paging or store; do
+                                             exact-hit freshness/edges/FS,           not implement frontend on failed
+                                 bounded sparse/deep graph,             core.
+                                         cancellation/GC safety
+
+ G3 — Shared metadata economy       P06/P11 correctness + complete         Stop/defer generalized cross-context/
+                                     producer/consumer cost on genuine    remote metadata reuse if
+                                            rule family                             uneconomic/inconclusive. Local exact
+                                                                            reuse may proceed; narrow scope
+                                                                      documented.
+
+ G4 — Phase-free execution & shared    P07/P08 causal overlap, claims/errors/   Redesign ownership/guards. No
+ actions                                      effects, independent producer/cancel,   hidden global phase or unsafe sharing
+                                          materialization/REAPI oracle           downgrade.
+
+ G5 — Native language & OTel          P09 dialect feasibility/unsupported       Revise runtime/schema/export design;
+                                      API manifest, P00/P10               no conduit fallback as permanent
+                                         instrumentation, lossless compatibility   architecture. Unavailable statistical
+     
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+| G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
+| G6 / P13–P16, расширенный P09 | Dependency ledger, исходные сравнительные probes, O3/LTO, последующий native accounting | Полный component adopt/retain/defer с tuned controls, интеграционными receipts и критериями §10.9.4. Сохранить зрелый reference backend допустимо; пропустить измерение/решение — нет. |

@@ -1,0 +1,42 @@
+"""Cross-process pack ownership and bounded submitter correctness."""
+import argparse,json,os,subprocess
+from pathlib import Path
+from runner import Runner
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);a=p.parse_args()
+base=Path(a.root);out=base/f'p03-lifetime-{a.version}';out.mkdir(exist_ok=False);(out/'p03_lifetime.py').write_bytes(Path(__file__).read_bytes())
+build=json.loads((base/f'build-{a.version}/build.json').read_text());r=Runner(build['binary']['path'],out/'native');cases=[]
+def call(kind,path,op,**kwargs):return r.call(dict(backend=kind,path=str(path),op=op,**kwargs),env={'PBE_ROCKS_BLOOM':'1'})
+for kind in ['sqlite','rocks']:
+    for death in [False,True]:
+        path=out/f'{kind}-{death}';call(kind,path,'ingest',count=513,batch=128)
+        holders=[]
+        for i in range(2):
+            argv=[build['binary']['path'],json.dumps(dict(op='pin-file',path=str(path)))];r.log({'kind':'pin_start','argv':argv})
+            proc=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE);event=json.loads(r.line(proc));assert event['event']=='pin-held';holders.append(proc);r.log({'kind':'pin_held','pid':proc.pid,'event':event})
+        call(kind,path,'relocate');assert call(kind,path,'gc')['value']['result']['details']['pinned']
+        for i,proc in enumerate(holders):
+            if death:proc.kill();proc.wait(timeout=10);r.log({'kind':'pin_killed','pid':proc.pid,'exit_code':proc.returncode})
+            else:
+                proc.stdin.write(b'\n');proc.stdin.flush();result=json.loads(proc.stdout.readline());proc.wait(timeout=10);assert result['status']=='pass' and result['result']['pinned_bytes_unchanged'];r.log({'kind':'pin_released','pid':proc.pid,'value':result})
+            gc=call(kind,path,'gc')['value']['result']['details'];assert gc['pinned']==(i==0)
+            if i==1:assert gc['removed']==1
+        call(kind,path,'read',count=513,inventory=513,distribution='sequential');cases.append({'backend':kind,'case':'two-pins-death' if death else 'two-pins-close','pass':True})
+    for submitters in [1,4,16,64]:
+        for pct in [5,50]:
+            path=out/f'{kind}-{submitters}-{pct}';call(kind,path,'ingest',count=10000,batch=1024)
+            row=call(kind,path,'submitters',count=1000,inventory=10000,submitters=submitters,write_pct=pct)
+            v=row['value']['result']['details'];assert v['writes']==pct*10 and v['reads']==1000-pct*10
+            cases.append({'backend':kind,'case':f'submitters-{submitters}-{pct}','pass':True})
+(out/'result.json').write_text(json.dumps({'status':'pass','binary':build['binary'],'cases':cases,'count':len(cases)},indent=2),encoding='utf-8');print(json.dumps({'status':'pass','cases':len(cases)}))
+
+ubmitter profile");
+ let(tx,rx)=mpsc::sync_channel::<(u64,bool,mpsc::SyncSender<bool>)>(workers);let mut handles=Vec::new();let begin=Instant::now();
+ for lane in 0..workers{let tx=tx.clone();handles.push(thread::spawn(move||{let mut times=Vec::new();let mut rng=42+lane as u64;
+  for i in (lane as u64..count).step_by(workers){rng=rng.wrapping_mul(6364136223846793005).wrapping_add(1);let id=rng%inventory;let writing=i%100<write_pct;let(reply,wait)=mpsc::sync_channel(1);let start=Instant::now();if tx.send((id,writing,reply)).is_err(){break;}if !wait.recv().unwrap_or(false){break;}times.push(start.elapsed().as_nanos()as u64);}times}));}
+ drop(tx);let mut versions=BTreeMap::new();let mut serial=0u64;let mut writes=0u64;
+ for(id,write,reply)in rx{serial+=1;let result=(||->Result<()>{if write{let value=payload(id,32,serial);store.publish(&[(key(id),value)],&[])?;versions.insert(id,serial);writes+=1;}else{let expected=payload(id,32,*versions.get(&id).unwrap_or(&0));ensure!(store.get(&key(id))?==Some(expected),"serialized mixed trace oracle mismatch");}Ok(())})();let _=reply.send(result.is_ok());result?;}
+ let mut samples=Vec::new();for h in handles{samples.extend(h.join().unwrap());}ensure!(serial==count&&samples.len()==count as usize,"lost submitted request");samples.sort_unstable();
+ Ok(json!({"wall_ns":begin.elapsed().as_nanos()as u64,"submitters":workers,"db_actors":1,"writes":writes,"reads":count-writes,"client_p50_ns":samples[(samples.len()-1)/2],"client_p95_ns":samples[((samples.len()as f64*0.95).ceil()as usize)-1],"queue_capacity":workers,"oracle_keys":versions.len()}))
+}
+
+diag_rows 21

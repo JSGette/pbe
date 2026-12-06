@@ -1,3 +1,5 @@
+> Последующий обязательный P03 follow-up: [отчёт](../p03-gate/REPORT.md), RFC v0.35. windows: 105982 full reads/s, 151.12MiB max RSS; wsl: 277593 full reads/s, 147.00MiB max RSS. adopt-pg1-adapter; профиль warmed OS-cache, не полная CAS256/G2 квалификация.
+
 # P03–P05: ведомость доказательств и решений
 
 Это ведомость исследовательской кампании, а не утверждение о прохождении G2.

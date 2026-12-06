@@ -1,0 +1,520 @@
+{
+  "status": "evidence-verified",
+  "checks": 9208,
+  "hosts": {
+    "windows": {
+      "groups": {
+        "v9": {
+          "sqlite": {
+            "full_reads": {
+              "uniform": {
+                "samples_per_second": [
+                  88116.23094805927,
+                  87874.28072704368,
+                  87681.75660929737
+                ],
+                "median_per_second": 87874.28072704368,
+                "min_per_second": 87681.75660929737
+              },
+              "sequential": {
+                "samples_per_second": [
+                  207456.39785158154,
+                  208741.90211883467,
+                  209392.51044868628
+                ],
+                "median_per_second": 208741.90211883467,
+                "min_per_second": 207456.39785158154
+              },
+              "zipf08": {
+                "samples_per_second": [
+                  88967.89237731995,
+                  89233.48879294306,
+                  89185.3409622474
+                ],
+                "median_per_second": 89185.3409622474,
+                "min_per_second": 88967.89237731995
+              },
+              "zipf12": {
+                "samples_per_second": [
+                  175893.60547591973,
+                  176872.0357352261,
+                  176976.11530347864
+                ],
+                "median_per_second": 176872.0357352261,
+                "min_per_second": 175893.60547591973
+              }
+            },
+            "lifecycle_process_seconds": [
+              2.9848462,
+              2.99048,
+              2.969278
+            ],
+            "lifecycle_median_seconds": 2.9848462,
+            "mixed_node_commits_s": 374395.4716247347,
+            "mixed_node_commits_s_samples": [
+              368002.343438923,
+              369855.44939471304,
+              387164.11577136256,
+              370174.58914322354,
+              384417.26187272713,
+              378616.3541062458
+            ],
+            "peak_rss_mib": 151.09765625
+          },
+          "rocks": {
+            "full_reads": {
+              "uniform": {
+                "samples_per_second": [
+                  16524.434524349028,
+                  16445.225402617354,
+                  16401.692674366026
+                ],
+                "median_per_second": 16445.225402617354,
+                "min_per_second": 16401.692674366026
+              },
+              "sequential": {
+                "samples_per_second": [
+                  259337.78097627708,
+                  261952.9113446567,
+                  260834.74944866056
+                ],
+                "median_per_second": 260834.74944866056,
+                "min_per_second": 259337.78097627708
+              },
+              "zipf08": {
+                "samples_per_second": [
+                  24954.592000531033,
+                  24665.12772713068,
+                  25282.98933930113
+                ],
+                "median_per_second": 24954.592000531033,
+                "min_per_second": 24665.12772713068
+              },
+              "zipf12": {
+                "samples_per_second": [
+                  155090.9375712449,
+                  153265.1609897251,
+                  158219.3363015281
+                ],
+                "median_per_second": 155090.9375712449,
+                "min_per_second": 153265.1609897251
+              }
+            },
+            "lifecycle_process_seconds": [
+              2.8923669,
+              2.8818776,
+              3.1016839
+            ],
+            "lifecycle_median_seconds": 2.8923669,
+            "mixed_node_commits_s": 468558.5319276243,
+            "mixed_node_commits_s_samples": [
+              467776.7320369057,
+              467811.9639167276,
+              476305.2430728547,
+              479955.84406234627,
+              464620.1080148827,
+              469305.09993852105
+            ],
+            "peak_rss_mib": 162.13671875
+          }
+        },
+        "pg1": {
+          "sqlite": {
+            "full_reads": {
+              "uniform": {
+                "samples_per_second": [
+                  106220.03267328205,
+                  105139.02743876283,
+                  105982.15196971539
+                ],
+                "median_per_second": 105982.15196971539,
+                "min_per_second": 105139.02743876283
+              },
+              "sequential": {
+                "samples_per_second": [
+                  336443.7558562241,
+                  335681.42490051244,
+                  333557.37270199816
+                ],
+                "median_per_second": 335681.42490051244,
+                "min_per_second": 333557.37270199816
+              },
+              "zipf08": {
+                "samples_per_second": [
+                  109870.97302283064,
+                  106775.83427963416,
+                  109275.34600672372
+                ],
+                "median_per_second": 109275.34600672372,
+                "min_per_second": 106775.83427963416
+              },
+              "zipf12": {
+                "samples_per_second": [
+                  263190.1008939252,
+                  261099.3326301058,
+                  264003.7488532337
+                ],
+                "median_per_second": 263190.1008939252,
+                "min_per_second": 261099.3326301058
+              }
+            },
+            "lifecycle_process_seconds": [
+              2.4250872,
+              2.4966338,
+              2.4366154
+            ],
+            "lifecycle_median_seconds": 2.4366154,
+            "mixed_node_commits_s": 379582.54460053367,
+            "mixed_node_commits_s_samples": [
+              384452.2881254606,
+              375622.12414311204,
+              380761.3475448699,
+              368118.5754105626,
+              388904.25060678786,
+              378403.74165619747
+            ],
+            "peak_rss_mib": 151.1171875
+          },
+          "rocks": {
+            "full_reads": {
+              "uniform": {
+                "samples_per_second": [
+                  17629.361433501203,
+                  17166.25975764537,
+                  17211.94836243372
+                ],
+                "median_per_second": 17211.94836243372,
+                "min_per_second": 17166.25975764537
+              },
+              "sequential": {
+                "samples_per_second": [
+                  513019.1433093326,
+                  515539.6540213382,
+                  511352.01472693804
+                ],
+                "median_per_second": 513019.1433093326,
+                "min_per_second": 511352.01472693804
+              },
+              "zipf08": {
+                "samples_per_second": [
+                  26135.109893563458,
+                  26119.05456858178,
+                  26079.774378655897
+                ],
+                "median_per_second": 26119.05456858178,
+                "min_per_second": 26079.774378655897
+              },
+              "zipf12": {
+                "samples_per_second": [
+                  221321.19902972787,
+                  217676.6500434265,
+                  221922.87292474374
+                ],
+                "median_per_second": 221321.19902972787,
+                "min_per_second": 217676.6500434265
+              }
+            },
+            "lifecycle_process_seconds": [
+              2.3291891,
+              2.3018123,
+              3.2152212
+            ],
+            "lifecycle_median_seconds": 2.3291891,
+            "mixed_node_commits_s": 472456.0147425727,
+            "mixed_node_commits_s_samples": [
+              478310.0731144778,
+              472755.1223017501,
+              476907.19958184776,
+              472156.9071833952,
+              158176.46577780985,
+              142395.92246428106
+            ],
+            "peak_rss_mib": 162.08203125
+          }
+        }
+      },
+      "gates": {
+        "full_uniform_reads": true,
+        "mixed_node_commits": true,
+        "process_memory": true,
+        "lifecycle_vs_rocks": true,
+        "correctness": true
+      },
+      "diagnostic_ns_per_record": {
+        "sqlite": {
+          "index": 7057.09,
+          "metadata": 1848.074,
+          "pack_read": 2412.012,
+          "checksum": 59.135
+        },
+        "rocks": {
+          "index": 54679.984,
+          "metadata": 2312.406,
+          "pack_read": 3212.441,
+          "checksum": 64.04
+        }
+      },
+      "qualification_cases": 96,
+      "correctness_cases": 18,
+      "lifetime_cases": 20
+    },
+    "wsl": {
+      "groups": {
+        "v9": {
+          "sqlite": {
+            "full_reads": {
+              "uniform": {
+                "samples_per_second": [
+                  257426.28230286675,
+                  261381.90511724973,
+                  252765.3547186776
+                ],
+                "median_per_second": 257426.28230286675,
+                "min_per_second": 252765.3547186776
+              },
+              "sequential": {
+                "samples_per_second": [
+                  591321.2081934058,
+                  594381.4606478609,
+                  596517.9280033284
+                ],
+                "median_per_second": 594381.4606478609,
+                "min_per_second": 591321.2081934058
+              },
+              "zipf08": {
+                "samples_per_second": [
+                  223139.3572116024,
+                  245662.56335668216,
+                  222841.45405474957
+                ],
+                "median_per_second": 223139.3572116024,
+                "min_per_second": 222841.45405474957
+              },
+              "zipf12": {
+                "samples_per_second": [
+                  477205.6516801504,
+                  497915.47685614176,
+                  486466.4545867511
+                ],
+                "median_per_second": 486466.4545867511,
+                "min_per_second": 477205.6516801504
+              }
+            },
+            "lifecycle_process_seconds": [
+              2.638688826,
+              2.575734892,
+              2.55647766
+            ],
+            "lifecycle_median_seconds": 2.575734892,
+            "mixed_node_commits_s": 248541.26091241895,
+            "mixed_node_commits_s_samples": [
+              242099.83099833937,
+              224108.39818432755,
+              252716.86615457956,
+              250446.11340064774,
+              257185.36959052432,
+              246636.40842419013
+            ],
+            "peak_rss_mib": 147.25
+          },
+          "rocks": {
+            "full_reads": {
+              "uniform": {
+                "samples_per_second": [
+                  72430.0366605862,
+                  73532.57128627624,
+                  73009.33865225056
+                ],
+                "median_per_second": 73009.33865225056,
+                "min_per_second": 72430.0366605862
+              },
+              "sequential": {
+                "samples_per_second": [
+                  679719.5708155469,
+                  662396.4396986242,
+                  673223.1646261889
+                ],
+                "median_per_second": 673223.1646261889,
+                "min_per_second": 662396.4396986242
+              },
+              "zipf08": {
+                "samples_per_second": [
+                  94566.46349976126,
+                  96912.74422792904,
+                  89068.66547915274
+                ],
+                "median_per_second": 94566.46349976126,
+                "min_per_second": 89068.66547915274
+              },
+              "zipf12": {
+                "samples_per_second": [
+                  270309.6405041264,
+                  270460.12596896733,
+                  253283.36930505958
+                ],
+                "median_per_second": 270309.6405041264,
+                "min_per_second": 253283.36930505958
+              }
+            },
+            "lifecycle_process_seconds": [
+              7.861775884,
+              11.707020147,
+              2.689190597
+            ],
+            "lifecycle_median_seconds": 7.861775884,
+            "mixed_node_commits_s": 247705.46538790248,
+            "mixed_node_commits_s_samples": [
+              270734.84907613747,
+              248358.71275420886,
+              51548.32250296806,
+              41328.09757528791,
+              268174.6312114095,
+              247052.2180215961
+            ],
+            "peak_rss_mib": 144.75
+          }
+        },
+        "pg1": {
+          "sqlite": {
+            "full_reads": {
+              "uniform": {
+                "samples_per_second": [
+                  296817.2356093573,
+                  264944.2569868152,
+                  277592.63274482475
+                ],
+                "median_per_second": 277592.63274482475,
+                "min_per_second": 264944.2569868152
+              },
+              "sequential": {
+                "samples_per_second": [
+                  697569.4344047733,
+                  687617.5245789743,
+                  694862.42349391
+                ],
+                "median_per_second": 694862.42349391,
+                "min_per_second": 687617.5245789743
+              },
+              "zipf08": {
+                "samples_per_second": [
+                  254532.65386689827,
+                  236426.13432264747,
+                  259494.92919012657
+                ],
+                "median_per_second": 254532.65386689827,
+                "min_per_second": 236426.13432264747
+              },
+              "zipf12": {
+                "samples_per_second": [
+                  562971.5326407376,
+                  536626.1140995373,
+                  536788.6922455962
+                ],
+                "median_per_second": 536788.6922455962,
+                "min_per_second": 536626.1140995373
+              }
+            },
+            "lifecycle_process_seconds": [
+              2.532807909,
+              4.195887487,
+              2.544968838
+            ],
+            "lifecycle_median_seconds": 2.544968838,
+            "mixed_node_commits_s": 242751.77019815042,
+            "mixed_node_commits_s_samples": [
+              244960.54190288662,
+              240542.99849341426,
+              49463.32536818975,
+              232438.39268051874,
+              249655.34206234597,
+              249286.00002444998
+            ],
+            "peak_rss_mib": 147.0
+          },
+          "rocks": {
+            "full_reads": {
+              "uniform": {
+                "samples_per_second": [
+                  77170.18648594599,
+                  72450.18853560417,
+                  76537.43141763959
+                ],
+                "median_per_second": 76537.43141763959,
+                "min_per_second": 72450.18853560417
+              },
+              "sequential": {
+                "samples_per_second": [
+                  828681.289217601,
+                  815708.8558900215,
+                  818668.4570400043
+                ],
+                "median_per_second": 818668.4570400043,
+                "min_per_second": 815708.8558900215
+              },
+              "zipf08": {
+                "samples_per_second": [
+                  92427.02925321946,
+                  93472.37798225608,
+                  98927.66565393096
+                ],
+                "median_per_second": 93472.37798225608,
+                "min_per_second": 92427.02925321946
+              },
+              "zipf12": {
+                "samples_per_second": [
+                  242123.98813510136,
+                  280906.0647591291,
+                  243057.41140016553
+                ],
+                "median_per_second": 243057.41140016553,
+                "min_per_second": 242123.98813510136
+              }
+            },
+            "lifecycle_process_seconds": [
+              11.684710176,
+              12.177435482,
+              2.643266484
+            ],
+            "lifecycle_median_seconds": 11.684710176,
+            "mixed_node_commits_s": 47618.07426385986,
+            "mixed_node_commits_s_samples": [
+              51605.141040181574,
+              41547.746387208026,
+              43631.00748753814,
+              39900.689450317324,
+              266257.7033545606,
+              245959.00787160813
+            ],
+            "peak_rss_mib": 144.75
+          }
+        }
+      },
+      "gates": {
+        "full_uniform_reads": true,
+        "mixed_node_commits": true,
+        "process_memory": true,
+        "lifecycle_vs_rocks": true,
+        "correctness": true
+      },
+      "diagnostic_ns_per_record": {
+        "sqlite": {
+          "index": 3044.44936,
+          "metadata": 253.78114,
+          "pack_read": 510.52471,
+          "checksum": 54.49134
+        },
+        "rocks": {
+          "index": 12826.23515,
+          "metadata": 303.38319,
+          "pack_read": 545.29247,
+          "checksum": 62.26592
+        }
+      },
+      "qualification_cases": 96,
+      "correctness_cases": 18,
+      "lifetime_cases": 20
+    }
+  },
+  "decision": "adopt-pg1-adapter",
+  "scope": "Warmed full-read and mixed lifecycle adapter qualification only; full G2/G0 remain open"
+}

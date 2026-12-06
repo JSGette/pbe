@@ -1,0 +1,52 @@
+{'path': 'E:\\pbe-m0-20261205\\g2suite\\build-v9\\pbe-g2-suite.exe', 'sha256': 'bde492422a6201d31f29f76013d6839427ac2a51d4a47d435e3102bd0cfa47d9'}
+['accounting.rs', 'async_workers.rs', 'evaluator.rs', 'main.rs', 'p04.rs', 'reference', 'storage.rs', 'submitters.rs', 'workloads.rs']
+r_pack_sync");changes.extend_from_slice(extra);self.backend.apply(&changes)?;self.commits+=1;Ok(())
+ }
+ pub fn read_location(&mut self,loc:&[u8])->Result<Vec<u8>>{
+  ensure!(loc.len()==48,"Corrupt: locator size");let generation=u32::from_le_bytes(loc[..4].try_into()?);let off=u64::from_le_bytes(loc[4..12].try_into()?);let len=u32::from_le_bytes(loc[12..16].try_into()?)as usize;
+  ensure!(len<=1<<20,"Corrupt: locator oversized");let other;
+  let file=if generation==self.generation{&self.pack}else{other=File::open(self.dir.join(format!("pack-{generation:08}.dat"))).context("Unavailable: pack")?;&other};
+  ensure!(off.checked_add(len as u64).is_some_and(|end|end<=file.metadata().map(|m|m.len()).unwrap_or(0)),"Corrupt: pack bounds");
+  let mut value=vec![0;len];let mut done=0;while done<len{
+   #[cfg(windows)] let n={use std::os::windows::fs::FileExt;file.seek_read(&mut value[done..],off+done as u64)?};
+   #[cfg(unix)] let n={use std::os::unix::fs::FileExt;file.read_at(&mut value[done..],off+done as u64)?};
+   ensure!(n>0,"Unavailable: short pack read");done+=n;
+  }self.pack_read_bytes+=len as u64;
+  ensure!(&Sha256::digest(&value)[..]==&loc[16..],"Corrupt: pack checksum");Ok(value)
+ }
+ pub fn get(&mut self,key:&[u8])->Result<Option<Vec<u8>>>{match self.backend.get(0,key)?{Some(loc)=>Ok(Some(self.read_location(&loc)?)),None=>Ok(None)}}
+ pub fn stats(&self)->Result<Value>{Ok(json!({"memory":self.backend.memory()?,"pack_written_bytes":self.pack_bytes,"pack_read_bytes":self.pack_read_bytes,"logical_canonical_bytes":self.logical_bytes,"commits":self.commits,"generation":self.genera
+ied+=1;}}
+  },
+  "atomic"=>{let value=payload(start,size(start,string(c,"sizes","32")),version);store.publish(&[(key(start),value)],&[(1,key(start),Some(key(start+1))),(3,key(start),Some(key(start)))])?;verified=1;},
+  "check-atomic"=>{let record=store.get(&key(start))?;let edge=store.backend.get(1,&key(start))?;let binding=store.backend.get(3,&key(start))?;
+   ensure!(record.is_some()==edge.is_some()&&edge.is_some()==binding.is_some(),"partial publication");if let Some(value)=record.as_ref(){ensure!(*value==payload(start,size(start,string(c,"sizes","32")),version),"wrong value");}result["present"]=json!(record.is_some());verified=1;},
+  "relocate"=>result=store.relocate()?,
+  "compact"=>store.backend.compact()?,
+  "gc"=>result=store.gc()?,
+  "submitters"=>result=crate::submitters::run(&mut store,c)?,
+  "inspect"=>{},
+  _=>bail!("unknown op {mode}")
+ }
+ let elapsed=wall.elapsed().as_nanos()as u64;let stats=store.stats()?;let close=Instant::now();drop(store);let close_ns=close.elapsed().as_nanos()as u64;
+ Ok(json!({"op":mode,"open_ns":open_ns,"wall_ns":elapsed,"close_ns":close_ns,"operations":count,"verified":verified,"latency":quantiles(samples),"stats":stats,"details":result}))
+}
+
+"""Reuse ACK/OS observer, adding process I/O before ACK and a long job deadline."""
+import json,os,sys
+from pathlib import Path
+import psutil
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'slice'))
+from measure import Runner as OriginalRunner
+class Runner(OriginalRunner):
+    def line(self,p,timeout=3600):
+        value=super().line(p,timeout)
+        self.io=psutil.Process(p.pid).io_counters()._asdict() if value else None
+        return value
+    def call(self,config,**kwargs):
+        row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        row['os_io']=self.io
+        self.log({'kind':'io_observation','id':row['id'],'os_io':self.io,'scope':'process file I/O counters on Windows; /proc storage read/write bytes plus syscall chars on Linux; excludes filesystem journal/global device write amplification'})
+        if row['value'] is None and row['stdout'].strip():row['value']=json.loads(row['stdout'])
+        return row
+

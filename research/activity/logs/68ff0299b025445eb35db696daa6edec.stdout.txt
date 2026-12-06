@@ -1,0 +1,60 @@
+P05 — Bounded evaluator, continuations and demand scheduler
+Hypothesis: active memory follows resource windows, not number/depth of graph nodes or waiting
+parents, while scheduling remains competitive. Implement minimal synthetic typed evaluator ( const , map ,
+branch , join , concat_stream , fail , wait_io ) + resumable bytecode/frames, durable ready/wait index,
+single-flight tickets, generation fencing, cancellation and cycle detection. In-memory evaluator with same
+functions and work scheduling as reference, naive spill-of-values control that keeps wait edges resident
+(failure mode of old sidecar). Use deterministic interpreter oracle for small cases and closed-form digest/
+count oracle for massive synthetic graph. Model check small ticket state machine (queue/evict/wait/notify/
+cancel/GC/commit races) before stress.
+
+Matrix: graph inventory 1M/10M/100M stored with fixed demanded subgraph of 1k or 10k; demanded
+chains 1M depth, star 1M fan-out and fan-in, diamonds, bipartite graph 10M edges, skewed hot child with
+1M waiting parents, sparse random branching, cycles of length 2/100k, dynamic selectors, repeated
+wakeups, missing/failed child, 1/2/4/16/64 requests, memory caps 64/128/256/512 MiB, worker CPU slots
+1/4/8/16, I/O delay, eviction at every suspend/registration, cancellation of original producer subscriber and
+all subscribers, oversized atomic value (terminal resource error), disk quota/backpressure. Separate total
+resident requests vs active frames and charged bytes; hidden runtime futures/wakers, wake lists, interner,
+DB cursors, page pins, ready queue, event buffers all sampled and counted. Test writer starvation,
+exhausted reserve, high fanout wakeup chunking and fair service.
+
+Gate: under 512 MiB profile and fixed sparse demand, 1M→100M graph measured engine resident growth
+≤10% in reference controlled host (OS cache accounted separately), bounded charged allocations <=
+budget; no whole-graph startup/recursive native stack. For synthetic streamable 1M chain/fanin/fanout all
+complete with correct digest, no arbitrary rejection to meet memory goal; intentionally indivisible oversize
+value fails promptly with explicit diagnostic, not OOM. All waiting tickets terminate after cancellation/
+failure; after last subscriber detaches, release within predeclared bounded grace (initial p99 ≤1 s for
+synthetic in-process work, process termination P08 has own bound), no lost wakeups/deadlocks over ≥10k
+seeds, exact producer execution count for deterministic shared operations. p95 latency of 10 tiny demand
+jobs under huge build <=2× isolated normalized queue service at equal reserved slice, or ADR scheduler
+review (predeclare fair-share baseline); report full CPU/I/O vs in-memory control; if sparse demand wall >2×
+in-memory when in-memory fits, inspect per-record I/O and batch before advancing. Do not require disk-
+backed deep workloads faster than RAM when entire graph fits; bound tradeoff explicitly. Artifact:
+disposable scheduler + safety model + trace-shaped record access distributions feeding P03.
+
+P06 — Cross-snapshot reuse and dynamic dependency footprints
+Hypothesis: unchanged computation can reuse immutable bundles across changed contexts without re-
+running all transitives, but only where exact projected inputs or correct ordered dependency proofs exist.
+Implement three paths §6.4 (exact context, explicit input/projection key, candidate with validated dynamic
+footprint). Toy rule language if exists(path) then glob/choose else read(other) , config select, repo/
+env lookup and content/membership differences. Baseline always recompute from sealed view; recursive
+witness replay (historical SkyCache-style control); reference slow interpreter captures actual reads and
+evaluates no cache. Test full-context key only as safe but low-hit baseline. Cache proof budget, bounded
+candidate selection, fail-closed effect classification and taint propagation. On any unknown read or missing
+selector proof, fall back local; never grant a hit merely because previous result bytes matched or Git
+commit/target label equal.
+
+Matrix: 10k/1M function graph, edits to unrelated/related/conditionally selected path, absent→present,
+membership and package boundaries, symlink retarget, env missing/value, repo mapping change, config
+change/revert A/B/A, profile change, newly activated branch, invalid old candidate, identical output from
+differing dependencies, nondeterministic/volatile pinned effect receipts, 100 snapshots + 8/16 callers,
+candidate fanout/pathological disjoint views, cold restart and GC. Fuzz ≥10k randomized selectors/edit
+
+
+5 декабря 2026 · Проект для ревью                                                                           60 / 79
+
+=== PAGE 61 ===
+PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+
+sequences incl. negative mutations, compare observation sets/oracle. Count proof edges/pages, loaded/
+decoded bytes, avoided work, write amplifica

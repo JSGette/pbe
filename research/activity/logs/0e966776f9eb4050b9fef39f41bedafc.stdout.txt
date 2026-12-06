@@ -1,0 +1,83 @@
+research/g2suite/ACCEPTANCE.md-28-и5 serial benchmark-блоков на Windows/WSL. Это закрывает минимальный стык
+research/g2suite/ACCEPTANCE.md-29-прежних отдельных прототипов, но не100M qualification новой схемы, fairness,
+research/g2suite/ACCEPTANCE.md:30:owner-complete ByteBudget, production execution или численные G2 thresholds.
+research/g2suite/ACCEPTANCE.md-31-
+research/g2suite/ACCEPTANCE.md:32:Следующий follow-up: [bounded pack retention / quota](../quota/REPORT.md), RFC v0.22.
+research/g2suite/ACCEPTANCE.md:33:Общий logical-file budget, maintenance reserve, writer admission и resumable
+research/g2suite/ACCEPTANCE.md-34-relocation проверены при Q16/32/64MiB на Windows/WSL, включая 19+1 групп,
+research/g2suite/ACCEPTANCE.md-35-SQLite FULL и process faults. Это отдельный небольшой SQLite/pack adapter;
+--
+research/g2suite/ACCEPTANCE.md-40-Отдельный короткий epoch-кандидат улучшил standalone latency и позволил checkpoint
+research/g2suite/ACCEPTANCE.md-41-при живом consumer, но задерживает весь GC. Это не переоценка старых timings и
+research/g2suite/ACCEPTANCE.md:42:не полный P04/G2 pass; quota/backpressure и pack-backed интеграция остаются открытыми.
+research/g2suite/ACCEPTANCE.md-43-Успешное завершение процесса означает совпадение с его оракулом. Численные
+research/g2suite/ACCEPTANCE.md-44-пороги, полнота архитектуры и платформенная квалификация проверяются отдельно.
+--
+research/g2suite/ACCEPTANCE.md-66-| Quota / ENOSPC / corruption | Предварительная pack quota; corrupt/missing pack; WSL libc ENOSPC после нового pack write+sync | Проверено различимое fail-closed поведение. Quota не включает все DB/WAL/старые packs. Реальное заполнение тома и Windows ENOSPC не квалифицированы. |
+research/g2suite/ACCEPTANCE.md-67-| ≥100k full point reads/s, ≥20k mixed node writes/s | Полные значения, checksum и generated-byte oracle; batch1024 для commits | Пороги не подменяются index-only gets или числом транзакций. Windows uniform read порог не достигнут; запись проходит исследованный профиль. |
+research/g2suite/ACCEPTANCE.md:68:| Общий memory budget 32/96/256MiB | OS peak RSS + Rust allocator + SQLite/Rocks counters; shared Rocks cache/memtable manager | Наблюдаемые превышения не исключаются. Это не строгая общая ByteBudget, учитывающая каждый C++ allocator/FFI owner. |
+research/g2suite/ACCEPTANCE.md-69-| Write amplification ≤5× | Процессные счетчики; отдельный WSL strace с pack/DB/WAL/SST/manifest | Syscall accounting отдельно от latency. Файловые/системные счетчики не доказывают device/NAND amplification и стоимость журналирования ФС. |
+research/g2suite/ACCEPTANCE.md:70:| HDD/throttled control и полностью cold P03 | Не квалифицированы этой кампанией | Не объявлены pass. Решение reference допустимо, глобальная квалификация P03 остается открытой. |
+research/g2suite/ACCEPTANCE.md-71-| P04: zero semantic/source/child-edge work при exact hit | [Ранее: depth1M + unrelated100M](../g2/REPORT.md), SQL authorizer и source trap | Доказательство reader сохранено; его нельзя переносить на evaluator. |
+research/g2suite/ACCEPTANCE.md-72-| P04: выборочное чтение большого значения | `p04-correctness-v4b`, `p04-scale-v4`: 64×1MiB, 0/1/3/64 выбранных чанка | Ровно 1+N чтений записей, N MiB payload, независимый SHA-256; одинаковый root Windows/WSL. SQL authorizer считает обращения к колонкам, а не дисковые страницы. |
+--
+research/g2suite/ACCEPTANCE.md-82-| Отмена последнего подписчика ≤1s | v4 counterexample → v5 stop-admission → v7 durable epoch fence, отдельный reap; v9 regression | Eager cleanup отклонен как граница отмены. Epoch fence перспективен, но 5 повторов не квалифицируют production p99; физический reclaim и file vacuum учитываются отдельно. |
+research/g2suite/ACCEPTANCE.md-83-| Fairness: ten tiny requests | FIFO и reservation1/8 событий, isolated baseline, 5 блоков на million chain/hot | Диагностика, не доказательство одинаковой доли CPU: цена событий неоднородна. Производственная политика требует временной/байтовой квоты и композиции. |
+research/g2suite/ACCEPTANCE.md:84:| 64/128/256/512MiB и 1/2/4/16/64 requesters | Window sweep + actual worker sweep, OS peak RSS и allocator counters | Наблюдаемые пределы проверены; owner-complete allocation admission не доказан. |
+research/g2suite/ACCEPTANCE.md-85-| Oversized atomic / streamable aggregate | 1MiB atomic success; 128MiB под64MiB → ResourceExhausted до payload allocation; million stream | Проверено фиксированное reservation правило. Это не полная система decoded-byte leasing. |
+research/g2suite/ACCEPTANCE.md-86-| Quota/backpressure/recovery composition | Worker queues bounded; store quota/error cases независимы | Scheduler-wide disk quota/backpressure, restart in-flight I/O, multi-epoch fairness и shared CAS/AC интеграция остаются отдельными требованиями. |
+research/g2suite/ACCEPTANCE.md-87-
+research/g2suite/ACCEPTANCE.md-88-Итоговое решение: результаты достаточны для сохранения SQLite reference,
+research/g2suite/ACCEPTANCE.md:89:отказа от eager cancellation sweep как условия пользовательской отмены и
+research/g2suite/ACCEPTANCE.md-90-продолжения epoch-fenced evaluator. **G2 — не pass; M0 — не закрыт.**
+research/g2suite/ACCEPTANCE.md-91-Нативные Mac/ARM отложены владельцем; они не являются отрицательными или
+--
+research/execution/REPORT.md-42-Сборки: Rust1.94.0, O3/fat LTO/1 codegen unit/target-cpu=native, C/C++ оптимизации как в c3. Timing:5 serial blocks/host, сначала Windows, затем WSL; builds/copies/hashing другого хоста в эти периоды не запускались.17 действий —16 коротких hash leaves и1 join; искусственной задержки в timing нет. У каждого cold-action fixture новый semantic cache, но кеш ОС не сбрасывался. Полная компиляция и сравнение с Bazel этим не моделируются.
+research/execution/REPORT.md-43-
+research/execution/REPORT.md:44:Время capture/seal **не входит** в последующий action-build замер и приведено отдельно. Native включает открытие/закрытие store; process включает запуск и ACK observer. Exact —100 новых процессов. Остальные строки —5 samples; p95 nearest-rank при n5 равен max, без статистического заявления о хвосте. Наблюдатель с периодом1мс включён одинаково, добавляет overhead.
+research/execution/REPORT.md-45-
+research/execution/REPORT.md-46-Parent peak RSS — Windows PeakWorkingSet/Linux VmHWM при ACK. Tree RSS — максимальная **наблюдаемая сумма RSS** supervisor и доступных descendants; она может пропустить короткий пик и повторно считает shared pages. Это не физическая уникальная память и не hard memory bound.
+--
+research/execution/REPORT.md-90-Сохранить для следующего исследовательского шага общий canonical CAS, атомарный action AC commit, проверку definition/output при reuse, parent-owned publication и reader protection. Подтверждён конечный путь source snapshot → реальные процессы → CAS/AC → fresh consumer, без output tree. Не фиксировать этот ограниченный формат как окончательный production API.
+research/execution/REPORT.md-91-
+research/execution/REPORT.md:92:Открыты: атомарный/ABA-safe source capture, watcher/capability matrix и tuned seal costs; произвольные tools/sandbox, discovery/execution overlap, claims/errors/effects на требуемом масштабе, независимые producers/cancel/fairness; полная RAM ByteBudget и физическая квота тома; G2 numeric thresholds, G3/G5/G6 решения, применимые S01–S20 и G0 review. Два конечных coordinator paths в одном arena не являются доказательством общего phase-free evaluator. Нет power-loss/device-cold, долгоживущего soak или production-stability claim.
+research/execution/REPORT.md-93-
+research/execution/REPORT.md-94-Полный список — [ведомость M0](../M0-GATES.md). Исходная условность ≥24h S14 сохранена; prerequisite24h для long-lived production stability не отменён.
+--
+research/composition/REPORT.md-9-Envelope: `PBC1`, kind length u8, data length u64LE, reference count u32LE, UTF-8 kind, data, затем 32-байтные ссылки. Максимум1MiB на запись,64 ссылок,64 байта типа. Binding key: `B || ContextId[32] || label_length_u16BE || label`; значение: admission byte и root[32]. Label ограничен256 байтами. Служебные quota keys находятся в другом пространстве.
+research/composition/REPORT.md-10-
+research/composition/REPORT.md:11:Seal один раз читает файл ≤64KiB и создаёт `context → plan → source blob`. После удаления файла miss выполняется только по CAS. Target хранит i64 и ссылку на context. Локальный AC включён по построению. Exact читает binding и target, проверяет тип/identity/context и возвращает значение; SQL authorizer запрещает обращения к остальным таблицам и записи во время lookup. На каждом измеренном exact из pack прочитано63 байта. Это не весь OS I/O процесса: открытие SQLite, библиотек и метаданных учитывается отдельно.
+research/composition/REPORT.md-12-
+research/composition/REPORT.md-13-Evaluator работает в том же `index.db`; bridge задаёт typed graph и очищает предыдущую чистую попытку под единственным writer lock. Исходная state machine сохранена; после каждого commit quantum добавлен checkpoint. Сбой означает пересчёт чистой попытки, а не восстановление внешнего эффекта. Результат публикуется только при успешном живом спросе.
+research/composition/REPORT.md-14-
+research/composition/REPORT.md:15:Квота Q: metadata reserve M=Q/4; SQLite arena M/4=Q/16; обычные packs ≤(Q−M)/2, maintenance ≤Q−M. Проверены Q32/128/512MiB. Размеры файлов DB/WAL/SHM/locks/policy входят в reserve. Spill отключён, checkpoint обязателен. GC использует дисковый worklist порциями128 IDs; корни включают revoked bindings. Reader держит общий GC gate и реальный locator, не SQL snapshot. Unbind не отзывает уже выданное чтение; logical/physical GC ждут последнего reader.
+research/composition/REPORT.md-16-
+research/composition/REPORT.md-17-## Проверки и найденные ошибки
+--
+research/composition/REPORT.md-22-|---|---|
+research/composition/REPORT.md-23-| Sealed source; chain/fanout/hot/branch/failure;1/64 requests | Python independently derives IDs/results; source file deleted before build; errors do not publish target |
+research/composition/REPORT.md:24:| Cancel one/all | One of64 cancellation preserves63 subscribers; all cancellation fences epoch and rejects late completion; no target binding |
+research/composition/REPORT.md-25-| Crash after seed/evaluation, pack write/sync, before/after index commit | No partial binding; committed publication survives; uncommitted tail trimmed; pure retry succeeds |
+research/composition/REPORT.md-26-| Two readers, revoke/unbind, relocation, release/process death | Old locator remains readable from disk; GC deferred until last reader exits; child closure retained; final unbind releases records |
+research/composition/REPORT.md:27:| Revoked owner and relocation faults | Revocation retains transitive closure; interrupted generation start/batch resumes |
+research/composition/REPORT.md-28-| Wrong context/type, corruption, missing root | Explicit error; no alternative result silently published |
+research/composition/REPORT.md-29-| Metadata FULL | Q32 rejects100k demanded plan without result binding; subsequent100-node plan succeeds after attempt reset |
+research/composition/REPORT.md:30:| Scale | 1k/10k demanded chain at Q32/128/512;100k unrelated canonical records; benchmark covers both1k/10k with100k unrelated |
+research/composition/REPORT.md-31-| Pack boundary Q32 |191 sealed64KiB inputs fit; next seal rejects; no partial record set; unbind/GC/relocate/reclaim permits new work |
+research/composition/REPORT.md-32-
+--
+research/composition/REPORT.md-37-O3, fat LTO,1 codegen unit, target-cpu=native, panic=abort; C/C++ `/O2 /Ob3 /arch:AVX2` на Windows и `-O3 -march=native -mtune=native` в WSL. Данные и сборки на NVMe E:, WSL — ext4 VHDX на E:. Correctness серии могли идти одновременно; их времена не используются как benchmark. Timing серии шли последовательно: сначала Windows, затем WSL, по5 блоков с ротацией fixtures. Каждый exact — новый процесс и новый reader guard.100 samples/fixture; miss —5 samples/fixture. Кеш ОС не сбрасывался.
+research/composition/REPORT.md-38-
+research/composition/REPORT.md:39:Lookup включает binding/root/integrity, но не открытие store и захват reader guard. Native включает жизненный цикл store; process wall также включает запуск и ACK observer. p95 — nearest rank, не доверительный интервал. В таблице RSS — OS peak RSS at completion; платформенные определения могут различаться.
+research/composition/REPORT.md-40-
+research/composition/REPORT.md-41-| Хост | Unrelated / demand | Exact lookup p95, мс | Exact native p95, мс | Exact process p95, мс | Exact RSS p95, MiB | Miss native median, мс | Miss RSS max, MiB |
+--
+research/composition/REPORT.md-58-Принять для следующего PoC: canonical CAS envelope и atomic binding publication; exact bypass с запретом SQL-доступа к графу; общий SQLite arena для CAS/evaluator; retained-pack admission и resumable relocation. Сохранить reference backend и закрывать численные gates отдельными измерениями. Это исследовательская схема, не утверждённый окончательный disk format.
+research/composition/REPORT.md-59-
+research/composition/REPORT.md:60:Reserve намеренно расточителен: при Q512 metadata arena32MiB, хотя reserve128MiB. Shared quota пока сериализует mutators; tenant fairness и разделяемый owner-complete RAM ByteBudget отсутствуют. Reader gate удерживает весь GC. Состояние evaluator — одна чистая попытка, отсутствуют внешние actions/effects и независимые scheduler writers. Нет filesystem watcher, ABA-proof seal, многофайлового source tree или произвольного Starlark.100M schema qualification не наследуется от старых8-байтных ключей. Нет device-cold/power-loss, Mac/ARM,24h soak или production-stability claim.
+research/composition/REPORT.md-61-
+research/composition/REPORT.md-62-Про24 часа уточнена прежняя чрезмерно жёсткая формулировка: исходный S14 требует1k/10k последовательных edits/builds с большими сборками/GC и ≥24h **if resource allowed**; §15.5 требует минимум24h до заявления long-lived production stability. Это восстановление смысла исходного RFC, а не новая уступка владельца. Текущие отдельные короткие процессы не доказывают отсутствие утечек долгоживущего сервиса.
+research/composition/REPORT.md-63-
+research/composition/REPORT.md:64:Следующий обязательный шаг — расширить эту композицию на G1/G4 source capture и реальные actions/claims/errors/cancellation, затем применимые S01–S20 и G0 review. Открытые численные G2 thresholds и остальные G1/G3/G4/G5/G6 решения перечислены в [ведомости M0](../M0-GATES.md).
+research/composition/REPORT.md-65-
+research/composition/REPORT.md-66-## Воспроизводимость и журнал

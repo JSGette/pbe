@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\build.py", line 30, in <module>
+    if r.returncode:print(r.stderr.decode('utf-8','replace')[-7000:]);r.check_returncode()
+                                                                      ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['cargo', 'build', '--offline', '--locked', '--profile', 'perf', '--manifest-path', 'E:\\pbe-m0-20261205\\g2suite\\build-pgq0\\source\\Cargo.toml']' returned non-zero exit status 101.

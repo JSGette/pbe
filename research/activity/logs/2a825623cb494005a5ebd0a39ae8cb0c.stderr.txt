@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\p03-gate\qualify.py", line 71, in <module>
+    row = r.call(cfg)
+          ^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\runner.py", line 13, in call
+    row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\measure.py", line 70, in call
+    assert code==expect,(argv,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: (['E:\\pbe-m0-20261205\\g2suite\\build-pgq0a\\pbe-g2-suite.exe', '{"op":"pack-probe","backend":"sqlite","path":"E:\\\\pbe-m0-20261205\\\\g2suite\\\\p03-gate-qualification\\\\pgq0a-sqlite-truncate-after-open","locator":[0,0,0,0,0,0,0,0,0,0,0,0,32,0,0,0,99,13,205,41,102,196,51,102,145,18,84,72,187,178,91,79,244,18,164,156,115,45,178,200,171,193,184,88,27,215,16,221],"actions":[{"generation":0,"truncate":1}]}', '--ack'], 2, '')

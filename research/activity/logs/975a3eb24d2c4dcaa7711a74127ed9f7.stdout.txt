@@ -1,0 +1,61 @@
+docs\architecture\sources\RFC-001-v0.4.txt
+docs\architecture\sources\RFC-001-v0.4.pdf
+docs\architecture\RFC-001.md
+
+ [P04 layout и локальный reader guard](../readpath/REPORT.md).
+Отдельный короткий epoch-кандидат улучшил standalone latency и позволил checkpoint
+при живом consumer, но задерживает весь GC. Это не переоценка старых timings и
+не полный P04/G2 pass; quota/backpressure и pack-backed интеграция остаются открытыми.
+Успешное завершение процесса означает совпадение с его оракулом. Численные
+пороги, полнота архитектуры и платформенная квалификация проверяются отдельно.
+Нормативные требования: [v0.4](../../docs/architecture/sources/RFC-001-v0.4.txt),
+разделы P03–P05; изменения владельца сохранены в [RFC](../../docs/architecture/RFC-001.md).
+Все значения, включая неудачные варианты, приведены в [отчете](REPORT.md) и
+[машинной сводке](summary.json). Порядок воспроизведения: [REPLAY](REPLAY.md).
+
+Основная масштабная серия P05 — `p05-scale-v4-recheck`: полный повтор
+117 операций на каждом хосте со строгим последовательным запуском Windows,
+затем WSL. Исходная `p05-scale-v4` сохранена как дополнительное свидетельство;
+ее межхостовая граница запуска не прошла квалификацию протокола. Подробности
+и причина повторения: [протокол](P05-RECHECK-PROTOCOL.md).
+
+| Требование / идея | Доказательство | Решение и граница |
+|---|---|---|
+| P03: native SQLite WAL/WITHOUT ROWID против RocksDB CF | `scale-v2`, `p03-tune-v6`; одинаковые 4 семейства, pack codec, FULL/sync, pack-before-index | Сохранить SQLite reference. Смена на RocksDB не обоснована полным lifecycle. |
+| 1M / 10M / 100M фактических записей | Поэтапная публикация в обе базы, чтение настоящих значений и 100k cursor | Проверено для 8-байтного логического ключа и 48-байтного locator. Не квалифицирует окончательную CAS-схему с 256-битными ID и binding indirection. |
+| Uniform, sequential, Zipf .8/1.2 | Baseline uniform/sequential/hot80/hot99; tuned uniform/sequential и дискретный Zipf | Hot80/99 явно не называются Zipf. Все три блока, warmup и настройка RocksDB сохранены. |
+| Fanout 1/4/16/128/1000; 1/4/16/64 submitters; 95/5 и 50/50 | Записи wait-таблицы; настоящие producer threads, ограниченная очередь к одному DB actor | Проверено. Это не 64 параллельных DB writer/read connection. |
+| Значения 32B…64KiB и чанки 1MiB | Смешанный lifecycle; `p03-boundaries-v9` / `v9b` | Обнаружена и исправлена загрузка oversized relocation batch до проверки бюджета. Исправление проверено на 32/96/256MiB. |
+| Ingest/update/open/recovery/delete/relocate/GC/compact | Полные traces, startup/operation/close, RSS/CPU/I/O; interrupted relocation | Проверено для адаптера. Recovery после kill не является power-cut proof. Нет доказательства атомарности каталогов/rename после потери питания. |
+| Atomic records/edges/binding | Faults после pack write/sync, до/после DB commit; старое/новое состояние в новом процессе | Ни одной частичной публикации в проверенных точках. |
+| Stalled reader и переезд pack | Два независимых reader pin; GC откладывается до закрытия/смерти последнего | Проверено coarse store epoch. Это не per-root pin в окончательной shared CAS-композиции. |
+| Quota / ENOSPC / corruption | Предварительная pack quota; corrupt/missing pack; WSL libc ENOSPC после нового pack write+sync | Проверено различимое fail-closed поведение. Quota не включает все DB/WAL/старые packs. Реальное заполнение тома и Windows ENOSPC не квалифицированы. |
+| ≥100k full point reads/s, ≥20k mixed node writes/s | Полные значения, checksum и generated-byte oracle; batch1024 для commits | Пороги не подменяются index-only gets или числом транзакций. Windows uniform read порог не достигнут; запись проходит исследованный профиль. |
+| Общий memory budget 32/96/256MiB | OS peak RSS + Rust allocator + SQLite/Rocks counters; shared Rocks cache/memtable manager | Наблюдаемые превышения не исключаются. Это не строгая общая ByteBudget, учитывающая каждый C++ allocator/FFI owner. |
+| Write amplification ≤5× | Процессные счетчики; отдельный WSL strace с pack/DB/WAL/SST/manifest | Syscall accounting отдельно от latency. Файловые/системные счетчики не дока
+docs/architecture/sources\RFC-001-v0.4.txt:69:17. First implementation backlog (after G0 approval) ............................................................................................ 72
+docs/architecture/sources\RFC-001-v0.4.txt:98:  G6 обязывают обосновать выбранные зависимости до G0. Итого 17 PoC, 20 stress scenarios, семь
+docs/architecture/sources\RFC-001-v0.4.txt:110:   fault/model-check protocol и шесть go/no-go gates; обязательный review G0 до production
+docs/architecture/sources\RFC-001-v0.4.txt:111:   development (§15.4–15.8, §16).
+docs/architecture/sources\RFC-001-v0.4.txt:197:  • Research before product. M0 включает P00–P16 и G0: проверка независимых гипотез и
+docs/architecture/sources\RFC-001-v0.4.txt:399: C15                                  Production development gated by       P00–P16, G0 (§15.8); mandatory G1/
+docs/architecture/sources\RFC-001-v0.4.txt:400:                                     independent research PoC and         G2/G4/G5/G6, G3 explicit decision.
+docs/architecture/sources\RFC-001-v0.4.txt:555:зависят от mutable evaluator graph. research/ — отдельный workspace PoC до G0, не production crates
+docs/architecture/sources\RFC-001-v0.4.txt:754:immutable segment store для значений/длинных списков. Production backend выбирается по P03/
+docs/architecture/sources\RFC-001-v0.4.txt:788:M0/P03 сравнивает SQLite и RocksDB; P16 (§15.4) добавляет собственный специализированный
+docs/architecture/sources\RFC-001-v0.4.txt:789:каталог. P03 сравнивает зрелые варианты на одном trace-shaped KV/schema benchmark; если SQLite
+docs/architecture/sources\RFC-001-v0.4.txt:790:не выдерживает ≥100k point reads/s и ≥20k node commits/s при фиксированном 256 MiB budget на
+docs/architecture/sources\RFC-001-v0.4.txt:2077:P02/P05/P08 and stress matrix §15.5.
+docs/architecture/sources\RFC-001-v0.4.txt:2258:P03 remains the database economics baseline. P16 additionally tests a PageCatalog built for immutable
+docs/architecture/sources\RFC-001-v0.4.txt:2295:on recorded key/size/fanout/operation distributions from P00/P03/P09/P10, then integrated P12 and later
+docs/architecture/sources\RFC-001-v0.4.txt:3252: Store                                                                       Initial target ≥100k point reads/s, ≥20k node commits/s at
+docs/architecture/sources\RFC-001-v0.4.txt:3316:соответствующих результатов; §16 дополнительно требует общего pre-implementation gate G0. Все
+docs/architecture/sources\RFC-001-v0.4.txt:3340: P00                             OTel-native harness, source-   —                          Все PoC, G0
+docs/architecture/sources\RFC-001-v0.4.txt:3350: P03                              Disk-native metadata DB/pack   P00                           GraphStore, G2
+docs/architecture/sources\RFC-001-v0.4.txt:3353: P04                            Exact hit без semantic          P01/P03                         Central immutable contract,
+docs/architecture/sources\RFC-001-v0.4.txt:3354:                                    validation и edge accounting                            G2
+docs/architecture/sources\RFC-001-v0.4.txt:3356: P05                       Bounded evaluator:            P03/P04                 No graph-sized RAM, G2
+docs/architecture/sources\RFC-001-v0.4.txt:3360: P06                           Cross-snapshot dynamic        P01/P04                      Shared analysis, G3
+docs/architecture/sources\RFC-001-v0.4.txt:3363: P07                     No global phase barriers,       P05                               Early execution architecture,
+docs/architecture/sources\RFC-001-v0.4.txt:3366: P08                         Shared physical action          P02/P05                        Multiworktree/action
+docs/architecture/sources\RFC-001-v0.4.txt:3370: P09                           Frozen Starlark value           P01/P0

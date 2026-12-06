@@ -1,0 +1,26 @@
+{'Cargo.lock': '74454a8c9f45c79886d768cc13bb13b1a15fda9b7831feb95de9ee290305892e', 'Cargo.toml': '77ee02b4a1266141d1700241c7c83660682ad205d4fc4a1c8dd0ce281734dd58', 'src/accounting.rs': '785b0478e833b7733b7c86e779d5c0d2ffce72952b92215f059adf6ac0d5fcd9', 'src/async_workers.rs': '26e5a85540499665e7f69c32932f7889e84cad2c26897007a68d87f1c0138fa5', 'src/evaluator.rs': 'dc08544f11dc0c0554a8a8b6b8922123ce2cb2b206a602747e94d6ce3b531139', 'src/main.rs': '64f423a1b1b4d91c28dea530d7a476a81d22dfeeb39334206de1b3df24a06bd6', 'src/p04.rs': '8f285f8b234c29afdf0f9b6d3f920cbe6b45db378f9000064bff8f28bbb088eb', 'src/storage.rs': 'a5dfad15c7a0c8f514a5142776145c1359cbb322101d1ce45447fd304483481a', 'src/submitters.rs': '1f10adaa23ce602ce0223bab4f5661a0c17bf663ebd1047ffb749546f190cd28', 'src/workloads.rs': 'be847756a8e43a5969744c107dd910c15e64fa2e7c5229770dd7e60fb60bb468', 'src/reference/store.rs': 'a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc'}
+[package]
+name = "pbe-g2-suite"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.105"
+serde_json = "=1.0.154"
+serde = { version = "=1.0.229", features = ["derive"] }
+sha2 = "=0.11.3"
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks", "cache"] }
+fs2 = "=0.4.3"
+rocksdb = { version = "=0.25.0", default-features = false, features = ["bindgen-runtime"] }
+
+[profile.perf]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+incremental = false
+debug = false
+strip = "debuginfo"
+panic = "abort"
+

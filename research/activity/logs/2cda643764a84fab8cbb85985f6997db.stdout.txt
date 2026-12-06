@@ -1,0 +1,35 @@
+--- v9
+
++++ pg1
+
+@@ -80,11 +80,14 @@
+
+   ensure!(loc.len()==48,"Corrupt: locator size");let generation=u32::from_le_bytes(loc[..4].try_into()?);let off=u64::from_le_bytes(loc[4..12].try_into()?);let len=u32::from_le_bytes(loc[12..16].try_into()?)as usize;
+   ensure!(len<=1<<20,"Corrupt: locator oversized");let other;
+   let file=if generation==self.generation{&self.pack}else{other=File::open(self.dir.join(format!("pack-{generation:08}.dat"))).context("Unavailable: pack")?;&other};
+-  ensure!(off.checked_add(len as u64).is_some_and(|end|end<=file.metadata().map(|m|m.len()).unwrap_or(0)),"Corrupt: pack bounds");
++  // Exact reads prove bounds for nonempty records without per-record metadata.
++  // Empty records still need an EOF check; never cache length across publishers.
++  let end=off.checked_add(len as u64).context("Corrupt: pack bounds overflow")?;
++  if len==0{ensure!(end<=file.metadata()?.len(),"Corrupt: pack bounds");}
+   let mut value=vec![0;len];let mut done=0;while done<len{
+    #[cfg(windows)] let n={use std::os::windows::fs::FileExt;file.seek_read(&mut value[done..],off+done as u64)?};
+    #[cfg(unix)] let n={use std::os::unix::fs::FileExt;file.read_at(&mut value[done..],off+done as u64)?};
+-   ensure!(n>0,"Unavailable: short pack read");done+=n;
++   ensure!(n>0,"Corrupt: pack bounds (short read)");done+=n;
+   }self.pack_read_bytes+=len as u64;
+   ensure!(&Sha256::digest(&value)[..]==&loc[16..],"Corrupt: pack checksum");Ok(value)
+  }
+STAGED PLAN False
+ure/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/p03-gate','research/g2suite/ACCEPTANCE.md','research/g2suite/build.py','research/m0-closure','research/g2suite/ADR-002.md','research/g2suite/native/src/storage.rs'],
+    ['git','commit','-m','research: freeze M0 scope and qualify full pack reads'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+plan_path=ROOT/'research/activity/P03_GATE_PUBLICATION_PLAN.json'
+if plan_path.exists():
+    assert a.resume; plan=json.loads(plan_path.read_text(encoding='utf-8')); assert plan['commands']==commands
+    append({'kind':'publication_plan_resumed','sha256':sha(plan_path)})
+else:
+    plan={'utc':now(),'branch':BRANCH,'commands':commands,'external_receipt':str(receipt),
+        'policy':'authorized non-force PoC push; external Git receipts avoid self-reference'}
+    plan_path.write_text(json.dumps(plan,indent=2),encoding='utf-8'

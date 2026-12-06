@@ -1,0 +1,123 @@
+process group/tree/service coverage; on Linux PSS and cgroup memory incl. file cache, Windows commit/
+
+
+5 декабря 2026 · Проект для ревью                                                                           69 / 79
+
+=== PAGE 70 ===
+PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+
+private/working set and Job metrics, macOS physical footprint/RSS and process counters as available. Mark
+scope exactly; not apples-to-apples across OS memory types. Cost of profiling/sampling and external
+Collector/service counted where used; measurement sidecar resource separately. Exclude compiler
+subprocesses only for engine-budget metric, include for aggregate system metric. Distinguish shared
+physical memory from duplicated RSS and cache bytes. Measure energy/IO optional if trustworthy
+hardware counters available, no invented values.
+
+Each verdict.json : pass|fail|inconclusive|blocked per gate, tested profile/host, observed counters
+and output digest comparison, provenance links, all anomalies, coverage gaps, whether hypothesis
+supported, explicit next decision (retain/pivot/defer/stop). No automatic promotion from one
+microbenchmark or proof-of-correctness; main performance metrics are complete-command + complete-
+lifecycle cost. Publish local immutable evidence and OTel records without reliance on a remote backend;
+raw Bazel legacy artifacts used only as oracle in compatibility tests, not as PBE instrumentation source.
+
+15.8. Go/no-go investment decision before M1
+
+ Gate                            Mandatory evidence                   Failure decision
+
+ G1 — Immutable source & portable     P01/P02 correctness, actual four        Redesign source model/backend. No
+ VFS                                     native hosts, sealed/live distinction,      production engine before strict
+                                             capability matrix                     immutable source and portable
+                                                                                 baseline established.
+
+ G2 — Disk & demand core             P03/P04/P05 store selection, zero       Redesign identity, paging or store; do
+                                             exact-hit freshness/edges/FS,           not implement frontend on failed
+                                 bounded sparse/deep graph,             core.
+                                         cancellation/GC safety
+
+ G3 — Shared metadata economy       P06/P11 correctness + complete         Stop/defer generalized cross-context/
+                                     producer/consumer cost on genuine    remote metadata reuse if
+                                            rule family                             uneconomic/inconclusive. Local exact
+                                                                            reuse may proceed; narrow scope
+                                                                      documented.
+
+ G4 — Phase-free execution & shared    P07/P08 causal overlap, claims/errors/   Redesign ownership/guards. No
+ actions                                      effects, independent producer/cancel,   hidden global phase or unsafe sharing
+                                          materialization/REAPI oracle           downgrade.
+
+ G5 — Native language & OTel          P09 dialect feasibility/unsupported       Revise runtime/schema/export design;
+                                      API manifest, P00/P10               no conduit fallback as permanent
+                                         instrumentation, lossless compatibility   architecture. Unavailable statistical
+                                           projection and budgets                    profile capability explicitly blocks that
+                                                                                 advertised capability.
+
+ G6 — Lightweight dependency         P13–P16 and expanded P09 receipts;   Do not promote unsafe or
+ choices                            dependency ledger, tuned controls,     uneconomic rewrites. A mature
+                                          §10.9.4 gates; adopt/retain/defer        reference backend satisfying other
+                                          decisions for every compared           gates is a valid pass; missing
+                                  component                             evidence/decision is not.
+
+ G0 — Integrated decision             P12 composition, S01–S20 applicable   No product implementation. Choose
+                                         evidence, unresolved risks/ADR         next bounded experiment or revise
+                                           review; G1/G2/G4/G5/G6 pass; G3       fundamental design.
+                                      pass or explicit scope deferral
+
+Approval requires recorded review of measured results, not checkboxes filled in advance. If budgets need
+adjustment, justify before rerun with new protocol; no post-hoc relaxation to label existing sample pass. G0
+
+
+5 декабря 2026 · Проект для ревью                                                                           70 / 79
+
+=== PAGE 71 ===
+PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+
+does not certify full Bazel compatibility (later M4–M7 still mandatory) or prove all possible workload
+performance; it establishes credible architectural foundation and which design options to carry forward.
+Prioritize smaller experiments with decisive failures over months of building a replacement system on
+untested assumptions.
+
+16. Delivery roadmap — milestones and explicit stop/
+go gates
+
+These are engineering milestones, not runtime build phases. M0 is the research program, not
+production implementation. P00–P16 (§15.4) are disposable, minimal experiments; production work M1+
+starts only after reviewed G0 (§15.8). M1/M2/M3 then harden the proven contracts in production-grade
+components and repeat their gates at realistic scale. Workstreams can parallelize after relevant contracts
+freeze and gate approval.
+
+ Milestone                            Deliverable / dependencies            Definition of done
+
+ M0 — Research, evidence + contracts    Freeze Bazel 9.3.3 oracle and         G0 review: G1/G2/G4/G5/G6 pass; G3
+                                   dependency ledger; ADR-001..012;      pass or explicit defer; composition and
+                                   P00–P16 minimal PoC, stress matrix,     unresolved risks recorded. No product
+                                       formal model, native hosts and OTel     implementation before this decision.
+                                              receipts.
+
+ M1 — Immutable source, portable VFS   Production Merkle forest, edit API,       G0; I01–I08 mutation/crash model;
+ and CAS                                 SourceFs/ArtifactFs/HostFs/PAL,        P01–P04 regressions incl. 1M-depth
+                                        sealed types, durable context/exact      zero validation, native four-host CI; no
+                                          bindings, GC and native OTel           mandatory mounts.
+                                         instrumentation.
+
+ M2 — Disk-native evaluator              Synthetic typed keys, resumable       1M/10M/100M sparse gate, cycles,
+                                        frame, paged waits, single-flight,         cancellation, no deadlock and no
+                                    budget governor, errors.               hidden graph RAM. Compare in-
+                                                            memory baseline.
+
+ M3 — Shared metadata hardening          If G3 passed: production support for    Repeat P06/P11 oracle and
+  (conditional)                       bounded portable bundles, pinned      producer+N cost gate; if loses at scale,
+                                          bindings, proof/candidate policy, one    disable or revise, not promotion based
+                                     genuine rule family and two fresh      on hits.
+                                         worktrees. Otherwise exact local
+op-admission → v7 durable epoch fence, отдельный reap; v9 regression | Eager cleanup отклонен как граница отмены. Epoch fence перспективен, но 5 повторов не квалифицируют production p99; физический reclaim и file vacuum учитываются отдельно. |
+| Fairness: ten tiny requests | FIFO и reservation1/8 событий, isolated baseline, 5 блоков на million chain/hot | Диагностика, не доказательство одинаковой доли CPU: цена событий неоднородна. Производственная политика требует временной/байтовой квоты и композиции. |
+| 64/128/256/512MiB и 1/2/4/16/64 requesters | Window sweep + actual worker sweep, OS peak RSS и allocator counters | Наблюдаемые пределы проверены; owner-complete allocation admission не доказан. |
+| Oversized atomic / streamable aggregate | 1MiB atomic success; 128MiB под64MiB → ResourceExhausted до payload allocation; million stream | Проверено фиксированное reservation правило. Это не полная система decoded-byte leasing. |
+| Quota/backpressure/recovery composition | Worker queues bounded; store quota/error cases независимы | Scheduler-wide disk quota/backpressure, restart in-flight I/O, multi-epoch fairness и shared CAS/AC интеграция остаются отдельными требованиями. |
+
+Итоговое решение: результаты достаточны для сохранения SQLite reference,
+отказа от eager cancellation sweep как условия пользовательской отмены и
+продолжения epoch-fenced evaluator. **G2 — не pass; M0 — не закрыт.**
+Нативные Mac/ARM отложены владельцем; они не являются отрицательными или
+положительными результатами Windows/WSL. Общий 24-часовой soak и G0 review
+относятся к композиции M0 и здесь не подменяются короткими синтетическими runs.
+

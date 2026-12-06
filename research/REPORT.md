@@ -1,3 +1,5 @@
+> Новый этап: [P03 full-read gate и закрытие M0](p03-gate/REPORT.md), RFC v0.35. windows: 105982 full reads/s, 151.12MiB max RSS; wsl: 277593 full reads/s, 147.00MiB max RSS. Решение: adopt-pg1-adapter. Namespace tuning отложен; G3 generalized reuse имеет явное DEFER. Полные G2/G0 открыты.
+
 > Новый этап: [проверка каноничности при декодировании namespace](namespace-lookup/REPORT.md), RFC v0.34. 1200 основных замеров Windows/WSL, 170 новых qualification cases и 60 полных аудитов. Решение: adopt-local-canonical-decoder. M0 открыт.
 
 > Предыдущий этап: [широкое сравнение форматов namespace](namespace-format/REPORT.md), RFC v0.33. 800 замеров Windows/WSL до 10M записей и 88 полных аудитов. Решение: retain-n6a-default-n11a-qualified-candidate. Полные G1/G2/M0 открыты.

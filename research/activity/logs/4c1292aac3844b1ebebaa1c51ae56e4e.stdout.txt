@@ -1,0 +1,86 @@
+_sha256"]
+summary=json.loads((ROOT/"research/results/summary.json").read_text())
+assert summary["qualification"]=="M0_INCOMPLETE"
+for host,value in summary["hosts"].items():
+    assert len(value["cases"])==17
+    for key,case in value["cases"].items():
+        raw=json.loads((ROOT/case["file"]).read_text(encoding="utf-8"))
+        assert key==raw["case"] and raw["status"]==case["status"]=="diagnostic_pass"
+        assert raw["m0_gate"]=="not_qualified"
+        for name,digest in {**raw["source_sha256"],"PROTOCOL.md":raw["protocol_sha256"]}.items():
+            assert sha(ROOT/"research/source-snapshots"/digest/name)==digest;checks+=1
+    extra=json.loads((ROOT/f"research/results/{host}-supplement.json").read_text())
+    assert extra["independent_seeds"]["data"]["checks"]==100000
+    assert extra["exact_scale"]["data"]["unrelated_collected"]==1000000
+    assert len(extra["crash"]["data"]["kill_points"])==4
+    for sample in extra["exact_scale"]["data"]["samples"]:
+        assert "edges" not in sample["access"]["table_reads"]
+        assert set(sample["access"]["table_writes"])<={"pins"}
+        assert sample["access"]["source_open_attempts"]==0 and not sample["extra_python_io_attempts"]
+        checks+=1
+lock=json.loads((ROOT/"conformance/bazel-9.3.3.lock.json").read_text())
+for host,key in (("windows","windows_x86_64_sha256"),("wsl","linux_x86_64_sha256")):
+    env=json.loads((ROOT/f"research/results/{host}-environment.json").read_text())
+    assert env["binaries"]["bazel"]["sha256"]==lock["oracle"][key];checks+=1
+assert sha(ROOT/"docs/architecture/sources/RFC-001-v0.4.pdf")=="f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0"
+for name in ("README.md","research/REPORT.md","research/REPLAY.md","docs/architecture/RFC-001.md"):
+    path=ROOT/name
+    for target in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding="utf-8")):
+        if target.startswith(("https:","http:","#")):continue
+        assert (path.parent/target.split("#",1)[0]).exists(),(name,target)
+        checks+=1
+pending=[starts[k]["action"] for k in starts.keys()-finished]
+assert all(x in ("verify-evidence",) for x in pending),pending
+print(json.dumps({"checks":checks,"journal_rows":len(rows),"completed_commands":sum(r["kind"]=="command_finished" for r in rows),
+                  "reconciled_commands":sum(r["kind"]=="command_reconciled" for r in rows),
+                  "pending_self_check":pending,"authoritative_diagnostics":34,"status":"evidence_verified","m0":"incomplete"}))
+
+import argparse,hashlib,json,zipfile
+from pathlib import Path
+HERE=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args();base=Path(a.root);out=HERE/'evidence';out.mkdir(exist_ok=True);target=out/(a.host+'.zip');assert not target.exists()
+comparison=base/f'namespace-lookup-{a.host}-comparison'
+assert json.loads((comparison/'complete.json').read_text())['samples']==600
+assert json.loads((comparison/'summary.json').read_text())['samples']==600
+versions=['n6a','n11a','n11p','n12a','n12q2']+(['n12q'] if a.host=='windows' else []);files=[];binaries={}
+include=['build-'+v for v in versions]+[f'namespace-refs-{a.host}-n6a-qualification',f'namespace-prefix-{a.host}-n11a-qualification']
+for path in sorted(base.iterdir()):
+ if path.name.startswith('namespace-lookup-') or path.name in include:
+  if path.is_file() and path.suffix=='.json':files.append(path)
+  elif path.is_dir():files.extend(p for p in path.rglob('*') if p.is_file() and p.suffix in ['.json','.jsonl','.py','.rs','.md','.toml','.lock','.txt'] and 'target' not in p.parts)
+for v in versions:
+ b=json.loads((base/f'build-{v}/build.json').read_text())['binary'];assert hashlib.sha256(Path(b['path']).read_bytes()).hexdigest()==b['sha256'];binaries[v]=b['sha256']
+sources=[(p.relative_to(base).as_posix(),p) for p in sorted(files)]
+for directory in ['namespace-layout','namespace-refs','namespace-decode','namespace-prefix','namespace-format']:
+ sources.extend(('support/'+directory+'/'+p.name,p) for p in sorted((HERE.parent/directory).glob('*.py')))
+manifest={}
+with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+ for name,p in sources:
+  data=p.read_bytes();assert name not in manifest;manifest[name]=dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest());info=zipfile.ZipInfo(name,date_time=(2026,12,6,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
+r=dict(host=a.host,archive=target.name,archive_bytes=target.stat().st_size,archive_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),files=manifest,binary_hashes=binaries,scope='60 diagnostic and 600 final samples; new n12 qualification, immutable controls, native decoder differential, full-tree audit receipts and failed pre-timing attempts. Physical CAS and binaries remain on SSD.')
+(out/(a.host+'-manifest.json')).write_text(json.dumps(r,indent=2),encoding='utf-8',newline='\n');print(json.dumps({k:v for k,v in r.items() if k!='files'}));print('files',len(manifest))
+
+"""Independent immutable receipt, aggregate and cross-format semantic verifier."""
+import argparse,hashlib,json,math,statistics,zipfile
+from pathlib import Path
+HERE=Path(__file__).parent;checks=0;results={};hostroots={};hostdigests={};sources={}
+p=argparse.ArgumentParser();p.add_argument('--host',choices=['windows','wsl']);a=p.parse_args();hosts=[a.host] if a.host else ['windows','wsl']
+def require(value):
+    global checks
+    assert value;checks+=1
+def parse(z,path):return json.loads(z.read(path))
+for host in hosts:
+    manifest=json.loads((HERE/'evidence'/f'{host}-manifest.json').read_text());archive=HERE/'evidence'/manifest['archive']
+    require(archive.stat().st_size==manifest['archive_bytes']);require(hashlib.sha256(archive.read_bytes()).hexdigest()==manifest['archive_sha256'])
+    with zipfile.ZipFile(archive) as z:
+        require(set(z.namelist())==set(manifest['files']));starts={};finishes={};sources[host]={};reader_starts=0;reader_finishes=0
+        for path,metadata in manifest['files'].items():
+            data=z.read(path);require(len(data)==metadata['bytes']);require(hashlib.sha256(data).hexdigest()==metadata['sha256'])
+            if path.endswith('/commands.jsonl'):
+                campaign=parse(z,path.rsplit('/',1)[0]+'/provenance.json');expected_binary=parse(z,'build-'+campaign['version']+'/build.json')['binary']['path']
+                for line in data.splitlines():
+                    r=json.loads(line)
+                    if r['kind']=='start':require(r['id'] not in starts);require(r['argv'][0]==expected_binary);starts[r['id']]=r
+                    if r['kind']=='finish':
+                        require(r['id'] in starts and r['id'] not in finish
+diag_rows 0

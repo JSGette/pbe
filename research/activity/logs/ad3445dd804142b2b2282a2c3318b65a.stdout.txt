@@ -1,0 +1,80 @@
+rows 0
+copies False
+e remain unchanged.
+
+The conservative experiment selection rule requires improved deep medians,
+every matrix median <=1.10x baseline, every matrix peak RSS <=1.25x baseline,
+and deep-edit p95 <=25 ms on both hosts, in addition to correctness.
+These comparison tolerances are not new mandatory RFC gates and do not
+replace the original 25 ms criterion or full G1/G2/M0 acceptance.
+
+Recorded decision: retain-n6a-default-n11a-qualified-candidate. windows: deep-edit p95 21.953 ms (<=25 ms: True); wsl: deep-edit p95 22.018 ms (<=25 ms: True).
+
+Next bounded work: Профилировать lookup в flat-unique/10000 (k=0): отдельно измерить чтение пакетов, подготовку ссылок, восстановление записей и каноническую проверку; затем проверить узкий кандидат на том же контрпримере и отрицательных контролях.
+
+Full SourceFs/ingress/capability semantics, owner-complete ByteBudget and separate G2-G4 obligations remain open. Namespace microbenchmarks do not update complete-build/Bazel claims.
+
+## 39. Canonical validation during decoding (v0.34)
+
+[Protocol](../../research/namespace-lookup/PROTOCOL.md),
+[report](../../research/namespace-lookup/REPORT.md),
+[correctness argument](../../research/namespace-lookup/CORRECTNESS.md),
+[replay](../../research/namespace-lookup/REPLAY.md),
+[audit](../../research/namespace-lookup/audit-result.json).
+
+The flat-unique point-lookup counterexample was profiled using unchanged
+n6a/n11a/n11p: 120 diagnostic timings across Windows/WSL. Both indirect
+reference loading and canonical leaf reconstruction contribute to cost.
+n12a changes only namespace.rs decode, checking the unique canonical form
+during parsing instead of reconstructing it. Maximal common prefixes, names,
+depth, metadata, ASCII-folded order, fully used sorted reference tables,
+chunk shape and chunk identities remain enforced. Branch checks are unchanged.
+The encoder, format identifiers, snapshots, CAS/AC and persistence are unchanged.
+Error order/wording may differ; acceptance and decoded values must agree.
+
+170 new qualification scenarios and 20508 native differential comparisons
+passed. 314 unchanged qualification records were reused, not re-executed.
+1200 final timings cover five shapes, lookup and single edit, 20 rotating
+blocks for n6a/n11a/n12a on each host. All 60 initial/final performance trees
+were fully audited against independent Python oracles and native scans.
+The n11a/n12a roots, counters and logical pack reads match. Sources and
+same-format results agree across hosts; semantic digests agree across formats.
+
+Local selection requires >=10% median improvement on the counterexample,
+no median latency regression >10%, and no maximum RSS regression >10%, on
+both hosts in addition to correctness. This is a local research selection
+rule, not a replacement for full RFC gates or a global format promotion.
+The targeted matrix reaches 1M entries; earlier 10M results remain n11a-only.
+All observations/outliers and preparation failures are retained. The change
+reduces decoder work but does not reduce bytes read from packs.
+
+O3/fat LTO/native CPU and SSD E:/E:-backed ext4 remain in use. Native Mac/ARM
+is owner-deferred. CAS-only artifacts, default local AC, FULL/atomic heads
+and absence of an output base remain unchanged. M0 and full G1/G2 remain open.
+
+Recorded decision: adopt-local-canonical-decoder.
+
+Next bounded work: Проверить оставшуюся амплификацию чтения плоских листьев: размер листа и таблицы ссылок, с сохранением выигрыша глубоких путей и полной проверки целостности.
+
+();
+  fs2::FileExt::unlock(&self.lifetime)?;fs2::FileExt::lock_shared(&self.lifetime)?;operation
+ }
+ // Single-writer relocation preserves old packs. Reclamation requires a separate
+ // lifetime proof and is deliberately never inferred from completing this scan.
+ pub fn relocate(&mut self)->Result<Value>{
+  let old=self.generation;self.generation+=1;while self.dir.join(format!("pack-{:08}.dat",self.generation)).exists(){self.generation+=1;}
+  self.pack=OpenOptions::new().create_new(true).append(true).read(true).open(self.dir.join(format!("pack-{:08}.dat",self.generation)))?;self.pack_bytes=0;
+  let mut cursor=Vec::new();let mut count=0;let window=self.budget/16;let mut peak_batch_bytes=0;
+  loop{let entries=self.backend.range(0,&cursor,128)?;if entries.is_empty(){break;}let mut rows=Vec::with_capacity(entries.len());let mut bytes=0;
+   for(k,loc)in &entries{ensure!(loc.len()==48,"Corrupt: locator size");let size=u32::from_le_bytes(loc[12..16].try_into()?)as u64;ensure!(size<=1<<20&&size<=window,"ResourceExhausted: relocation record exceeds byte window");
+    if bytes+size>window{self.publish(&rows,&[])?;count+=rows.len();rows.clear();bytes=0;fault("during_relocation");}
+    rows.push((k.clone(),self.read_location(loc)?));bytes+=size;peak_batch_bytes=peak_batch_bytes.max(bytes);
+   }if !rows.is_empty(){self.publish(&rows,&[])?;count+=rows.len();fault("during_relocation");}cursor=entries.last().unwrap().0.clone();cursor.push(0);
+  }
+  self.backend.apply(&[(3,b"active-pack".to_vec(),Some(self.generation.to_le_bytes().to_vec()))])?;
+  Ok(json!({"moved":count,"old_generation":old,"generation":self.generation,"old_pack_retained":true,"peak_batch_bytes":peak_batch_bytes,"batch_window_bytes":window}))
+ }
+}
+pub fn key(id:u64)->Vec<u8>{id.to_be_bytes().to_vec()}
+pub fn payload(id:u64,size:usize,version:u64)->Vec<u8>{let mut out=vec![0u8;size.max(32)];out[..8].copy_from_slice(&id.to_le_bytes());out[8..16].copy_from_slice(&version.to_le_bytes());for(i,b)in out[16..].iter_mut().enumerate(){*b=(id.wrapping_mul(37).wrapping_add(i as u64).wrapping_add(version*11)%251)as u8;}out}
+

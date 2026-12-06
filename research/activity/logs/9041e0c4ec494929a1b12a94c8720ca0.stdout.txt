@@ -1,0 +1,43 @@
+research/g2suite/native/src/workloads.rs-5-fn number(c:&Value,k:&str,d:u64)->u64{c[k].as_u64().unwrap_or(d)}
+research/g2suite/native/src/workloads.rs-6-fn string<'a>(c:&'a Value,k:&str,d:&'a str)->&'a str{c[k].as_str().unwrap_or(d)}
+research/g2suite/native/src/workloads.rs-7-fn quantiles(mut ns:Vec<u64>)->Value{ns.sort_unstable();if ns.is_empty(){return json!({});}let n=ns.len();json!({"n":n,"p50_ns":ns[(n-1)/2],"p95_ns":ns[((n as f64*0.95).ceil()as usize).saturating_sub(1)],"p99_ns":ns[((n as f64*0.99).ceil()as usize).saturating_sub(1)],"max_ns":ns[n-1]})}
+research/g2suite/native/src/workloads.rs:8:fn size(id:u64,mode:&str)->usize{if mode=="mixed"{match id%100{0=>65536,1..=9=>1024,10..=29=>128,_=>32}}else{mode.parse().unwrap_or(32)}}
+research/g2suite/native/src/workloads.rs-9-fn uniform(rng:&mut u64)->f64{*rng=rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);((*rng>>11)as f64+0.5)/((1u64<<53)as f64)}
+research/g2suite/native/src/workloads.rs-10-// Rejection sample discrete k^-s using integrated power-law bins as proposal.
+research/g2suite/native/src/workloads.rs-11-fn zipf(rng:&mut u64,n:u64,s:f64)->u64{if n<=1{return 0;}let power=1.0-s;let top=((n+1)as f64).powf(power);let first=(2.0f64.powf(power)-1.0)/power;
+--
+research/g2suite/summary.json-19-            76893.73900419532
+research/g2suite/summary.json-20-          ],
+research/g2suite/summary.json-21-          "uniform_peak_rss_mib": 150.40234375,
+research/g2suite/summary.json:22:          "mixed_nodes_s": 373681.2602690769,
+research/g2suite/summary.json:23:          "mixed_nodes_s_min": 365401.18492296245,
+research/g2suite/summary.json-24-          "lifecycle_process_seconds": [
+research/g2suite/summary.json-25-            3.021532,
+research/g2suite/summary.json-26-            3.0002716,
+--
+research/g2suite/summary.json-43-            5191.209372167871
+research/g2suite/summary.json-44-          ],
+research/g2suite/summary.json-45-          "uniform_peak_rss_mib": 167.98046875,
+research/g2suite/summary.json:46:          "mixed_nodes_s": 474041.7162402164,
+research/g2suite/summary.json:47:          "mixed_nodes_s_min": 462201.6141929174,
+research/g2suite/summary.json-48-          "lifecycle_process_seconds": [
+research/g2suite/summary.json-49-            3.0413589,
+research/g2suite/summary.json-50-            3.0284403,
+--
+research/g2suite/summary.json-507-            185935.80804225177
+research/g2suite/summary.json-508-          ],
+research/g2suite/summary.json-509-          "uniform_peak_rss_mib": 146.5,
+research/g2suite/summary.json:510:          "mixed_nodes_s": 235496.55757333586,
+research/g2suite/summary.json:511:          "mixed_nodes_s_min": 228073.7247859223,
+research/g2suite/summary.json-512-          "lifecycle_process_seconds": [
+research/g2suite/summary.json-513-            2.638309979,
+research/g2suite/summary.json-514-            2.637106541,
+--
+research/g2suite/summary.json-531-            11982.538917274835
+research/g2suite/summary.json-532-          ],
+research/g2suite/summary.json-533-          "uniform_peak_rss_mib": 159.96484375,
+research/g2suite/summary.json:534:          "mixed_nodes_s": 259125.01337579306,
+research/g2suite/summary.json:535:          "mixed_nodes_s_min": 240052.33793909432,
+research/g2suite/summary.json-536-          "lifecycle_process_seconds": [
+research/g2suite/summary.json-537-            2.785539669,
+research/g2suite/summary.json-538-            2.82944079,

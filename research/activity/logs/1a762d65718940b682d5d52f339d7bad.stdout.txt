@@ -1,0 +1,140 @@
+ass. |
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+| G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы. [e3](execution/REPORT.md): snapshot → trusted child → atomic action AC → fresh consumer в общем CAS/arena; dependency causality, cancel/error/timeout, crash/retry, runtime identity, corruption и held-reader/GC | Общий phase-free interpreter и доказательство discovery/execution overlap; claims/errors/effects, независимые producers/cancel и fairness на требуемом масштабе; применимые execution/REAPI и recovery cases. Finite coordinator и встроенный bootstrap tool не доказывают произвольный compiler backend. Учитывать измененную владельцем модель артефактов. |
+| G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
+| G6 / P13–P16, расширенный P09 | Dependency ledger, исходные сравнительные probes, O3/LTO, последующий native accounting | Полный component adopt/retain/defer с tuned controls, интеграционными receipts и критериями §10.9.4. Сохранить зрелый reference backend допустимо; пропустить измерение/решение — нет. |
+| G0 / P12 + stress | Часть вертикальных native сценариев и конечных randomized моделей | G1/G2/G4/G5/G6 pass; G3 pass или мотивированное defer; composition, применимые S01–S20, ADR/риски и review. Пока не выполнено. |
+
+## Порядок завершения
+
+1. Закрывать G2 отдельными доказательствами P04, P03, P05. Сначала использовать
+   существующие native пути и минимальные синтетические probes. Отрицательные
+   результаты влияют на решение по архитектуре, а не скрываются оптимизацией
+   порога после измерений.
+2. Продолжить G1/G4 на [проверенной конечной композиции](execution/REPORT.md)
+   source snapshot → action → CAS/AC → fresh consumer. [Пакетный ingress и явные
+   CAS edits](capture/REPORT.md) и [paged scale](namespace/REPORT.md) и [same-format optimization](namespace-opt/REPORT.md) проверены; проверка общих префиксов [завершена](namespace-prefix/REPORT.md); широкое сравнение n6a/n11a [завершено](namespace-format/REPORT.md); далее полный SourceFs,
+   надёжный source ingress и полная capability matrix, discovery/execution
+   overlap, claims/errors/effects и независимая отмена в требуемом объёме.
+3. Завершить решения G5/G6 и явное решение G3. У каждого применимого пункта
+   S01–S20 должны быть receipt и вывод; у неприменимого — обоснование.
+4. Зафиксировать состав композиции и протокол S14: 1k/10k последовательных
+   edits/builds, периодические большие сборки/GC и наблюдение за накоплением
+   ресурсов. Исходный S14 оговаривает ≥24h soak условием «if resource allowed»;
+   объём M0-прогона и ограничения ресурсов фиксируются в evidence/review.
+   Минимум 24h обязателен перед заявлением long-lived production stability
+   (§15.5). Короткий smoke или только запуск процесса не доказывают сутки.
+5. Свести отчет, проверить воспроизводимость и пройти G0 review. Mac/ARM остаются
+   отдельным согласованным отложенным пакетом; локальная приемка не заменяет
+   полный четырехплатформенный G0 исходного RFC.
+
+## Ограничения интерпретации
+
+CAS и локальный AC включены по умолчанию. Постоянного output base и дерева
+артефактов нет. Старое сравнение материализации с Bazel — исторический
+эксперимент с указанными границами, не текущая оценка CAS-only execution.
+Снимки исходников в CAS задают направление модели, но полный повторный scan
+не является доказательством быстрого incremental seal.
+
+Смена диска в раннем P04 исследовании — отдельное условие эксперимента:
+Windows NTFS и WSL ext4 находятся на NVMe E:. Результаты не следует
+приписывать изменениям алгоритма относительно прежних прогонов на C:.
+В том P04 исследовании проверяемый native бинарник уже был собран с O3/LTO
+и не менялся. Последующая P03–P05 кампания использует отдельно версионированные
+native кандидаты с O3/LTO, включая исправления relocation и cancellation;
+старые timings не приписываются новой версии.
+
+Из этой ведомости нельзя честно получить процент готовности или точный ETA:
+обязательные пакеты различаются по объему, некоторые гипотезы могут дать
+отрицательный результат. Прежняя формулировка о безусловном минимальном
+календарном остатке в 24 часа была чрезмерным толкованием RFC, а не изменением
+владельца. Исходная условность S14 восстановлена; production stability без
+завершённого ≥24h soak не заявляется.
+
+> Новый этап: [пакетные CAS-правки и совместимый fast identity](namespace-opt/REPORT.md), RFC v0.27. Все480 парных замеров и206 qualification case records сохранены. windows depth1024 p95 115.994ms; wsl depth1024 p95 166.814ms. G1/M0 остаются открытыми.
+
+> Новый этап: [форматы namespace и причины хвостов задержек](namespace-layout/REPORT.md), RFC v0.28. 480 samples,348 qualification case records,126 полных аудитов; windows: depth1024 59.922→52.646ms; unique ladder 155.645→744.368ms; wsl: depth1024 72.113→38.608ms; unique ladder 158.311→600.486ms. G1/M0 остаются открытыми.
+
+Предыдущий ограниченный эксперимент (завершён v0.34): Профилировать lookup в flat-unique/10000 (k=0): отдельно измерить чтение пакетов, подготовку ссылок, восстановление записей и каноническую проверку; затем проверить узкий кандидат на том же контрпримере и отрицательных контролях.
+
+Следующий ограниченный эксперимент: Проверить оставшуюся амплификацию чтения плоских листьев: размер листа и таблицы ссылок, с сохранением выигрыша глубоких путей и полной проверки целостности.
+
+# P03–P05: ведомость доказательств и решений
+
+Это ведомость исследовательской кампании, а не утверждение о прохождении G2.
+
+Новый follow-up: [пакетный source ingress и immutable edits](../capture/REPORT.md), RFC v0.25.
+s3 устраняет повторное вычисление CAS ID при проверке ссылок внутри batch,
+сохраняя тот же durable commit. Парный контроль в одном бинарнике подтверждает
+снижение ID calls и стоимости16-file EditBatch; source head/generation и snapshot
+публикуются атомарно в общем arena. Повторены34 numeric и34 action regression
+records на каждом хосте (3 Windows action capability exclusions).
+Это не новый100M storage/readpath прогон и не закрытие численных G2 gates.
+Отрицательный контроль доказывает предел двух live scans; явные CAS edits
+не заменяют квалификацию ingress/capabilities и1M→10M namespace.
+
+Предыдущий follow-up: [снимки исходников и реальные действия в общем CAS](../execution/REPORT.md), RFC v0.24.
+e3 сохраняет общий каталог/arena и числовой evaluator, добавляя конечный source/action
+путь, атомарный action AC и actual-pack read потребителя после relocation.
+На хост: 34 case records (Windows: 31 сценарий + 3 ограничения), 34 группы
+регрессии c3 и 160 timing samples. Отрицательный e2 контроль удаления
+action-definition сохранён, e3 отвергает повреждение. Full scan 1024 файлов
+занимает 1,29 с Windows / 4,63 с WSL; capture/seal исключены из action timings
+и измерены отдельно. Это не общий phase-free evaluator, не дешёвый incremental
+seal и не закрытие численных G2 gates, полного G1/G4 или M0.
+
+Предыдущий follow-up: [общая CAS/AC/evaluator композиция](../composition/REPORT.md), RFC v0.23.
+Canonical256-bit IDs, bindings, ordered edges и evaluator разделяют один каталог
+и metadata arena; exact-hit bypass доказан authorizer. По35 групп correctness
+и5 serial benchmark-блоков на Windows/WSL. Это закрывает минимальный стык
+прежних отдельных прототипов, но не100M qualification новой схемы, fairness,
+owner-complete ByteBudget, production execution или численные G2 thresholds.
+
+Следующий follow-up: [bounded pack retention / quota](../quota/REPORT.md), RFC v0.22.
+Общий logical-file budget, maintenance reserve, writer admission и resumable
+relocation проверены при Q16/32/64MiB на Windows/WSL, включая 19+1 групп,
+SQLite FULL и process faults. Это отдельный небольшой SQLite/pack adapter;
+финальная CAS/AC/scheduler композиция, масштабируемая metadata arena,
+физическая квота тома и power-loss по-прежнему не квалифицированы.
+
+Последующее исследование от 2026-12-06: [P04 layout и локальный reader guard](../readpath/REPORT.md).
+Отдельный короткий epoch-кандидат улучшил standalone latency и позволил checkpoint
+при живом consumer, но задерживает весь GC. Это не переоценка старых timings и
+не полный P04/G2 pass; quota/backpressure и pack-backed интеграция остаются открытыми.
+Успешное завершение процесса означает совпадение с его оракулом. Численные
+пороги, полнота архитектуры и платформенная квалификация проверяются отдельно.
+Нормативные требования: [v0.4](../../docs/architecture/sources/RFC-001-v0.4.txt),
+разделы P03–P05; изменения владельца сохранены в [RFC](../../docs/architecture/RFC-001.md).
+Все значения, включая неудачные варианты, приведены в [отчете](REPORT.md) и
+[машинной сводке](summary.json). Порядок воспроизведения: [REPLAY](REPLAY.md).
+
+Основная масштабная серия P05 — `p05-scale-v4-recheck`: полный повтор
+117 операций на каждом хосте со строгим последовательным запуском Windows,
+затем WSL. Исходная `p05-scale-v4` сохранена как дополнител
+# M0 closure priority — owner direction after RFC v0.34
+
+Owner instructed to freeze namespace optimization and finish mandatory M0 work.
+n12a is retained as a qualified local decoder candidate; n6a remains the common
+format reference. Flat lookup read amplification is a documented limitation,
+not an extra M0 gate. No further namespace micro-optimization is scheduled.
+
+Scope follows original v0.4 §§15.4, 15.8, 16. M0 is minimal research/PoC and a
+reviewed architectural decision. Production implementations belong to M1+.
+Windows/WSL work continues; native Mac/ARM remains owner-deferred, never PASS.
+No numerical criterion is relaxed to relabel an observed failure.
+
+| Priority | Mandatory evidence | Smallest next proof / decision |
+|---|---|---|
+| 1 — G2/P03 | Selected store meets full-read/write economics and bounded lifecycle | Resolve recorded Windows <100k full reads/s with matched SQLite/Rocks controls, full byte/checksum oracle, memory and lifecycle; preserve unsuccessful arms. |
+| 2 — G2/P04–P05 | Zero exact-hit semantic work, bounded sparse/deep graph, cancel/GC safety | Reconcile latest qualified paths; close remaining ownership/admission and composition proofs rather than re-running unchanged reader studies. |
+| 3 — G1/G4 | Coherent sealed source, portable contract, causal overlap, independent producer/cancel | Reuse existing source→action→CAS/AC PoC; target source coherence and causal/ownership gaps. No general production frontend expansion. |
+| 4 — G3/G5/G6 | Explicit reuse decision, supported language/telemetry scope, component decisions | Make measured adopt/retain/defer decisions. G3 permits justified deferral; other required gates do not silently become optional. |
+| 5 — G0 | Applicable stress evidence, composition, ADR/risks and review | Freeze composition, run missing stress cases and review exact pass/fail/unavailable statuses. S14 duration follows original conditional M0 wording; no 24h production-stability claim from a shorter run. |
+
+Each completed obligation stops further work on that obligation. A failed gate
+gets a bounded redesign decision. The final ledger must distinguish an actual
+required failure, an evidence gap, an optional improvement and owner-deferred
+platform validation. Local completion is not four-host G0 approval.
+
+Current first work: [P03 read gate](../p03-gate/PROTOCOL.md).
+

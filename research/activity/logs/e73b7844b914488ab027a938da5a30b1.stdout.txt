@@ -1,0 +1,76 @@
+end':kind,'case':point,'pass':True})
+    path=out/f'{kind}-quota'
+    row=r.call(dict(backend=kind,path=str(path),op='atomic',start=1,quota=31),expect=2)
+    assert 'quota' in row['value']['error'];assert not call(kind,path,'check-atomic',start=1)['value']['result']['details']['present']
+    cases.append({'backend':kind,'case':'pack-quota-before-publication','pass':True})
+    path=out/f'{kind}-corrupt';call(kind,path,'atomic',start=0)
+    with (path/'pack-00000000.dat').open('r+b') as f:f.seek(5);f.write(b'\xff');f.flush();os.fsync(f.fileno())
+    r.log({'kind':'fault','case':'corrupt-pack-byte','path':str(path),'offset':5})
+    row=r.call(dict(backend=kind,path=str(path),op='read',count=1,inventory=1),expect=2);assert 'checksum' in row['value']['error']
+    cases.append({'backend':kind,'case':'corrupt-pack','pass':True})
+    path=out/f'{kind}-missing';call(kind,path,'atomic',start=0)
+    (path/'pack-00000000.dat').rename(path/'quarantined.dat');r.log({'kind':'fault','case':'missing-pack','path':str(path)})
+    row=r.call(dict(backend=kind,path=str(path),op='read',count=1,inventory=1),expect=2);assert 'pack bounds' in row['value']['error']
+    cases.append({'backend':kind,'case':'missing-pack-fail-closed','pass':True})
+    path=out/f'{kind}-relocation-crash';call(kind,path,'ingest',count=513,batch=128)
+    r.call(dict(backend=kind,path=str(path),op='relocate'),env={'PBE_FAULT':'during_relocation'},expect=86)
+    call(kind,path,'read',count=513,inventory=513,distribution='sequential')
+    call(kind,path,'relocate');call(kind,path,'gc');call(kind,path,'read',count=513,inventory=513,distribution='sequential')
+    cases.append({'backend':kind,'case':'relocation-crash-retry','pass':True})
+receipt={'status':'pass','binary':build['binary'],'cases':cases,'count':len(cases),'script_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+(out/'result.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8');print(json.dumps(receipt))
+
+"""Large chunk boundary and Linux real libc ENOSPC error propagation."""
+import argparse,hashlib,json,os,shutil,subprocess
+from pathlib import Path
+from runner import Runner
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);p.add_argument('--version',default='v9');p.add_argument('--name');a=p.parse_args();base=Path(a.root);out=base/(a.name or ('p03-boundaries-'+a.version));out.mkdir(exist_ok=False)
+for path in [Path(__file__),Path(__file__).with_name('enospc.c')]:shutil.copy2(path,out/path.name)
+build=json.loads((base/('build-'+a.version)/'build.json').read_text());r=Runner(build['binary']['path'],out/'native');cases=[]
+def call(kind,path,op,**kw):return r.call(dict(backend=kind,path=str(path),op=op,**kw),env={'PBE_ROCKS_BLOOM':'1'})
+for kind in ['sqlite','rocks']:
+    for cap in [32,96,256]:
+        path=out/f'{kind}-{cap}';call(kind,path,'ingest',count=64,batch=2,sizes='1048576',budget_mib=cap)
+        row=call(kind,path,'read',count=64,inventory=64,distribution='sequential',sizes='1048576',budget_mib=cap);assert row['value']['result']['verified']==64
+        relocation=call(kind,path,'relocate',budget_mib=cap);assert relocation['os_peak_rss_bytes_at_completion']<=cap<<20
+        details=relocation['value']['result']['details'];assert details['peak_batch_bytes']<=details['batch_window_bytes']
+        call(kind,path,'gc',budget_mib=cap);call(kind,path,'read',count=64,inventory=64,distribution='sequential',sizes='1048576',budget_mib=cap)
+        cases.append({'backend':kind,'case':'1MiB-boundary-relocation','budget_mib':cap,'rss_bytes':relocation['os_peak_rss_bytes_at_completion'],'row_id':relocation['id'],'pass':True})
+if os.name!='nt':
+    library=out/'enospc.so';argv=['cc','-O3','-march=native','-mtune=native','-fPIC','-shared',str(out/'enospc.c'),'-o',str(library),'-ldl'];proc=subprocess.run(argv,capture_output=True,text=True);proc.check_returncode()
+    (out/'shim-build.json').write_text(json.dumps({'argv':argv,'exit_code':proc.returncode,'stdout':proc.stdout,'stderr':proc.stderr,'binary_sha256':hashlib.sha256(library.read_bytes()).hexdigest()},indent=2))
+    for kind,suffix in [('sqlite','.db-wal'),('rocks','.log')]:
+        path=out/(kind+'-enospc');call(kind,path,'atomic',start=1)
+        row=r.call(dict(backend=kind,path=str(path),op='atomic',start=17),env={'PBE_ROCKS_BLOOM':'1','LD_PRELOAD':str(library),'PBE_ENOSPC_SUFFIX':suffix},expect=2)
+        assert any(token in row['value']['error'].l
+import argparse,hashlib,json,shutil
+from pathlib import Path
+HERE=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True,choices=['pg0']);a=p.parse_args();base=Path(a.root)
+dest=base/('p03-gate-source-'+a.version);shutil.copytree(base/'build-v9/source',dest)
+q=dest/'src/storage.rs';s=q.read_text()
+def change(old,new):
+ global s
+ assert s.count(old)==1,old;s=s.replace(old,new)
+helper='''
+use std::sync::atomic::{AtomicU64,Ordering};
+use std::time::Instant;
+static PROFILE_NS:[AtomicU64;4]=[const{AtomicU64::new(0)};4];
+static PROFILE_COUNT:[AtomicU64;4]=[const{AtomicU64::new(0)};4];
+fn profile_add(i:usize,t:Instant){PROFILE_NS[i].fetch_add(t.elapsed().as_nanos()as u64,Ordering::Relaxed);PROFILE_COUNT[i].fetch_add(1,Ordering::Relaxed);}
+struct Profile(usize,Instant);
+impl Drop for Profile{fn drop(&mut self){profile_add(self.0,self.1);}}
+fn profile()->Value{let names=["index","metadata","pack_read","checksum"];let mut out=serde_json::Map::new();for(i,name)in names.iter().enumerate(){out.insert(name.to_string(),json!({"ns":PROFILE_NS[i].load(Ordering::Relaxed),"count":PROFILE_COUNT[i].load(Ordering::Relaxed)}));}Value::Object(out)}
+'''
+change('pub const CF:',helper+'\npub const CF:')
+change('pub fn get(&self,cf:usize,key:&[u8])->Result<Option<Vec<u8>>>{Ok(match self {','pub fn get(&self,cf:usize,key:&[u8])->Result<Option<Vec<u8>>>{let _profile=Profile(0,Instant::now());Ok(match self {')
+old='ensure!(off.checked_add(len as u64).is_some_and(|end|end<=file.metadata().map(|m|m.len()).unwrap_or(0)),"Corrupt: pack bounds");'
+change(old,'let clock=Instant::now();'+old+'profile_add(1,clock);')
+change('let mut value=vec![0;len];let mut done=0;while done<len{','let clock=Instant::now();let mut value=vec![0;len];let mut done=0;while done<len{')
+change('}self.pack_read_bytes+=len as u64;','}profile_add(2,clock);self.pack_read_bytes+=len as u64;')
+change('ensure!(&Sha256::digest(&value)[..]==&loc[16..],"Corrupt: pack checksum");Ok(value)','let clock=Instant::now();ensure!(&Sha256::digest(&value)[..]==&loc[16..],"Corrupt: pack checksum");profile_add(3,clock);Ok(value)')
+change('json!({"memory":self.backend.memory()?,','json!({"profile":profile(),"memory":self.backend.memory()?,')
+q.write_text(s,encoding='utf-8',newline='\n')
+receipt=dict(parent='build-v9/source',version=a.version,sources={p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()})
+(base/('p03-gate-source-'+a.version+'.json')).write_text(json.dumps(receipt,indent=2),encoding='utf-8',newline='\n');print(json.dumps(dict(source=str(dest),files=len(receipt['sources']))))
+

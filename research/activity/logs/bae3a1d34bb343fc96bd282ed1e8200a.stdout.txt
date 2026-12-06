@@ -1,0 +1,50 @@
+research/g2suite/native/src/evaluator.rs-10-pub struct Eval {db:Connection,events:u64,executed:u64,notifications:u64,created:u64,max_ready:i64,max_waits:i64,waits:i64,ready:i64,quantum:u64,no_demand:bool,epoch_cancel:bool,fenced:bool,pool:Option<crate::async_workers::Pool>,inflight:u64,io_completed:u64,io_errors:u64,atomic_limit:u64}
+research/g2suite/native/src/evaluator.rs-11-impl Eval{
+research/g2suite/native/src/evaluator.rs:12: fn open(path:&Path,ram:bool,budget:u64,quantum:u64)->Result<Self>{
+research/g2suite/native/src/evaluator.rs:13:  ensure!(budget>=64&&quantum>0&&quantum<=4096,"invalid evaluator profile");
+research/g2suite/native/src/evaluator.rs-14-  let db=if ram{Connection::open_in_memory()?}else{Connection::open(path)?};
+research/g2suite/native/src/evaluator.rs:15:  db.execute_batch(&format!("PRAGMA journal_mode={};PRAGMA synchronous=FULL;PRAGMA mmap_size=0;PRAGMA cache_size=-{};PRAGMA temp_store=FILE;
+research/g2suite/native/src/evaluator.rs-16-   CREATE TABLE nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER);
+research/g2suite/native/src/evaluator.rs-17-   CREATE TABLE tickets(id INTEGER PRIMARY KEY,state INTEGER,pc INTEGER,acc INTEGER,pending INTEGER,refs INTEGER,gen INTEGER);
+--
+research/g2suite/native/src/evaluator.rs-23-   CREATE TABLE epoch(id INTEGER PRIMARY KEY,active INTEGER,gen INTEGER);
+research/g2suite/native/src/evaluator.rs-24-   INSERT INTO epoch VALUES (1,1,1);
+research/g2suite/native/src/evaluator.rs:25:   ",if ram{"MEMORY"}else{"WAL"},budget*1024/4))?;
+research/g2suite/native/src/evaluator.rs:26:  Ok(Self{db,events:0,executed:0,notifications:0,created:0,max_ready:0,max_waits:0,waits:0,ready:0,quantum,no_demand:false,epoch_cancel:false,fenced:false,pool:None,inflight:0,io_completed:0,io_errors:0,atomic_limit:budget*(1<<20)/8})
+research/g2suite/native/src/evaluator.rs-27- }
+research/g2suite/native/src/evaluator.rs-28- fn queue(&mut self,id:i64)->Result<()>{let n=self.db.prepare_cached("INSERT OR IGNORE INTO ready(id) VALUES (?)")?.execute([id])?;self.ready+=n as i64;self.max_ready=self.max_ready.max(self.ready);Ok(())}
+--
+research/g2suite/native/src/evaluator.rs-91- fn evaluate(&mut self,cancel_at:u64,cancel_all:bool,requests:i64,config:&Value)->Result<Value>{
+research/g2suite/native/src/evaluator.rs-92-  let start=Instant::now();let mut cycles=0;let mut cancelled=false;let mut cancellation_ns=None;let mut cancel_time=None;let mut created_at_cancel=None;let mut executed_at_cancel=None;
+research/g2suite/native/src/evaluator.rs:93:  let tiny_at=config["tiny_at"].as_u64();let reserved=config["scheduler"].as_str()==Some("reserved");let mut tiny_started=None;let mut tiny_latencies=[None;10];
+research/g2suite/native/src/evaluator.rs-94-  loop{self.db.execute_batch("BEGIN IMMEDIATE")?;let mut events=0;
+research/g2suite/native/src/evaluator.rs-95-   while let Some(message)=self.pool.as_ref().and_then(|pool|pool.poll()){self.finish_io(message)?;}
+--
+research/g2suite/native/src/evaluator.rs-97-    if self.fenced{break;}
+research/g2suite/native/src/evaluator.rs-98-    if tiny_started.is_none()&&tiny_at.is_some_and(|at|self.events>=at){tiny_started=Some(Instant::now());for i in 0..10{self.root(1000+i,-1-i)?;}}
+research/g2suite/native/src/evaluator.rs:99:    let node:Option<i64>=if reserved{let small=self.events%8==0;let predicate=if small{"id<0"}else{"id>=0"};
+research/g2suite/native/src/evaluator.rs-100-     self.db.prepare_cached(&format!("DELETE FROM ready WHERE seq=COALESCE((SELECT min(seq) FROM ready WHERE {predicate}),(SELECT min(seq) FROM ready)) RETURNING id"))?.query_row([],|r|r.get(0)).optional()?
+research/g2suite/native/src/evaluator.rs-101-    }else{self.db.prepare_cached("DELETE FROM ready WHERE seq=(SELECT min(seq) FROM ready) RETURNING id")?.query_row([],|r|r.get(0)).optional()?};
+--
+research/g2suite/native/src/evaluator.rs-116-  let mut late_rejected=false;let mut late_generation=None;if self.fenced{let pending:Option<i64>=self.db.query_row("SELECT id FROM tickets WHERE state<2 LIMIT 1",[],|r|r.get(0)).optional()?;
+research/g2suite/native/src/evaluator.rs-117-   let id=match pending{Some(id)=>id,None=>self.db.query_row("SELECT node FROM roots ORDER BY request LIMIT 1",[],|r|r.get(0))?};let before=self.ticket(id)?;late_generation=Some(before.generation);let executions=self.executed;self.complete_at(id,1234567,1)?;late_rejected=self.ticket(id)?.acc==before.acc&&self.executed==executions;ensure!(late_rejected,"late completion bypassed epoch fence");}
+research/g2suite/native/src/evaluator.rs:118:  Ok(json!({"wall_ns":start.elapsed().as_nanos()as u64,"events":self.events,"executed":self.executed,"tickets":self.created,"notifications":self.notifications,"max_ready_rows":self.max_ready,"max_wait_rows":self.max_waits,"cycles":cycles,"cancelled":cancelled,"cancellation_ns":cancellation_ns,"admitted_after_cancel":created_at_cancel.map(|n|self.created-n),"executed_after_cancel":executed_at_cancel.map(|n|self.executed-n),"remaining_waits":waiting,"stored_wait_rows":stored_waiting,"epoch_fenced":self.fenced,"late_completion_rejected":late_rejected,"late_probe_ticket_generation":late_generation,"roots":roots,"tiny_latencies_ns":tiny_latencies,"scheduler":if reserved{"reserved-1-in-8"}else{"fifo"},"io_completed":self.io_completed,"io_errors":self.io_errors,"worker_peak_active":self.pool.as_ref().map(|pool|pool.peak.load(std::sync::atomic::Ordering::Relaxed)),"worker_completed":self.pool.as_ref().map(|pool|pool.completed.load(std::sync::atomic::Ordering::Relaxed)),"sqlite_peak":unsafe{rusqlite::ffi::sqlite3_memory_highwater(0)}}))
+research/g2suite/native/src/evaluator.rs-119- }
+research/g2suite/native/src/evaluator.rs-120-}
+research/g2suite/native/src/evaluator.rs-121-pub fn run(c:&Value)->Result<Value>{
+research/g2suite/native/src/evaluator.rs-122- let n=c["count"].as_i64().unwrap_or(1000);let shape=c["shape"].as_str().unwrap_or("chain");let requests=c["requests"].as_i64().unwrap_or(1);ensure!(n>0&&requests>0&&requests<=64,"invalid graph dimensions");
+research/g2suite/native/src/evaluator.rs:123: let mut e=Eval::open(Path::new(c["path"].as_str().unwrap()),c["ram"].as_bool().unwrap_or(false),c["budget_mib"].as_u64().unwrap_or(512),c["quantum"].as_u64().unwrap_or(1024))?;
+research/g2suite/native/src/evaluator.rs-124- e.epoch_cancel=c["cancel_mode"].as_str()==Some("epoch");
+research/g2suite/native/src/evaluator.rs-125- let preparation=Instant::now();e.db.execute_batch("BEGIN IMMEDIATE")?;
+--
+research/g2suite/native/src/evaluator.rs-155-}
+research/g2suite/native/src/evaluator.rs-156-
+research/g2suite/native/src/evaluator.rs:157:pub fn reap(c:&Value)->Result<Value>{let mut db=Connection::open(c["path"].as_str().unwrap())?;db.execute_batch("PRAGMA synchronous=FULL;PRAGMA cache_size=-16384;PRAGMA mmap_size=0")?;
+research/g2suite/native/src/evaluator.rs-158- let active:i64=db.query_row("SELECT active FROM epoch WHERE id=1",[],|r|r.get(0))?;ensure!(active==0,"cannot reap live epoch");let start=Instant::now();let tx=db.transaction()?;let mut removed=serde_json::Map::new();
+research/g2suite/native/src/evaluator.rs-159- for table in ["waits","ready","deferred","tickets"]{let n=tx.execute(&format!("DELETE FROM {table}"),[])?;removed.insert(table.into(),json!(n));}tx.commit()?;db.execute_batch("PRAGMA wal_checkpoint(TRUNCATE)")?;
+--
+research/g2suite/native/src/evaluator.rs-166-
+research/g2suite/native/src/evaluator.rs-167-pub fn seed_inventory(c:&Value)->Result<Value>{
+research/g2suite/native/src/evaluator.rs:168: let path=Path::new(c["path"].as_str().unwrap());let mut db=Connection::open(path)?;db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA cache_size=-32768;PRAGMA mmap_size=0;CREATE TABLE IF NOT EXISTS nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER)")?;
+research/g2suite/native/src/evaluator.rs-169- let start=c["start"].as_i64().unwrap_or(0);let count=c["count"].as_i64().unwrap();let begin=Instant::now();let mut offset=start;
+research/g2suite/native/src/evaluator.rs-170- while offset<start+count{let tx=db.transaction()?;{let mut q=tx.prepare("INSERT INTO nodes VALUES (?,?,?,?,0)")?;for i in offset..(offset+4096).min(start+count){if i<9999{q.execute(params![i,MAP,i+1,1])?;}else{q.execute(params![i,CONST,1,0])?;}}}tx.commit()?;offset+=4096;}

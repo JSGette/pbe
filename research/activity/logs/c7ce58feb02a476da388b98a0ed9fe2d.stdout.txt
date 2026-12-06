@@ -1,0 +1,123 @@
+Collector/service counted where used; measurement sidecar resource separately. Exclude compiler
+subprocesses only for engine-budget metric, include for aggregate system metric. Distinguish shared
+physical memory from duplicated RSS and cache bytes. Measure energy/IO optional if trustworthy
+hardware counters available, no invented values.
+
+Each verdict.json : pass|fail|inconclusive|blocked per gate, tested profile/host, observed counters
+and output digest comparison, provenance links, all anomalies, coverage gaps, whether hypothesis
+supported, explicit next decision (retain/pivot/defer/stop). No automatic promotion from one
+microbenchmark or proof-of-correctness; main performance metrics are complete-command + complete-
+lifecycle cost. Publish local immutable evidence and OTel records without reliance on a remote backend;
+raw Bazel legacy artifacts used only as oracle in compatibility tests, not as PBE instrumentation source.
+
+15.8. Go/no-go investment decision before M1
+
+ Gate                            Mandatory evidence                   Failure decision
+
+ G1 — Immutable source & portable     P01/P02 correctness, actual four        Redesign source model/backend. No
+ VFS                                     native hosts, sealed/live distinction,      production engine before strict
+                                             capability matrix                     immutable source and portable
+                                                                                 baseline established.
+
+ G2 — Disk & demand core             P03/P04/P05 store selection, zero       Redesign identity, paging or store; do
+                                             exact-hit freshness/edges/FS,           not implement frontend on failed
+                                 bounded sparse/deep graph,             core.
+                                         cancellation/GC safety
+
+ G3 — Shared metadata economy       P06/P11 correctness + complete         Stop/defer generalized cross-context/
+                                     producer/consumer cost on genuine    remote metadata reuse if
+                                            rule family                             uneconomic/inconclusive. Local exact
+                                                                            reuse may proceed; narrow scope
+                                                                      documented.
+
+ G4 — Phase-free execution & shared    P07/P08 causal overlap, claims/errors/   Redesign ownership/guards. No
+ actions                                      effects, independent producer/cancel,   hidden global phase or unsafe sharing
+                                          materialization/REAPI oracle           downgrade.
+
+ G5 — Native language & OTel          P09 dialect feasibility/unsupported       Revise runtime/schema/export design;
+                                      API manifest, P00/P10               no conduit fallback as permanent
+                                         instrumentation, lossless compatibility   architecture. Unavailable statistical
+                                           projection and budgets                    profile capability explicitly blocks that
+                                                                                 advertised capability.
+
+ G6 — Lightweight dependency         P13–P16 and expanded P09 receipts;   Do not promote unsafe or
+ choices                            dependency ledger, tuned controls,     uneconomic rewrites. A mature
+                                          §10.9.4 gates; adopt/retain/defer        reference backend satisfying other
+                                          decisions for every compared           gates is a valid pass; missing
+                                  component                             evidence/decision is not.
+
+ G0 — Integrated decision             P12 composition, S01–S20 applicable   No product implementation. Choose
+                                         evidence, unresolved risks/ADR         next bounded experiment or revise
+                                           review; G1/G2/G4/G5/G6 pass; G3       fundamental design.
+                                      pass or explicit scope deferral
+
+Approval requires recorded review of measured results, not checkboxes filled in advance. If budgets need
+adjustment, justify before rerun with new protocol; no post-hoc relaxation to label existing sample pass. G0
+
+
+5 декабря 2026 · Проект для ревью                                                                           70 / 79
+
+=== PAGE 71 ===
+PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+
+> Актуальный эксперимент: [проверка каноничности при декодировании](namespace-lookup/REPORT.md), RFC v0.34.
+> 120 диагностических + 1200 основных замеров; 170 новых qualification cases, 20508 differential checks, 60 полных аудитов.
+> Решение: adopt-local-canonical-decoder. n6a остаётся общим базовым форматом. Полные G1/G2/M0 открыты.
+
+> Предыдущий эксперимент: [широкое сравнение n6a/n11a до 10M записей](namespace-format/REPORT.md), RFC v0.33.
+> 800 новых замеров, 314 повторно использованных qualification records, 88 полных аудитов и 4 проверки несовместимости.
+> Решение: retain-n6a-default-n11a-qualified-candidate. windows: deep-edit p95 21.953 ms (<=25 ms: True); wsl: deep-edit p95 22.018 ms (<=25 ms: True). Полные G1/G2/M0 открыты.
+
+> Актуальный эксперимент: [переиспользование проверки общих компонентов пути](namespace-prefix/REPORT.md), RFC v0.32.
+> 640 замеров, 340 новых и 340 повторно использованных qualification cases,
+> 160 проверок декодера и 40 полных аудитов Windows/WSL.
+> На каждой ОС: 227073 перехода + 2046 путей лестницы; ответы и ошибки совпали.
+> windows: deep-edit p95 45.982 ms (<=25 ms: False); wsl: deep-edit p95 15.064 ms (<=25 ms: True). Решение: adopt-local-prefix-validation. Полные G1/G2/M0 открыты.
+
+# M0: приемка и оставшаяся работа
+
+Состояние на 2026-12-05. **M0 не завершен; G0 остается NO-GO.**
+Основание — [исходный RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+§15.8 (ворота приемки) и §16 (границы этапов), с явными
+[изменениями владельца](../docs/architecture/RFC-001.md).
+
+M0 — исследование с минимальными одноразовыми PoC, проверкой гипотез и
+выбором компонентов. Production-реализация SourceFs и evaluator относится
+к M1/M2. Наличие ограничений у экспериментального кода само по себе не
+означает, что их все нужно устранить до конца M0. Но непроверенный
+обязательный критерий нельзя заменить успешным соседним экспериментом.
+
+Все P00–P16 имеют первоначальный диагностический результат на Windows и
+WSL. Это не 17 закрытых критериев приемки. Последующие эксперименты
+проверили реальные Rust/Starlark/SQLite пути, сравнение с Bazel,
+учет памяти, процессы и восстановление, CAS/AC и снимки исходников.
+Ни один пакет ниже не объявлен полностью пройденным.
+
+Предыдущий завершённый эксперимент: [WAL/checkpoint](checkpoint/REPORT.md),
+RFC v0.29. 530 измерений, 336 qualification records и 28 полных аудитов
+Windows/WSL; cp1 сокращает checkpoint с проверкой запаса WAL до записи pack.
+Цена — больший ограниченный WAL. cp1 ускорил Windows bulk, но ухудшил WSL
+bulk/tail median; общий baseline сохраняет cp0. cp2 улучшил Windows tail p95.
+CAS-ID и формат совместимы, FULL сохранён. Это квалификация отдельной
+политики publish; целевая композиция, deep-tree 25 мс и полные G1/G2 ещё открыты.
+
+Предыдущий завершённый эксперимент: [namespace reference pages](namespace-refs/REPORT.md),
+RFC v0.30. 1020 измерений, 464 qualification records и 132 полных аудита Windows/WSL.
+n9a устраняет глубокую цепочку из-за 64 direct blob refs: 2046 entries помещаются
+в один leaf + 16 ref pages. Полностью измерены edit/lookup/RSS и новый формат;
+структурный выигрыш не заменяет 25 мс gate. Совместимый n6a сохранён базовым; n9a не принят общим форматом.
+Полные G1/G2/M0 остаются открытыми.
+
+Последний завершённый эксперимент: [декодирование и проверка имён](namespace-decode/REPORT.md),
+RFC v0.31. 680 замеров, 510 новых qualification cases и 170 reused cases,
+42 полных аудита; 951581 имя на каждой ОС проверено старой и новой функцией.
+Выделение uppercase String устранено без изменения правил и CAS-ID.
+Сравнение непрофилированных n9a/n10a и стоимость таймеров приведены отдельно.
+Оптимизация проверки имён принята локально; выбор общего disk format и полные
+G1/G2/M0 остаются открытыми.
+
+## Ворота
+
+| Пакет | Текущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | [s3 ingress/edits](capture/REPORT.md), [n3 paged namespace](namespace/REPORT.md): фактически сохранённые10k/1M/10M entries, bounded iterative pages, same-root oracle, seek/replay,42 qualification records и1591 timing samples/host;1000 snapshots,8/16 readers, faults/quota, matched durable controls. | [n4/n5 paired study](namespace-opt/REPORT.md): ещё240 samples и103 qualification records/host; группировка и совместимый ID уменьшают время и промежуточный мусор, но увеличивают batch RSS. [Codec/tail study](namespace-layout/REPORT.md): сжатие и крупные листья помогают shared-content деревьям, но unique-content depth1024 остаётся контрпримером; [n9a reference pages](namespace-refs/REPORT.md) устранили цепочку (1 leaf + 16 ref pages), но p95 глубокой правки остаётся выше 25 мс и lookup регрессирует. n6a сохранён базовым; [Decode study](namespace-decode/REPORT.md) выделил проверку путей (~89% lookup) и квалифицировал n10a без аллокаций в name_valid; остаточная задержка и полная семантика ещё требуют работы. [Prefix study](namespace-prefix/REPORT.md): windows: deep-edit p95 45.982 ms (<=25 ms: False); wsl: deep-edit p95 15.064 ms (<=25 ms: True). [Широкая матрица n6a/n11a](namespace-format/REPORT.md) завершена; решение: retain-n6a-default-n11a-qualified-candidate. Порог 25 мс сохранён. Полный parent/traversal/BUILD/overlay контракт, source provenance/co

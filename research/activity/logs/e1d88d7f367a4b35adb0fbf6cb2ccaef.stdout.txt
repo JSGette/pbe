@@ -1,0 +1,14 @@
+[]
+from pathlib import Path
+repo=Path('C:/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe');work=Path(__file__).parent
+def adapt(s):return s.replace('namespace-format','namespace-lookup').replace('NAMESPACE_FORMAT','NAMESPACE_LOOKUP').replace('namespace_format_study','namespace_lookup_study').replace('v033','v034').replace('research: compare namespace formats across depth and 10M entries','research: validate canonical namespace during decoding')
+(repo/'research/namespace-lookup/publish.py').write_text(adapt((repo/'research/namespace-format/publish.py').read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+for name in ['readback-plan','final-verify']:
+ (work/f'namespace-lookup-{name}.py').write_text(adapt((work/f'namespace-format-{name}.py').read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+p=repo/'research/namespace-lookup/write_report.py';s=p.read_text(encoding='utf-8')
+old='Были также два неуспешных служебных поиска. Production'
+new='Были также два неуспешных служебных поиска. Сводка Windows была запущена до окончания финальных full-tree checks и отклонилась; неполный архив сохранён отдельно на SSD, в финальный отчёт вошёл только повторно собранный после complete.json архив. Первая попытка переноса между C: и E: через rename была отклонена ОС; перенос выполнен с проверкой хешей. В сборщик добавлена обязательная проверка complete.json и summary.json. Production'
+assert old in s;s=s.replace(old,new);p.write_text(s,encoding='utf-8',newline='\n')
+print('Created publisher/readback helpers and retained failed-attempt narrative')
+
+

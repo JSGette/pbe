@@ -80,11 +80,14 @@ impl Store{
   ensure!(loc.len()==48,"Corrupt: locator size");let generation=u32::from_le_bytes(loc[..4].try_into()?);let off=u64::from_le_bytes(loc[4..12].try_into()?);let len=u32::from_le_bytes(loc[12..16].try_into()?)as usize;
   ensure!(len<=1<<20,"Corrupt: locator oversized");let other;
   let file=if generation==self.generation{&self.pack}else{other=File::open(self.dir.join(format!("pack-{generation:08}.dat"))).context("Unavailable: pack")?;&other};
-  ensure!(off.checked_add(len as u64).is_some_and(|end|end<=file.metadata().map(|m|m.len()).unwrap_or(0)),"Corrupt: pack bounds");
+  // Exact reads prove bounds for nonempty records without per-record metadata.
+  // Empty records still need an EOF check; never cache length across publishers.
+  let end=off.checked_add(len as u64).context("Corrupt: pack bounds overflow")?;
+  if len==0{ensure!(end<=file.metadata()?.len(),"Corrupt: pack bounds");}
   let mut value=vec![0;len];let mut done=0;while done<len{
    #[cfg(windows)] let n={use std::os::windows::fs::FileExt;file.seek_read(&mut value[done..],off+done as u64)?};
    #[cfg(unix)] let n={use std::os::unix::fs::FileExt;file.read_at(&mut value[done..],off+done as u64)?};
-   ensure!(n>0,"Unavailable: short pack read");done+=n;
+   ensure!(n>0,"Corrupt: pack bounds (short read)");done+=n;
   }self.pack_read_bytes+=len as u64;
   ensure!(&Sha256::digest(&value)[..]==&loc[16..],"Corrupt: pack checksum");Ok(value)
  }
