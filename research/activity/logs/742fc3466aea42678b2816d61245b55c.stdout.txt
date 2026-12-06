@@ -1,0 +1,106 @@
+# P01: канонический страничный namespace до 10M записей
+
+Проверен новый ограниченный native-кандидат n3: упорядоченный индекс логических
+путей хранится непосредственно в общем CAS, sparse edit переписывает путь страниц
+и атомарно публикует snapshot/head/generation. Артефакты и local AC сохраняют
+модель без output base. Это исследование структуры метаданных, не готовый SourceFs
+и не завершение P01/P02/G1 или M0.
+
+На каждой системе завершены 42 qualification case records, 1591 измеренный sample
+(1441 исходный +50 парного/depth-контроля +100 изолированного retention), включая реальные метаданные
+10k/1M/10M, 10k правок и1000 последовательных снимков. Полные проверки читают
+каждую запись исходных, stress и конечного history-дерева; дополнительный аудит
+проверяет все записи каталога, CAS edges, bindings и достижимую совокупность.
+
+## Основные результаты
+
+Время — native milliseconds, RSS — OS peak процесса в MiB. Sparse n=100 на
+размер; matched n=5 на сторону. Ratio ниже сравнивает две matched-медианы,
+не делит медленное перестроение на лучший одиночный sample.
+
+| Хост | Записей | Правка median ms | p95 ms | Peak RSS median MiB | Page accesses median | Matched rebuild median ms | Rebuild/edit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| windows | 10,000 | 4.132 | 4.666 | 8.094 | 3.0 | 8.376 | 2.433× |
+| wsl | 10,000 | 5.731 | 6.586 | 14.250 | 3.0 | 8.464 | 1.585× |
+| windows | 1,000,000 | 5.181 | 9.825 | 8.352 | 5.0 | 514.154 | 103.552× |
+| wsl | 1,000,000 | 6.535 | 7.389 | 14.500 | 5.0 | 358.335 | 58.672× |
+| windows | 10,000,000 | 5.936 | 6.954 | 8.730 | 6.0 | 4627.983 | 708.499× |
+| wsl | 10,000,000 | 6.838 | 8.809 | 14.750 | 6.0 | 3264.824 | 497.678× |
+
+Это поддерживает использование структурного sharing для широкого дерева:
+точечный путь не должен перечислять весь namespace. Контроль перестроения
+создаёт те же канонические записи и требует той же durable CAS-публикации.
+Сравнение не измеряет полноценную сборку, filesystem discovery или компилятор;
+его нельзя переносить на скорость относительно Bazel. Исторический
+[Bazel benchmark](../bazel-comparison/REPORT.md) имеет собственную область вывода.
+
+## Границы и решения по порогам
+
+| Хост | Flat worst p95 ms | ≤25 ms | 1M→10M page accesses | ≤3× | Depth1024 p95 ms | ≤25 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| windows | 9.825 | True | 1.200 | True | 877.586 | False |
+| wsl | 8.809 | True | 1.200 | True | 623.934 | False |
+
+Глубокая цепочка — отдельный отрицательный performance result: absolute path
+prefixes удлиняют страницы, а попытки collapse повторно читают малые поддеревья.
+Глубина1024 функционально проходит без рекурсии Rust, но эта форма индекса не
+получает общего допуска по latency. Следующая оптимизация должна сравнить
+относительные prefixes, сводку размеров/refs для collapse либо иерархический
+directory index с тем же каноническим oracle. Порог25ms не изменён.
+
+Решение M0: сохранить canonical paged CAS и immutable snapshots как проверенное
+направление для плоского namespace; n3 не выбирать окончательным tree format.
+Полный SourceFs, parent/type traversal, BUILD observations, overlays/renames,
+live ingress/provenance и platform capability matrix остаются открытыми.
+Два равных scan по-прежнему не означают атомарный live snapshot, как доказано
+в [предыдущем этапе](../capture/REPORT.md). Mac/ARM отложены владельцем.
+
+## Что именно реализовано
+
+- Compressed radix по folded ASCII path, nibble alphabet с terminal0; точный
+  регистр хранится в entry. Alias другого регистра отклоняется.
+- Leaf≤128 entries,32KiB payload,64 distinct refs; branch≤17 children,
+  maximal common prefix, counts и CAS IDs. File/directory/symlink и executable
+  входят в идентичность; symlink хранится как sealed target, не следует host FS.
+- Path≤4096 bytes/1024 components. Builder, update, collapse и range используют
+  heap stacks. Правильность проверяется независимым кодеком и map oracle,
+  включая split/collapse, shuffled edits, возврат к исходному корню и ref limits.
+- Pending write≤128 records/1MiB; промежуточные страницы могут быть durable,
+  но не связаны с новым head до общей финальной транзакции. Generation защищает
+  от stale editor и ABA. Незавершённые candidates доступны для GC.
+- Reused s3 indexed put, canonical256-bit IDs, SQLite WAL/FULL, packs, writer
+  lock и reader lifetime guards. Namespace profile допускает Q≤4GiB с Q/4
+  reserve, Q/16 arena; composition остаётся≤1GiB. Actual SQLite cache8MiB,
+  temp_store=MEMORY, spill off. Q не означает выделение4GiB RAM.
+- Point adapter подключает индекс к существующим action execution/local AC;
+  old/new contexts сохраняют собственные результаты после source edit.
+
+## Проверки отказов и старых представлений
+
+42 records на хост включают4GiB admission;208 randomized mutations; root revert;
+ABA/stale generation; alias/missing delete/path/type/flags;0/1/64/65/128/129
+leaf boundaries; collapse до пустого дерева; semantic kinds/mode; depth1/16/128/1024;
+seek/replay32/128/1024; шесть crash boundaries; незавершённый flush;
+quota rejection/retry;8 и16 held readers при head change/unbind/GC/relocation;
+missing/corrupt page; существующий action/AC путь. Это число records, не число
+независимых статистических повторов. Все ожидаемые ошибки имеют exit receipts.
+
+## Методика и сохранённые неудачи
+
+Один Windows x86_64 host, WSL x86_64 на том же компьютере. NTFS и ext4 VHDX
+на SSD E:. Native Rust1.94.0, O3/fat LTO/codegen-
+# RFC-001 v0.26: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+
+Latest follow-up: [canonical paged namespace to10M entries](../../research/namespace/REPORT.md).
+Section31 records scale, matched durable controls, retained snapshots and the
+deep-path latency limitation; full G1 remains open.
+
+Previous follow-up: [batched source ingress and immutable CAS edits](../../research/capture/REPORT.md).
+Section 30 separates best-effort live ingress from generation-fenced immutable
+edits and records paired publication tuning w
+ущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | [s3 ingress/edits](capture/REPORT.md), [n3 paged namespace](namespace/REPORT.md): фактически сохранённые10k/1M/10M entries, bounded iterative pages, same-root oracle, seek/replay,42 qualification records и1591 timing samples/host;1000 snapshots,8/16 readers, faults/quota, matched durable controls. | Flat scale evidence есть; depth1024 latency miss требует решения по representation/collapse. Полный parent/traversal/BUILD/overlay контракт, source provenance/cooperating ingress и capability matrix остаются открытыми. Два равных live scan могут принять несуществовавшее целое дерево. CAS edits не являются автоматическим capture workspace; native Mac/ARM отложены. G1 не pass. |
+| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](co

@@ -4,7 +4,8 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
-- [Adapted RFC v0.25, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Adapted RFC v0.26, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Canonical paged namespace to10M entries: sparse edits, seek, retention and deep-path limits (Russian)](research/namespace/REPORT.md), [replay](research/namespace/REPLAY.md)
 - [Batched source ingress and atomic CAS edits: coherence limits, paired tuning and memory costs (Russian)](research/capture/REPORT.md), [replay](research/capture/REPLAY.md)
 - [Sealed source snapshots and real actions in shared CAS: correctness, local AC and capture costs (Russian)](research/execution/REPORT.md), [replay](research/execution/REPLAY.md)
 - [Shared CAS / local AC / evaluator composition: correctness, quotas and exact-hit benchmarks (Russian)](research/composition/REPORT.md), [replay](research/composition/REPLAY.md)

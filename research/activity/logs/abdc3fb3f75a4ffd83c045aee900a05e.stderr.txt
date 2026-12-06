@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace\benchmark.py", line 11, in <module>
+    path=c.out/f'cas-{count}';c.ns(path,'init',quota=4<<30);seed=measured(path,'initial',count,-1,action='seed',count=count,head='main');seeds[str(count)]=seed;save(c.out/'seeds.json',seeds)
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace\benchmark.py", line 8, in measured
+    v=c.ns(path,**config);row=c.rows[-1];samples.append(dict(group=group,count=inventory_count,block=block,row=len(c.rows)-1,native_ns=row['value']['native_ns'],rss=row['os_peak_rss_bytes_at_completion'],result=v));save(c.out/'samples.json',samples);return v
+      ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace\nscommon.py", line 15, in ns
+    v=self.call(path,action,op='namespace',**kw)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\capture\common.py", line 73, in call
+    try:row=self.runner.call(request,expect=expect,env={'PBE_FAULT':fault} if fault else None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\runner.py", line 13, in call
+    row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\measure.py", line 70, in call
+    assert code==expect,(argv,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: (['E:\\pbe-m0-20261205\\g2suite\\build-n2\\pbe-g2-suite.exe', '{"op":"namespace","action":"seed","path":"E:\\\\pbe-m0-20261205\\\\g2suite\\\\namespace-windows-n2-benchmark\\\\cas-10000","count":10000,"head":"main","reference_put":false}', '--ack'], 2, '')

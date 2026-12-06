@@ -1,0 +1,61 @@
+pub fn run(c:&Value)->Result<Value>{
+ let began=Instant::now();let dir=Path::new(c["path"].as_str().context("path required")?);let action=c["action"].as_str().unwrap_or("inspect");
+ if action=="init"{ensure!(!dir.exists(),"fresh directory required");let q=n(c,"quota",128<<20);ensure!((32<<20..=1<<30).contains(&q)&&q%(1<<20)==0,"invalid quota");fs::create_dir(dir)?;let _writer=lock(dir)?;
+  let mut f=OpenOptions::new().write(true).create_new(true).open(dir.join("quota.json"))?;f.write_all(serde_json::to_string(&json!({"version":"composition/1","quota":q,"metadata_reserve":storage::metadata_reserve(q)}))?.as_bytes())?;f.sync_all()?;
+  let s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;s.cas_schema()?;return s.quota_inventory(q);
+ }
+ let policy:Value=serde_json::from_slice(&fs::read(dir.join("quota.json"))?)?;let q=policy["quota"].as_u64().context("invalid quota")?;
+ ensure!(policy["version"]=="composition/1"&&policy["metadata_reserve"]==storage::metadata_reserve(q)&&(32<<20..=1<<30).contains(&q),"invalid policy");
+ let reader=matches!(action,"exact"|"hold");let _writer=if reader{None}else{Some(lock(dir)?)};
+ let mut s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;let open_ns=began.elapsed().as_nanos()as u64;
+ let recovery=if reader{Value::Null}else{s.quota_recover(q)?};let context=if let Some(v)=c["context"].as_str(){unhex(v)?}else{vec![]};let label=c["label"].as_str().unwrap_or("//:result");
+ let result=match action{
+  "seal"=>{let source=Path::new(c["source"].as_str().context("source required")?);ensure!(source.metadata()?.len()<=65536,"source too large");let bytes=fs::read(source)?;ensure!(bytes.len()<=65536,"source grew");
+   let base=std::str::from_utf8(&bytes)?.trim().parse::<i64>()?;ensure!((0..=1000000).contains(&base),"invalid source");let shape=c["shape"].as_str().unwrap_or("chain");ensure!(["chain","fanout","hot","branch","failure"].contains(&shape),"invalid shape");let count=n(c,"count",1000);ensure!(count>0&&count<=100000,"invalid count");
+   let blob=record("blob",bytes,vec![]);let plan=record("plan",serde_json::to_vec(&json!({"count":count,"shape":shape}))?,vec![blob.id()]);let ctx=record("context",b"composition/v1".to_vec(),vec![plan.id()]);
+   put(&mut s,&[blob.clone(),plan.clone(),ctx.clone()],&[(binding(&ctx.id(),"//:context")?,bound(&ctx.id()))],q)?;json!({"context":hex(&ctx.id()),"plan":hex(&plan.id()),"source":hex(&blob.id())})
+  },
+  "build"=>{if let Some((v,_))=exact(&mut s,&context,label)?{v}else{
+   ensure!(!s.quota_pending()?,"Backpressure: relocation pending");
+   let ctx=load(&mut s,&conte
+['accounting.rs', 'action_plan.rs', 'arena.rs', 'async_workers.rs', 'cas_store.rs', 'composition.rs', 'edits.rs', 'evaluator.rs', 'eval_bridge.rs', 'execution.rs', 'forest.rs', 'indexed_put.rs', 'lifetime.rs', 'main.rs', 'p04.rs', 'processes.rs', 'reference', 'source_validation.rs', 'storage.rs', 'submitters.rs', 'workloads.rs']
+def p01(scratch, config):
+    results=[]
+    for n in (1000,10000):
+        store=Store(scratch/f"map{n}.db"); m=MerkleMap(store); root=None
+        reference={f"p/{i:08}":str(i) for i in range(n)}
+        start=time.perf_counter_ns()
+        with store.transaction():
+            for k,v in reference.items(): root=m.edit(root,k,v)
+        build_ns=time.perf_counter_ns()-start
+        original=root; visits=[]; snapshots=[]
+        for i in range(100):
+            before=store.reads
+            with store.transaction(): root=m.edit(root,f"p/{i:08}","edited")
+            snapshots.append(root); visits.append(store.reads-before)
+        assert m.lookup(original,"p/00000000")=="0"
+        assert m.lookup(root,"p/00000000")=="edited"
+        cursor=list(itertools.islice(m.items(root,after="p/00000095"),10))
+        assert cursor[0][0]=="p/00000096"
+        index=0
+        def persistent():
+            nonlocal index
+            r=original
+            with store.transaction():
+                for j in range(100): r=m.edit(r,f"p/{j:08}",f"v{index}")
+            index+=1
+        def copy_dict():
+            r=reference
+            kept=[]
+            for j in range(100):
+                r=dict(r);r[f"p/{j:08}"]="edited";kept.append(r)
+            return kept
+        rows=paired(persistent,copy_dict)
+        results.append({"keys":n,"build_ns":build_ns,"snapshot_roots":len(snapshots),
+            "edit_record_reads":visits,"pairs":rows,"bytes":sum(p.stat().st_size for p in scratch.glob(f"map{n}.db*")),
+            "comparison":"a=durable persistent edits; b=in-memory dict snapshot copies, unequal persistence"})
+        store.close()
+    return {"sizes":results}
+
+
+

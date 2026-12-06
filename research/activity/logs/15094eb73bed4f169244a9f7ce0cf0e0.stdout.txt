@@ -1,0 +1,103 @@
+//! Disposable shared-catalog composition; pure actions only.
+use anyhow::{bail,ensure,Context,Result};
+use fs2::FileExt;
+use rusqlite::{Connection,hooks::{AuthAction,AuthContext,Authorization}};
+use serde_json::{json,Value};
+use std::{collections::BTreeMap,fs::{self,File,OpenOptions},io::{self,Write},path::Path,sync::{Arc,Mutex},time::Instant};
+use crate::storage::{self,Backend,Store,Change};
+pub fn checkpoint(db:&Connection)->Result<()>{let(b,l,d):(i64,i64,i64)=db.query_row("PRAGMA wal_checkpoint(TRUNCATE)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;ensure!(b==0&&l<=0&&d<=0,"Backpressure: checkpoint busy");Ok(())}
+# Canonical paged namespace / P01 scale
+
+Parent s3, commit6e3777c. Freeze before implementation/timing. Windows x86_64
+NTFS + WSL x86_64 ext4 on SSD E:. Same O3/fat-LTO/native CPU toolchain.
+Apply lean-build scope: reuse canonical CAS/indexed put, packs, shared arena,
+writer/reader guards, quota recovery, root bindings and generation fencing.
+
+Research unit: immutable ordered pathâ†’semantic-entry index, with actual encoded
+metadata for10k/1M/10M entries in CAS pages, bounded shared blob bytes. These are
+not10M host files or unique blob payloads. Sorted synthetic generation is streamed
+into pages; verify all persisted entries independently. Flat directory is the
+large fixture. Logical paths up to1024 components /4096 ASCII bytes, exact case
+with case-fold alias rejection, file/directory/symlink metadata and executable
+bit; this index does not itself enforce every filesystem parent/traversal rule.
+No live ingress, watcher or complete SourceFs/P02 claim.
+
+Canonical compressed radix pages: folded path bytes encoded as nibbles, end
+symbol ordered before nibble values; leaf<=128 entries, <=32KiB encoded payload,
+<=64 distinct CAS refs. Branch stores maximal common prefix, ordered child slots,
+counts and CAS refs, <=17 children. Leaf/branch choice follows canonical bounds;
+delete collapses or compresses paths when required. Rebuild and any edit order
+must produce the same root for the same map. Explicit heap stacks for depth1024;
+no Rust/Python call-stack recursion in native construction/update/iteration.
+
+Pending publication is bounded128 records /1MiB encoded bytes; intermediate
+unbound pages may commit before the final head. Snapshot binding/head/generation
+publish together only after all edits succeed. Interrupted attempts leave old
+head and collectible candidates. One writer; no fairness/concurrent-writer claim.
+Namespace-only quota profile may use up to4GiB with the existing Q/4 reserve and
+Q/16 arena, constant32MiB SQLite cache. Existing composition limits stay intact.
+Report owned logical file lengths, never call this a physical-volume quota.
+
+Before final timing: independent map/codec oracle; adversarial split/collapse,
+same-root shuffled edit/revert, case/path/type errors, missing/corrupt objects,
+generation ABA and stale publisher; fail before/after final publication and pack
+faults; quota rejection/retry. Old views with8/16 readers, head changes, unbind,
+GC/relocation, and fresh readers. Point adapter to existing action execution for
+a small namespace; full SourceFs and arbitrary directory discovery stay open.
+
+Scale: actual10k/1M/10M metadata, initial construction separated from edits.
+Five serial blocks, host Windows then WSL, no concurrent build/copy/hash:
+
+- k1 edits100 samples per inventory; k10/k100 five samples; k10k stress at least
+  one measured batch per inventory (publish quota/failure if it cannot complete).
+-100/1000 sequential snapshots and retained old-root checks; record written and
+  retained bytes. Count actual page loads/staged pages/stack/pending-byte peaks.
+-Full canonical rebuild control for an equivalent sparse edit, same input bytes,
+  same store/durable publication; distinguish generated-input cost from live scan.
+-Seek versus ordinal replay near the end, windows32/128/1024, checksum and counts;
+  ordinal control deliberately scans preceding entries and remains byte bounded.
+-Logical depth1/16/128/1024 separately; shared pages and edit visits1Mâ†’10M.
+
+Native and process wall, process CPU where observed, ACK OS peak RSS, native
+allocation counters, actual pack reads/writes and inventory. No1ms descendant
+sampler: these index commands have no children; ACK peak is retained for every
+completed measurement. Observer/journal work outside process timer is disclosed.
+No device-cold claim. n5 p95=max; warm OS-cache/fresh-process context explicit.
+Proposed P01 thresholds (not changed after measurement): warm single-small-edit
+p95<=25ms and at most3Ã— page visits for10Ã— inventory unless level change explains
+it. Report whether finite evidence meets these, without declaring full G1.
+
+All failures/candidates/raw inputs preserved. Independent streaming audit checks
+every entry at scale, canonical page identities/counts/order/refs, manifests and
+raw statistics. Publish complete report/replay/RFC/ledger and all source/evidence
+to the existing PoC branch. Native Mac/ARM, other full P01/P02 cases, owner-complete
+RAM accounting, long-lived soak and production readiness remain separate gates.
+"""Immutable source snapshots and optimized dual-backend candidate builds."""
+import argparse,hashlib,json,os,shutil,subprocess,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--source',help='exact archived source directory for historical candidate replay');a=p.parse_args()
+base=Path(a.root).resolve();out=base/f'build-{a.version}';out.mkdir(parents=True,exist_ok=False)
+project=out/'source';shutil.copytree(Path(a.source) if a.source else ROOT/'research/g2suite/native',project)
+if not a.source:
+    reference=project/'src/reference';reference.mkdir(exist_ok=True)
+    shutil.copy2(ROOT/'research/native/src/slice/store.rs',reference/'store.rs')
+env=dict(os.environ)
+if os.name=='nt':assert base.drive.upper()=='E:';env['CARGO_HOME']=str(base/'cargo')
+env.update(CARGO_TARGET_DIR=str(base/'target'),LIBCLANG_PATH=str(base/'tooling/clang/native'),RUSTFLAGS='-C target-cpu=native',
+           CFLAGS='/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native',
+           CXXFLAGS='/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native',CARGO_BUILD_JOBS='4')
+if os.name!='nt':env['BINDGEN_EXTRA_CLANG_ARGS']='-isystem /usr/lib/gcc/x86_64-linux-gnu/13/include'
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+data={'status':'running','sources':{p.relative_to(project).as_posix():sha(p) for p in project.rglob('*') if p.is_file()},
+      'environment':{k:env.get(k) for k in ['CARGO_HOME','CARGO_TARGET_DIR','LIBCLANG_PATH','RUSTFLAGS','CFLAGS','CXXFLAGS','CARGO_BUILD_JOBS','BINDGEN_EXTRA_CLANG_ARGS']},'commands':[]}
+for name,argv in [('version',['rustc','--version','--verbose']),('build',['cargo','build','--offline','--locked','--profile','perf','--manifest-path',str(project/'Cargo.toml')])]:
+    t=time.monotonic();r=subprocess.run(argv,env=env,capture_output=True)
+    row={'argv':argv,'exit_code':r.returncode,'seconds':time.monotonic()-t}
+    for stream in ['stdout','stderr']:
+        dest=out/(name+'.'+stream+'.txt');dest.write_bytes(getattr(r,stream));row[stream+'_sha256']=sha(dest)
+    data['commands'].append(row);(out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8');print(json.dumps(row),flush=True)
+    if r.returncode:print(r.stderr.decode('utf-8','replace')[-7000:]);r.check_returncode()
+binary=base/'target/perf'/('pbe-g2-suite.exe' if os.name=='nt' else 'pbe-g2-suite');dest=out/binary.name;shutil.copy2(binary,dest)
+data['binary']={'path':str(dest),'sha256':sha(dest)};data['status']='pass';(out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8');print(json.dumps(data['binary']))
+E:/pbe-m0-20261205/g2suite/build-s3/source/Cargo.toml:11:sha2 = "=0.11.3"

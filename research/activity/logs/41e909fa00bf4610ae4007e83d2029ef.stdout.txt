@@ -1,0 +1,14 @@
+{"argv": ["rustc", "--version", "--verbose"], "exit_code": 0, "seconds": 0.046999999998661224, "stdout_sha256": "e8b20add2bc8286eed0085fbff1207c7d4bed09b98c2dae58cff89dff7d43a99", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"argv": ["cargo", "build", "--offline", "--locked", "--profile", "perf", "--manifest-path", "E:\\pbe-m0-20261205\\g2suite\\build-n1\\source\\Cargo.toml"], "exit_code": 101, "seconds": 0.7649999999994179, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "b2bac2757e524eb28d643a0b43ab45a5561e263f02ed2e42de4e42707b1ca746"}
+   Compiling pbe-g2-suite v0.1.0 (E:\pbe-m0-20261205\g2suite\build-n1\source)
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+  --> src\namespace.rs:13:158
+   |
+13 | ...art in path.split('/'){super::forest::name_valid(part)?;}Ok(())}
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the `?` operator cannot be applied to type `bool`
+   |
+   = help: the nightly-only, unstable trait `Try` is not implemented for `bool`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `pbe-g2-suite` (bin "pbe-g2-suite") due to 1 previous error
+

@@ -1,0 +1,35 @@
+
+Name           Used (GB)     Free (GB) Provider      Root                                               CurrentLocation
+----           ---------     --------- --------      ----                                               ---------------
+E                1539.52        323.48 FileSystem    E:\                                                               
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:22:    db.execute_batch(&format!("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA mmap_size=0; PRAGMA temp_store=FILE; PRAGMA cache_size=-{}; PRAGMA wal_autocheckpoint=1024; PRAGMA busy_timeout=10000;",cache/1024))?;
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:45: pub fn range(&self,cf:usize,start:&[u8],limit:usize)->Result<Vec<Row>>{
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:46:  ensure!(limit<=4096,"range window too large");let mut out=Vec::new();match self{
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:49:   Self::Ram(map)=>{for((family,k),v)in map.range((cf,start.to_vec())..){if *family!=cf||out.len()==limit{break;}out.push((k.clone(),v.clone()));}}
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:53:   if std::env::var("PBE_ROCKS_BLOOM").ok().as_deref()==Some("1"){let mut options=rocksdb::CompactOptions::default();options.set_bottommost_level_compaction(rocksdb::BottommostLevelCompaction::Force);db.compact_range_cf_opt(cf,None::<&[u8]>,None::<&[u8]>,&options);}else{db.compact_range_cf(cf,None::<&[u8]>,None::<&[u8]>);}
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:69: pub fn publish(&mut self,rows:&[Row],extra:&[Change])->Result<()> {
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:96:  let operation=(||->Result<Value>{let mut used=std::collections::BTreeSet::new();used.insert(self.generation);let mut cursor=Vec::new();let mut scanned=0;
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:97:   loop{let rows=self.backend.range(0,&cursor,1024)?;if rows.is_empty(){break;}for(_,v)in &rows{ensure!(v.len()==48,"corrupt locator during GC");used.insert(u32::from_le_bytes(v[..4].try_into()?));}scanned+=rows.len();cursor=rows.last().unwrap().0.clone();cursor.push(0);}
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:107:  let mut cursor=Vec::new();let mut count=0;let window=self.budget/16;let mut peak_batch_bytes=0;
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:108:  loop{let entries=self.backend.range(0,&cursor,128)?;if entries.is_empty(){break;}let mut rows=Vec::with_capacity(entries.len());let mut bytes=0;
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:112:   }if !rows.is_empty(){self.publish(&rows,&[])?;count+=rows.len();fault("during_relocation");}cursor=entries.last().unwrap().0.clone();cursor.push(0);
+   let Backend::Sql(db)=std::mem::replace(&mut s.backend,Backend::Ram(BTreeMap::new()))else{unreachable!()};
+   let(db,eval)=crate::evaluator::composed(db,plan["shape"].as_str().context("shape")?,plan["count"].as_i64().context("count")?,base,c)?;s.backend=Backend::Sql(db);storage::fault("composition_after_eval");
+   let roots=eval["roots"].as_array().unwrap();let live=roots.iter().find(|r|r["active"]==1&&r["state"]==2);
+   if let Some(live)=live{let value=live["value"].as_i64().unwrap();let root=record("target",value.to_le_bytes().to_vec(),vec![context.clone()]);put(&mut s,&[root.clone()],&[(binding(&context,label)?,bound(&root.id()))],q)?;
+    json!({"hit":false,"published":true,"root":hex(&root.id()),"value":value,"eval":eval})
+   }else{json!({"hit":false,"published":false,"eval":eval})}
+  }},
+  "exact"|"hold"=>{let(v,loc)=exact(&mut s,&context,label)?.context("exact miss")?;
+   if action=="hold"{emit(&json!({"ready":true,"result":v,"location":loc}))?;loop{let mut line=String::new();if io::stdin().read_line(&mut line)?==0{break;}match line.trim(){"read"=>{let r=Record::decode(&s.read_location(&loc)?)?;ensure!(hex(&r.id())==v["root"].as_str().unwrap(),"held record changed");emit(&json!({"root":hex(&r.id()),"value":i64::from_le_bytes(r.data.try_into().map_err(|_|anyhow::anyhow!("bad target"))?)}))?;},"release"=>break,"exit"=>std::process::exit(86),_=>bail!("invalid reader command")}}}v
+  },
+  "revoke"|"unbind"=>{let k=binding(&context,label)?;let mut v=s.backend.get(3,&k)?.context("missing binding")?;ensure!(v.len()==33,"invalid binding");v[0]=0;s.quota_checkpoint()?;s.backend.apply(&[(3,k,if action=="unbind"{None}else{Some(v)})])?;json!({"changed":true})},
+  "seed"=>{let count=n(c,"count",100000);ensure!(count<=1000000,"seed bound");for start in (0..count).step_by(128){let rows:Vec<_>=(start..(start+128).min(count)).map(|i|record("unrelated",i.to_le_bytes().to_vec(),vec![])).collect();put(&mut s,&rows,&[],q)?;}json!({"seeded":count})},
+  "logical-gc"=>s.cas_gc()?,"relocate"=>s.quota_relocate(q,n(c,"steps",u64::MAX))?,"gc"=>s.gc()?,
+  "inspect"=>{let Backend::Sql(db)=&s.backend else{unreachable!()};let records:i64=db.query_row("SELECT count(*) FROM cas_records",[],|r|r.get(0))?;json!({"records":records,"pending":s.quota_pending()?})},
+  _=>bail!("unknown composition action")
+ };
+ let inventory=s.quota_inventory(q)?;Ok(json!({"result":result,"inventory":inventory,"recovery":recovery,"open_ns":open_ns,"pack_read_bytes":s.pack_read_bytes,"memory":s.backend.memory()?}))
+}
+
+

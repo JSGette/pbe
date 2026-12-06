@@ -1,0 +1,102 @@
+research/capture\write_report.py
+research/capture\summary.json
+research/capture\REPORT.md
+research/capture\REPLAY.md
+research/capture\qualify.py
+research/capture\publish.py
+research/capture\PROTOCOL.md
+research/capture\proof.py
+research/capture\prepare.py
+research/capture\paired.py
+research/capture\negative.py
+research/capture\model.py
+research/capture\indexed_put.rs
+research/capture\forest.rs
+research/capture\fixtures.py
+research/capture\evidence\wsl.zip
+research/capture\evidence\wsl-manifest.json
+research/capture\evidence\windows.zip
+research/capture\evidence\windows-manifest.json
+research/capture\edits.rs
+research/capture\common.py
+research/capture\collect.py
+research/capture\capture_summary.py
+research/capture\bounds.py
+research/capture\bench.py
+research/capture\audit.py
+"""Authorized non-force PoC publication; Git receipts stay outside their commit."""
+import argparse, datetime, hashlib, json, os, re, subprocess, time
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+BRANCH='poc/m0-benchmarks-20261205'
+p=argparse.ArgumentParser(); p.add_argument('--outputs',required=True); p.add_argument('--resume',action='store_true')
+a=p.parse_args(); out=Path(a.outputs).resolve(); out.mkdir(parents=True,exist_ok=True)
+receipt=out/'pbe-capture-publication-actions.jsonl'; result_path=out/'pbe-capture-publication.json'
+assert not result_path.exists()
+assert not receipt.exists() or a.resume
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def append(row):
+    with receipt.open('a',encoding='utf-8',newline='\n') as f:
+        f.write(json.dumps({'utc':now(),**row},ensure_ascii=False)+'\n'); f.flush(); os.fsync(f.fileno())
+def command(argv):
+    append({'kind':'command_started','cwd':str(ROOT),'argv':argv}); start=time.perf_counter()
+    r=subprocess.run(argv,cwd=ROOT,capture_output=True,encoding='utf-8',errors='replace')
+    append({'kind':'command_finished','argv':argv,'exit_code':r.returncode,'wall_seconds':time.perf_counter()-start,'stdout':r.stdout,'stderr':r.stderr})
+    print(r.stdout[-2000:]); print(r.stderr[-2000:]); r.check_returncode(); return r.stdout.strip()
+
+assert command(['git','branch','--show-current'])==BRANCH
+commands=[['git','add','--','README.md','docs/architecture/RFC-001.md','research'],
+    ['git','-c','core.whitespace=trailing-space,space-before-tab,cr-at-eol','diff','--cached','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/capture','research/g2suite/ACCEPTANCE.md','research/harness/run_logged.py'],
+    ['git','commit','-m','research: batch source ingress and publish atomic CAS edits'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+plan_path=ROOT/'research/activity/CAPTURE_PUBLICATION_PLAN.json'
+if plan_path.exists():
+    assert a.resume; plan=json.loads(plan_path.read_text(encoding='utf-8')); assert plan['commands']==commands
+    append({'kind':'publication_plan_resumed','sha256':sha(plan_path)})
+else:
+    plan={'utc':now(),'branch':BRANCH,'commands':commands,'external_receipt':str(receipt),
+        'policy':'authorized non-force PoC push; external Git receipts avoid self-reference'}
+    plan_path.write_text(json.dumps(plan,indent=2),encoding='utf-8',newline='\n')
+    append({'kind':'publication_plan_written','sha256':sha(plan_path)})
+for argv in commands[:4]: command(argv)
+head=command(commands[4]); remote=command(commands[5]); status=command(commands[6])
+assert head==remote.split()[0] and not status
+base='https://github.com/JSGette/pbe/blob/'+head+'/'
+for source_name,dest_name in [('research/capture/REPORT.md','pbe-capture-report.md'),('research/capture/REPLAY.md','pbe-capture-replay.md'),('research/M0-GATES.md','pbe-m0-gates-v025.md')]:
+    source=ROOT/source_name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(('http:','https:','#')): return match.group(0)
+        return ']('+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+')'
+    dest=out/dest_name
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    append({'kind':'deliverable_written','path':str(dest),'sha256':sha(dest)})
+result={'utc':now(),'commit':head,'remote_head':remote.split()[0],'worktree':'clean',
+    'branch_url':'https://github.com/JSGette/pbe/tree/'+BRANCH,
+    'report_url':base+'research/capture/REPORT.md','rfc_url':base+'docs/architecture/RFC-001.md',
+    'journal_url':base+'research/activity/actions.jsonl','source_ingress_and_edits_study':'complete','g2':'incomplete','m0':'incomplete',
+    'receipt_sha256':sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(result))
+import argparse, hashlib, json, zipfile
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+base=Path(a.root);out=Path(__file__).parent/'evidence';out.mkdir(exist_ok=True);target=out/(a.host+'.zip');assert not target.exists();files=[]
+for path in sorted(base.iterdir()):
+    if path.name.startswith('capture-') or path.name in ['build-s1','build-s2','build-s3']:
+        if path.is_file() and path.suffix=='.json':files.append(path)
+        elif path.is_dir():files.extend(p for p in path.rglob('*') if p.is_file() and p.suffix in ['.json','.jsonl','.py','.rs','.md','.toml','.lock','.txt'] and 'target' not in p.parts)
+manifest={};binary_hashes={}
+for version in ['s1','s2','s3']:
+    build=json.loads((base/f'build-{version}/build.json').read_text(encoding='utf-8'))
+    actual=hashlib.sha256(Path(build['binary']['path']).read_bytes()).hexdigest()
+    assert actual==build['binary']['sha256'];binary_hashes[version]=actual
+with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+    for path in sorted(files):
+        name=path.relative_to(base).as_posix();data=path.read_bytes();assert name not in manifest
+        manifest[name]=dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest());info=zipfile.ZipInfo(name,date_time=(2026,12,6,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
+record=dict(host=a.host,archive=target.name,archive_bytes=target.stat().st_size,archive_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),files=manifest,binary_hashes=binary_hashes,scope='s1/s2/s3 sources/builds, failed argv runs, depth negative/fix controls, source proof/bounds, action/numeric regressions, s2 serial matrix and s3 paired benchmarks; exact harness/control files retained; DB/packs/binaries reproducible on SSD')
+(out/(a.host+'-manifest.json')).write_text(json.dumps(record,indent=2),encoding='utf-8',newline='\n');print(json.dumps({k:v for k,v in record.items() if k!='files'}));print('files',len(manifest))

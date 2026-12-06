@@ -1,0 +1,52 @@
+      "encoded_bytes_staged": 165,
+      "flushes": 0,
+      "page_reads": 1,
+      "pending_bytes_peak": 165,
+      "records_staged": 3,
+      "stack_peak": 1
+    }
+  },
+  {
+    "case": "logical-depth",
+    "status": "pass",
+    "depth": 16,
+    "stats": {
+      "encoded_bytes_staged": 495,
+      "flushes": 0,
+      "page_reads": 1,
+      "pending_bytes_peak": 495,
+      "records_staged": 3,
+      "stack_peak": 1
+    }
+  },
+  {
+    "case": "logical-depth",
+    "status": "pass",
+    "depth": 128,
+    "stats": {
+      "encoded_bytes_staged": 17183,
+      "flushes": 0,
+      "page_reads": 1,
+      "pending_bytes_peak": 17183,
+      "records_staged": 3,
+      "stack_peak": 1
+    }
+  }
+]
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/arena.rs:75:   self.pack=file;self.generation=generation;self.pack_bytes=0;fault("quota_after_relocation_start");
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/arena.rs:83:    if bytes+size>window{snapshots.push(self.quota_publish(&rows,total,true)?);moved+=rows.len()as u64;batches+=1;fault("quota_during_relocation");
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/arena.rs:89:   if !rows.is_empty(){snapshots.push(self.quota_publish(&rows,total,true)?);moved+=rows.len()as u64;batches+=1;fault("quota_during_relocation");
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:15:pub fn fault(name:&str) {if std::env::var("PBE_FAULT").ok().as_deref()==Some(name){std::process::exit(86)}}
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:25:    let mut opt=Options::default();opt.create_if_missing(true);opt.create_missing_column_families(true);opt.set_compression_type(DBCompressionType::None);
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:27:    let mut table=BlockBasedOptions::default();table.set_block_cache(&cache);table.set_cache_index_and_filter_blocks(true);
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:40:   Self::Sql(db)=>{let tx=db.transaction()?;for(cf,key,value)in rows{let name=key_sql(*cf)?;match value{Some(v)=>{tx.prepare_cached(&format!("INSERT INTO {name}(k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v"))?.execute(params![key,v])?;},None=>{tx.prepare_cached(&format!("DELETE FROM {name} WHERE k=?"))?.execute([key])?;}}}fault("before_index_commit");tx.commit()?;},
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:41:   Self::Rocks{db,..}=>{let mut b=WriteBatch::default();for(cf,key,value)in rows{let handle=db.cf_handle(key_sql(*cf)?).unwrap();match value{Some(v)=>b.put_cf(handle,key,v),None=>b.delete_cf(handle,key)}}let mut w=WriteOptions::default();w.set_sync(true);w.disable_wal(false);fault("before_index_commit");db.write_opt(b,&w)?;},
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:43:  }fault("after_index_commit");Ok(())
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:53:   if std::env::var("PBE_ROCKS_BLOOM").ok().as_deref()==Some("1"){let mut options=rocksdb::CompactOptions::default();options.set_bottommost_level_compaction(rocksdb::BottommostLevelCompaction::Force);db.compact_range_cf_opt(cf,None::<&[u8]>,None::<&[u8]>,&options);}else{db.compact_range_cf(cf,None::<&[u8]>,None::<&[u8]>);}
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:77:  }self.pack.write_all(&packed)?;fault("after_pack_write");self.pack.sync_all()?;fault("after_pack_sync");changes.extend_from_slice(extra);self.backend.apply(&changes)?;self.commits+=1;Ok(())
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:110:    if bytes+size>window{self.publish(&rows,&[])?;count+=rows.len();rows.clear();bytes=0;fault("during_relocation");}
+E:/pbe-m0-20261205/g2suite/build-s3/source/src/storage.rs:112:   }if !rows.is_empty(){self.publish(&rows,&[])?;count+=rows.len();fault("during_relocation");}cursor=entries.last().unwrap().0.clone();cursor.push(0);
+32: let runtime=runtime()?;ensure!(runtime.id()==context.refs[1],"sealed runtime differs from current executable");load(s,&context.refs[1],"runtime")?;
+57:   for name in &node.sources{let r=forest::resolve(s,&context.refs[0],name)?;ensure!(r.kind=="blob","action source must be file");refs.push(r.id());inputs.push(r.data);}
+86:  "seal"=>{let snapshot=unhex(c["snapshot"].as_str().context("snapshot")?)?;let plan=forest::resolve(&mut s,&snapshot,c["plan"].as_str().unwrap_or("plan.json"))?;ensure!(plan.kind=="blob","plan file");let parsed:plan::Plan=serde_json::from_slice(&plan.data)?;parsed.validate()?;
+87:   for node in &parsed.nodes{for name in &node.sources{ensure!(forest::resolve(&mut s,&snapshot,name)?.kind=="blob","source file");}}

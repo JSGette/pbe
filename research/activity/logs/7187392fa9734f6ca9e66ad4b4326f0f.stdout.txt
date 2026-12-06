@@ -1,0 +1,11 @@
+parsed 13
+1591 mentions 4 1491 mentions 0
+isolated scope Remaining G1 work includes the deep/wide representation decision, complete
+SourceFs semantics/capabilities and consistent source ingress. Main-store
+retention includes stress roots. An additional fresh10M store retains exactly100
+roots and compares logical and allocated-file bytes to unique reachable CAS bytes;
+its extent scope excludes global filesystem metadata/journal and host VHDX blocks.
+Native Mac/ARM validation remains explicitly deferred. The full G0 and original
+S14/section15.5 interpretations are unchanged.
+'''
+p=ROOT/'docs/architecture/RFC-001.md';s=p.read_text(encoding='utf-8');assert '## 31.' not in s;s=s.replace('RFC-001 v0.25:'

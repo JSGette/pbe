@@ -1,0 +1,255 @@
+# Canonical paged namespace / P01 scale
+
+Parent s3, commit6e3777c. Freeze before implementation/timing. Windows x86_64
+NTFS + WSL x86_64 ext4 on SSD E:. Same O3/fat-LTO/native CPU toolchain.
+Apply lean-build scope: reuse canonical CAS/indexed put, packs, shared arena,
+writer/reader guards, quota recovery, root bindings and generation fencing.
+
+Research unit: immutable ordered pathâ†’semantic-entry index, with actual encoded
+metadata for10k/1M/10M entries in CAS pages, bounded shared blob bytes. These are
+not10M host files or unique blob payloads. Sorted synthetic generation is streamed
+into pages; verify all persisted entries independently. Flat directory is the
+large fixture. Logical paths up to1024 components /4096 ASCII bytes, exact case
+with case-fold alias rejection, file/directory/symlink metadata and executable
+bit; this index does not itself enforce every filesystem parent/traversal rule.
+No live ingress, watcher or complete SourceFs/P02 claim.
+
+Canonical compressed radix pages: folded path bytes encoded as nibbles, end
+symbol ordered before nibble values; leaf<=128 entries, <=32KiB encoded payload,
+<=64 distinct CAS refs. Branch stores maximal common prefix, ordered child slots,
+counts and CAS refs, <=17 children. Leaf/branch choice follows canonical bounds;
+delete collapses or compresses paths when required. Rebuild and any edit order
+must produce the same root for the same map. Explicit heap stacks for depth1024;
+no Rust/Python call-stack recursion in native construction/update/iteration.
+
+Pending publication is bounded128 records /1MiB encoded bytes; intermediate
+unbound pages may commit before the final head. Snapshot binding/head/generation
+publish together only after all edits succeed. Interrupted attempts leave old
+head and collectible candidates. One writer; no fairness/concurrent-writer claim.
+Namespace-only quota profile may use up to4GiB with the existing Q/4 reserve and
+Q/16 arena, constant32MiB SQLite cache. Existing composition limits stay intact.
+Report owned logical file lengths, never call this a physical-volume quota.
+
+Before final timing: independent map/codec oracle; adversarial split/collapse,
+same-root shuffled edit/revert, case/path/type errors, missing/corrupt objects,
+generation ABA and stale publisher; fail before/after final publication and pack
+faults; quota rejection/retry. Old views with8/16 readers, head changes, unbind,
+GC/relocation, and fresh readers. Point adapter to existing action execution for
+a small namespace; full SourceFs and arbitrary directory discovery stay open.
+
+Scale: actual10k/1M/10M metadata, initial construction separated from edits.
+Five serial blocks, host Windows then WSL, no concurrent build/copy/hash:
+
+- k1 edits100 samples per inventory; k10/k100 five samples; k10k stress at least
+  one measured batch per inventory (publish quota/failure if it cannot complete).
+-100/1000 sequential snapshots and retained old-root checks; record written and
+  retained bytes. Count actual page loads/staged pages/stack/pending-byte peaks.
+-Full canonical rebuild control for an equivalent sparse edit, same input bytes,
+  same store/durable publication; distinguish generated-input cost from live scan.
+-Seek versus ordinal replay near the end, windows32/128/1024, checksum and counts;
+  ordinal control deliberately scans preceding entries and remains byte bounded.
+-Logical depth1/16/128/1024 separately; shared pages and edit visits1Mâ†’10M.
+
+Native and process wall, process CPU where observed, ACK OS peak RSS, native
+allocation counters, actual pack reads/writes and inventory. No1ms descendant
+sampler: these index commands have no children; ACK peak is retained for every
+completed measurement. Observer/journal work outside process timer is disclosed.
+No device-cold claim. n5 p95=max; warm OS-cache/fresh-process context explicit.
+Proposed P01 thresholds (not changed after measurement): warm single-small-edit
+p95<=25ms and at most3Ã— page visits for10Ã— inventory unless level change explains
+it. Report whether finite evidence meets these, without declaring full G1.
+
+All failures/candidates/raw inputs preserved. Independent streaming audit checks
+every entry at scale, canonical page identities/counts/order/refs, manifests and
+raw statistics. Publish complete report/replay/RFC/ledger and all source/evidence
+to the existing PoC branch. Native Mac/ARM, other full P01/P02 cases, owner-complete
+RAM accounting, long-lived soak and production readiness remain separate gates.
+//! Disposable shared-catalog composition; pure actions only.
+use anyhow::{bail,ensure,Context,Result};
+use fs2::FileExt;
+use rusqlite::{Connection,hooks::{AuthAction,AuthContext,Authorization}};
+use serde_json::{json,Value};
+use std::{collections::BTreeMap,fs::{self,File,OpenOptions},io::{self,Write},path::Path,sync::{Arc,Mutex},time::Instant};
+use crate::storage::{self,Backend,Store,Change};
+pub fn checkpoint(db:&Connection)->Result<()>{let(b,l,d):(i64,i64,i64)=db.query_row("PRAGMA wal_checkpoint(TRUNCATE)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;ensure!(b==0&&l<=0&&d<=0,"Backpressure: checkpoint busy");Ok(())}
+fn n(c:&Value,k:&str,d:u64)->u64{c[k].as_u64().unwrap_or(d)}
+fn emit(v:&Value)->Result<()>{println!("{v}");io::stdout().flush()?;Ok(())}
+fn lock(dir:&Path)->Result<File>{let f=OpenOptions::new().create(true).truncate(false).read(true).write(true).open(dir.join("writer.lock"))?;FileExt::try_lock_exclusive(&f).context("Backpressure: writer busy")?;Ok(f)}
+pub fn hex(v:&[u8])->String{v.iter().map(|b|format!("{b:02x}")).collect()}
+fn unhex(s:&str)->Result<Vec<u8>>{ensure!(s.len()==64&&s.bytes().all(|x|x.is_ascii_hexdigit()),"invalid CAS id");(0..64).step_by(2).map(|i|u8::from_str_radix(&s[i..i+2],16).map_err(Into::into)).collect()}
+#[derive(Clone)]struct Record{kind:String,data:Vec<u8>,refs:Vec<Vec<u8>>}
+impl Record{
+ fn id(&self)->Vec<u8>{unhex(&crate::original_store::identity(&self.kind,&self.data,&self.refs.iter().map(|r|hex(r)).collect::<Vec<_>>())).unwrap()}
+ fn encode(&self)->Result<Vec<u8>>{
+  ensure!(!self.kind.is_empty()&&self.kind.len()<=64&&self.refs.len()<=64,"invalid record header");
+  ensure!(self.refs.iter().all(|r|r.len()==32),"invalid reference");
+  let mut v=b"PBC1".to_vec();v.push(self.kind.len()as u8);v.extend((self.data.len()as u64).to_le_bytes());v.extend((self.refs.len()as u32).to_le_bytes());v.extend(self.kind.as_bytes());v.extend(&self.data);for r in &self.refs{v.extend(r);}ensure!(v.len()<=1<<20,"record exceeds chunk bound");Ok(v)
+ }
+ fn decode(v:&[u8])->Result<Self>{
+  ensure!(v.len()>=17&&v.len()<=1<<20&&&v[..4]==b"PBC1","Corrupt: envelope");
+  let k=v[4]as usize;let d=u64::from_le_bytes(v[5..13].try_into()?)as usize;let r=u32::from_le_bytes(v[13..17].try_into()?)as usize;
+  ensure!(k>0&&k<=64&&r<=64&&d<=1<<20&&17+k+d+32*r==v.len(),"Corrupt: record lengths");
+  Ok(Self{kind:std::str::from_utf8(&v[17..17+k])?.into(),data:v[17+k..17+k+d].to_vec(),refs:v[17+k+d..].chunks_exact(32).map(|r|r.to_vec()).collect()})
+ }
+}
+fn record(kind:&str,data:Vec<u8>,refs:Vec<Vec<u8>>)->Record{Record{kind:kind.into(),data,refs}}
+fn binding(context:&[u8],label:&str)->Result<Vec<u8>>{ensure!(context.len()==32&&!label.is_empty()&&label.len()<=256,"invalid binding key");let mut k=vec![b'B'];k.extend(context);k.extend((label.len()as u16).to_be_bytes());k.extend(label.as_bytes());Ok(k)}
+fn bound(root:&[u8])->Vec<u8>{let mut v=vec![1];v.extend(root);v}
+fn load(s:&mut Store,id:&[u8],kind:&str)->Result<Record>{let loc=s.backend.get(0,id)?.context("Unavailable: CAS record")?;let r=Record::decode(&s.read_location(&loc)?)?;ensure!(r.kind==kind&&r.id()==id,"Corrupt: record type or identity");Ok(r)}
+fn put(s:&mut Store,records:&[Record],bindings:&[(Vec<u8>,Vec<u8>)],q:u64)->Result<()>{
+ let mut rows=Vec::new();let mut extra=Vec::<Change>::new();
+ for r in records{let id=r.id();let bytes=r.encode()?;
+  if let Some(loc)=s.backend.get(0,&id)?{ensure!(s.read_location(&loc)?==bytes,"Corrupt: immutable record conflict");continue;}
+  for child in &r.refs{ensure!(s.backend.get(0,child)?.is_some()||records.iter().any(|r|r.id()==*child),"Unavailable: child");}
+  for(i,child)in r.refs.iter().enumerate(){let mut key=id.clone();key.extend((i as u64).to_be_bytes());extra.push((1,key,Some(child.clone())));}
+  rows.push((id,bytes));
+ }
+ for(k,v)in bindings{if let Some(old)=s.backend.get(3,k)?{ensure!(old==*v,"immutable binding conflict");}extra.push((3,k.clone(),Some(v.clone())));}
+ s.cas_publish(&rows,&extra,q)
+}
+fn exact(s:&mut Store,context:&[u8],label:&str)->Result<Option<(Value,Vec<u8>)>>{
+ let access=Arc::new(Mutex::new(BTreeMap::<String,u64>::new()));let observed=access.clone();
+ let Backend::Sql(db)=&mut s.backend else{bail!("SQLite required")};db.flush_prepared_statement_cache();
+ db.authorizer(Some(move|ctx:AuthContext<'_>|{let mut seen=observed.lock().unwrap();let deny=match ctx.action{
+  AuthAction::Read{table_name,..}=>{*seen.entry(table_name.into()).or_default()+=1;!matches!(table_name,"cas_records"|"cas_bindings")},
+  AuthAction::Insert{..}|AuthAction::Update{..}|AuthAction::Delete{..}=>true,_=>false};if deny{*seen.entry("denied".into()).or_default()+=1;Authorization::Deny}else{Authorization::Allow}}))?;
+ let t=Instant::now();let result=(||->Result<Option<(Value,Vec<u8>)>>{
+  let Some(v)=s.backend.get(3,&binding(context,label)?)? else{return Ok(None)};
+  ensure!(v.len()==33&&v[0]==1,"exact binding revoked or corrupt");let root=&v[1..];let loc=s.backend.get(0,root)?.context("Unavailable: bound root")?;
+  let r=Record::decode(&s.read_location(&loc)?)?;ensure!(r.kind=="target"&&r.id()==root&&r.refs==[context.to_vec()]&&r.data.len()==8,"Corrupt: bound target");
+  Ok(Some((json!({"hit":true,"root":hex(root),"value":i64::from_le_bytes(r.data.try_into().unwrap()),"evaluator_entered":false,"lookup_ns":t.elapsed().as_nanos()as u64}),loc)))
+ })();
+ let Backend::Sql(db)=&mut s.backend else{unreachable!()};db.authorizer(None::<fn(AuthContext<'_>)->Authorization>)?;
+ let mut out=result?;if let Some((v,_))=&mut out{v["sql_access"]=json!(*access.lock().unwrap());}Ok(out)
+}
+pub fn run(c:&Value)->Result<Value>{
+ let began=Instant::now();let dir=Path::new(c["path"].as_str().context("path required")?);let action=c["action"].as_str().unwrap_or("inspect");
+ if action=="init"{ensure!(!dir.exists(),"fresh directory required");let q=n(c,"quota",128<<20);ensure!((32<<20..=1<<30).contains(&q)&&q%(1<<20)==0,"invalid quota");fs::create_dir(dir)?;let _writer=lock(dir)?;
+  let mut f=OpenOptions::new().write(true).create_new(true).open(dir.join("quota.json"))?;f.write_all(serde_json::to_string(&json!({"version":"composition/1","quota":q,"metadata_reserve":storage::metadata_reserve(q)}))?.as_bytes())?;f.sync_all()?;
+  let s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;s.cas_schema()?;return s.quota_inventory(q);
+ }
+ let policy:Value=serde_json::from_slice(&fs::read(dir.join("quota.json"))?)?;let q=policy["quota"].as_u64().context("invalid quota")?;
+ ensure!(policy["version"]=="composition/1"&&policy["metadata_reserve"]==storage::metadata_reserve(q)&&(32<<20..=1<<30).contains(&q),"invalid policy");
+ let reader=matches!(action,"exact"|"hold");let _writer=if reader{None}else{Some(lock(dir)?)};
+ let mut s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;let open_ns=began.elapsed().as_nanos()as u64;
+ let recovery=if reader{Value::Null}else{s.quota_recover(q)?};let context=if let Some(v)=c["context"].as_str(){unhex(v)?}else{vec![]};let label=c["label"].as_str().unwrap_or("//:result");
+ let result=match action{
+  "seal"=>{let source=Path::new(c["source"].as_str().context("source required")?);ensure!(source.metadata()?.len()<=65536,"source too large");let bytes=fs::read(source)?;ensure!(bytes.len()<=65536,"source grew");
+   let base=std::str::from_utf8(&bytes)?.trim().parse::<i64>()?;ensure!((0..=1000000).contains(&base),"invalid source");let shape=c["shape"].as_str().unwrap_or("chain");ensure!(["chain","fanout","hot","branch","failure"].contains(&shape),"invalid shape");let count=n(c,"count",1000);ensure!(count>0&&count<=100000,"invalid count");
+   let blob=record("blob",bytes,vec![]);let plan=record("plan",serde_json::to_vec(&json!({"count":count,"shape":shape}))?,vec![blob.id()]);let ctx=record("context",b"composition/v1".to_vec(),vec![plan.id()]);
+   put(&mut s,&[blob.clone(),plan.clone(),ctx.clone()],&[(binding(&ctx.id(),"//:context")?,bound(&ctx.id()))],q)?;json!({"context":hex(&ctx.id()),"plan":hex(&plan.id()),"source":hex(&blob.id())})
+  },
+  "build"=>{if let Some((v,_))=exact(&mut s,&context,label)?{v}else{
+   ensure!(!s.quota_pending()?,"Backpressure: relocation pending");
+   let ctx=load(&mut s,&context,"context")?;ensure!(ctx.data==b"composition/v1"&&ctx.refs.len()==1,"invalid context");let plan=load(&mut s,&ctx.refs[0],"plan")?;ensure!(plan.refs.len()==1,"invalid plan");let blob=load(&mut s,&plan.refs[0],"blob")?;ensure!(blob.refs.is_empty(),"invalid source");
+   let base=std::str::from_utf8(&blob.data)?.trim().parse::<i64>()?;let plan:Value=serde_json::from_slice(&plan.data)?;
+   let Backend::Sql(db)=std::mem::replace(&mut s.backend,Backend::Ram(BTreeMap::new()))else{unreachable!()};
+   let(db,eval)=crate::evaluator::composed(db,plan["shape"].as_str().context("shape")?,plan["count"].as_i64().context("count")?,base,c)?;s.backend=Backend::Sql(db);storage::fault("composition_after_eval");
+   let roots=eval["roots"].as_array().unwrap();let live=roots.iter().find(|r|r["active"]==1&&r["state"]==2);
+   if let Some(live)=live{let value=live["value"].as_i64().unwrap();let root=record("target",value.to_le_bytes().to_vec(),vec![context.clone()]);put(&mut s,&[root.clone()],&[(binding(&context,label)?,bound(&root.id()))],q)?;
+    json!({"hit":false,"published":true,"root":hex(&root.id()),"value":value,"eval":eval})
+   }else{json!({"hit":false,"published":false,"eval":eval})}
+  }},
+  "exact"|"hold"=>{let(v,loc)=exact(&mut s,&context,label)?.context("exact miss")?;
+   if action=="hold"{emit(&json!({"ready":true,"result":v,"location":loc}))?;loop{let mut line=String::new();if io::stdin().read_line(&mut line)?==0{break;}match line.trim(){"read"=>{let r=Record::decode(&s.read_location(&loc)?)?;ensure!(hex(&r.id())==v["root"].as_str().unwrap(),"held record changed");emit(&json!({"root":hex(&r.id()),"value":i64::from_le_bytes(r.data.try_into().map_err(|_|anyhow::anyhow!("bad target"))?)}))?;},"release"=>break,"exit"=>std::process::exit(86),_=>bail!("invalid reader command")}}}v
+  },
+  "revoke"|"unbind"=>{let k=binding(&context,label)?;let mut v=s.backend.get(3,&k)?.context("missing binding")?;ensure!(v.len()==33,"invalid binding");v[0]=0;s.quota_checkpoint()?;s.backend.apply(&[(3,k,if action=="unbind"{None}else{Some(v)})])?;json!({"changed":true})},
+  "seed"=>{let count=n(c,"count",100000);ensure!(count<=1000000,"seed bound");for start in (0..count).step_by(128){let rows:Vec<_>=(start..(start+128).min(count)).map(|i|record("unrelated",i.to_le_bytes().to_vec(),vec![])).collect();put(&mut s,&rows,&[],q)?;}json!({"seeded":count})},
+  "logical-gc"=>s.cas_gc()?,"relocate"=>s.quota_relocate(q,n(c,"steps",u64::MAX))?,"gc"=>s.gc()?,
+  "inspect"=>{let Backend::Sql(db)=&s.backend else{unreachable!()};let records:i64=db.query_row("SELECT count(*) FROM cas_records",[],|r|r.get(0))?;json!({"records":records,"pending":s.quota_pending()?})},
+  _=>bail!("unknown composition action")
+ };
+ let inventory=s.quota_inventory(q)?;Ok(json!({"result":result,"inventory":inventory,"recovery":recovery,"open_ns":open_ns,"pack_read_bytes":s.pack_read_bytes,"memory":s.backend.memory()?}))
+}
+import hashlib,json,os,shutil,sqlite3,subprocess,sys,threading,time,psutil
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'g2suite'))
+from runner import Runner,OriginalRunner
+MiB=1<<20
+def save(path,data):Path(path).write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def ident(kind,data,refs=()):
+    k=kind.encode();h=hashlib.sha256(b'PBE/native-slice/record/v1\0')
+    h.update(len(k).to_bytes(8,'little')+k+len(data).to_bytes(8,'little')+data+len(refs).to_bytes(8,'little'))
+    for r in refs:h.update(r.hex().encode())
+    return h.digest()
+def binding(ctx,label='//:result'):
+    b=label.encode();return b'B'+bytes.fromhex(ctx)+len(b).to_bytes(2,'big')+b
+def oracle(shape,n,base=7):
+    blob=ident('blob',f'{base}\n'.encode());plan=ident('plan',json.dumps(dict(count=n,shape=shape),separators=(',',':'),sort_keys=True).encode(),[blob]);ctx=ident('context',b'composition/v1',[plan])
+    value={'chain':base+n-1,'fanout':n*base+n*(n+1)//2,'hot':(base+1)*n,'branch':17 if base%2==0 else 23,'failure':-1}[shape]
+    root=ident('target',value.to_bytes(8,'little',signed=True),[ctx])
+    return dict(source=blob.hex(),plan=plan.hex(),context=ctx.hex(),root=root.hex(),value=value)
+def inventory(path):
+    files={}
+    if path.exists():
+        for p in path.iterdir():
+            try:files[p.name]=p.stat().st_size
+            except FileNotFoundError:pass
+    return dict(files=files,total=sum(files.values()))
+def verify_catalog(path):
+    db=sqlite3.connect(path/'index.db');assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
+    rows=db.execute('SELECT k,v FROM cas_records ORDER BY k').fetchall();keys={k for k,_ in rows};edges=[]
+    for key,loc in rows:
+        assert len(key)==32 and len(loc)==48
+        gen=int.from_bytes(loc[:4],'little');off=int.from_bytes(loc[4:12],'little');length=int.from_bytes(loc[12:16],'little')
+        with (path/f'pack-{gen:08}.dat').open('rb') as f:f.seek(off);v=f.read(length)
+        assert hashlib.sha256(v).digest()==loc[16:] and v[:4]==b'PBC1'
+        k=v[4];d=int.from_bytes(v[5:13],'little');r=int.from_bytes(v[13:17],'little');assert len(v)==17+k+d+32*r
+        kind=v[17:17+k].decode();data=v[17+k:17+k+d];refs=[v[x:x+32] for x in range(17+k+d,len(v),32)]
+        assert ident(kind,data,refs)==key and all(x in keys for x in refs)
+        edges.extend((key+i.to_bytes(8,'big'),child) for i,child in enumerate(refs))
+    assert sorted(edges)==db.execute('SELECT k,v FROM cas_edges ORDER BY k').fetchall()
+    bindings=db.execute("SELECT k,v FROM cas_bindings WHERE substr(k,1,1)=x'42'").fetchall()
+    assert all(len(v)==33 and v[1:] in keys for _,v in bindings)
+    db.close();return dict(records=len(rows),edges=len(edges),bindings=len(bindings))
+class Campaign:
+    def __init__(self,base,version,name,host):
+        self.base=Path(base);self.out=self.base/name;self.out.mkdir(exist_ok=False)
+        self.binary=self.base/f'build-{version}'/('pbe-g2-suite.exe' if os.name=='nt' else 'pbe-g2-suite');self.runner=Runner(self.binary,self.out);self.rows=[];self.monitor=True
+        harness=self.out/'harness';harness.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,harness/p.name)
+        save(self.out/'provenance.json',dict(host=host,version=version,binary_sha256=sha(self.binary),sources={p.name:sha(p) for p in harness.iterdir()}))
+    def call(self,path,action='inspect',expect=0,fault=None,op='execution',**kw):
+        config=dict(op=op,action=action,path=str(path),**kw);config.setdefault('reference_put',getattr(self,'reference_put',False));samples=[];tree=[];stop=threading.Event()
+        def watch():
+            last=None
+            while not stop.is_set():
+                v=inventory(path)
+                processes=[]
+                for process in psutil.Process().children(recursive=True):
+                    try:processes.append(dict(pid=process.pid,rss=process.memory_info().rss))
+                    except (psutil.NoSuchProcess,psutil.AccessDenied):pass
+                if processes:tree.append(dict(monotonic_ns=time.perf_counter_ns(),rss=sum(p['rss'] for p in processes),processes=processes))
+                if v!=last:samples.append(dict(monotonic_ns=time.perf_counter_ns(),**v));last=v
+                stop.wait(.001)
+        t=threading.Thread(target=watch)
+        if self.monitor:t.start()
+        request=config
+        if len(json.dumps(config))>16000:
+            path_config=self.out/f'control-{len(self.rows):06}.json'
+            assert not path_config.exists();save(path_config,config)
+            self.runner.log(dict(kind='control_file',path=str(path_config),sha256=sha(path_config)))
+            request=dict(config_file=str(path_config))
+        try:row=self.runner.call(request,expect=expect,env={'PBE_FAULT':fault} if fault else None)
+        finally:
+            stop.set()
+            if self.monitor:t.join()
+        row.update(config=config,fault=fault,length_observations=samples,process_tree_samples=tree,sampled_tree_peak_rss=max((r["rss"] for r in tree),default=None),after=inventory(path));self.rows.append(row);save(self.out/'rows.json',self.rows)
+        q=json.loads((path/'quota.json').read_text())['quota'];assert all(v['total']<=q for v in samples) and row['after']['total']<=q
+        return row['value']['result'] if expect==0 else row
+class Interactive:
+    def __init__(self,c,path,ctx):
+        self.c=c;self.config=dict(op='composition',action='hold',path=str(path),context=ctx);argv=[str(c.binary),json.dumps(self.config,separators=(',',':'))]
+        c.runner.log(dict(kind='interactive_start',argv=argv));self.p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE);self.first=self.line();assert self.first['ready'],self.first
+    def line(self):
+        v=json.loads(OriginalRunner.line(self.c.runner,self.p,30));self.c.runner.log(dict(kind='interactive_stdout',pid=self.p.pid,value=v));return v
+    def send(self,s):self.c.runner.log(dict(kind='interactive_stdin',pid=self.p.pid,text=s));self.p.stdin.write((s+'\n').encode());self.p.stdin.flush();return self.line()
+    def close(self,kill=False):
+        if self.p.poll() is None:
+            if kill:self.p.kill()
+            else:self.send('release')
+        self.p.wait(timeout=10);self.c.runner.log(dict(kind='interactive_finish',pid=self.p.pid,killed=kill,exit_code=self.p.returncode,stderr=self.p.stderr.read().decode(errors='replace')))
+        if not kill:assert self.p.returncode==0

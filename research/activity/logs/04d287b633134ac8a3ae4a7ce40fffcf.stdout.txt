@@ -1,0 +1,73 @@
+
+P01 — Immutable namespace and structural sharing
+Hypothesis: immutable source view over effective input bytes can support edits, old-view reads and
+projection-specific equivalence without scanning whole tree on every edit. Implement TreeBuilder ,
+canonical page codec, content-addressed blobs, EditBatch (add/replace/delete/rename/mode/symlink),
+root lease and atomic head compare-and-swap. No Bazel code. Control: full recursive serialized map/tree,
+git write-tree -style tree rebuild or pinned Git trees with alternate index; independent slow model using
+pure map of paths and explicit semantic metadata.
+
+Matrix: 10k/1M/10M entries (synthetic metadata, bounded actual data bytes; no pretending generated
+metadata is 10M physical files), depth 1/16/128/1024, sparse edits k=1/10/100/10k, 100/1k snapshots, wide
+flat directory 1M names, 8/16 concurrent readers + publishing editor, divergent overlay and revert A→B→A,
+delete subtree and re-add, add absent path/BUILD, change file contents without changing names. Measure
+changed pages, bytes written/retained per edit, snapshot creation/reopen, first lookup, range read, old
+roots during GC, optional base pack compaction. Compare initial import and subsequent edit separately.
+Seekable vs ordinal replay control with window 32/128/1024 on wide directories; replay fork fixture [F15].
+
+Gate: 100% old-view bytes/projection oracle match under mutation, root equality for canonical equivalent
+effective trees, no source FS access for previously sealed namespace read. Same edit at 1M→10M entries
+must not trigger whole-tree walk or read of unaffected content; count actual path visits/changed pages and
+show O(k×tree depth) index work plus changed byte cost. Proposed warm p95 single-small-edit seal ≤25 ms
+
+
+5 декабря 2026 · Проект для ревью                                                                           57 / 79
+
+=== PAGE 58 ===
+PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+
+on reference NVMe for ≤64 KiB changed bytes after initial import, excluding unrelated GC only if charged to
+lifecycle; stress and slow hosts report separately. At fixed k=1, initial indexed tree, no >3× metadata page
+visits for 10× inventory unless explained by page fanout/level change; report actual size amplification,
+target <2× physical metadata bytes over unique canonical records in retained 100-snapshot low-overlap-
+edit cohort, calibrate before protocol freeze. Do not equate cryptographic hash collision resistance to
+mathematical injectivity; include collision/fault handling. Result: chosen tree format/projection definitions
+or revise ADR-003/009. No untrusted live scan labelled immutable.
+
+P02 — Portable VFS contract and filesystem traps
+# Replaying source ingress and immutable edits
+
+Use the pinned commit linked from the report. Large sources, targets, CAS packs,
+databases and fixtures belong on SSD E: (WSL ext4 VHDX is on E:). Do not use C:
+for generated datasets. Requirements/toolchain setup are inherited from
+[the native campaign](../g2suite/REPLAY.md) and [e3](../execution/REPLAY.md).
+Rust1.94.0, libclang18, MSVC/GCC13, Python with psutil; Cargo.lock is archived.
+
+Every output/source/build directory is create-only. Choose a new version/name
+for replay; do not overwrite historical sources, logs or timings. No benchmarks
+run concurrently across Windows/WSL, builds, archive collection or hashing.
+
+Current s3 reconstruction requires the exact parent `build-e3/source` in ROOT
+(available in the previous execution evidence archive). From the repository:
+
+```text
+python research/capture/prepare.py --root ROOT --version s3-replay
+python research/g2suite/build.py --root ROOT --version s3-replay --source ROOT/capture-source-s3-replay
+python research/capture/qualify.py --root ROOT --version s3-replay --host HOST
+python research/capture/paired.py --root ROOT --version s3-replay --name capture-HOST-paired-s3-replay --host HOST
+```
+
+On Windows ROOT is `E:/pbe-m0-20261205/g2suite`, HOST is `windows`.
+Use `python -X utf8` and the psutil venv. WSL ROOT is
+`/var/tmp/pbe-m0-20261205/g2suite`, HOST is `wsl`; invoke through `wsl -d Ubuntu --`.
+Its Rust environment is:
+
+```text
+RUSTUP_HOME=/var/tmp/pbe-m0-20261205/rustup
+CARGO_HOME=/var/tmp/pbe-m0-20261205/cargo
+PATH=/var/tmp/pbe-m0-20261205/cargo/bin:/usr/bin:/bin
+```
+
+Build.py supplies native CPU, O3/fat LTO/1 codegen unit/no incremental/abort,
+and the recorded C/C++ optimization flags. It uses the shared offline target
+cache and emits build command/version/source/bina

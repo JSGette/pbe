@@ -1,0 +1,102 @@
+pub static REFERENCE_PUT:std::sync::atomic::AtomicBool=std::sync::atomic::AtomicBool::new(false);
+pub static ID_CALLS:std::sync::atomic::AtomicU64=std::sync::atomic::AtomicU64::new(0);
+fn put_extra(s:&mut Store,records:&[Record],bindings:&[(Vec<u8>,Vec<u8>)],changes:&[Change],q:u64)->Result<()>{
+ if REFERENCE_PUT.load(std::sync::atomic::Ordering::Relaxed){return put_extra_reference(s,records,bindings,changes,q);}
+ let prepared=records.iter().map(|r|Ok((r.id(),r.encode()?))).collect::<Result<Vec<_>>>()?;
+ let mut indices=BTreeMap::<Vec<u8>,usize>::new();
+ for(i,(id,bytes))in prepared.iter().enumerate(){if let Some(j)=indices.get(id){ensure!(prepared[*j].1==*bytes,"Corrupt: batch identity collision");}else{indices.insert(id.clone(),i);}}
+ let mut rows=Vec::new();let mut extra=changes.to_vec();
+ for(i,(r,(id,bytes)))in records.iter().zip(prepared.iter()).enumerate(){
+  if indices[id]!=i{continue;}
+  if let Some(loc)=s.backend.get(0,id)?{ensure!(s.read_location(&loc)?==*bytes,"Corrupt: immutable record conflict");continue;}
+  for child in &r.refs{ensure!(indices.contains_key(child)||s.backend.get(0,child)?.is_some(),"Unavailable: child");}
+  for(j,child)in r.refs.iter().enumerate(){let mut key=id.clone();key.extend((j as u64).to_be_bytes());extra.push((1,key,Some(child.clone())));}
+  rows.push((id.clone(),bytes.clone()));
+ }
+ for(k,v)in bindings{if let Some(old)=s.backend.get(3,k)?{ensure!(old==*v,"immutable binding conflict");}extra.push((3,k.clone(),Some(v.clone())));}
+ s.cas_publish(&rows,&extra,q)
+}
+
+import argparse, hashlib, json, shutil
+from pathlib import Path
+HERE = Path(__file__).parent
+p = argparse.ArgumentParser()
+p.add_argument('--root', required=True)
+p.add_argument('--version', required=True)
+a = p.parse_args()
+base = Path(a.root)
+dest = base / ('capture-source-' + a.version)
+shutil.copytree(base / 'build-e3/source', dest)
+shutil.copy2(HERE / 'forest.rs', dest / 'src/forest.rs')
+shutil.copy2(HERE / 'edits.rs', dest / 'src/edits.rs')
+shutil.copy2(HERE / 'indexed_put.rs', dest / 'src/indexed_put.rs')
+path = dest / 'src/main.rs'
+s = path.read_text(encoding='utf-8')
+old = ' let config:Value=serde_json::from_str(&arg)?;match'
+assert s.count(old) == 1
+s = s.replace(old, ' let mut config:Value=serde_json::from_str(&arg)?;if let Some(path)=config["config_file"].as_str(){use std::io::Read;let mut data=Vec::new();std::fs::File::open(path)?.take(1048577).read_to_end(&mut data)?;anyhow::ensure!(data.len()<=1048576,"config byte bound");config=serde_json::from_slice(&data)?;}match')
+s = s.replace('match config["op"]', 'composition::REFERENCE_PUT.store(config["reference_put"]==true,std::sync::atomic::Ordering::Relaxed);match config["op"]')
+s = s.replace('result["allocation"]=accounting::snapshot();', 'result["allocation"]=accounting::snapshot();result["record_id_calls"]=json!(composition::ID_CALLS.load(std::sync::atomic::Ordering::Relaxed));')
+path.write_text(s, encoding='utf-8', newline='\n')
+path = dest / 'src/execution.rs'
+s = path.read_text(encoding='utf-8')
+old = 'forest::capture(&mut s,Path::new(c["workspace"].as_str().context("workspace")?),q,c["pause"].as_str()==Some("after_capture"))?'
+assert s.count(old) == 1
+s = s.replace(old, 'forest::capture(&mut s,Path::new(c["workspace"].as_str().context("workspace")?),q,c)?')
+anchor = '  "query"=>forest::query'
+assert s.count(anchor) == 1
+s = s.replace(anchor, '  "source-head"=>forest::head(&mut s,q,c)?,\n  "source-edit"=>forest::edit(&mut s,q,c)?,\n' + anchor)
+path.write_text(s, encoding='utf-8', newline='\n')
+path = dest / 'src/composition.rs'
+s = path.read_text(encoding='utf-8')
+old = ' let mut rows=Vec::new();let mut extra=Vec::<Change>::new();'
+assert s.count(old) == 1
+signature = 'fn put(s:&mut Store,records:&[Record],bindings:&[(Vec<u8>,Vec<u8>)],q:u64)->Result<()>{'
+assert s.count(signature) == 1
+s = s.replace(signature, signature + '\n put_extra(s,records,bindings,&[],q)\n}\nfn put_extra(s:&mut Store,records:&[Record],bindings:&[(Vec<u8>,Vec<u8>)],changes:&[Change],q:u64)->Result<()>{')
+s = s.replace(old, ' let mut rows=Vec::new();let mut extra=changes.to_vec();')
+s = s.replace('fn put_extra(s:', 'fn put_extra_reference(s:', 1)
+s = s.replace('fn id(&self)->Vec<u8>{', 'fn id(&self)->Vec<u8>{ID_CALLS.fetch_add(1,std::sync::atomic::Ordering::Relaxed);', 1)
+s += '\ninclude!("indexed_put.rs");\n'
+path.write_text(s, encoding='utf-8', newline='\n')
+receipt = {'parent': 'build-e3/source', 'sources': {
+    p.relative_to(dest).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+    for p in dest.rglob('*') if p.is_file()}}
+(base / ('capture-source-' + a.version + '.json')).write_text(json.dumps(receipt, indent=2), encoding='utf-8', newline='\n')
+print(json.dumps({'source': str(dest), 'files': len(receipt['sources'])}))
+
+//! Bounded immutable source view. No fallback to a mutable workspace.
+use super::{Store,hash,digest,publish_bytes,emit};
+use crate::lifetime;
+use anyhow::{Context,Result,ensure,bail};
+use serde::{Serialize,Deserialize};
+use serde_json::{Value,json};
+use std::{collections::BTreeSet,fs,path::Path};
+const PROFILE:&str="portable-ascii-v1";
+const PROTOCOL:&str="pbe-source-tree/v1";
+const MAX_BYTES:u64=1_048_576;
+#[derive(Clone,Serialize,Deserialize)] #[serde(deny_unknown_fields)]
+pub struct Entry {pub name:String,pub kind:String,pub digest:String,pub executable:bool}
+#[derive(Serialize,Deserialize)] #[serde(deny_unknown_fields)]
+struct Directory {protocol:String,entries:Vec<Entry>}
+#[derive(Serialize,Deserialize)] #[serde(deny_unknown_fields)]
+struct Snapshot {protocol:String,profile:String,tree:String,excludes:Vec<String>}
+#[derive(Default,Serialize)]
+struct Scan {entries:usize,files:usize,directories:usize,bytes:u64,new_objects:usize,reused_objects:usize}
+pub fn name_valid(name:&str)->bool {
+    if name.is_empty() || name.len()>128 || name=="." || name==".." || name.ends_with('.') || !name.bytes().all(|b|b.is_ascii_alphanumeric() || b"._-".contains(&b)) {return false;}
+    let stem=name.split('.').next().unwrap().to_ascii_uppercase();
+    !matches!(stem.as_str(),"CON"|"PRN"|"AUX"|"NUL") && !(stem.len()==4 && (stem.starts_with("COM") || stem.starts_with("LPT")) && matches!(stem.as_bytes()[3],b'1'..=b'9'))
+}
+fn components(path:&str)->Result<Vec<&str>> {if path.is_empty(){return Ok(vec![]);}let parts:Vec<_>=path.split('/').collect();ensure!(parts.len()<=64 && parts.iter().all(|p|name_valid(p)),"unsafe/unsupported snapshot path");Ok(parts)}
+fn canonical<T:Serialize>(value:&T)->Result<Vec<u8>> {Ok(serde_json::to_vec(&serde_json::to_value(value)?)?)}
+fn metadata_link(meta:&fs::Metadata)->bool {
+    #[cfg(windows)] {use std::os::windows::fs::MetadataExt;meta.file_attributes()&0x400!=0}
+    #[cfg(not(windows))] {meta.file_type().is_symlink()}
+}
+fn executable(meta:&fs::Metadata)->bool {
+    #[cfg(unix)] {use std::os::unix::fs::PermissionsExt;meta.permissions().mode()&0o111!=0}
+    #[cfg(not(unix))] {let _=meta;false}
+}
+fn put<T:Serialize>(store:&Store,value:&T,scan:&mut Scan)->Result<String> {
+    let bytes=canonical(value)?;ensure!(bytes.len() as u64<=MAX_BYTES,"directo

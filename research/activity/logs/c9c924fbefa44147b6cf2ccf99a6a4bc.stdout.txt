@@ -1,0 +1,26 @@
+import argparse,json,math,sqlite3,time
+from pathlib import Path
+from nscommon import Campaign,save
+from nsmodel import audit,entry
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--host',required=True);p.add_argument('--name',required=True);a=p.parse_args()
+c=Campaign(a.root,a.version,a.name,a.host);samples=[];checks=[];seeds={}
+def measured(path,group,inventory_count,block,**config):
+    v=c.ns(path,**config);row=c.rows[-1];samples.append(dict(group=group,count=inventory_count,block=block,row=len(c.rows)-1,native_ns=row['value']['native_ns'],rss=row['os_peak_rss_bytes_at_completion'],result=v));save(c.out/'samples.json',samples);return v
+def check(name,**kw):checks.append(dict(check=name,**kw));save(c.out/'checks.json',checks);print(json.dumps(checks[-1]),flush=True)
+for count in [10000,1000000,10000000]:
+    path=c.out/f'cas-{count}';c.ns(path,'init',quota=4<<30);seed=measured(path,'initial',count,-1,action='seed',count=count,head='main');seeds[str(count)]=seed;save(c.out/'seeds.json',seeds)
+    proof=audit(path,seed['snapshot'],lambda i:entry(f'f{i:08}'));assert proof['entries']==count;check('initial-full-stream-audit',count=count,**proof)
+    last_control=None
+    for block in range(5):
+        for sample in range(20):
+            i=(block*20+sample)*1009%count;edits=[dict(path=f'f{i:08}',data=f'one-{block}-{sample}')]
+            v=measured(path,'edit-1',count,block,action='edit',snapshot=seed['snapshot'],edits=edits);assert c.ns(path,'lookup',snapshot=v['snapshot'],key=edits[0]['path'])['value']['entry']==entry(edits[0]['path'],edits[0]['data']);last_control=(edits,v)
+        for k in [10,100]:
+            edits=[dict(path=f'f{(i*1009+block)%count:08}',data=f'batch-{k}-{block}-{i}') for i in range(k)]
+            v=measured(path,f'edit-{k}',count,block,action='edit',snapshot=seed['snapshot'],edits=edits)
+            for e in [edits[0],edits[-1]]:assert c.ns(path,'lookup',snapshot=v['snapshot'],key=e['path'])['value']['entry']==entry(e['path'],e['data'])
+        edits,want=last_control;rebuilt=measured(path,'full-rebuild-1',count,block,action='rebuild',count=count,edits=edits);assert rebuilt['snapshot']==want['snapshot'];check('full-rebuild-edit-equal',count=count,block=block,snapshot=rebuilt['snapshot'])
+        for window in [32,128,1024]:
+            start=count-window
+            x=measured(path,f'seek-{window}',count,block,action='range',snapshot=seed['snapshot'],start=f
+[{'check': 'old-root-retained', 'count': 1000000}, {'check': 'initial-full-stream-audit', 'count': 10000000, 'root': 'c04e7e897f9fc31f77cead7ac5ab290d8c5cef1e84673fb9691ece521e47433a', 'entries': 10000000, 'pages': 111111, 'verified_records': 111113}]

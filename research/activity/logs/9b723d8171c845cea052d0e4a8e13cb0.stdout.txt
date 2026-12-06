@@ -1,0 +1,59 @@
+# M0: приемка и оставшаяся работа
+
+Состояние на 2026-12-05. **M0 не завершен; G0 остается NO-GO.**
+Основание — [исходный RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+§15.8 (ворота приемки) и §16 (границы этапов), с явными
+[изменениями владельца](../docs/architecture/RFC-001.md).
+
+M0 — исследование с минимальными одноразовыми PoC, проверкой гипотез и
+выбором компонентов. Production-реализация SourceFs и evaluator относится
+к M1/M2. Наличие ограничений у экспериментального кода само по себе не
+означает, что их все нужно устранить до конца M0. Но непроверенный
+обязательный критерий нельзя заменить успешным соседним экспериментом.
+
+Все P00–P16 имеют первоначальный диагностический результат на Windows и
+WSL. Это не 17 закрытых критериев приемки. Последующие эксперименты
+проверили реальные Rust/Starlark/SQLite пути, сравнение с Bazel,
+учет памяти, процессы и восстановление, CAS/AC и снимки исходников.
+Ни один пакет ниже не объявлен полностью пройденным.
+
+## Ворота
+
+| Пакет | Текущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | Модели immutable forest/SourceFs; [CAS-снимки](trees/REPORT.md); [e3 композиция](execution/REPORT.md). [s3 ingress/edits](capture/REPORT.md): bounded batching, indexed put, CAS-only EditBatch с generation CAS, старые roots/GC/faults;35 positive +1 limitation record/host;735 timing samples/host. Fresh1024 import batch256:98,7/58,6мс Windows/WSL; одна явная правка:4,0/6,2мс | Полные P01 масштабы1M→10M/ширина/глубина и controls, source provenance/cooperating ingress, sealed/live capability matrix, watcher/fallback/races. Доказан контрпример: два равных scan могут принять дерево, которое целиком не существовало. Явные CAS edits не являются автоматическим incremental capture обычного workspace.3 Windows capability exclusions сохранены; native Mac/ARM отложены и не считаются pass. |
+| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](composition/REPORT.md) теперь проверена: canonical256-bit IDs/bindings/edges, один каталог и metadata arena,35 групп correctness на хост, exact bypass и100k unrelated. Окончательный disk format, квалификация новой схемы до100M, scheduler admission/fairness и менее расточительный reserve ещё открыты. Owner-complete ByteBudget, полный cold/device/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+| G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы. [e3](execution/REPORT.md): snapshot → trusted child → atomic action AC → fresh consumer в общем CAS/arena; dependency causality, cancel/error/timeout, crash/retry, runtime identity, corruption и held-reader/GC | Общий phase-free interpreter и доказательство discovery/execution overlap; claims/errors/effects, независимые producers/cancel и fairness на требуемом масштабе; применимые execution/REAPI и recovery cases. Finite coordinator и встроенный bootstrap tool не доказывают произвольный compiler backend. Учитывать измененную владельцем модель артефактов. |
+| G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
+| G6 / P13–P16, расширенный P09 | Dependency ledger, исходные сравнительные probes, O3/LTO, последующий native accounting | Полный component adopt/retain/defer с tuned controls, интеграционными receipts и критериями §10.9.4. Сохранить зрелый reference backend допустимо; пропустить измерение/решение — нет. |
+| G0 / P12 + stress | Часть вертикальных native сценариев и конечных randomized моделей | G1/G2/G4/G5/G6 pass; G3 pass или мотивированное defer; composition, применимые S01–S20, ADR/риски и review. Пока не выполнено. |
+
+## Порядок завершения
+
+1. Закрывать G2 отдельными доказательствами P04, P03, P05. Сначала использовать
+   существующие native пути и минимальные синтетические probes. Отрицательные
+   результаты влияют на решение по архитектуре, а не скрываются оптимизацией
+   порога после измерений.
+2. Продолжить G1/G4 на [проверенной конечной композиции](execution/REPORT.md)
+   source snapshot → action → CAS/AC → fresh consumer. [Пакетный ingress и явные
+   CAS edits](capture/REPORT.md) проверены; далее P01 масштаб/структурное sharing,
+   надёжный source ingress и полная capability matrix, discovery/execution
+   overlap, claims/errors/effects и независимая отмена в требуем
+# PBE — Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch — 2026-12-05
+
+- [Adapted RFC v0.25, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Batched source ingress and atomic CAS edits: coherence limits, paired tuning and memory costs (Russian)](research/capture/REPORT.md), [replay](research/capture/REPLAY.md)
+- [Sealed source snapshots and real actions in shared CAS: correctness, local AC and capture costs (Russian)](research/execution/REPORT.md), [replay](research/execution/REPLAY.md)
+- [Shared CAS / local AC / evaluator composition: correctness, quotas and exact-hit benchmarks (Russian)](research/composition/REPORT.md), [replay](research/composition/REPLAY.md)
+- [Bounded pack retention: quota, resumable relocation, crash recovery and measured costs (Russian)](research/quota/REPORT.md), [replay](research/quota/REPLAY.md)
+- [P04 read path: physical layout, local reader guard, WAL/GC tradeoff (Russian)](research/readpath/REPORT.md), [replay](research/readpath/REPLAY.md)
+- [P03–P05 native storage/evaluator campaign, negative results and decisions (Russian)](research/g2suite/REPORT.md)
+- [P03–P05 acceptance ledger](research/g2suite/ACCEPTANCE.md), [ADR-002](research/g2su
+> Новый этап: [пакетный импорт и атомарные правки дерева CAS](capture/REPORT.md), RFC v0.25. Пакеты с лимитом байт, indexed put, generation-fenced EditBatch и старые roots проверены на Windows/WSL. По735 timing samples,35 positive source records +1 подтверждённое ограничение live ingress,34 action и34 numeric regression records. Импорт1024:98,7/58,6мс; одна явная правка:4,0/6,2мс. Два совпавших scan не доказывают атомарность: сохранён воспроизводимый контрпример. Аудит96324 проверок; M0 остаётся открытым.
+
+> Предыдущий этап: [снимки исходников и реальные действия в общем CAS](execution/REPORT.md), RFC v0.24. Конечный путь source snapshot → процессы → CAS/AC → fresh consumer проверен на Windows/WSL без output tree. На хост: 34 case records (Windows: 31 сценарий и 3 явных ограничения), 34 группы регрессии, 160 benchmark samples. Исправлен дефект проверки action-definition при AC hit; отрицательный контроль сохранён. Полный capture дорогой: 1024 файла — 1,29 с Windows / 4,63 с WSL. Общий 
