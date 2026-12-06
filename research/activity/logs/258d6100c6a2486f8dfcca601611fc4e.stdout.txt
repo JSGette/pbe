@@ -1,0 +1,48 @@
+from pathlib import Path
+import decodecommon,refscommon,refmodel
+base=Path(__file__).parent.parent/'namespace-refs/qualify.py'
+source=base.read_text().replace('from refscommon import Campaign,save,ident','from decodecommon import Campaign,save,ident').replace('from refmodel import model','from decodecommon import model').replace("a.version=='n9a'","a.version in ['n9a','n9p','n10a','n10p']")
+# The inherited layout wrapper imports these modules again; point its model
+# and Campaign at the same-format n9a oracle and current immutable binary.
+refscommon.Campaign=decodecommon.Campaign;refmodel.model=decodecommon.model
+scope={'__name__':'__main__','__file__':str(base)};exec(compile(source,str(base),'exec'),scope)
+(scope['c'].out/'adapted-refs-qualification.py').write_text(source,encoding='utf-8',newline='\n')
+import argparse,hashlib,json,zipfile
+from pathlib import Path
+HERE=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args();base=Path(a.root);out=HERE/'evidence';out.mkdir(exist_ok=True);target=out/(a.host+'.zip');assert not target.exists();versions=['n9a','n9p','n10a','n10p'];files=[];binaries={}
+for path in sorted(base.iterdir()):
+    if path.name.startswith('namespace-decode-') or path.name in ['build-'+v for v in versions]+[f'namespace-refs-{a.host}-n9a-qualification']:
+        if path.is_file() and path.suffix=='.json':files.append(path)
+        elif path.is_dir():files.extend(p for p in path.rglob('*') if p.is_file() and p.suffix in ['.json','.jsonl','.py','.rs','.md','.toml','.lock','.txt'] and 'target' not in p.parts)
+for v in versions:
+    b=json.loads((base/f'build-{v}/build.json').read_text())['binary'];assert hashlib.sha256(Path(b['path']).read_bytes()).hexdigest()==b['sha256'];binaries[v]=b['sha256']
+val=base/f'namespace-decode-{a.host}-validator';proof=json.loads((val/'complete.json').read_text());exe=val/('validator.exe' if a.host=='windows' else 'validator');assert hashlib.sha256(exe.read_bytes()).hexdigest()==proof['binary_sha256']
+sources=[(p.relative_to(base).as_posix(),p) for p in sorted(files)]
+for directory in ['namespace-layout','namespace-refs']:
+    sources.extend(('support/'+directory+'/'+p.name,p) for p in sorted((HERE.parent/directory).glob('*.py')))
+manifest={}
+with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+    for name,p in sources:
+        data=p.read_bytes();assert name not in manifest;manifest[name]=dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest());info=zipfile.ZipInfo(name,date_time=(2026,12,6,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
+r=dict(host=a.host,archive=target.name,archive_bytes=target.stat().st_size,archive_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),files=manifest,binary_hashes=binaries,scope='20 pilot +320 final samples; new qualification and immutable n9a qualification control; native differential proof; build and harness sources. Physical CAS and binaries remain on SSD.')
+(out/(a.host+'-manifest.json')).write_text(json.dumps(r,indent=2),encoding='utf-8',newline='\n');print(json.dumps({k:v for k,v in r.items() if k!='files'}));print('files',len(manifest))
+import argparse,importlib.util,json,statistics
+from collections import defaultdict
+from pathlib import Path
+from decodecommon import save
+HERE=Path(__file__).parent
+spec=importlib.util.spec_from_file_location('reference_summary',HERE.parent/'namespace-refs/summarize.py');ref=importlib.util.module_from_spec(spec);spec.loader.exec_module(ref)
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);p.add_argument('--pilot',action='store_true');a=p.parse_args();base=Path(a.root);stage='pilot' if a.pilot else 'final';out=base/f'namespace-decode-{a.host}-{stage}-comparison'
+done=json.loads((out/'complete.json').read_text());samples=json.loads((out/'samples.json').read_text());assert done['samples']==len(samples)==(20 if a.pilot else 320)
+versions=['n9a','n9p'] if a.pilot else ['n9a','n9p','n10a','n10p'];rows={v:json.loads((base/f'namespace-decode-{a.host}-{v}-{stage}-benchmark/rows.json').read_text()) for v in versions}
+groups=defaultdict(list)
+for s in samples:groups[tuple(s[k] for k in ['study','action','version','group','count','k'])].append(s)
+result=[]
+for key,ss in sorted(groups.items()):
+    rr=[rows[s['version']][s['row']] for s in ss];result.append(dict(zip(['study','action','version','group','count','k'],key),samples=len(ss),metrics=ref.metrics(ss,rr)))
+summary=dict(host=a.host,stage=stage,samples=len(samples),groups=result,seeds=json.loads((out/'seeds.json').read_text()),checks=json.loads((out/'checks.json').read_text()),binary_hashes={v:json.loads((base/f'build-{v}/build.json').read_text())['binary']['sha256'] for v in versions})
+if a.pilot:
+    ss=[s for s in samples if s['version']=='n9p' and s['action']=='lookup'];path=statistics.median(s['phase_trace']['path_validation']['ns'] for s in ss);canonical=statistics.median(s['phase_trace']['decode_canonical']['ns'] for s in ss);native=statistics.median(s['native_ns'] for s in ss)
+    summary['candidate_gate']=dict(path_over_canonical=path/canonical,path_over_native=path/native,proceed=path/canonical>=.5 and path/native>=.3)
+save(out/'summary.json',summary);save(HERE/f'{a.host}-{stage}-summary.json',summary);print(json.dumps(dict(host=a.host,stage=stage,samples=len(samples),groups=len(result),gate=summary.get('candidate_gate'))))

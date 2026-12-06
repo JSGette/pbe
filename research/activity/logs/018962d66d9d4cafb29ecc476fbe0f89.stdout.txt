@@ -1,0 +1,52 @@
+import sys,json,shutil,importlib.util
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+spec=importlib.util.spec_from_file_location('capture_common',HERE.parent/'capture/common.py')
+capture=importlib.util.module_from_spec(spec);spec.loader.exec_module(capture)
+save,sha,ident,binding=capture.save,capture.sha,capture.ident,capture.binding
+class Campaign(capture.Campaign):
+    def __init__(self,*args):
+        super().__init__(*args);self.monitor=False
+        dest=self.out/'namespace-harness';dest.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,dest/p.name)
+        p=self.out/'provenance.json';v=json.loads(p.read_text());v['namespace_sources']={f.name:sha(f) for f in dest.iterdir()};save(p,v)
+    def ns(self,path,action='inspect',**kw):
+        v=self.call(path,action,op='namespace',**kw)
+        return v.get('result',v) if kw.get('expect',0)==0 else v
+import argparse,json,sys,struct,hashlib,sqlite3
+from pathlib import Path
+from layoutcommon import Campaign,save,ident
+import nscommon
+from layoutmodel import model
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--host',required=True);p.add_argument('--name',required=True);a=p.parse_args()
+oracle=model(a.version);sys.modules['nsmodel']=oracle;nscommon.Campaign=Campaign
+base=Path(__file__).parent.parent/'namespace/qualify.py';source=base.read_text()
+source=source.replace("fault='namespace_after_batch',count=100000,", "fault='namespace_after_batch',count=1000000,")
+source=source.replace("expect=2,count=1000000,head='main'", "expect=2,count=10000000,head='main'")
+scope={'__name__':'__main__','__file__':str(base)};exec(compile(source,str(base),'exec'),scope)
+c=scope['c'];note=scope['note'];init=scope['init'];verify=scope['verify'];cases=scope['cases'];entry=oracle.entry;audit=oracle.audit
+(c.out/'complete.json').rename(c.out/'base-complete.json');(c.out/'adapted-base-qualification.py').write_text(source,encoding='utf-8',newline='\n')
+save(c.out/'adaptations.json',dict(reason='Compressed pages must still cross actual flush/quota boundary; same adaptation for all three candidates',intermediate_fault_count=1000000,quota_rejection_count=10000000))
+for count in [127,128,129,2047,2048,2049]:
+    raw=[dict(path=f'X{i:05}',data=str(i%4)) for i in range(count)];s=c.ns(store:=init('count-'+str(count)),'seed',entries=raw);verify(store,s,[entry(**e) for e in raw]);note('front-code-count',count=count)
+for count in [64,65]:
+    raw=[dict(path=('ABC' if i%2 else 'abc')+f'{i:04}',data=str(i)) for i in range(count)];s=c.ns(store:=init('refs-'+str(count)),'seed',entries=raw);verify(store,s,[entry(**e) for e in raw]);note('unique-ref-boundary',count=count)
+raw=[dict(path=('q'*127+'/')*31+'r'*124+f'{i:04}',data='long') for i in range(129)];store=init('long');s=c.ns(store,'seed',entries=raw);verify(store,s,[entry(**e) for e in raw]);c.ns(store,'edit',expect=2,snapshot=s['snapshot'],edits=[dict(path=raw[0]['path']+'x',data='bad')]);note('4096-byte-path-and-reject4097')
+for unique in [False,True]:
+    store=init('ladder-'+str(unique));s=c.ns(store,'seed',ladder=True,depth=1024,unique=unique,head='main');es=[]
+    for i in range(1,1024):
+        path='/'.join(['d']*i);es.extend([entry(path,kind=1),entry(path+'/f',f'ladder-{i if unique else i%4}')])
+    verify(store,s,es);key='/'.join(['d']*1023)+'/f';t=c.ns(store,'edit',snapshot=s['snapshot'],head='main',generation=1,edits=[dict(path=key,data='changed')]);es=[entry(key,'changed') if e['path']==key else e for e in es];verify(store,t,es)
+    u=c.ns(store,'edit',snapshot=t['snapshot'],head='main',generation=2,edits=[dict(path=key,delete=True),dict(path=key,data=f'ladder-{1023 if unique else 3}')]);assert u['snapshot']==s['snapshot'];note('ladder-edit-delete-readd',unique=unique,stats=t['stats'])
+for fault in ['namespace_after_batch','namespace_before_head','namespace_after_head']:
+    store=init('bulk-'+fault,512<<20);s=c.ns(store,'seed',count=1000000,head='main');edits=[dict(path=f'f{i*100:08}',data='bulk') for i in range(10000)];c.ns(store,'edit',expect=86,fault=fault,snapshot=s['snapshot'],head='main',generation=1,edits=edits);c.ns(store,'inspect');h=c.ns(store,'head',head='main');assert (h['snapshot']!=s['snapshot'])==(fault=='namespace_after_head');proof=audit(store,h['snapshot'],lambda i:entry(f'f{i:08}','bulk' if fault=='namespace_after_head' and i%100==0 else '7\n'));note('bulk-publish-fault',fault=fault,proof=proof)
+if a.version!='n6a':
+    def inject(store,kind,data,refs):
+        # Exact record envelope, valid content hashes; malformed only at codec layer.
+
+Name           Used (GB)     Free (GB) Provider      Root                                               CurrentLocation
+----           ---------     --------- --------      ----                                               ---------------
+E                1690.66        172.34 FileSystem    E:\                                                               
+
+

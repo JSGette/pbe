@@ -1,0 +1,21 @@
+import ast,json,re,subprocess
+from pathlib import Path
+repo=Path('C:/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe');study=repo/'research/namespace-decode';s=json.loads((study/'summary.json').read_text());audit=json.loads((study/'audit-result.json').read_text())
+assert s['audit']==audit and audit['status']=='pass' and s['samples']==680 and s['new_qualification_cases']==510 and s['reused_qualification_cases']==170 and s['full_tree_audits']==42
+for p in study.glob('*.py'):ast.parse(p.read_text(encoding='utf-8'),filename=str(p))
+links=0
+for p in [study/'REPORT.md',study/'REPLAY.md',study/'PROTOCOL.md',repo/'docs/architecture/RFC-001.md',repo/'research/M0-GATES.md']:
+    for dest in re.findall(r'\]\(([^)]+)\)',p.read_text(encoding='utf-8')):
+        if dest.startswith(('http://','https://','#')):continue
+        path=(p.parent/dest.split('#',1)[0]).resolve();assert path.is_relative_to(repo) and path.exists(),(str(p),dest);links+=1
+assert (repo/'docs/architecture/RFC-001.md').read_text(encoding='utf-8').startswith('# RFC-001 v0.31:')
+assert 'M0 не завершен' in (repo/'research/M0-GATES.md').read_text(encoding='utf-8')
+for h,v in s['hosts'].items():
+    assert v['samples']==320 and len(v['groups'])==44
+    for g in v['groups']:
+        if g['study']=='tail':
+            m=g['metrics'];print(h,g['action'],g['version'],'median',round(m['native_ms']['median'],3),'p95',round(m['native_ms']['p95'],3),'maxRSS',round(m['rss_mib']['max'],3))
+print('Relative links',links,'archive checks',audit['checks'],'decision',s['decision'],'gates',s['deep_tail_p95_25ms'])
+r=subprocess.run(['git','-c','core.whitespace=trailing-space,space-before-tab,cr-at-eol','diff','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/namespace-decode'],cwd=repo,capture_output=True,text=True);print(r.stdout,r.stderr);r.check_returncode()
+r=subprocess.run(['git','status','--porcelain','-uall'],cwd=repo,capture_output=True,text=True);r.check_returncode();paths=[x[3:] for x in r.stdout.splitlines()];assert all(x in ['README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md'] or x.startswith(('research/activity/','research/namespace-decode/')) for x in paths);print('Scoped changed files',len(paths))
+

@@ -1,0 +1,137 @@
+"""Independent receipt/aggregate/cross-host verifier; no performance-gate waiver."""
+import hashlib,json,math,statistics,zipfile
+from pathlib import Path
+HERE=Path(__file__).parent;checks=0;hostresults={};hostroots={};hostdigests={};sources={};validators={}
+def require(value):
+    global checks
+    assert value;checks+=1
+def parse(z,path):return json.loads(z.read(path))
+for host in ['windows','wsl']:
+    manifest=json.loads((HERE/'evidence'/f'{host}-manifest.json').read_text());archive=HERE/'evidence'/manifest['archive'];require(archive.stat().st_size==manifest['archive_bytes']);require(hashlib.sha256(archive.read_bytes()).hexdigest()==manifest['archive_sha256'])
+    with zipfile.ZipFile(archive) as z:
+        require(set(z.namelist())==set(manifest['files']));starts={};finishes={};sources[host]={};readers=0;finished_readers=0
+        for path,metadata in manifest['files'].items():
+            data=z.read(path);require(len(data)==metadata['bytes']);require(hashlib.sha256(data).hexdigest()==metadata['sha256'])
+            if path.endswith('/commands.jsonl'):
+                campaign=parse(z,path.rsplit('/',1)[0]+'/provenance.json');expected_binary=parse(z,'build-'+campaign['version']+'/build.json')['binary']['path']
+                for line in data.splitlines():
+                    r=json.loads(line)
+                    if r['kind']=='start':require(r['id'] not in starts);require(r['argv'][0]==expected_binary);starts[r['id']]=r
+                    if r['kind']=='finish':require(r['id'] in starts and r['id'] not in finishes);require(r['argv']==starts[r['id']]['argv'] and r['exit_code'] in [0,2,86]);finishes[r['id']]=r
+                    if r['kind']=='reader_start':readers+=1
+                    if r['kind']=='reader_finish':finished_readers+=1;require(r['exit_code']==0)
+            if path.startswith('build-') and path.endswith('/build.json'):
+                b=json.loads(data);prefix=path.split('/')[0];sources[host][prefix]=b['sources']
+                for name,digest in b['sources'].items():require(hashlib.sha256(z.read(prefix+'/source/'+name)).hexdigest()==digest)
+                require(b['status']=='pass' and b['binary']['sha256']==manifest['binary_hashes'][prefix.removeprefix('build-')]);require(b['environment']['RUSTFLAGS']=='-C target-cpu=native');cargo=z.read(prefix+'/source/Cargo.toml');require(all(s in cargo for s in [b'opt-level = 3',b'lto = "fat"',b'codegen-units = 1',b'panic = "abort"',b'incremental = false']))
+                require(b['environment']['CFLAGS']==('/O2 /Ob3 /arch:AVX2' if host=='windows' else '-O3 -march=native -mtune=native'))
+                if prefix.startswith('build-n11'):require(parse(z,'namespace-prefix-source-'+prefix.removeprefix('build-')+'.json')['sources']==b['sources'])
+            if path.endswith('/provenance.json'):
+                v=json.loads(data);prefix=path.rsplit('/',1)[0]
+                require(v['host']==host and v['binary_sha256']==manifest['binary_hashes'][v['version']])
+                for key,directory in [('sources','harness'),('namespace_sources','namespace-harness'),('refs_sources','refs-harness'),('decode_sources','decode-harness'),('prefix_sources','prefix-harness')]:
+                    for name,digest in v.get(key,{}).items():require(hashlib.sha256(z.read(prefix+'/'+directory+'/'+name)).hexdigest()==digest)
+            if path.startswith('support/'):
+                require(data==(HERE.parent/path.removeprefix('support/')).read_bytes())
+        require(starts.keys()==finishes.keys());require(readers==finished_readers==96)
+        require(all(s.keys()==sources[host]['build-n10a'].keys() for s in sources[host].values()))
+        def diff(a,b):return {k for k in sources[host][a] if sources[host][a][k]!=sources[host][b][k]}
+        require(diff('build-n10a','build-n10p')=={'src/namespace.rs','src/phase_trace.rs'});require(diff('build-n10a','build-n11a')=={'src/namespace.rs'});require(diff('build-n10p','build-n11p')=={'src/namespace.rs'});require(sources[host]['build-n11a']['src/source_validation.rs']==sources[host]['build-n11p']['src/source_validation.rs'])
+        for path in z.namelist():
+            if path.endswith('/rows.json'):
+                for r in parse(z,path):
+                    f=finishes[r['id']];require(f['exit_code']==r['exit_code'] and f['stdout']==r['stdout']);require(f['process_wall_ns']==r['process_wall_ns'] and f['os_peak_rss_bytes_at_completion']==r['os_peak_rss_bytes_at_completion'])
+                    if r['exit_code']==0:require(json.loads(f['stdout'])==r['value'])
+        for v in ['n10a','n10p','n11a','n11p']:
+            prefix=f"{'namespace-decode' if v.startswith('n10') else 'namespace-prefix'}-{host}-{v}-qualification";require(parse(z,prefix+'/complete.json')==dict(status='pass',cases=85,calls=306));q=parse(z,prefix+'/qualification.json');require(len(q)==85 and all(x['status']=='pass' for x in q));require(sum(x['case']=='reference-page-corruption-rejected' for x in q)==10);require(sum(x['case']=='indirect-crash-publication' for x in q)==6)
+        prefix=f'namespace-prefix-{host}-validator';validator=parse(z,prefix+'/complete.json');commands=parse(z,prefix+'/commands.json');require(len(commands)==3 and all(c['exit_code']==0 for c in commands));require(json.loads(commands[-1]['stdout'])==validator['result']);require(validator['result']==dict(status='pass',cases=227073,accepted=145103,old_component_calls=455607,new_component_calls=406616,ladder_cases=2046,ladder_old_calls=1048575,ladder_new_calls=3069));require(validator['old_sha256']==sources[host]['build-n10a']['src/namespace.rs'] and validator['new_sha256']==sources[host]['build-n11a']['src/namespace.rs']);require(hashlib.sha256(z.read(prefix+'/probe.rs')).hexdigest()==validator['probe_sha256']);require(all(x in validator['flags'] for x in ['opt-level=3','lto=fat','codegen-units=1','panic=abort','target-cpu=native']));validators[host]={k:validator[k] for k in ['result','old_sha256','new_sha256','probe_sha256']}
+        corruption=parse(z,f'namespace-prefix-{host}-corruption/results.json')
+        require(parse(z,f'namespace-prefix-{host}-corruption/complete.json')==dict(status='pass',cases=80,accepted=24))
+        require(len(corruption)==80 and all(x['status']=='pass' for x in corruption))
+        decisions={}
+        for case in corruption:
+            v=case['version'];directory=f'namespace-prefix-{host}-{v}-corruption'
+            row=parse(z,directory+'/rows.json')[case['row']]
+            require(row['config']['action']=='lookup' and row['exit_code']==(0 if case['expected_accept'] else 2))
+            require(parse(z,directory+'/complete.json')==dict(status='pass',cases=20,calls=40))
+            decisions.setdefault(case['case'],set()).add((case['expected_accept'],case['root']))
+        require(len(decisions)==20 and all(len(v)==1 for v in decisions.values()))
+        hostroots[host]={};hostdigests[host]={}
+        for stage in ['final']:
+            prefix=f'namespace-prefix-{host}-{stage}-comparison';ss=parse(z,prefix+'/samples.json');done=parse(z,prefix+'/complete.json');summary=json.loads((HERE/f'{host}-{stage}-summary.json').read_text());require(summary==parse(z,prefix+'/summary.json'));require(done['status']=='pass' and done['samples']==len(ss)==(20 if stage=='pilot' else 320));versions=['n10a','n10p'] if stage=='pilot' else ['n10a','n10p','n11a','n11p'];rows={v:parse(z,f'namespace-prefix-{host}-{v}-{stage}-benchmark/rows.json') for v in versions}
+            for s in ss:
+                r=rows[s['version']][s['row']];require(r['exit_code']==0 and s['native_ns']==r['value']['native_ns']);require(s['rss']==r['os_peak_rss_bytes_at_completion']>0);require(s['result']==r['value']['result']['result'] and s['phase_trace']==r['value']['result']['phase_trace']);require(r['config']['action']==s['action']);require(s['before']==summary['seeds'][f"n10a-{s['group']}-{s['count']}"]['inventory']);require(s['result']['stats']['pending_bytes_peak']<=1<<20)
+                if s['action']=='lookup':require(s['before']==s['after'])
+                else:require(r['config']['generation']==1 and r['config']['head']=='main')
+                key=tuple(s[k] for k in ['action','group','count','k']);hostroots[host].setdefault(key,set()).add(json.dumps(s['result'],sort_keys=True))
+                if s['version'].endswith('p'):
+import json,zipfile
+from pathlib import Path
+HERE=Path(__file__).parent
+data={h:json.loads((HERE/f'{h}-final-summary.json').read_text()) for h in ['windows','wsl']};pilot={h:json.loads((HERE/f'{h}-pilot-summary.json').read_text()) for h in data};audit=json.loads((HERE/'audit-result.json').read_text());assert audit['status']=='pass'
+def get(h,v,action='edit',study='tail',group='ladder-unique',n=1024,k=None,source=None):
+    k=(1 if action=='edit' else 0) if k is None else k
+    return next(g for g in (data if source is None else source)[h]['groups'] if tuple(g[x] for x in ['version','action','study','group','count','k'])==(v,action,study,group,n,k))
+def m(g,key,stat='median'):return g['metrics'][key][stat]
+def f(v):return f'{v:.3f}'
+gates={h:m(get(h,'n10a'),'native_ms','p95')<=25 for h in data}
+adopt=all(m(get(h,'n10a',a),'native_ms')<m(get(h,'n9a',a),'native_ms') for h in data for a in ['edit','lookup'])
+proof={}
+for h in data:
+    with zipfile.ZipFile(HERE/'evidence'/f'{h}.zip') as z:proof[h]=json.loads(z.read(f'namespace-decode-{h}-validator/complete.json'))
+lines=['# Namespace: Ð´ÐµÐºÐ¾Ð´Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ðµ Ð¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ° Ð¸Ð¼Ñ‘Ð½ Ð±ÐµÐ· Ð°Ð»Ð»Ð¾ÐºÐ°Ñ†Ð¸Ð¹', '',
+('Ð›Ð¾ÐºÐ°Ð»ÑŒÐ½Ð°Ñ Ð¾Ð¿Ñ‚Ð¸Ð¼Ð¸Ð·Ð°Ñ†Ð¸Ñ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð¸Ð¼Ñ‘Ð½ Ð¿Ñ€Ð¸Ð½ÑÑ‚Ð° Ð´Ð»Ñ Ð¸ÑÑÐ»ÐµÐ´Ð¾Ð²Ð°Ñ‚ÐµÐ»ÑŒÑÐºÐ¾Ð³Ð¾ n9a: n10a Ð±Ñ‹ÑÑ‚Ñ€ÐµÐµ Ð² Ð³Ð»ÑƒÐ±Ð¾ÐºÐ¾Ð¼ Ñ‡Ñ‚ÐµÐ½Ð¸Ð¸ Ð¸ Ð¿Ñ€Ð°Ð²ÐºÐµ Ð½Ð° Ð¾Ð±ÐµÐ¸Ñ… ÐžÐ¡, ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÑ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚, CAS-ID Ð¸ Ð¿Ñ€Ð°Ð²Ð¸Ð»Ð° Ð²Ð°Ð»Ð¸Ð´Ð°Ñ†Ð¸Ð¸.' if adopt else 'ÐžÐ¿Ñ‚Ð¸Ð¼Ð¸Ð·Ð°Ñ†Ð¸Ñ ÐºÐ²Ð°Ð»Ð¸Ñ„Ð¸Ñ†Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð°, Ð½Ð¾ ÐµÐ´Ð¸Ð½Ð¾Ð³Ð¾ Ð²Ñ‹Ð¸Ð³Ñ€Ñ‹ÑˆÐ° Ð³Ð»ÑƒÐ±Ð¾ÐºÐ¸Ñ… Ð¾Ð¿ÐµÑ€Ð°Ñ†Ð¸Ð¹ Ð½Ð° Ð¾Ð±ÐµÐ¸Ñ… ÐžÐ¡ Ð½ÐµÐ´Ð¾ÑÑ‚Ð°Ñ‚Ð¾Ñ‡Ð½Ð¾ Ð´Ð»Ñ Ð¿Ñ€Ð¸Ð½ÑÑ‚Ð¸Ñ; Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ð¹ Ð²Ð°Ñ€Ð¸Ð°Ð½Ñ‚ ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½.'), '',
+'Ð­Ñ‚Ð¾ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾Ð³Ð¾ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ð° M0. ÐžÐ½ Ð½Ðµ ÑƒÑ‚Ð²ÐµÑ€Ð¶Ð´Ð°ÐµÑ‚ n9a/n10a Ð¾Ð±Ñ‰Ð¸Ð¼ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ð¾Ð¼ Ð²Ð¼ÐµÑÑ‚Ð¾ n6a Ð¸ Ð½Ðµ Ð·Ð°ÐºÑ€Ñ‹Ð²Ð°ÐµÑ‚ Ð¿Ð¾Ð»Ð½Ñ‹Ðµ G1/G2/M0. ÐŸÑ€Ð¾Ð²ÐµÑ€ÐµÐ½Ñ‹ 680 Ð·Ð°Ð¼ÐµÑ€Ð¾Ð² (40 Ð¿Ð¸Ð»Ð¾Ñ‚Ð½Ñ‹Ñ… + 640 Ñ„Ð¸Ð½Ð°Ð»ÑŒÐ½Ñ‹Ñ…), 510 Ð½Ð¾Ð²Ñ‹Ñ… qualification cases, ÐµÑ‰Ñ‘ 170 Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð½Ð¾ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÐ¼Ñ‹Ñ… cases Ð½ÐµÐ¸Ð·Ð¼ÐµÐ½Ð½Ð¾Ð³Ð¾ n9a Ð¸ 42 Ð¿Ð¾Ð»Ð½Ñ‹Ñ… Ð°ÑƒÐ´Ð¸Ñ‚Ð° Ð´ÐµÑ€ÐµÐ²ÑŒÐµÐ² (40 Ñ„Ð¸Ð½Ð°Ð»ÑŒÐ½Ð¾Ð¹ ÐºÐ°Ð¼Ð¿Ð°Ð½Ð¸Ð¸ + 2 Ð¿Ð¸Ð»Ð¾Ñ‚Ð°).', '',
+'[ÐŸÑ€Ð¾Ñ‚Ð¾ÐºÐ¾Ð»](PROTOCOL.md), [Ð²Ð¾ÑÐ¿Ñ€Ð¾Ð¸Ð·Ð²ÐµÐ´ÐµÐ½Ð¸Ðµ](REPLAY.md), [Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ð¹ Ð°ÑƒÐ´Ð¸Ñ‚](audit-result.json), [Ð¿Ñ€ÐµÐ´Ñ‹Ð´ÑƒÑ‰Ð¸Ð¹ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚](../namespace-refs/REPORT.md). Ð’ÑÐµ ÑÐ±Ð¾Ñ€ÐºÐ¸ O3/fat LTO/native CPU; Windows Ð¸ WSL Ð½Ð° SSD E:. Native Mac/ARM Ð¾Ñ‚Ð»Ð¾Ð¶ÐµÐ½ Ð²Ð»Ð°Ð´ÐµÐ»ÑŒÑ†ÐµÐ¼.', '',
+'## Ð”Ð¸Ð°Ð³Ð½Ð¾Ð· Ð´Ð¾ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ñ', '',
+'n9p Ð¾Ñ‚Ð»Ð¸Ñ‡Ð°ÐµÑ‚ÑÑ Ð¾Ñ‚ n9a Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ñ‚Ð°Ð¹Ð¼ÐµÑ€Ð°Ð¼Ð¸. Ð”Ð¾Ð±Ð°Ð²Ð»ÐµÐ½Ñ‹ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ñ‹Ðµ Ð¸Ð½Ñ‚ÐµÑ€Ð²Ð°Ð»Ñ‹ Ñ‡Ñ‚ÐµÐ½Ð¸Ñ ÑÑÑ‹Ð»Ð¾Ðº, Ñ€Ð°Ð·Ð²Ð¾Ñ€Ð°Ñ‡Ð¸Ð²Ð°Ð½Ð¸Ñ entries, ÐºÐ°Ð½Ð¾Ð½Ð¸Ñ‡ÐµÑÐºÐ¾Ð¹ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð»Ð¸ÑÑ‚Ð° Ð¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð¿ÑƒÑ‚ÐµÐ¹. ÐÐ° ÐºÐ°Ð¶Ð´Ð¾Ð¼ Ñ…Ð¾ÑÑ‚Ðµ Ð¿ÐµÑ€ÐµÐ´ Ð¿Ð¸Ð»Ð¾Ñ‚Ð¾Ð¼ Ð¿Ñ€Ð¾Ð¹Ð´ÐµÐ½Ñ‹ Ð²ÑÐµ 85 cases / 306 native calls. ÐŸÐ¸Ð»Ð¾Ñ‚ ÑÐ¾Ð´ÐµÑ€Ð¶Ð¸Ñ‚ Ð¿ÑÑ‚ÑŒ Ñ‡ÐµÑ€ÐµÐ´ÑƒÑŽÑ‰Ð¸Ñ…ÑÑ Ð¿Ð°Ñ€ edit/lookup Ð´Ð»Ñ ÐºÐ°Ð¶Ð´Ð¾Ð³Ð¾ Ð¸Ð· Ð´Ð²ÑƒÑ… Ð²Ð°Ñ€Ð¸Ð°Ð½Ñ‚Ð¾Ð².', '',
+# M0: Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ° Ð¸ Ð¾ÑÑ‚Ð°Ð²ÑˆÐ°ÑÑÑ Ñ€Ð°Ð±Ð¾Ñ‚Ð°
+
+Ð¡Ð¾ÑÑ‚Ð¾ÑÐ½Ð¸Ðµ Ð½Ð° 2026-12-05. **M0 Ð½Ðµ Ð·Ð°Ð²ÐµÑ€ÑˆÐµÐ½; G0 Ð¾ÑÑ‚Ð°ÐµÑ‚ÑÑ NO-GO.**
+ÐžÑÐ½Ð¾Ð²Ð°Ð½Ð¸Ðµ â€” [Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ð¹ RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+Â§15.8 (Ð²Ð¾Ñ€Ð¾Ñ‚Ð° Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ¸) Ð¸ Â§16 (Ð³Ñ€Ð°Ð½Ð¸Ñ†Ñ‹ ÑÑ‚Ð°Ð¿Ð¾Ð²), Ñ ÑÐ²Ð½Ñ‹Ð¼Ð¸
+[Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸ÑÐ¼Ð¸ Ð²Ð»Ð°Ð´ÐµÐ»ÑŒÑ†Ð°](../docs/architecture/RFC-001.md).
+
+M0 â€” Ð¸ÑÑÐ»ÐµÐ´Ð¾Ð²Ð°Ð½Ð¸Ðµ Ñ Ð¼Ð¸Ð½Ð¸Ð¼Ð°Ð»ÑŒÐ½Ñ‹Ð¼Ð¸ Ð¾Ð´Ð½Ð¾Ñ€Ð°Ð·Ð¾Ð²Ñ‹Ð¼Ð¸ PoC, Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¾Ð¹ Ð³Ð¸Ð¿Ð¾Ñ‚ÐµÐ· Ð¸
+Ð²Ñ‹Ð±Ð¾Ñ€Ð¾Ð¼ ÐºÐ¾Ð¼Ð¿Ð¾Ð½ÐµÐ½Ñ‚Ð¾Ð². Production-Ñ€ÐµÐ°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ SourceFs Ð¸ evaluator Ð¾Ñ‚Ð½Ð¾ÑÐ¸Ñ‚ÑÑ
+Ðº M1/M2. ÐÐ°Ð»Ð¸Ñ‡Ð¸Ðµ Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ð¹ Ñƒ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ð°Ð»ÑŒÐ½Ð¾Ð³Ð¾ ÐºÐ¾Ð´Ð° ÑÐ°Ð¼Ð¾ Ð¿Ð¾ ÑÐµÐ±Ðµ Ð½Ðµ
+Ð¾Ð·Ð½Ð°Ñ‡Ð°ÐµÑ‚, Ñ‡Ñ‚Ð¾ Ð¸Ñ… Ð²ÑÐµ Ð½ÑƒÐ¶Ð½Ð¾ ÑƒÑÑ‚Ñ€Ð°Ð½Ð¸Ñ‚ÑŒ Ð´Ð¾ ÐºÐ¾Ð½Ñ†Ð° M0. ÐÐ¾ Ð½ÐµÐ¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð½Ñ‹Ð¹
+Ð¾Ð±ÑÐ·Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ð¹ ÐºÑ€Ð¸Ñ‚ÐµÑ€Ð¸Ð¹ Ð½ÐµÐ»ÑŒÐ·Ñ Ð·Ð°Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ ÑƒÑÐ¿ÐµÑˆÐ½Ñ‹Ð¼ ÑÐ¾ÑÐµÐ´Ð½Ð¸Ð¼ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ð¾Ð¼.
+
+Ð’ÑÐµ P00â€“P16 Ð¸Ð¼ÐµÑŽÑ‚ Ð¿ÐµÑ€Ð²Ð¾Ð½Ð°Ñ‡Ð°Ð»ÑŒÐ½Ñ‹Ð¹ Ð´Ð¸Ð°Ð³Ð½Ð¾ÑÑ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ð¹ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚ Ð½Ð° Windows Ð¸
+WSL. Ð­Ñ‚Ð¾ Ð½Ðµ 17 Ð·Ð°ÐºÑ€Ñ‹Ñ‚Ñ‹Ñ… ÐºÑ€Ð¸Ñ‚ÐµÑ€Ð¸ÐµÐ² Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ¸. ÐŸÐ¾ÑÐ»ÐµÐ´ÑƒÑŽÑ‰Ð¸Ðµ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ñ‹
+Ð¿Ñ€Ð¾Ð²ÐµÑ€Ð¸Ð»Ð¸ Ñ€ÐµÐ°Ð»ÑŒÐ½Ñ‹Ðµ Rust/Starlark/SQLite Ð¿ÑƒÑ‚Ð¸, ÑÑ€Ð°Ð²Ð½ÐµÐ½Ð¸Ðµ Ñ Bazel,
+ÑƒÑ‡ÐµÑ‚ Ð¿Ð°Ð¼ÑÑ‚Ð¸, Ð¿Ñ€Ð¾Ñ†ÐµÑÑÑ‹ Ð¸ Ð²Ð¾ÑÑÑ‚Ð°Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ðµ, CAS/AC Ð¸ ÑÐ½Ð¸Ð¼ÐºÐ¸ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¾Ð².
+ÐÐ¸ Ð¾Ð´Ð¸Ð½ Ð¿Ð°ÐºÐµÑ‚ Ð½Ð¸Ð¶Ðµ Ð½Ðµ Ð¾Ð±ÑŠÑÐ²Ð»ÐµÐ½ Ð¿Ð¾Ð»Ð½Ð¾ÑÑ‚ÑŒÑŽ Ð¿Ñ€Ð¾Ð¹Ð´ÐµÐ½Ð½Ñ‹Ð¼.
+
+ÐŸÑ€ÐµÐ´Ñ‹Ð´ÑƒÑ‰Ð¸Ð¹ Ð·Ð°Ð²ÐµÑ€ÑˆÑ‘Ð½Ð½Ñ‹Ð¹ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚: [WAL/checkpoint](checkpoint/REPORT.md),
+RFC v0.29. 530 Ð¸Ð·Ð¼ÐµÑ€ÐµÐ½Ð¸Ð¹, 336 qualification records Ð¸ 28 Ð¿Ð¾Ð»Ð½Ñ‹Ñ… Ð°ÑƒÐ´Ð¸Ñ‚Ð¾Ð²
+Windows/WSL; cp1 ÑÐ¾ÐºÑ€Ð°Ñ‰Ð°ÐµÑ‚ checkpoint Ñ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¾Ð¹ Ð·Ð°Ð¿Ð°ÑÐ° WAL Ð´Ð¾ Ð·Ð°Ð¿Ð¸ÑÐ¸ pack.
+Ð¦ÐµÐ½Ð° â€” Ð±Ð¾Ð»ÑŒÑˆÐ¸Ð¹ Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð½Ñ‹Ð¹ WAL. cp1 ÑƒÑÐºÐ¾Ñ€Ð¸Ð» Windows bulk, Ð½Ð¾ ÑƒÑ…ÑƒÐ´ÑˆÐ¸Ð» WSL
+bulk/tail median; Ð¾Ð±Ñ‰Ð¸Ð¹ baseline ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÐµÑ‚ cp0. cp2 ÑƒÐ»ÑƒÑ‡ÑˆÐ¸Ð» Windows tail p95.
+CAS-ID Ð¸ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚ ÑÐ¾Ð²Ð¼ÐµÑÑ‚Ð¸Ð¼Ñ‹, FULL ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½. Ð­Ñ‚Ð¾ ÐºÐ²Ð°Ð»Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸Ñ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾Ð¹
+Ð¿Ð¾Ð»Ð¸Ñ‚Ð¸ÐºÐ¸ publish; Ñ†ÐµÐ»ÐµÐ²Ð°Ñ ÐºÐ¾Ð¼Ð¿Ð¾Ð·Ð¸Ñ†Ð¸Ñ, deep-tree 25 Ð¼Ñ Ð¸ Ð¿Ð¾Ð»Ð½Ñ‹Ðµ G1/G2 ÐµÑ‰Ñ‘ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚Ñ‹.
+
+ÐŸÑ€ÐµÐ´Ñ‹Ð´ÑƒÑ‰Ð¸Ð¹ Ð·Ð°Ð²ÐµÑ€ÑˆÑ‘Ð½Ð½Ñ‹Ð¹ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚: [namespace reference pages](namespace-refs/REPORT.md),
+RFC v0.30. 1020 Ð¸Ð·Ð¼ÐµÑ€ÐµÐ½Ð¸Ð¹, 464 qualification records Ð¸ 132 Ð¿Ð¾Ð»Ð½Ñ‹Ñ… Ð°ÑƒÐ´Ð¸Ñ‚Ð° Windows/WSL.
+n9a ÑƒÑÑ‚Ñ€Ð°Ð½ÑÐµÑ‚ Ð³Ð»ÑƒÐ±Ð¾ÐºÑƒÑŽ Ñ†ÐµÐ¿Ð¾Ñ‡ÐºÑƒ Ð¸Ð·-Ð·Ð° 64 direct blob refs: 2046 entries Ð¿Ð¾Ð¼ÐµÑ‰Ð°ÑŽÑ‚ÑÑ
+Ð² Ð¾Ð´Ð¸Ð½ leaf + 16 ref pages. ÐŸÐ¾Ð»Ð½Ð¾ÑÑ‚ÑŒÑŽ Ð¸Ð·Ð¼ÐµÑ€ÐµÐ½Ñ‹ edit/lookup/RSS Ð¸ Ð½Ð¾Ð²Ñ‹Ð¹ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚;
+ÑÑ‚Ñ€ÑƒÐºÑ‚ÑƒÑ€Ð½Ñ‹Ð¹ Ð²Ñ‹Ð¸Ð³Ñ€Ñ‹Ñˆ Ð½Ðµ Ð·Ð°Ð¼ÐµÐ½ÑÐµÑ‚ 25 Ð¼Ñ gate. Ð¡Ð¾Ð²Ð¼ÐµÑÑ‚Ð¸Ð¼Ñ‹Ð¹ n6a ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½ Ð±Ð°Ð·Ð¾Ð²Ñ‹Ð¼; n9a Ð½Ðµ Ð¿Ñ€Ð¸Ð½ÑÑ‚ Ð¾Ð±Ñ‰Ð¸Ð¼ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ð¾Ð¼.
+ÐŸÐ¾Ð»Ð½Ñ‹Ðµ G1/G2/M0 Ð¾ÑÑ‚Ð°ÑŽÑ‚ÑÑ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚Ñ‹Ð¼Ð¸.
+
+ÐŸÐ¾ÑÐ»ÐµÐ´Ð½Ð¸Ð¹ Ð·Ð°Ð²ÐµÑ€ÑˆÑ‘Ð½Ð½Ñ‹Ð¹ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚: [Ð´ÐµÐºÐ¾Ð´Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ðµ Ð¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ° Ð¸Ð¼Ñ‘Ð½](namespace-decode/REPORT.md),
+RFC v0.31. 680 Ð·Ð°Ð¼ÐµÑ€Ð¾Ð², 510 Ð½Ð¾Ð²Ñ‹Ñ… qualification cases Ð¸ 170 reused cases,
+42 Ð¿Ð¾Ð»Ð½Ñ‹Ñ… Ð°ÑƒÐ´Ð¸Ñ‚Ð°; 951581 Ð¸Ð¼Ñ Ð½Ð° ÐºÐ°Ð¶Ð´Ð¾Ð¹ ÐžÐ¡ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð¾ ÑÑ‚Ð°Ñ€Ð¾Ð¹ Ð¸ Ð½Ð¾Ð²Ð¾Ð¹ Ñ„ÑƒÐ½ÐºÑ†Ð¸ÐµÐ¹.
+Ð’Ñ‹Ð´ÐµÐ»ÐµÐ½Ð¸Ðµ uppercase String ÑƒÑÑ‚Ñ€Ð°Ð½ÐµÐ½Ð¾ Ð±ÐµÐ· Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ñ Ð¿Ñ€Ð°Ð²Ð¸Ð» Ð¸ CAS-ID.
+Ð¡Ñ€Ð°Ð²Ð½ÐµÐ½Ð¸Ðµ Ð½ÐµÐ¿Ñ€Ð¾Ñ„Ð¸Ð»Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ñ… n9a/n10a Ð¸ ÑÑ‚Ð¾Ð¸Ð¼Ð¾ÑÑ‚ÑŒ Ñ‚Ð°Ð¹Ð¼ÐµÑ€Ð¾Ð² Ð¿Ñ€Ð¸Ð²ÐµÐ´ÐµÐ½Ñ‹ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾.
+ÐžÐ¿Ñ‚Ð¸Ð¼Ð¸Ð·Ð°Ñ†Ð¸Ñ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð¸Ð¼Ñ‘Ð½ Ð¿Ñ€Ð¸Ð½ÑÑ‚Ð° Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ð¾; Ð²Ñ‹Ð±Ð¾Ñ€ Ð¾Ð±Ñ‰ÐµÐ³Ð¾ disk format Ð¸ Ð¿Ð¾Ð»Ð½Ñ‹Ðµ
+G1/G2/M0 Ð¾ÑÑ‚Ð°ÑŽÑ‚ÑÑ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚Ñ‹Ð¼Ð¸.
+
+## Ð’Ð¾Ñ€Ð¾Ñ‚Ð°
+
+| ÐŸÐ°ÐºÐµÑ‚ | Ð¢ÐµÐºÑƒÑ‰Ð¸Ðµ Ð´Ð¾ÐºÐ°Ð·Ð°Ñ‚ÐµÐ»ÑŒÑÑ‚Ð²Ð° | Ð§Ñ‚Ð¾ Ð½ÑƒÐ¶Ð½Ð¾ Ð´Ð»Ñ Ð·Ð°ÐºÑ€Ñ‹Ñ‚Ð¸Ñ |
+|---|---|---|
+| G1 / P01â€“P02 | [s3 ingress/edits](capture/REPORT.md), [n3 paged namespace](namespace/REPORT.md): Ñ„Ð°ÐºÑ‚Ð¸Ñ‡ÐµÑÐºÐ¸ ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½Ð½Ñ‹Ðµ10k/1M/10M entries, bounded iterative pages, same-root oracle, seek/replay,42 qualification records Ð¸1591 timing samples/host;1000 snapshots,8/16 readers, faults/quota, matched durable controls. | [n4/n5 paired study](namespace-opt/REPORT.md): ÐµÑ‰Ñ‘240 samples Ð¸103 qualification records/host; Ð³Ñ€ÑƒÐ¿Ð¿Ð¸Ñ€Ð¾Ð²ÐºÐ° Ð¸ ÑÐ¾Ð²Ð¼ÐµÑÑ‚Ð¸Ð¼Ñ‹Ð¹ ID ÑƒÐ¼ÐµÐ½ÑŒÑˆÐ°ÑŽÑ‚ Ð²Ñ€ÐµÐ¼Ñ Ð¸ Ð¿Ñ€Ð¾Ð¼ÐµÐ¶ÑƒÑ‚Ð¾Ñ‡Ð½Ñ‹Ð¹ Ð¼ÑƒÑÐ¾Ñ€, Ð½Ð¾ ÑƒÐ²ÐµÐ»Ð¸Ñ‡Ð¸Ð²Ð°ÑŽÑ‚ batch RSS. [Codec/tail study](namespace-layout/REPORT.md): ÑÐ¶Ð°Ñ‚Ð¸Ðµ Ð¸ ÐºÑ€ÑƒÐ¿Ð½Ñ‹Ðµ Ð»Ð¸ÑÑ‚ÑŒÑ Ð¿Ð¾Ð¼Ð¾Ð³Ð°ÑŽÑ‚ shared-content Ð´ÐµÑ€ÐµÐ²ÑŒÑÐ¼, Ð½Ð¾ unique-content depth1024 Ð¾ÑÑ‚Ð°Ñ‘Ñ‚ÑÑ ÐºÐ¾Ð½Ñ‚Ñ€Ð¿Ñ€Ð¸Ð¼ÐµÑ€Ð¾Ð¼; [n9a reference pages](namespace-refs/REPORT.md) ÑƒÑÑ‚Ñ€Ð°Ð½Ð¸Ð»Ð¸ Ñ†ÐµÐ¿Ð¾Ñ‡ÐºÑƒ (1 leaf + 16 ref pages), Ð½Ð¾ p95 Ð³Ð»ÑƒÐ±Ð¾ÐºÐ¾Ð¹ Ð¿Ñ€Ð°Ð²ÐºÐ¸ Ð¾ÑÑ‚Ð°Ñ‘Ñ‚ÑÑ Ð²Ñ‹ÑˆÐµ 25 Ð¼Ñ Ð¸ lookup Ñ€ÐµÐ³Ñ€ÐµÑÑÐ¸Ñ€ÑƒÐµÑ‚. n6a ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½ Ð±Ð°Ð·Ð¾Ð²Ñ‹Ð¼; [Decode study](namespace-decode/REPORT.md) Ð²Ñ‹Ð´ÐµÐ»Ð¸Ð» Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÑƒ Ð¿ÑƒÑ‚ÐµÐ¹ (~89% lookup) Ð¸ ÐºÐ²Ð°Ð»Ð¸Ñ„Ð¸Ñ†Ð¸Ñ€Ð¾Ð²Ð°Ð» n10a Ð±ÐµÐ· Ð°Ð»Ð»Ð¾ÐºÐ°Ñ†Ð¸Ð¹ Ð² name_valid; Ð¾ÑÑ‚Ð°Ñ‚Ð¾Ñ‡Ð½Ð°Ñ Ð·Ð°Ð´ÐµÑ€Ð¶ÐºÐ° Ð¸ Ð¿Ð¾Ð»Ð½Ð°Ñ ÑÐµÐ¼Ð°Ð½Ñ‚Ð¸ÐºÐ° ÐµÑ‰Ñ‘ Ñ‚Ñ€ÐµÐ±ÑƒÑŽÑ‚ Ñ€Ð°Ð±Ð¾Ñ‚Ñ‹. ÐŸÐ¾Ñ€Ð¾Ð³ 25 Ð¼Ñ ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½. ÐŸÐ¾Ð»Ð½Ñ‹Ð¹ parent/traversal/BUILD/overlay ÐºÐ¾Ð½Ñ‚Ñ€Ð°ÐºÑ‚, source provenance/cooperating ingress Ð¸ capability matrix Ð¾ÑÑ‚Ð°ÑŽÑ‚ÑÑ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚Ñ‹Ð¼Ð¸. Ð”Ð²Ð° Ñ€Ð°Ð²Ð½Ñ‹Ñ… live scan Ð¼Ð¾Ð³ÑƒÑ‚ Ð¿Ñ€Ð¸Ð½ÑÑ‚ÑŒ Ð½ÐµÑÑƒÑ‰ÐµÑÑ‚Ð²Ð¾Ð²Ð°Ð²ÑˆÐµÐµ Ñ†ÐµÐ»Ð¾Ðµ Ð´ÐµÑ€ÐµÐ²Ð¾. CAS edits Ð½Ðµ ÑÐ²Ð»ÑÑŽÑ‚ÑÑ Ð°Ð²Ñ‚Ð¾Ð¼Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ð¼ capture workspace; native Mac/ARM Ð¾Ñ‚Ð»Ð¾Ð¶ÐµÐ½Ñ‹. G1 Ð½Ðµ pass. |
+| G2 / P03â€“P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs Ð´Ð¾100M Ð¸ [ADR-002](g2suite/ADR-002.md); sparse inventory1Mâ†’100M, demanded1M graphs,10M edges, Ð¾Ñ‚Ð¼ÐµÐ½Ð° Ð¸ I/O workers. [P04 readpath](readpath/REPORT.md): ÐºÐ¾Ñ€Ð¾Ñ‚ÐºÐ¸Ð¹ reader guard, depth1M/unrelated100M, selective chunks Ð¸ guest cold. [ÐšÐ²Ð¾Ñ‚Ñ‹/retention](quota/REPORT.md): Ð¾Ð±Ñ‰Ð¸Ð¹ ÑƒÑ‡Ñ‘Ñ‚ packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB Ð¸ 19+1 Ð³Ñ€ÑƒÐ¿Ð¿ Ð½Ð° Ñ…Ð¾ÑÑ‚. | [ÐšÐ°Ñ€Ñ‚Ð° Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ¸](g2suite/ACCEPTANCE.md). Windowsâ‰¥100k full uniform reads/s Ð½Ðµ Ð´Ð¾ÑÑ‚Ð¸Ð³Ð½ÑƒÑ‚; ÑÑ‚Ð°Ñ€Ñ‹Ð¹ durable P04 baseline ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÐµÑ‚ latency miss. [ÐœÐ¸Ð½Ð¸Ð¼Ð°Ð»ÑŒÐ½Ð°Ñ CAS/AC/evaluator ÐºÐ¾Ð¼Ð¿Ð¾Ð·Ð¸Ñ†Ð¸Ñ](composition/REPORT.md) Ñ‚ÐµÐ¿ÐµÑ€ÑŒ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð°: canonical256-bit IDs/bindings/edges, Ð¾Ð´Ð¸Ð½ ÐºÐ°Ñ‚Ð°Ð»Ð¾Ð³ Ð¸ metadata arena,35 Ð³Ñ€ÑƒÐ¿Ð¿ correctness Ð½Ð° Ñ…Ð¾ÑÑ‚, exact bypass Ð¸100k unrelated. ÐžÐºÐ¾Ð½Ñ‡Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ð¹ disk format, ÐºÐ²Ð°Ð»Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸Ñ Ð½Ð¾Ð²Ð¾Ð¹ ÑÑ…ÐµÐ¼Ñ‹ Ð´Ð¾100M, scheduler admission/fairness Ð¸ Ð¼ÐµÐ½ÐµÐµ Ñ€Ð°ÑÑ‚Ð¾Ñ‡Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ð¹ reserve ÐµÑ‰Ñ‘ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚Ñ‹. Owner-complete ByteBudget, Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ cold/device/power-loss scope Ð¸ Ð¿Ð¾Ð»Ð½Ð°Ñ M0 composition Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚Ñ‹. Ð›Ð¸Ð¼Ð¸Ñ‚ logical file lengths Ð½Ðµ ÑÐ²Ð»ÑÐµÑ‚ÑÑ ÐºÐ²Ð¾Ñ‚Ð¾Ð¹ Ñ„Ð¸Ð·Ð¸Ñ‡ÐµÑÐºÐ¾Ð³Ð¾ Ñ‚Ð¾Ð¼Ð°. G2 Ð½Ðµ pass. |
+| G3 / P06, P11 | ÐœÐ¾Ð´ÐµÐ»ÑŒ dependency capture/reuse Ð¸ Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ðµ randomized schedules; Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ñ‹Ðµ Ñ‚Ð¾Ñ‡Ð½Ñ‹Ðµ Ð¿Ð¾Ð¿Ð°Ð´Ð°Ð½Ð¸Ñ AC | Ð ÐµÐ°Ð»ÑŒÐ½Ð°Ñ rule family Ð¸ Ð¿Ð¾Ð»Ð½Ð°Ñ ÑÑ‚Ð¾Ð¸Ð¼Ð¾ÑÑ‚ÑŒ producer+consumer Ð´Ð»Ñ Ð¼ÐµÐ¶ÐºÐ¾Ð½Ñ‚ÐµÐºÑÑ‚Ð½Ð¾Ð³Ð¾/remote reuse Ð»Ð¸Ð±Ð¾ ÑÐ²Ð½Ð¾Ðµ Ð¼Ð¾Ñ‚Ð¸Ð²Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ð¾Ðµ defer ÑÑ‚Ð¾Ð³Ð¾ Ð¾Ð±Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ñ. Ð”Ð¾Ð¿ÑƒÑÐºÐ°ÐµÑ‚ÑÑ Ð¾Ñ‚Ð»Ð¾Ð¶Ð¸Ñ‚ÑŒ G3; Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²Ð¸Ðµ Ñ€ÐµÑˆÐµÐ½Ð¸Ñ Ð½Ðµ Ñ€Ð°Ð²Ð½Ð¾ defer. |
+| G4 / P07â€“P08 | ÐŸÑ€Ð¸Ñ‡Ð¸Ð½Ð½Ñ‹Ðµ probes; [Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð½Ñ‹Ðµ Ð¿Ñ€Ð¾Ñ†ÐµÑÑÑ‹](workers/REPORT.md), [ÑÐ¼ÐµÑ€Ñ‚ÑŒ supervisor Ð¸ fencing](recovery/REPORT.md), [Ð½Ð°Ñ‚Ð¸Ð²Ð½Ñ‹Ðµ Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ñ/CAS/AC](actions/REPORT.md), Ñ€ÐµÐ°Ð»ÑŒÐ½Ñ‹Ðµ Bazel-Ð¾Ñ€Ð°ÐºÑƒÐ»Ñ‹. [e3](execution/REPORT.md): snapshot â†’ trusted child â†’ atomic action AC â†’ fresh consumer Ð² Ð¾Ð±Ñ‰ÐµÐ¼ CAS/arena; dependency causality, cancel/error/timeout, crash/retry, runtime identity, corruption Ð¸ held-reader/GC | ÐžÐ±Ñ‰Ð¸Ð¹ phase-free interpreter Ð¸ Ð´Ð¾ÐºÐ°Ð·Ð°Ñ‚ÐµÐ»ÑŒÑÑ‚Ð²Ð¾ discovery/execution overlap; claims/errors/effects, Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ðµ producers/cancel Ð¸ fairness Ð½Ð° Ñ‚Ñ€ÐµÐ±ÑƒÐµÐ¼Ð¾Ð¼ Ð¼Ð°ÑÑˆÑ‚Ð°Ð±Ðµ; Ð¿Ñ€Ð¸Ð¼ÐµÐ½Ð¸Ð¼Ñ‹Ðµ execution/REAPI Ð¸ recovery cases. Finite coordinator Ð¸ Ð²ÑÑ‚Ñ€Ð¾ÐµÐ½Ð½Ñ‹Ð¹ bootstrap tool Ð½Ðµ Ð´Ð¾ÐºÐ°Ð·Ñ‹Ð²Ð°ÑŽÑ‚ Ð¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð»ÑŒÐ½Ñ‹Ð¹ compiler backend. Ð£Ñ‡Ð¸Ñ‚Ñ‹Ð²Ð°Ñ‚ÑŒ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð½ÑƒÑŽ Ð²Ð»Ð°Ð´ÐµÐ»ÑŒÑ†ÐµÐ¼ Ð¼Ð¾Ð´ÐµÐ»ÑŒ Ð°Ñ€Ñ‚ÐµÑ„Ð°ÐºÑ‚Ð¾Ð². |

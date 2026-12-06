@@ -1,0 +1,8288 @@
+{
+  "host": "wsl",
+  "post_hoc": true,
+  "acceptance_set_unchanged": true,
+  "observations": [
+    {
+      "block": 0,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41848186,
+      "cpu_ns": 39046000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26789,
+          "ns": 26789
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15400,
+          "ns": 15400
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3186092,
+          "ns": 3186092
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2641090,
+          "ns": 2641090
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5489227,
+          "ns": 5489227
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 34241368,
+          "ns": 34241368
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1287948,
+          "ns": 1287948
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 54187,
+          "ns": 54187
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 687890,
+          "ns": 687890
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59676,
+          "ns": 59676
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5422563,
+          "ns": 5422563
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1557255,
+          "ns": 1557255
+        }
+      }
+    },
+    {
+      "block": 0,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13814715,
+      "cpu_ns": 11155999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 24544,
+          "ns": 24544
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17007,
+          "ns": 17007
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3071251,
+          "ns": 3071251
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2438307,
+          "ns": 2438307
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5125978,
+          "ns": 5125978
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6463411,
+          "ns": 6463411
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1091042,
+          "ns": 1091042
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 13634,
+          "ns": 13634
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 656410,
+          "ns": 656410
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 61483,
+          "ns": 61483
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5056340,
+          "ns": 5056340
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1672814,
+          "ns": 1672814
+        }
+      }
+    },
+    {
+      "block": 0,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 16856532,
+      "cpu_ns": 18672999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 57131,
+          "ns": 57131
+        }
+      }
+    },
+    {
+      "block": 0,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3517904,
+      "cpu_ns": 5252999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 51393,
+          "ns": 51393
+        }
+      }
+    },
+    {
+      "block": 1,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14591905,
+      "cpu_ns": 11121000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 24943,
+          "ns": 24943
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 14702,
+          "ns": 14702
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3512700,
+          "ns": 3512700
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2721357,
+          "ns": 2721357
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5805734,
+          "ns": 5805734
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6471465,
+          "ns": 6471465
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1339209,
+          "ns": 1339209
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14083,
+          "ns": 14083
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 669555,
+          "ns": 669555
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59078,
+          "ns": 59078
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5737194,
+          "ns": 5737194
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1755277,
+          "ns": 1755277
+        }
+      }
+    },
+    {
+      "block": 1,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41322545,
+      "cpu_ns": 38098999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26167,
+          "ns": 26167
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16283,
+          "ns": 16283
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3147858,
+          "ns": 3147858
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2631338,
+          "ns": 2631338
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5389659,
+          "ns": 5389659
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33519028,
+          "ns": 33519028
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1269158,
+          "ns": 1269158
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14146,
+          "ns": 14146
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 688644,
+          "ns": 688644
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59661,
+          "ns": 59661
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5326455,
+          "ns": 5326455
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1852353,
+          "ns": 1852353
+        }
+      }
+    },
+    {
+      "block": 1,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3533901,
+      "cpu_ns": 5312999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 71211,
+          "ns": 71211
+        }
+      }
+    },
+    {
+      "block": 1,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17232433,
+      "cpu_ns": 19031000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 57404,
+          "ns": 57404
+        }
+      }
+    },
+    {
+      "block": 2,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41731041,
+      "cpu_ns": 38404999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 55997,
+          "ns": 55997
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 22253,
+          "ns": 22253
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3451378,
+          "ns": 3451378
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2942265,
+          "ns": 2942265
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5878395,
+          "ns": 5878395
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33845843,
+          "ns": 33845843
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1409660,
+          "ns": 1409660
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 23591,
+          "ns": 23591
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 677453,
+          "ns": 677453
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60220,
+          "ns": 60220
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5806705,
+          "ns": 5806705
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1448051,
+          "ns": 1448051
+        }
+      }
+    },
+    {
+      "block": 2,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14060506,
+      "cpu_ns": 11468999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25713,
+          "ns": 25713
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17634,
+          "ns": 17634
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3004090,
+          "ns": 3004090
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2469426,
+          "ns": 2469426
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5145953,
+          "ns": 5145953
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6518529,
+          "ns": 6518529
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1060155,
+          "ns": 1060155
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 16966,
+          "ns": 16966
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 706184,
+          "ns": 706184
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60003,
+          "ns": 60003
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5041305,
+          "ns": 5041305
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1799301,
+          "ns": 1799301
+        }
+      }
+    },
+    {
+      "block": 2,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17035304,
+      "cpu_ns": 18860999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 56757,
+          "ns": 56757
+        }
+      }
+    },
+    {
+      "block": 2,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3539048,
+      "cpu_ns": 5252999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 51874,
+          "ns": 51874
+        }
+      }
+    },
+    {
+      "block": 3,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14335091,
+      "cpu_ns": 11027999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25250,
+          "ns": 25250
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15992,
+          "ns": 15992
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3518958,
+          "ns": 3518958
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2956829,
+          "ns": 2956829
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5609312,
+          "ns": 5609312
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6599220,
+          "ns": 6599220
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1121574,
+          "ns": 1121574
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 13305,
+          "ns": 13305
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 668554,
+          "ns": 668554
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 62688,
+          "ns": 62688
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5531377,
+          "ns": 5531377
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1476774,
+          "ns": 1476774
+        }
+      }
+    },
+    {
+      "block": 3,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41637133,
+      "cpu_ns": 38662000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 27399,
+          "ns": 27399
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 19689,
+          "ns": 19689
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2906940,
+          "ns": 2906940
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2394746,
+          "ns": 2394746
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5029489,
+          "ns": 5029489
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 34250555,
+          "ns": 34250555
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1140647,
+          "ns": 1140647
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14746,
+          "ns": 14746
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 668987,
+          "ns": 668987
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 61391,
+          "ns": 61391
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 4944443,
+          "ns": 4944443
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1745185,
+          "ns": 1745185
+        }
+      }
+    },
+    {
+      "block": 3,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3561907,
+      "cpu_ns": 5287000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 57999,
+          "ns": 57999
+        }
+      }
+    },
+    {
+      "block": 3,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17173389,
+      "cpu_ns": 18842999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 57043,
+          "ns": 57043
+        }
+      }
+    },
+    {
+      "block": 4,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41960565,
+      "cpu_ns": 38739000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25990,
+          "ns": 25990
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16820,
+          "ns": 16820
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2963348,
+          "ns": 2963348
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2446262,
+          "ns": 2446262
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5335562,
+          "ns": 5335562
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 34416705,
+          "ns": 34416705
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1400972,
+          "ns": 1400972
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 13307,
+          "ns": 13307
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 679516,
+          "ns": 679516
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60787,
+          "ns": 60787
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5266139,
+          "ns": 5266139
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1615186,
+          "ns": 1615186
+        }
+      }
+    },
+    {
+      "block": 4,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14397322,
+      "cpu_ns": 11244999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25812,
+          "ns": 25812
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17255,
+          "ns": 17255
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3696804,
+          "ns": 3696804
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3181014,
+          "ns": 3181014
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5761689,
+          "ns": 5761689
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6516088,
+          "ns": 6516088
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1075830,
+          "ns": 1075830
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14356,
+          "ns": 14356
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 695653,
+          "ns": 695653
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60273,
+          "ns": 60273
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5689687,
+          "ns": 5689687
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1525976,
+          "ns": 1525976
+        }
+      }
+    },
+    {
+      "block": 4,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17297021,
+      "cpu_ns": 19012999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 61229,
+          "ns": 61229
+        }
+      }
+    },
+    {
+      "block": 4,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3590568,
+      "cpu_ns": 5278000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 53306,
+          "ns": 53306
+        }
+      }
+    },
+    {
+      "block": 5,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14239040,
+      "cpu_ns": 11169000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25994,
+          "ns": 25994
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15655,
+          "ns": 15655
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2998328,
+          "ns": 2998328
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2447403,
+          "ns": 2447403
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5232339,
+          "ns": 5232339
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6647719,
+          "ns": 6647719
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1249516,
+          "ns": 1249516
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 17718,
+          "ns": 17718
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 676997,
+          "ns": 676997
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59789,
+          "ns": 59789
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5159572,
+          "ns": 5159572
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1789190,
+          "ns": 1789190
+        }
+      }
+    },
+    {
+      "block": 5,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 42466753,
+      "cpu_ns": 38377000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26860,
+          "ns": 26860
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16993,
+          "ns": 16993
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3908389,
+          "ns": 3908389
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3348696,
+          "ns": 3348696
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 6514759,
+          "ns": 6514759
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33799789,
+          "ns": 33799789
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1483189,
+          "ns": 1483189
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14920,
+          "ns": 14920
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 718123,
+          "ns": 718123
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 96354,
+          "ns": 96354
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 6420167,
+          "ns": 6420167
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1544269,
+          "ns": 1544269
+        }
+      }
+    },
+    {
+      "block": 5,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3583674,
+      "cpu_ns": 5359999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 56455,
+          "ns": 56455
+        }
+      }
+    },
+    {
+      "block": 5,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 18284829,
+      "cpu_ns": 19925999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 59143,
+          "ns": 59143
+        }
+      }
+    },
+    {
+      "block": 6,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 42479565,
+      "cpu_ns": 38592000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26904,
+          "ns": 26904
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16160,
+          "ns": 16160
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 4032227,
+          "ns": 4032227
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3432745,
+          "ns": 3432745
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 6341487,
+          "ns": 6341487
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 34060168,
+          "ns": 34060168
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1312122,
+          "ns": 1312122
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15214,
+          "ns": 15214
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 680677,
+          "ns": 680677
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 65205,
+          "ns": 65205
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 6272436,
+          "ns": 6272436
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1482863,
+          "ns": 1482863
+        }
+      }
+    },
+    {
+      "block": 6,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14952128,
+      "cpu_ns": 11547000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25595,
+          "ns": 25595
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16392,
+          "ns": 16392
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3757023,
+          "ns": 3757023
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3175302,
+          "ns": 3175302
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 6029104,
+          "ns": 6029104
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6555235,
+          "ns": 6555235
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1303065,
+          "ns": 1303065
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 13804,
+          "ns": 13804
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 678140,
+          "ns": 678140
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60392,
+          "ns": 60392
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5958995,
+          "ns": 5958995
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1769771,
+          "ns": 1769771
+        }
+      }
+    },
+    {
+      "block": 6,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17497922,
+      "cpu_ns": 19216999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 63622,
+          "ns": 63622
+        }
+      }
+    },
+    {
+      "block": 6,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3544019,
+      "cpu_ns": 5203000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 55073,
+          "ns": 55073
+        }
+      }
+    },
+    {
+      "block": 7,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14643363,
+      "cpu_ns": 11078999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 24862,
+          "ns": 24862
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15235,
+          "ns": 15235
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3743747,
+          "ns": 3743747
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2976225,
+          "ns": 2976225
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5874089,
+          "ns": 5874089
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6524694,
+          "ns": 6524694
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1146556,
+          "ns": 1146556
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14470,
+          "ns": 14470
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 668767,
+          "ns": 668767
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 64720,
+          "ns": 64720
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5801283,
+          "ns": 5801283
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1688713,
+          "ns": 1688713
+        }
+      }
+    },
+    {
+      "block": 7,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 40974878,
+      "cpu_ns": 37982000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26837,
+          "ns": 26837
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17995,
+          "ns": 17995
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2961743,
+          "ns": 2961743
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2451307,
+          "ns": 2451307
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5165566,
+          "ns": 5165566
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33773684,
+          "ns": 33773684
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1202022,
+          "ns": 1202022
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15860,
+          "ns": 15860
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 709852,
+          "ns": 709852
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60027,
+          "ns": 60027
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5099507,
+          "ns": 5099507
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1458328,
+          "ns": 1458328
+        }
+      }
+    },
+    {
+      "block": 7,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3523768,
+      "cpu_ns": 5238000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 54444,
+          "ns": 54444
+        }
+      }
+    },
+    {
+      "block": 7,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17411425,
+      "cpu_ns": 19035999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 54726,
+          "ns": 54726
+        }
+      }
+    },
+    {
+      "block": 8,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41871801,
+      "cpu_ns": 38553000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 31684,
+          "ns": 31684
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17876,
+          "ns": 17876
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3244150,
+          "ns": 3244150
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2688893,
+          "ns": 2688893
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5577662,
+          "ns": 5577662
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 34155956,
+          "ns": 34155956
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1346782,
+          "ns": 1346782
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 16023,
+          "ns": 16023
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 683350,
+          "ns": 683350
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 61162,
+          "ns": 61162
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5506994,
+          "ns": 5506994
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1511497,
+          "ns": 1511497
+        }
+      }
+    },
+    {
+      "block": 8,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14452497,
+      "cpu_ns": 11496000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25761,
+          "ns": 25761
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16506,
+          "ns": 16506
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3759441,
+          "ns": 3759441
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2775882,
+          "ns": 2775882
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5895227,
+          "ns": 5895227
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6501019,
+          "ns": 6501019
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1186148,
+          "ns": 1186148
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14240,
+          "ns": 14240
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 655706,
+          "ns": 655706
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 63528,
+          "ns": 63528
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5824125,
+          "ns": 5824125
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1449012,
+          "ns": 1449012
+        }
+      }
+    },
+    {
+      "block": 8,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17419102,
+      "cpu_ns": 19135999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 60896,
+          "ns": 60896
+        }
+      }
+    },
+    {
+      "block": 8,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3622178,
+      "cpu_ns": 5326999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 53593,
+          "ns": 53593
+        }
+      }
+    },
+    {
+      "block": 9,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14726928,
+      "cpu_ns": 10837000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25765,
+          "ns": 25765
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15511,
+          "ns": 15511
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3664843,
+          "ns": 3664843
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3150870,
+          "ns": 3150870
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5886553,
+          "ns": 5886553
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6559523,
+          "ns": 6559523
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1257870,
+          "ns": 1257870
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 13375,
+          "ns": 13375
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 675861,
+          "ns": 675861
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59969,
+          "ns": 59969
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5817278,
+          "ns": 5817278
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1722481,
+          "ns": 1722481
+        }
+      }
+    },
+    {
+      "block": 9,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41241406,
+      "cpu_ns": 38342999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 28342,
+          "ns": 28342
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17099,
+          "ns": 17099
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3144175,
+          "ns": 3144175
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2629424,
+          "ns": 2629424
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5362898,
+          "ns": 5362898
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33740633,
+          "ns": 33740633
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1212118,
+          "ns": 1212118
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14611,
+          "ns": 14611
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 707287,
+          "ns": 707287
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 65088,
+          "ns": 65088
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5294851,
+          "ns": 5294851
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1569544,
+          "ns": 1569544
+        }
+      }
+    },
+    {
+      "block": 9,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3604103,
+      "cpu_ns": 5596000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 56829,
+          "ns": 56829
+        }
+      }
+    },
+    {
+      "block": 9,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 16913270,
+      "cpu_ns": 18620999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 55020,
+          "ns": 55020
+        }
+      }
+    },
+    {
+      "block": 10,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 42118411,
+      "cpu_ns": 38419999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 57308,
+          "ns": 57308
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16421,
+          "ns": 16421
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3833999,
+          "ns": 3833999
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3321585,
+          "ns": 3321585
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 6164623,
+          "ns": 6164623
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33827430,
+          "ns": 33827430
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1312952,
+          "ns": 1312952
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14772,
+          "ns": 14772
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 695282,
+          "ns": 695282
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 61465,
+          "ns": 61465
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 6097510,
+          "ns": 6097510
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1551403,
+          "ns": 1551403
+        }
+      }
+    },
+    {
+      "block": 10,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13538530,
+      "cpu_ns": 10975000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25486,
+          "ns": 25486
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17450,
+          "ns": 17450
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2976808,
+          "ns": 2976808
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2467812,
+          "ns": 2467812
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5005375,
+          "ns": 5005375
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6512994,
+          "ns": 6512994
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1076949,
+          "ns": 1076949
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 13872,
+          "ns": 13872
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 656123,
+          "ns": 656123
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 62305,
+          "ns": 62305
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 4933085,
+          "ns": 4933085
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1455797,
+          "ns": 1455797
+        }
+      }
+    },
+    {
+      "block": 10,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17393506,
+      "cpu_ns": 19678999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 65354,
+          "ns": 65354
+        }
+      }
+    },
+    {
+      "block": 10,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3523976,
+      "cpu_ns": 5188999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 52584,
+          "ns": 52584
+        }
+      }
+    },
+    {
+      "block": 11,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14037895,
+      "cpu_ns": 11001000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25637,
+          "ns": 25637
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 14323,
+          "ns": 14323
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3146431,
+          "ns": 3146431
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2599367,
+          "ns": 2599367
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5391684,
+          "ns": 5391684
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6394071,
+          "ns": 6394071
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1251137,
+          "ns": 1251137
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 21650,
+          "ns": 21650
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 695772,
+          "ns": 695772
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59641,
+          "ns": 59641
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5317660,
+          "ns": 5317660
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1675826,
+          "ns": 1675826
+        }
+      }
+    },
+    {
+      "block": 11,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41250526,
+      "cpu_ns": 38048999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 27317,
+          "ns": 27317
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 18251,
+          "ns": 18251
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3112057,
+          "ns": 3112057
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2563843,
+          "ns": 2563843
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5496268,
+          "ns": 5496268
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33484831,
+          "ns": 33484831
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1384917,
+          "ns": 1384917
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 18291,
+          "ns": 18291
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 702758,
+          "ns": 702758
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60151,
+          "ns": 60151
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5427532,
+          "ns": 5427532
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1691857,
+          "ns": 1691857
+        }
+      }
+    },
+    {
+      "block": 11,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3642731,
+      "cpu_ns": 5356000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 55357,
+          "ns": 55357
+        }
+      }
+    },
+    {
+      "block": 11,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17099144,
+      "cpu_ns": 18809999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 55417,
+          "ns": 55417
+        }
+      }
+    },
+    {
+      "block": 12,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41075603,
+      "cpu_ns": 38288000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 24163,
+          "ns": 24163
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17318,
+          "ns": 17318
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2947556,
+          "ns": 2947556
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2435088,
+          "ns": 2435088
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5131335,
+          "ns": 5131335
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33774704,
+          "ns": 33774704
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1181986,
+          "ns": 1181986
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14822,
+          "ns": 14822
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 700006,
+          "ns": 700006
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 61925,
+          "ns": 61925
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5052854,
+          "ns": 5052854
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1532911,
+          "ns": 1532911
+        }
+      }
+    },
+    {
+      "block": 12,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13980927,
+      "cpu_ns": 11493999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26187,
+          "ns": 26187
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16296,
+          "ns": 16296
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2827464,
+          "ns": 2827464
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2318423,
+          "ns": 2318423
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 4890375,
+          "ns": 4890375
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6967619,
+          "ns": 6967619
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1091955,
+          "ns": 1091955
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14241,
+          "ns": 14241
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 682397,
+          "ns": 682397
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59821,
+          "ns": 59821
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 4822428,
+          "ns": 4822428
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1551261,
+          "ns": 1551261
+        }
+      }
+    },
+    {
+      "block": 12,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17221099,
+      "cpu_ns": 19042000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 57956,
+          "ns": 57956
+        }
+      }
+    },
+    {
+      "block": 12,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3578821,
+      "cpu_ns": 5390999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 56493,
+          "ns": 56493
+        }
+      }
+    },
+    {
+      "block": 13,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13784417,
+      "cpu_ns": 10853999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25146,
+          "ns": 25146
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 14412,
+          "ns": 14412
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3158258,
+          "ns": 3158258
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2653489,
+          "ns": 2653489
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5280114,
+          "ns": 5280114
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6452100,
+          "ns": 6452100
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1170450,
+          "ns": 1170450
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15444,
+          "ns": 15444
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 664736,
+          "ns": 664736
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60194,
+          "ns": 60194
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5211151,
+          "ns": 5211151
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1479757,
+          "ns": 1479757
+        }
+      }
+    },
+    {
+      "block": 13,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41222877,
+      "cpu_ns": 38322000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 27301,
+          "ns": 27301
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17900,
+          "ns": 17900
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3077738,
+          "ns": 3077738
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2460268,
+          "ns": 2460268
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5363411,
+          "ns": 5363411
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33634644,
+          "ns": 33634644
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1266415,
+          "ns": 1266415
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 18511,
+          "ns": 18511
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 675890,
+          "ns": 675890
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 64695,
+          "ns": 64695
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5295550,
+          "ns": 5295550
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1613356,
+          "ns": 1613356
+        }
+      }
+    },
+    {
+      "block": 13,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3547182,
+      "cpu_ns": 5372000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 53961,
+          "ns": 53961
+        }
+      }
+    },
+    {
+      "block": 13,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17052630,
+      "cpu_ns": 18769000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 55895,
+          "ns": 55895
+        }
+      }
+    },
+    {
+      "block": 14,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41377471,
+      "cpu_ns": 38338999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 27844,
+          "ns": 27844
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16367,
+          "ns": 16367
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3377891,
+          "ns": 3377891
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2831825,
+          "ns": 2831825
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5632695,
+          "ns": 5632695
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33546859,
+          "ns": 33546859
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1240557,
+          "ns": 1240557
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 23283,
+          "ns": 23283
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 715374,
+          "ns": 715374
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60357,
+          "ns": 60357
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5565851,
+          "ns": 5565851
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1636797,
+          "ns": 1636797
+        }
+      }
+    },
+    {
+      "block": 14,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13561036,
+      "cpu_ns": 10931000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25336,
+          "ns": 25336
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16493,
+          "ns": 16493
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2931229,
+          "ns": 2931229
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2423840,
+          "ns": 2423840
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5021350,
+          "ns": 5021350
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6450288,
+          "ns": 6450288
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1131760,
+          "ns": 1131760
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 13626,
+          "ns": 13626
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 671760,
+          "ns": 671760
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59586,
+          "ns": 59586
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 4951868,
+          "ns": 4951868
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1489793,
+          "ns": 1489793
+        }
+      }
+    },
+    {
+      "block": 14,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17745222,
+      "cpu_ns": 19746999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 60769,
+          "ns": 60769
+        }
+      }
+    },
+    {
+      "block": 14,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3520347,
+      "cpu_ns": 5192999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 54052,
+          "ns": 54052
+        }
+      }
+    },
+    {
+      "block": 15,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14106485,
+      "cpu_ns": 11186999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25296,
+          "ns": 25296
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15220,
+          "ns": 15220
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3253774,
+          "ns": 3253774
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2733020,
+          "ns": 2733020
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5459272,
+          "ns": 5459272
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6615239,
+          "ns": 6615239
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1214101,
+          "ns": 1214101
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14598,
+          "ns": 14598
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 699593,
+          "ns": 699593
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60238,
+          "ns": 60238
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5386392,
+          "ns": 5386392
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1468206,
+          "ns": 1468206
+        }
+      }
+    },
+    {
+      "block": 15,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 42215201,
+      "cpu_ns": 38310999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25377,
+          "ns": 25377
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17285,
+          "ns": 17285
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 4000830,
+          "ns": 4000830
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3493000,
+          "ns": 3493000
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 6217789,
+          "ns": 6217789
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33600984,
+          "ns": 33600984
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1234705,
+          "ns": 1234705
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14909,
+          "ns": 14909
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 692244,
+          "ns": 692244
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60258,
+          "ns": 60258
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 6150202,
+          "ns": 6150202
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1698710,
+          "ns": 1698710
+        }
+      }
+    },
+    {
+      "block": 15,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3555295,
+      "cpu_ns": 5293999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 52176,
+          "ns": 52176
+        }
+      }
+    },
+    {
+      "block": 15,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17230338,
+      "cpu_ns": 19047000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 55716,
+          "ns": 55716
+        }
+      }
+    },
+    {
+      "block": 16,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 40794008,
+      "cpu_ns": 38003000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 27191,
+          "ns": 27191
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16253,
+          "ns": 16253
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2967665,
+          "ns": 2967665
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2441386,
+          "ns": 2441386
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5169302,
+          "ns": 5169302
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33490656,
+          "ns": 33490656
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1178407,
+          "ns": 1178407
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15792,
+          "ns": 15792
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 725070,
+          "ns": 725070
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 65822,
+          "ns": 65822
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5100983,
+          "ns": 5100983
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1550873,
+          "ns": 1550873
+        }
+      }
+    },
+    {
+      "block": 16,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13608501,
+      "cpu_ns": 10973999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25527,
+          "ns": 25527
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15380,
+          "ns": 15380
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2883674,
+          "ns": 2883674
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2344632,
+          "ns": 2344632
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5042651,
+          "ns": 5042651
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6389860,
+          "ns": 6389860
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1185506,
+          "ns": 1185506
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 13225,
+          "ns": 13225
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 660259,
+          "ns": 660259
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59186,
+          "ns": 59186
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 4945837,
+          "ns": 4945837
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1523401,
+          "ns": 1523401
+        }
+      }
+    },
+    {
+      "block": 16,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17152144,
+      "cpu_ns": 18918999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 56639,
+          "ns": 56639
+        }
+      }
+    },
+    {
+      "block": 16,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3480297,
+      "cpu_ns": 5140999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 52077,
+          "ns": 52077
+        }
+      }
+    },
+    {
+      "block": 17,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13560404,
+      "cpu_ns": 10846000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25427,
+          "ns": 25427
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15120,
+          "ns": 15120
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2999608,
+          "ns": 2999608
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2489983,
+          "ns": 2489983
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5080534,
+          "ns": 5080534
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6408137,
+          "ns": 6408137
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1096006,
+          "ns": 1096006
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15099,
+          "ns": 15099
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 695191,
+          "ns": 695191
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60148,
+          "ns": 60148
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5011453,
+          "ns": 5011453
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1504221,
+          "ns": 1504221
+        }
+      }
+    },
+    {
+      "block": 17,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 40814923,
+      "cpu_ns": 38099999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 27562,
+          "ns": 27562
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17827,
+          "ns": 17827
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2916189,
+          "ns": 2916189
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2401551,
+          "ns": 2401551
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5075606,
+          "ns": 5075606
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33569061,
+          "ns": 33569061
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1163057,
+          "ns": 1163057
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15160,
+          "ns": 15160
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 685887,
+          "ns": 685887
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 65582,
+          "ns": 65582
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 4996249,
+          "ns": 4996249
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1559134,
+          "ns": 1559134
+        }
+      }
+    },
+    {
+      "block": 17,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3539798,
+      "cpu_ns": 5274000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 55846,
+          "ns": 55846
+        }
+      }
+    },
+    {
+      "block": 17,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17828335,
+      "cpu_ns": 19831000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 122320,
+          "ns": 122320
+        }
+      }
+    },
+    {
+      "block": 18,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41397519,
+      "cpu_ns": 38326999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 27743,
+          "ns": 27743
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15701,
+          "ns": 15701
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2980178,
+          "ns": 2980178
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2468247,
+          "ns": 2468247
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5293438,
+          "ns": 5293438
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33708516,
+          "ns": 33708516
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1245373,
+          "ns": 1245373
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15560,
+          "ns": 15560
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 695131,
+          "ns": 695131
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60809,
+          "ns": 60809
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5197988,
+          "ns": 5197988
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1754682,
+          "ns": 1754682
+        }
+      }
+    },
+    {
+      "block": 18,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13978329,
+      "cpu_ns": 11328000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26589,
+          "ns": 26589
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16193,
+          "ns": 16193
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3141359,
+          "ns": 3141359
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2504862,
+          "ns": 2504862
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5296826,
+          "ns": 5296826
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6489892,
+          "ns": 6489892
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1143926,
+          "ns": 1143926
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 22048,
+          "ns": 22048
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 692825,
+          "ns": 692825
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 58874,
+          "ns": 58874
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5226211,
+          "ns": 5226211
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1576961,
+          "ns": 1576961
+        }
+      }
+    },
+    {
+      "block": 18,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17365156,
+      "cpu_ns": 19137000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 59656,
+          "ns": 59656
+        }
+      }
+    },
+    {
+      "block": 18,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3523120,
+      "cpu_ns": 5240000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 53049,
+          "ns": 53049
+        }
+      }
+    },
+    {
+      "block": 19,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14470599,
+      "cpu_ns": 10969999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 24895,
+          "ns": 24895
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 14839,
+          "ns": 14839
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3773696,
+          "ns": 3773696
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3259259,
+          "ns": 3259259
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5844552,
+          "ns": 5844552
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6438056,
+          "ns": 6438056
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1094968,
+          "ns": 1094968
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14438,
+          "ns": 14438
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 690569,
+          "ns": 690569
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 58473,
+          "ns": 58473
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5775190,
+          "ns": 5775190
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1633599,
+          "ns": 1633599
+        }
+      }
+    },
+    {
+      "block": 19,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41673929,
+      "cpu_ns": 38678999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 30981,
+          "ns": 30981
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 20985,
+          "ns": 20985
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3123973,
+          "ns": 3123973
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2600101,
+          "ns": 2600101
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5350982,
+          "ns": 5350982
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33976779,
+          "ns": 33976779
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1204992,
+          "ns": 1204992
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 16272,
+          "ns": 16272
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 708386,
+          "ns": 708386
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 61370,
+          "ns": 61370
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5277309,
+          "ns": 5277309
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1732590,
+          "ns": 1732590
+        }
+      }
+    },
+    {
+      "block": 19,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3615993,
+      "cpu_ns": 5324999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 54734,
+          "ns": 54734
+        }
+      }
+    },
+    {
+      "block": 19,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17260928,
+      "cpu_ns": 19010000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 56969,
+          "ns": 56969
+        }
+      }
+    },
+    {
+      "block": 20,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41024572,
+      "cpu_ns": 38176999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26309,
+          "ns": 26309
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16393,
+          "ns": 16393
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3039582,
+          "ns": 3039582
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2529848,
+          "ns": 2529848
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5186376,
+          "ns": 5186376
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33697076,
+          "ns": 33697076
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1163599,
+          "ns": 1163599
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14448,
+          "ns": 14448
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 697187,
+          "ns": 697187
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59586,
+          "ns": 59586
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5121437,
+          "ns": 5121437
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1553950,
+          "ns": 1553950
+        }
+      }
+    },
+    {
+      "block": 20,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14253126,
+      "cpu_ns": 11452999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 29612,
+          "ns": 29612
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 19273,
+          "ns": 19273
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3056203,
+          "ns": 3056203
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2520091,
+          "ns": 2520091
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5244345,
+          "ns": 5244345
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6629153,
+          "ns": 6629153
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1193313,
+          "ns": 1193313
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15392,
+          "ns": 15392
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 678409,
+          "ns": 678409
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60466,
+          "ns": 60466
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5165616,
+          "ns": 5165616
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1758698,
+          "ns": 1758698
+        }
+      }
+    },
+    {
+      "block": 20,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17231024,
+      "cpu_ns": 18818999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 57556,
+          "ns": 57556
+        }
+      }
+    },
+    {
+      "block": 20,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3540741,
+      "cpu_ns": 5234000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 52210,
+          "ns": 52210
+        }
+      }
+    },
+    {
+      "block": 21,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14000649,
+      "cpu_ns": 10981999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 23851,
+          "ns": 23851
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17009,
+          "ns": 17009
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2965346,
+          "ns": 2965346
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2452409,
+          "ns": 2452409
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5151225,
+          "ns": 5151225
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6566756,
+          "ns": 6566756
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1194818,
+          "ns": 1194818
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15221,
+          "ns": 15221
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 676418,
+          "ns": 676418
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60567,
+          "ns": 60567
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5057094,
+          "ns": 5057094
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1639029,
+          "ns": 1639029
+        }
+      }
+    },
+    {
+      "block": 21,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 42028946,
+      "cpu_ns": 38194000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26610,
+          "ns": 26610
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17110,
+          "ns": 17110
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3726147,
+          "ns": 3726147
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3207146,
+          "ns": 3207146
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 6018098,
+          "ns": 6018098
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33778061,
+          "ns": 33778061
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1217624,
+          "ns": 1217624
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15342,
+          "ns": 15342
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 703089,
+          "ns": 703089
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60527,
+          "ns": 60527
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5924998,
+          "ns": 5924998
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1585258,
+          "ns": 1585258
+        }
+      }
+    },
+    {
+      "block": 21,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3569191,
+      "cpu_ns": 5246000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 53442,
+          "ns": 53442
+        }
+      }
+    },
+    {
+      "block": 21,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17301163,
+      "cpu_ns": 18921999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 56090,
+          "ns": 56090
+        }
+      }
+    },
+    {
+      "block": 22,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41374555,
+      "cpu_ns": 37998999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 24265,
+          "ns": 24265
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17565,
+          "ns": 17565
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2988015,
+          "ns": 2988015
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2425375,
+          "ns": 2425375
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5411610,
+          "ns": 5411610
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33831271,
+          "ns": 33831271
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1424663,
+          "ns": 1424663
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 19313,
+          "ns": 19313
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 705565,
+          "ns": 705565
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60184,
+          "ns": 60184
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5345182,
+          "ns": 5345182
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1494872,
+          "ns": 1494872
+        }
+      }
+    },
+    {
+      "block": 22,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13723957,
+      "cpu_ns": 11007999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 44135,
+          "ns": 44135
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 19596,
+          "ns": 19596
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2974482,
+          "ns": 2974482
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2452095,
+          "ns": 2452095
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5128455,
+          "ns": 5128455
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6493010,
+          "ns": 6493010
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1112584,
+          "ns": 1112584
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 18212,
+          "ns": 18212
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 722816,
+          "ns": 722816
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60405,
+          "ns": 60405
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5057792,
+          "ns": 5057792
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1478600,
+          "ns": 1478600
+        }
+      }
+    },
+    {
+      "block": 22,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17308201,
+      "cpu_ns": 18885999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 59203,
+          "ns": 59203
+        }
+      }
+    },
+    {
+      "block": 22,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3504203,
+      "cpu_ns": 5141000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 54605,
+          "ns": 54605
+        }
+      }
+    },
+    {
+      "block": 23,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14436253,
+      "cpu_ns": 11055999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 23487,
+          "ns": 23487
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16331,
+          "ns": 16331
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2961541,
+          "ns": 2961541
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2397855,
+          "ns": 2397855
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5246983,
+          "ns": 5246983
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6508423,
+          "ns": 6508423
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1237018,
+          "ns": 1237018
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 22143,
+          "ns": 22143
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 722564,
+          "ns": 722564
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60668,
+          "ns": 60668
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5174682,
+          "ns": 5174682
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 2075522,
+          "ns": 2075522
+        }
+      }
+    },
+    {
+      "block": 23,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41758273,
+      "cpu_ns": 38488999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26792,
+          "ns": 26792
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17787,
+          "ns": 17787
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3093748,
+          "ns": 3093748
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2576635,
+          "ns": 2576635
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5387633,
+          "ns": 5387633
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 34202123,
+          "ns": 34202123
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1285625,
+          "ns": 1285625
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 16028,
+          "ns": 16028
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 707213,
+          "ns": 707213
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 61750,
+          "ns": 61750
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5316787,
+          "ns": 5316787
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1562887,
+          "ns": 1562887
+        }
+      }
+    },
+    {
+      "block": 23,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3686531,
+      "cpu_ns": 5362999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 52452,
+          "ns": 52452
+        }
+      }
+    },
+    {
+      "block": 23,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17708171,
+      "cpu_ns": 19299999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 55211,
+          "ns": 55211
+        }
+      }
+    },
+    {
+      "block": 24,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41813230,
+      "cpu_ns": 37937000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26732,
+          "ns": 26732
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15887,
+          "ns": 15887
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3323010,
+          "ns": 3323010
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2787696,
+          "ns": 2787696
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5730123,
+          "ns": 5730123
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33721668,
+          "ns": 33721668
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1387047,
+          "ns": 1387047
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15816,
+          "ns": 15816
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 704211,
+          "ns": 704211
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60608,
+          "ns": 60608
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5640277,
+          "ns": 5640277
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1754524,
+          "ns": 1754524
+        }
+      }
+    },
+    {
+      "block": 24,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 15652371,
+      "cpu_ns": 11385000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25690,
+          "ns": 25690
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15523,
+          "ns": 15523
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 4481290,
+          "ns": 4481290
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3955395,
+          "ns": 3955395
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 6809456,
+          "ns": 6809456
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6605070,
+          "ns": 6605070
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1357016,
+          "ns": 1357016
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14190,
+          "ns": 14190
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 672234,
+          "ns": 672234
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 63084,
+          "ns": 63084
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 6735184,
+          "ns": 6735184
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1564595,
+          "ns": 1564595
+        }
+      }
+    },
+    {
+      "block": 24,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17689242,
+      "cpu_ns": 19220999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 57616,
+          "ns": 57616
+        }
+      }
+    },
+    {
+      "block": 24,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3757771,
+      "cpu_ns": 5475000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 55595,
+          "ns": 55595
+        }
+      }
+    },
+    {
+      "block": 25,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14242353,
+      "cpu_ns": 10957000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25286,
+          "ns": 25286
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15958,
+          "ns": 15958
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3555740,
+          "ns": 3555740
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2984963,
+          "ns": 2984963
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5640524,
+          "ns": 5640524
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6512404,
+          "ns": 6512404
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1070268,
+          "ns": 1070268
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14907,
+          "ns": 14907
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 720058,
+          "ns": 720058
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60607,
+          "ns": 60607
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5568436,
+          "ns": 5568436
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1517899,
+          "ns": 1517899
+        }
+      }
+    },
+    {
+      "block": 25,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41844803,
+      "cpu_ns": 38685999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 28096,
+          "ns": 28096
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 18757,
+          "ns": 18757
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3090467,
+          "ns": 3090467
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2567898,
+          "ns": 2567898
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5409579,
+          "ns": 5409579
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 34183457,
+          "ns": 34183457
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1206522,
+          "ns": 1206522
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 16109,
+          "ns": 16109
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 714125,
+          "ns": 714125
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 66348,
+          "ns": 66348
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5313376,
+          "ns": 5313376
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1580478,
+          "ns": 1580478
+        }
+      }
+    },
+    {
+      "block": 25,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3569676,
+      "cpu_ns": 5335999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 54281,
+          "ns": 54281
+        }
+      }
+    },
+    {
+      "block": 25,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17176536,
+      "cpu_ns": 18759000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 59273,
+          "ns": 59273
+        }
+      }
+    },
+    {
+      "block": 26,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41749116,
+      "cpu_ns": 38231999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 27459,
+          "ns": 27459
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16655,
+          "ns": 16655
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3253852,
+          "ns": 3253852
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2700035,
+          "ns": 2700035
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5510920,
+          "ns": 5510920
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 34083722,
+          "ns": 34083722
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1279075,
+          "ns": 1279075
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 18626,
+          "ns": 18626
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 683109,
+          "ns": 683109
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59344,
+          "ns": 59344
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5442420,
+          "ns": 5442420
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1569497,
+          "ns": 1569497
+        }
+      }
+    },
+    {
+      "block": 26,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14523996,
+      "cpu_ns": 11291999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25801,
+          "ns": 25801
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16079,
+          "ns": 16079
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3202240,
+          "ns": 3202240
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2681196,
+          "ns": 2681196
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5448696,
+          "ns": 5448696
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6714795,
+          "ns": 6714795
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1245532,
+          "ns": 1245532
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14280,
+          "ns": 14280
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 703979,
+          "ns": 703979
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 62558,
+          "ns": 62558
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5376021,
+          "ns": 5376021
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1761659,
+          "ns": 1761659
+        }
+      }
+    },
+    {
+      "block": 26,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17728816,
+      "cpu_ns": 19469999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 56351,
+          "ns": 56351
+        }
+      }
+    },
+    {
+      "block": 26,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3522572,
+      "cpu_ns": 5241000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 52981,
+          "ns": 52981
+        }
+      }
+    },
+    {
+      "block": 27,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 14720943,
+      "cpu_ns": 11001999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 24791,
+          "ns": 24791
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 15840,
+          "ns": 15840
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3686481,
+          "ns": 3686481
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3170311,
+          "ns": 3170311
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5894198,
+          "ns": 5894198
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6469965,
+          "ns": 6469965
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1244449,
+          "ns": 1244449
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14340,
+          "ns": 14340
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 669512,
+          "ns": 669512
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 62442,
+          "ns": 62442
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5822737,
+          "ns": 5822737
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1744053,
+          "ns": 1744053
+        }
+      }
+    },
+    {
+      "block": 27,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41742111,
+      "cpu_ns": 38596999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26930,
+          "ns": 26930
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 18140,
+          "ns": 18140
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3128630,
+          "ns": 3128630
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2619011,
+          "ns": 2619011
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5465065,
+          "ns": 5465065
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33804159,
+          "ns": 33804159
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1296595,
+          "ns": 1296595
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14770,
+          "ns": 14770
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 671823,
+          "ns": 671823
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59691,
+          "ns": 59691
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5370013,
+          "ns": 5370013
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1900796,
+          "ns": 1900796
+        }
+      }
+    },
+    {
+      "block": 27,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3493462,
+      "cpu_ns": 5301999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 54731,
+          "ns": 54731
+        }
+      }
+    },
+    {
+      "block": 27,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17200650,
+      "cpu_ns": 19035000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 62612,
+          "ns": 62612
+        }
+      }
+    },
+    {
+      "block": 28,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 41493932,
+      "cpu_ns": 38786999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 39701,
+          "ns": 39701
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 20650,
+          "ns": 20650
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3050608,
+          "ns": 3050608
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2510438,
+          "ns": 2510438
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5364203,
+          "ns": 5364203
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33915801,
+          "ns": 33915801
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1305075,
+          "ns": 1305075
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 21480,
+          "ns": 21480
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 689223,
+          "ns": 689223
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60332,
+          "ns": 60332
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5293562,
+          "ns": 5293562
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1583010,
+          "ns": 1583010
+        }
+      }
+    },
+    {
+      "block": 28,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 13622186,
+      "cpu_ns": 11014000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 25025,
+          "ns": 25025
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 16531,
+          "ns": 16531
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 2950351,
+          "ns": 2950351
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2431068,
+          "ns": 2431068
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5051582,
+          "ns": 5051582
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6457070,
+          "ns": 6457070
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1146199,
+          "ns": 1146199
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14427,
+          "ns": 14427
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 665077,
+          "ns": 665077
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 59599,
+          "ns": 59599
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 4979833,
+          "ns": 4979833
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1536955,
+          "ns": 1536955
+        }
+      }
+    },
+    {
+      "block": 28,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17956295,
+      "cpu_ns": 19742999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 74912,
+          "ns": 74912
+        }
+      }
+    },
+    {
+      "block": 28,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3794874,
+      "cpu_ns": 5660999,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 59558,
+          "ns": 59558
+        }
+      }
+    },
+    {
+      "block": 29,
+      "action": "edit",
+      "version": "n11a",
+      "native_ns": 15064410,
+      "cpu_ns": 11630000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 27805,
+          "ns": 27805
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 17650,
+          "ns": 17650
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3387031,
+          "ns": 3387031
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 2790943,
+          "ns": 2790943
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5629108,
+          "ns": 5629108
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 6889453,
+          "ns": 6889453
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1230147,
+          "ns": 1230147
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 15736,
+          "ns": 15736
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 707167,
+          "ns": 707167
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 60345,
+          "ns": 60345
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5554026,
+          "ns": 5554026
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1917800,
+          "ns": 1917800
+        }
+      }
+    },
+    {
+      "block": 29,
+      "action": "edit",
+      "version": "n10a",
+      "native_ns": 42134453,
+      "cpu_ns": 38384000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 1,
+          "max_ns": 26172,
+          "ns": 26172
+        },
+        "cas_checkpoint": {
+          "count": 1,
+          "max_ns": 18053,
+          "ns": 18053
+        },
+        "index_apply": {
+          "count": 1,
+          "max_ns": 3648975,
+          "ns": 3648975
+        },
+        "index_commit": {
+          "count": 1,
+          "max_ns": 3132543,
+          "ns": 3132543
+        },
+        "namespace_publish": {
+          "count": 1,
+          "max_ns": 5896457,
+          "ns": 5896457
+        },
+        "namespace_work": {
+          "count": 1,
+          "max_ns": 33892669,
+          "ns": 33892669
+        },
+        "pack_sync": {
+          "count": 1,
+          "max_ns": 1237748,
+          "ns": 1237748
+        },
+        "pack_write": {
+          "count": 1,
+          "max_ns": 14567,
+          "ns": 14567
+        },
+        "put_lookup": {
+          "count": 1,
+          "max_ns": 696004,
+          "ns": 696004
+        },
+        "put_prepare": {
+          "count": 1,
+          "max_ns": 79445,
+          "ns": 79445
+        },
+        "put_total": {
+          "count": 1,
+          "max_ns": 5825595,
+          "ns": 5825595
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 1730198,
+          "ns": 1730198
+        }
+      }
+    },
+    {
+      "block": 29,
+      "action": "lookup",
+      "version": "n11a",
+      "native_ns": 3579790,
+      "cpu_ns": 5321000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 54623,
+          "ns": 54623
+        }
+      }
+    },
+    {
+      "block": 29,
+      "action": "lookup",
+      "version": "n10a",
+      "native_ns": 17152839,
+      "cpu_ns": 18829000,
+      "phase_trace": {
+        "cas_admit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "cas_checkpoint": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_apply": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "index_commit": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_publish": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "namespace_work": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_sync": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "pack_write": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_lookup": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_prepare": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "put_total": {
+          "count": 0,
+          "max_ns": 0,
+          "ns": 0
+        },
+        "store_close": {
+          "count": 1,
+          "max_ns": 56012,
+          "ns": 56012
+        }
+      }
+    }
+  ],
+  "limitation": "Nested phases overlap; process CPU is quantized on Windows. Phase location does not identify a physical-device or competing-process cause."
+}

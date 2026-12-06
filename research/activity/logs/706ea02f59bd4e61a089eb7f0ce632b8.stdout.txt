@@ -1,0 +1,176 @@
+---
+name: investigate-first
+description: Diagnose ambiguous failures before editing. Use for unknown causes, intermittent behavior, performance regressions, or investigations needing evidence-ranked hypotheses.
+---
+
+# Investigate first
+
+Gather evidence before changing product code.
+
+- Separate observed symptom from inferred cause.
+- Trace inputs, state transitions, ownership boundaries, and failure output.
+- Rank hypotheses by evidence and cheap falsification value.
+- Do not edit until one credible mechanism explains evidence.
+- Stop exploration when evidence is sufficient to name cause or exact blocker.
+
+Report cause and proof. Make no fix unless task authorizes implementation.
+---
+name: lean-build
+description: Build feature work with high overbuilding risk. Use for new behavior, product slices, or integrations where repository reuse, strict scope, and an explicit stop condition matter.
+---
+
+# Lean build
+
+Native Core's architecture-first simplicity remains mandatory. Turn feature into complete narrow outcome fitting system.
+
+- Derive observable acceptance and explicit non-goals from request and repository.
+- Trace entry point through layers owning invariants.
+- Deliver coherent end-to-end path across responsible layers; never force work into one file, direct expression, or local patch.
+- Reuse fitting seam. Refactor when patching duplicates behavior, weakens ownership, or hides root cause.
+- Omit modes, providers, config, extensibility, and polish unless acceptance needs them.
+- Add surface, dependency, service, config, or migration only for lifecycle design or acceptance; state material tradeoff.
+- Keep work runnable; preserve Core safety.
+
+Exercise path. Run focused proof. Stop when acceptance passes. Report only material omissions and trigger.
+# Namespace decode and allocation: frozen protocol
+
+Parent e6799c0; Windows x86_64 and WSL Linux x86_64 on SSD E: and
+E:-backed ext4. Native Mac/ARM remains owner-deferred. Log every action.
+Retain O3/fat LTO, one codegen unit, panic abort, target-cpu=native and
+existing native C flags. No new format, cache, checkpoint or durability policy.
+
+Observed: n9a removes the reference-cardinality radix chain but deepest
+unique-ladder lookup regresses. Hypotheses, in falsification order:
+1. Repeated path/component validation dominates canonical re-encoding;
+   name_valid allocates an uppercase String per component for reserved names.
+2. Front-coded path expansion / entry allocation dominates instead.
+3. Auxiliary reference reads dominate instead.
+
+First prepare n9p from immutable n9a source, changing telemetry only. Add
+nested phase scopes around decode, reference collection, entry reconstruction,
+canonical re-encoding, leaf reference preparation, leaf encoding and path
+validation. No per-component timer: it could dominate the short operation.
+Qualify n9p with the complete existing 85-case / 306-native-call n9a suite
+on both hosts before timing. Use the independent Python n9a oracle unchanged.
+
+Pilot: five alternating-order fresh-fsynced-clone edit/lookup pairs at
+unique ladder depth 1024, n9a vs n9p: 20 samples per host, 40 total.
+Record all phase counts/times, native/OS time, CPU, RSS and Rust allocations.
+Scopes overlap; never add nested intervals. Compare n9a/n9p to expose probe
+overhead. Publish the entire pilot, not selected examples.
+
+Only if path validation is >=50% of canonical decode and >=30% of native
+lookup median on BOTH hosts, implement the narrowly scoped candidate:
+replace the allocating reserved-name check with allocation-free ASCII
+case-insensitive comparison while preserving the name/path contract.
+Otherwise report the measured cause and do not implement this candidate.
+Call optimized uninstrumented source n10a; the same instrumentation is n10p.
+No timing-driven retuning after this candidate. Keep n9a as common-format
+research control; this study cannot promote the n9a format over n6a by itself.
+
+If the candidate proceeds, require the full 85-case suite for n10a/n10p on
+both hosts, plus a native differential validator against the exact old code:
+all ASCII strings of length <=2, exhaustive names over a fixed edge alphabet
+through length 4, reserved stems/extensions and case variants, lengths around
+128, Unicode/punctuation, and deterministic random names. Record actual count,
+source hashes and compiler flags. Reject semantic differences.
+
+Final frozen corpus per host: n9a/n9p/n10a/n10p, five rotating blocks.
+- Shared and unique ladders at depth 1024: deepest edit and lookup.
+- Flat unique 10k: last-key edit and lookup.
+- Flat shared 1M: edits k=1/100/10000 and last-key lookup.
+Thus 10 operations * 4 variants * 5 = 200 matrix samples per host.
+Additionally 30 alternating pairs for deepest unique-ladder edit AND lookup,
+uninstrumented n9a/n10a only: 120 tail samples per host. Total final 640,
+plus 40 pilot = 680. Five-sample p95=max; 30-sample p95=nearest rank.
+No broad 10M performance claim from the narrower regression controls.
+
+Reuse only hash-verified immutable n9a seeds. Full independent audits of all
+4 seeds and 16 final largest-k trees per host; native semantic scans must
+agree. Every operation checks results; edits check old/new values and atomic
+head. Same-format roots/stats must match all variants and both hosts.
+Uninstrumented variants are authoritative for performance; profiled variants
+explain mechanisms and estimate instrumentation overhead. Keep all outliers.
+Hosts run serially; no builds/heavy I/O alongside timings. Native time includes
+Store close; copy/fsync and verification lie outside the timed operation.
+
+Keep the 25 ms deep-edit criterion unchanged. Rust allocations, process RSS
+and pending-record bounds are different measurements. No full ByteBudget,
+power-loss or physical-device-cold claim. CAS-only artifacts and local AC
+remain; no output-base. Stop after the frozen evidence, independent archive
+audit, full report, RFC v0.31/ledger update, non-force PoC push and GitHub
+readback. Full G1/G2/M0 remain open unless their separate gates are proven.
+# Namespace decode / validator replay
+
+Use a fresh SSD root and the recorded Python/psutil, Rust 1.94.0, libclang
+and native toolchain. Windows uses E:; WSL ext4 is on an E:-backed VHDX.
+Build profile is O3/fat LTO, one codegen unit, panic abort, incremental off,
+target-cpu=native; C flags /O2 /Ob3 /arch:AVX2 or -O3 -march=native -mtune=native.
+The build runner refreshes source mtimes before Cargo to avoid stale reuse.
+
+Extract build-n9a/source from an evidence archive to N9A_SOURCE. Build the
+control, then prepare/build n9p (telemetry only):
+
+```text
+python research/g2suite/build.py --root ROOT --version n9a --source N9A_SOURCE
+python research/namespace-decode/prepare.py --root ROOT --version n9p
+python research/g2suite/build.py --root ROOT --version n9p --source ROOT/namespace-decode-source-n9p
+python research/namespace-refs/qualify.py --root ROOT --host HOST --version n9a --name namespace-refs-HOST-n9a-qualification
+python research/namespace-decode/qualify.py --root ROOT --host HOST --version n9p --name namespace-decode-HOST-n9p-qualification
+python research/namespace-decode/benchmark.py --root ROOT --host HOST --pilot
+python research/namespace-decode/summarize.py --root ROOT --host HOST --pilot
+```
+
+The pilot can reuse an existing namespace-refs seed manifest after original
+and copy hashes match; otherwise the native control generates its seed.
+This study reused the immutable prior n9a qualification and binary; a fresh
+replay runs that qualification. Preserve all failed attempts in distinct
+paths. Build and campaign destinations are create-only.
+
+After BOTH hosts meet the fixed pilot gate, prepare/build n10a and n10p as
+above, and run their complete qualification with namespace-decode/qualify.py.
+Then run the differential validator on each host:
+
+```text
+python research/namespace-decode/validator.py --root ROOT --host HOST
+python research/namespace-decode/benchmark.py --root ROOT --host HOST
+python research/namespace-decode/summarize.py --root ROOT --host HOST
+python research/namespace-decode/collect.py --root ROOT --host HOST
+```
+
+WSL commands need RUSTUP_HOME=/var/tmp/pbe-m0-20261205/rustup and
+CARGO_HOME=/var/tmp/pbe-m0-20261205/cargo, with its bin directory on PATH.
+Use the corresponding paths for a different installation. The validator
+compiles exact old/new functions extracted from build-n9a and build-n10a;
+its counted allocator proves no candidate allocations for the full corpus.
+
+Run hosts serially during timings, with no build/heavy I/O overlap. Final
+matrix: 200 samples per host; uninstrumented deep edit/lookup tails: 120.
+Pilot adds 20 per host. Uninstrumented n9a/n10a establish performance;
+n9p/n10p expose phases and instrumentation overhead. Every sample is retained.
+Native time includes Store close; OS time includes process launch. Copy/fsync,
+point-value validation, head checks and full audits lie outside native time.
+These are warm-host measurements, not physical-device-cold tests.
+
+After both hosts finish:
+
+```text
+python research/namespace-decode/audit.py
+python research/namespace-decode/write_report.py
+python research/namespace-decode/update_docs.py
+```
+
+update_docs.py is a one-time RFC v0.30 to v0.31 publication transition, not
+part of benchmark verification. Archives include exact adapted runners,
+frozen harnesses, builds, controls/stdout, probe source and receipts; support
+scripts preserve the reused independent oracle. Physical packs, SQLite files
+and executables remain on SSD and are reproducible, not embedded in Git.
+
+Nested scopes overlap. path_validation includes all path_valid calls,
+including the requested key; its ratio to canonical decode is diagnostic,
+not an exclusive partition. Never sum it with decode_canonical or leaf_entries.
+Rust allocation counts/bytes, live memory, OS RSS and pending limits differ.
+The 25 ms criterion and all separate G1/G2/M0 obligations remain unchanged.
+ M research/activity/actions.jsonl
+?? research/activity/logs/706ea02f59bd4e61a089eb7f0ce632b8.stderr.txt
+?? research/activity/logs/706ea02f59bd4e61a089eb7f0ce632b8.stdout.txt

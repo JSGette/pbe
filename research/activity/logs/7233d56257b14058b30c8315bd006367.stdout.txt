@@ -1,0 +1,101 @@
+# Namespace prefix validation: complete experiment report
+
+Parent 6144d1e; RFC v0.32. Frozen protocol, O3/fat LTO/native CPU, Windows x86_64 on E: and WSL x86_64 on E:-backed ext4. Native Mac/ARM remains owner-deferred. This report covers namespace microbenchmarks, not complete build or Bazel performance.
+
+## Decision and scope
+
+Decision: **adopt-local-prefix-validation**. Correctness passed; the predeclared median/negative-control gate is evaluated below. This is a local optimization of the n9/n10 research format, not a promotion over the retained n6a common-format baseline. G1/G2/M0 remain open.
+
+[Protocol](PROTOCOL.md), [replay](REPLAY.md), [machine summary](summary.json), [independent audit](audit-result.json), [action journal](../activity/actions.jsonl).
+
+## Mechanism and correctness argument
+
+Prior n10p evidence placed path validation at 12.658/13.547 ms of 18.202/17.081 ms deep lookup on Windows/WSL. Source inspection showed that leaf encoding recomputed every component validation even though it already found the byte common prefix for front coding. This evidence preceded implementation and the frozen timing corpus.
+
+n11a changes only namespace.rs. A private per-leaf vector stores offsets immediately after slash separators of the previous accepted path. Only offsets within the recomputed exact byte common prefix are retained. The suffix starts at the last retained boundary: the changed or partial component is always validated in full. Global nonempty/4096-byte/1024-component limits remain; metadata validation is factored once and ordering, aliases, record refs and canonical re-encoding checks remain. No stored front-code prefix is trusted as proof. Any error aborts the leaf; no state crosses leaves, snapshots or operations.
+
+Proof invariant: every retained component is byte-identical to a previously validated complete component; its boundary contributes exactly one to total depth. All remaining components pass the unchanged allocation-free name validator. Initial state is empty, and a successful call rebuilds all suffix boundaries. The native differential probe checks exact Result/error-text equality; it is finite evidence, not exhaustive enumeration of all legal paths.
+
+n10p/n11p retain existing nested timers; n11p additionally times the new path-validation entry at the same phase ID. n10a/n11a without those timers determine performance. All sources, controls, compile flags and per-call receipts are archived.
+
+## Deep unique ladder: authoritative 30-sample pairs
+
+Each row is 30 measurements per variant, alternating order, depth 1024 / 2046 entries. p95 uses nearest rank. All observations and outliers are retained.
+
+| Host | Operation | n10a median / p95 ms | n11a median / p95 ms | Median speedup | n10a / n11a max RSS MiB |
+|---|---|---:|---:|---:|---:|
+| windows | edit | 38.474 / 129.531 | 15.275 / 45.982 | 2.52x | 13.977 / 13.984 |
+| windows | lookup | 16.867 / 26.405 | 5.539 / 8.560 | 3.04x | 10.930 / 10.996 |
+| wsl | edit | 41.702 / 42.467 | 14.241 / 15.064 | 2.93x | 18.750 / 19.000 |
+| wsl | lookup | 17.279 / 17.956 | 3.551 / 3.758 | 4.87x | 16.500 / 16.500 |
+
+| Host | Deep edit p95 ms | <=25 ms | Deep medians improve | All matrix ratios <=1.10 |
+|---|---:|---|---|---|
+| windows | 45.982 | False | True | True |
+| wsl | 15.064 | True | True | True |
+
+Passing the deep-edit latency criterion here does not close G1 or M0. The threshold is unchanged; the broader corpus, common-format decision and semantic/capability obligations remain separate.
+
+## Memory and allocations
+
+| Host | Operation | n10a / n11a median Rust peak MiB | n10a / n11a median cumulative allocated MiB |
+|---|---|---|
+| windows | edit | 4.4409 / 4.4487 | 16.5726 / 16.6038 |
+| windows | lookup | 2.3701 / 2.3779 | 6.7196 / 6.7352 |
+| wsl | edit | 4.4414 / 4.4492 | 16.5375 / 16.5687 |
+| wsl | lookup | 2.3706 / 2.3784 | 6.6865 / 6.7021 |
+
+The new boundary vector allocates; this is not an allocation-free path validator. Its maximum length is 1023 offsets (at most 1024 capacity here). Decoded strings and records still dominate live memory. Rust live peak, cumulative allocated bytes, OS RSS and pending-record bounds are distinct; no owner-complete ByteBudget claim is made.
+
+## Negative controls and matrix comparisons
+
+Five rotating blocks per variant; these medians are regression controls, not precise tail estimates. Ratio is n11a/n10a.
+
+| Host | Shape / entries | Operation / k | n10a ms | n11a ms | Ratio |
+|---|---|---|---:|---:|---:|
+| windows | flat-unique / 10000 | edit / 1 | 6.119 | 6.109 | 0.998 |
+| windows | ladder-shared / 1024 | edit / 1 | 33.864 | 10.762 | 0.318 |
+| windows | ladder-unique / 1024 | edit / 1 | 37.612 | 14.977 | 0.398 |
+| windows | scale / 1000000 | edit / 1 | 4.558 | 4.509 | 0.989 |
+| windows | scale / 1000000 | edit / 100 | 52.324 | 51.620 | 0.987 |
+| windows | scale / 1000000 | edit / 10000 | 475.365 | 462.820 | 0.974 |
+| windows | flat-unique / 10000 | lookup / 0 | 2.053 | 2.085 | 1.016 |
+| windows | ladder-shared / 1024 | lookup / 0 | 16.167 | 4.908 | 0.304 |
+| windows | ladder-unique / 1024 | lookup / 0 | 16.854 | 5.455 | 0.324 |
+| windows | scale / 1000000 | lookup / 0 | 1.629 | 1.695 | 1.041 |
+| wsl | flat-unique / 10000 | edit / 1 | 7.331 | 7.118 | 0.971 |
+| wsl | ladder-shared / 1024 | edit / 1 | 39.194 | 11.848 | 0.302 |
+| wsl | ladder-unique / 1024 | edit / 1 | 41.614 | 14.001 | 0.336 |
+| wsl | scale / 1000000 | edit / 1 | 6.214 | 6.569 | 1.057 |
+| wsl | scale / 1000000 | edit / 100 | 48.798 | 46.644 | 0.956 |
+| wsl | scale / 1000000 | edit / 10000 | 446.526 | 437.692 | 0.980 |
+| wsl | flat-unique / 10000 | lookup / 0 | 1.239 | 1.258 | 1.015 |
+| wsl | ladder-shared / 1024 | lookup / 0 | 16.830 | 3.213 | 0.191 |
+| wsl | ladder-unique / 1024 | lookup / 0 | 16.932 | 3.604 | 0.213 |
+| wsl | scale / 1000000 | lookup / 0 | 0.855 | 0.829 | 0.970 |
+
+## Post-hoc latency investigation
+
+Windows tail blocks 22–29 show a correlated late latency increase in both controls and candidates. The original 30-observation acceptance set is unchanged; no outliers are discarded or replaced. Existing phase traces locate substantial delay in durable publication/close, but do not establish the underlying device, scheduling or competing-process cause. Windows process CPU is quantized and can be zero for short operations.
+
+The table shows the largest edit observation of each unprofiled variant, selected after measurement for diagnosis only. Nested phases overlap and must not be summed.
+
+| Host | Variant / block | Native ms | Namespace work ms | Index commit ms | Pack sync ms | Store close ms |
+|---|---|---:|---:|---:|---:|---:|
+| windows | n10a / 22 | 364.312 | 57.480 | 2.044 | 126.332 | 1.617 |
+| windows | n11a / 28 | 100.512 | 8.176 | 52.978 | 4.962 | 28.072 |
+| wsl | n10a / 6 | 42.480 | 34.060 | 3.433 | 1.312 | 1.483 |
+| wsl | n11a / 24 | 15.652 | 6.605 | 3.955 | 1.357 | 1.565 |
+
+All 120 tail observations per host are exported in [Windows phases](windows-tail-diagnostics.json) and [WSL phases](wsl-tail-diagnostics.json), independently bound to raw receipts. This diagnostic does not waive the 25 ms gate.
+
+
+## Nested phase diagnostics and timer overhead
+
+Path validation includes standalone requested-key checks as well as canonical leaf validation. Leaf encoding also occurs outside decode during edits. Intervals overlap; do not sum them or treat phase ratios as exclusive partitions.
+
+| Host | Operation | Variant | Native ms | Path ms | Canonical ms | Entry decode ms | Ref decode ms |
+|---|---|---|---:|---:|---:|---:|---:|
+| windows | edit | n10p | 40.755 | 25.434 | 15.422 | 0.874 | 0.201 |
+| windows | edit | n11p | 15.480 | 0.198 | 2.841 | 0.884 | 0.198 |
+| windows | lookup | n1

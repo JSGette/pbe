@@ -1,0 +1,56 @@
+29:    def inject(store,kind,data,refs):
+30-        # Exact record envelope, valid content hashes; malformed only at codec layer.
+31-        key=ident(kind,data,refs);k=kind.encode();encoded=b'PBC1'+bytes([len(k)])+struct.pack('<QI',len(data),len(refs))+k+data+b''.join(refs)
+32-        db=sqlite3.connect(store/'index.db');pack=store/'pack-00000000.dat'
+33-        with pack.open('ab') as f:off=f.tell();f.write(encoded)
+34-        loc=struct.pack('<IQI',0,off,len(encoded))+hashlib.sha256(encoded).digest();db.execute('INSERT INTO cas_records(k,v) VALUES(?,?)',(key,loc))
+35-        for i,ref in enumerate(refs):db.execute('INSERT INTO cas_edges(k,v) VALUES(?,?)',(key+i.to_bytes(8,'big'),ref))
+36-        db.commit();db.close();c.runner.log(dict(kind='valid-hash-codec-injection',path=str(store),record_kind=kind,id=key.hex(),data_hex=data.hex(),refs=[r.hex() for r in refs]));return key
+37-    cap=128 if a.version.startswith('n7') else 2048
+38-    for mode in ['invalid-common','nonmaximal-common','packed-padding']:
+39-        store=init('codec-'+mode);raw=[dict(path='aa',data='same'),dict(path='ab',data='same')] if mode!='packed-padding' else [dict(path=f'a{i:04}',data='same') for i in range(cap+1)]
+40-        s=c.ns(store,'seed',entries=raw);reader=oracle.Audit(store);kind,data,refs=reader.read(bytes.fromhex(s['root']));reader.close()
+41-        if mode=='invalid-common':data=data[:3]+struct.pack('<H',1)+data[5:]
+42-        elif mode=='nonmaximal-common':data=data[:12]+struct.pack('<HH',0,2)+b'ab'+data[-3:]
+43-        else:
+44-            n=int.from_bytes(data[1:3],'little');assert data[0]==1 and n%2==1;d=bytearray(data);d[3+n//2]|=1;data=bytes(d)
+45-        root=inject(store,kind,data,refs);snapshot=inject(store,'snapshot',f'namespace/radix-fc-v1/{cap}'.encode(),[root]);c.ns(store,'lookup',expect=2,snapshot=snapshot.hex(),key=raw[0]['path']);note('valid-hash-malformed-codec',mode=mode)
+46-save(c.out/'complete.json',dict(status='pass',cases=len(cases),calls=len(c.rows)));print(json.dumps(dict(status='pass',cases=len(cases),calls=len(c.rows))))
+                selected=[s for s in ss if s['version']=='n9p' and s['action']=='lookup'];pv=statistics.median(s['phase_trace']['path_validation']['ns'] for s in selected);cv=statistics.median(s['phase_trace']['decode_canonical']['ns'] for s in selected);nv=statistics.median(s['native_ns'] for s in selected);require(summary['candidate_gate']==dict(path_over_canonical=pv/cv,path_over_native=pv/nv,proceed=pv/cv>=.5 and pv/nv>=.3));require(summary['candidate_gate']['proceed'])
+            cc=parse(z,prefix+'/checks.json');require(cc==summary['checks']);require(sum(c['check']=='seed-full-audit' for c in cc)==(1 if stage=='pilot' else 4));require(sum(c['check']=='final-full-audit' for c in cc)==(0 if stage=='pilot' else 16))
+            for c in cc:
+                if 'semantic_digest' in c:
+                    key=tuple(c[k] for k in ['check','group','count','k']);hostdigests[host].setdefault(key,set()).add(c['semantic_digest'])
+            require(all(len(x)==1 for x in hostroots[host].values()));require(all(len(x)==1 for x in hostdigests[host].values()))
+        hostresults[host]=dict(files=len(manifest['files']),native_command_receipts=len(finishes),held_readers=finished_readers,pilot_samples=20,final_samples=320,new_qualification_cases=255,reused_qualification_cases=85,full_tree_audits=21,validator_cases=validator['result']['cases'])
+require(sources['windows']==sources['wsl']);require(hostroots['windows']==hostroots['wsl']);require(hostdigests['windows']==hostdigests['wsl']);require(validators['windows']==validators['wsl'])
+result=dict(status='pass',checks=checks,hosts=hostresults,cross_host_source_roots_counters_semantics='equal',scope='Immutable sources, exact source-change boundary, differential validator, qualification, receipts, sample bindings, all aggregates and full-tree audit receipts; no full M0 claim')
+(HERE/'audit-result.json').write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n');print(json.dumps(result))
+import json
+from pathlib import Path
+HERE=Path(__file__).parent;ROOT=HERE.parents[1];summary=json.loads((HERE/'summary.json').read_text());assert summary['audit']['status']=='pass'
+p=ROOT/'docs/architecture/RFC-001.md';s=p.read_text(encoding='utf-8');assert s.startswith('# RFC-001 v0.30:');s=s.replace('# RFC-001 v0.30:','# RFC-001 v0.31:',1).replace('Latest follow-up:','Previous follow-up:',1)
+marker='Status: research specification; no G0 approval or production implementation claim.\n';assert marker in s
+s=s.replace(marker,marker+'\nLatest follow-up: [namespace decode and allocation-free name validation](../../research/namespace-decode/REPORT.md).\nSection 36 isolates path validation cost and qualifies a same-format local optimization.\nFull G1/G2/M0 remain open.\n',1)
+s+='''
+## 36. Namespace decode and allocation-free source-name checks (v0.31)
+
+[Protocol](../../research/namespace-decode/PROTOCOL.md),
+[report](../../research/namespace-decode/REPORT.md),
+[replay](../../research/namespace-decode/REPLAY.md),
+[independent audit](../../research/namespace-decode/audit-result.json).
+
+Completed 40 pilot and 640 final edit/lookup samples on Windows/WSL,
+510 new qualification cases plus 170 reused immutable n9a control cases,
+42 full tree audits and 951581 native differential name checks per host.
+O3/fat LTO/native CPU and the E:-backed SSD remain mandatory for these results.
+Native Mac/ARM remains owner-deferred.
+
+n9p adds nested decode/ref/entry/canonical/path timing to n9a. Pilot path
+validation consumes about 89% of deep lookup native time on both hosts;
+its ratio to canonical decode is 93â€“94%. The path timer includes all calls,
+including the requested key; ratios are not exclusive phase partitions.
+The fixed candidate gate was met before optimization was implemented.
+
+n10a changes only source_validation.rs: reserved-name matching uses borrowed
+ASCII case-insensitive comparisons instead of an allocated uppercase String.

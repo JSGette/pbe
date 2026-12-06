@@ -1,0 +1,8 @@
+from pathlib import Path
+repo=Path('C:/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe');work=Path(__file__).parent
+def adapt(s):return s.replace('namespace-refs','namespace-decode').replace('NAMESPACE_REFS','NAMESPACE_DECODE').replace('namespace_refs_study','namespace_decode_study').replace('v030','v031').replace('research: qualify namespace reference pages and measure deep edit costs','research: profile namespace decode and eliminate name-check allocations')
+(repo/'research/namespace-decode/publish.py').write_text(adapt((repo/'research/namespace-refs/publish.py').read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+for name in ['readback-plan','final-verify']:
+    (work/f'namespace-decode-{name}.py').write_text(adapt((work/f'namespace-refs-{name}.py').read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+print('Created publisher and external GitHub readback verification helpers')
+

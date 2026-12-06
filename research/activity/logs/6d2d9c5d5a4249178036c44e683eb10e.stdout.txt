@@ -1,0 +1,76 @@
+/риски и review. Пока не выполнено. |
+
+## Порядок завершения
+
+1. Закрывать G2 отдельными доказательствами P04, P03, P05. Сначала использовать
+   существующие native пути и минимальные синтетические probes. Отрицательные
+   результаты влияют на решение по архитектуре, а не скрываются оптимизацией
+   порога после измерений.
+2. Продолжить G1/G4 на [проверенной конечной композиции](execution/REPORT.md)
+   source snapshot → action → CAS/AC → fresh consumer. [Пакетный ingress и явные
+   CAS edits](capture/REPORT.md) и [paged scale](namespace/REPORT.md) и [same-format optimization](namespace-opt/REPORT.md) проверены; далее повторная проверка общих префиксов, полный SourceFs,
+   надёжный source ingress и полная capability matrix, discovery/execution
+   overlap, claims/errors/effects и независимая отмена в требуемом объёме.
+3. Завершить решения G5/G6 и явное решение G3. У каждого применимого пункта
+   S01–S20 должны быть receipt и вывод; у неприменимого — обоснование.
+4. Зафиксировать состав композиции и протокол S14: 1k/10k последовательных
+   edits/builds, периодические большие сборки/GC и наблюдение за накоплением
+   ресурсов. Исходный S14 оговаривает ≥24h soak условием «if resource allowed»;
+   объём M0-прогона и ограничения ресурсов фиксируются в evidence/review.
+   Минимум 24h обязателен перед заявлением long-lived production stability
+   (§15.5). Короткий smoke или только запуск процесса не доказывают сутки.
+5. Свести отчет, проверить воспроизводимость и пройти G0 review. Mac/ARM остаются
+   отдельным согласованным отложенным пакетом; локальная приемка не заменяет
+   полный четырехплатформенный G0 исходного RFC.
+
+## Ограничения интерпретации
+
+CAS и локальный AC включены по умолчанию. Постоянного output base и дерева
+артефактов нет. Старое сравнение материализации с Bazel — исторический
+эксперимент с указанными границами, не текущая оценка CAS-only execution.
+Снимки исходников в CAS задают направление модели, но полный повторный scan
+не является доказательством быстрого incremental seal.
+
+Смена диска в раннем P04 исследовании — отдельное условие эксперимента:
+Windows NTFS и WSL ext4 находятся на NVMe E:. Результаты не следует
+приписывать изменениям алгоритма относительно прежних прогонов на C:.
+В том P04 исследовании проверяемый native бинарник уже был собран с O3/LTO
+и не менялся. Последующая P03–P05 кампания использует отдельно версионированные
+native кандидаты с O3/LTO, включая исправления relocation и cancellation;
+старые timings не приписываются новой версии.
+
+Из этой ведомости нельзя честно получить процент готовности или точный ETA:
+обязательные пакеты различаются по объему, некоторые гипотезы могут дать
+отрицательный результат. Прежняя формулировка о безусловном минимальном
+календарном остатке в 24 часа была чрезмерным толкованием RFC, а не изменением
+владельца. Исходная условность S14 восстановлена; production stability без
+завершённого ≥24h soak не заявляется.
+
+> Новый этап: [пакетные CAS-правки и совместимый fast identity](namespace-opt/REPORT.md), RFC v0.27. Все480 парных замеров и206 qualification case records сохранены. windows depth1024 p95 115.994ms; wsl depth1024 p95 166.814ms. G1/M0 остаются открытыми.
+
+> Новый этап: [форматы namespace и причины хвостов задержек](namespace-layout/REPORT.md), RFC v0.28. 480 samples,348 qualification case records,126 полных аудитов; windows: depth1024 59.922→52.646ms; unique ladder 155.645→744.368ms; wsl: depth1024 72.113→38.608ms; unique ladder 158.311→600.486ms. G1/M0 остаются открытыми.
+
+# PBE — Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch — 2026-12-05
+
+- [Namespace decode and allocation-free name validation (Russian)](research/namespace-decode/REPORT.md), [replay](research/namespace-decode/REPLAY.md)
+- [Namespace reference pages: deep edits, point reads, memory and GC (Russian)](research/namespace-refs/REPORT.md), [replay](research/namespace-refs/REPLAY.md)
+- [Bounded WAL checkpoint policies: timing, memory, quota and recovery (Russian)](research/checkpoint/REPORT.md), [replay](research/checkpoint/REPLAY.md)
+- [Adapted RFC v0.28, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Namespace codecs and latency tails: complete Windows/WSL study (Russian)](research/namespace-layout/REPORT.md), [replay](research/namespace-layout/REPLAY.md)
+- [Grouped namespace edits and compatible CAS identity: paired performance, memory and garbage (Russian)](research/namespace-opt/REPORT.md), [replay](research/namespace-opt/REPLAY.md)
+- [Canonical paged namespace to10M entries: sparse edits, seek, retention and deep-path limits (Russian)](research/namespace/REPORT.md), [replay](research/namespace/REPLAY.md)
+- [Batched source ingress and atomic CAS edits: coherence limits, paired tuning and memory costs (Russian)](research/capture/REPORT.md), [replay](research/capture/REPLAY.md)
+- [Sealed source snapshots and real actions in shared CAS: correctness, local AC and capture costs (Russian)](research/execution/REPORT.md), [replay](research/execution/REPLAY.md)
+- [Shared CAS / local AC / evaluator composition: correctness, quotas and exact-hit benchmarks (Russian)](research/composition/REPORT.md), [replay](research/composition/REPLAY.md)
+- [Bounded pack retention: qu
+> Новый этап: [профилирование namespace и проверка имён без аллокаций](namespace-decode/REPORT.md), RFC v0.31. 680 замеров Windows/WSL, нативная проверка эквивалентности и тот же формат CAS. Полные G1/G2/M0 открыты.
+
+> Предыдущий этап: [страницы blob-ссылок namespace](namespace-refs/REPORT.md), RFC v0.30. Завершены 1020 замеров, 464 qualification records и 132 полных аудита Windows/WSL. Устранена цепочка из-за 64 direct refs; сохранены отрицательные результаты чтения, полный учёт памяти и 25 мс gate. Полный G1/G2/M0 открыт.
+
+> Предыдущий этап: [ограниченный WAL и частота checkpoint](checkpoint/REPORT.md), RFC v0.29. Завершены 530 замеров, 336 qualification records и 28 полных аудитов Windows/WSL. Сохранены формат/CAS-ID, FULL и atomic heads; измерены выигрыш времени и рост WAL. Глубокие каталоги и полный G1/G2/M0 остаются открытыми.
+
+> Предыдущий этап: [форматы namespace и хвосты задержек](namespace-layout/REPORT.md), RFC v0.28. Завершены480 замеров,348 qualification cases и126 полных 

@@ -1,4 +1,6 @@
-> Новый этап: [профилирование namespace и проверка имён без аллокаций](namespace-decode/REPORT.md), RFC v0.31. 680 замеров Windows/WSL, нативная проверка эквивалентности и тот же формат CAS. Полные G1/G2/M0 открыты.
+> Новый этап: [проверка общих компонентов пути](namespace-prefix/REPORT.md), RFC v0.32. 640 замеров и полный набор correctness на Windows/WSL. windows: deep-edit p95 45.982 ms (<=25 ms: False); wsl: deep-edit p95 15.064 ms (<=25 ms: True). Полные G1/G2/M0 открыты.
+
+> Предыдущий этап: [профилирование namespace и проверка имён без аллокаций](namespace-decode/REPORT.md), RFC v0.31. 680 замеров Windows/WSL, нативная проверка эквивалентности и тот же формат CAS. Полные G1/G2/M0 открыты.
 
 > Предыдущий этап: [страницы blob-ссылок namespace](namespace-refs/REPORT.md), RFC v0.30. Завершены 1020 замеров, 464 qualification records и 132 полных аудита Windows/WSL. Устранена цепочка из-за 64 direct refs; сохранены отрицательные результаты чтения, полный учёт памяти и 25 мс gate. Полный G1/G2/M0 открыт.
 
