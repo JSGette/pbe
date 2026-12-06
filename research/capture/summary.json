@@ -1,0 +1,4835 @@
+{
+  "status": "pass",
+  "checks": 96324,
+  "hosts": {
+    "windows": {
+      "proof": {
+        "status": "pass",
+        "cases": 33,
+        "calls": 451,
+        "negative_control": "two-scans-not-atomic",
+        "host": "windows"
+      },
+      "actions": {
+        "status": "pass",
+        "cases": 34,
+        "calls": 182,
+        "max_sampled_tree_rss": 56000512
+      },
+      "numeric": {
+        "status": "pass",
+        "cases": 34,
+        "calls": 181,
+        "max_observed_file_bytes": 14028514
+      },
+      "bounds": {
+        "status": "pass",
+        "cases": 2,
+        "calls": 7,
+        "scope": "staged record cap and oversized request rejected without head/catalog mutation"
+      },
+      "bench": {
+        "status": "pass",
+        "host": "windows",
+        "samples": 495,
+        "calls": 615,
+        "groups": {
+          "edit-one/16/1": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 3192300.0,
+                "p95": 3700900,
+                "max": 4366300
+              },
+              "process_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 10968000.0,
+                "p95": 15528600,
+                "max": 16331400
+              },
+              "parent_rss": {
+                "observed": 100,
+                "missing": 0,
+                "median": 8355840.0,
+                "p95": 8396800,
+                "max": 8417280
+              },
+              "sampled_tree_rss": {
+                "observed": 57,
+                "missing": 43,
+                "median": 8232960,
+                "p95": 8355840,
+                "max": 8384512
+              },
+              "pack_read_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 6648.0,
+                "p95": 6648,
+                "max": 6648
+              },
+              "inventory_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 113086.0,
+                "p95": 113086,
+                "max": 129662
+              }
+            }
+          },
+          "edit-one/256/1": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 3438350.0,
+                "p95": 4662400,
+                "max": 9107700
+              },
+              "process_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 11356050.0,
+                "p95": 16339600,
+                "max": 21943300
+              },
+              "parent_rss": {
+                "observed": 100,
+                "missing": 0,
+                "median": 8392704.0,
+                "p95": 8462336,
+                "max": 8478720
+              },
+              "sampled_tree_rss": {
+                "observed": 41,
+                "missing": 59,
+                "median": 8310784,
+                "p95": 8396800,
+                "max": 8409088
+              },
+              "pack_read_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 14788.0,
+                "p95": 14788,
+                "max": 14788
+              },
+              "inventory_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 486675.0,
+                "p95": 528932,
+                "max": 544403
+              }
+            }
+          },
+          "edit-one/1024/1": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 3654900.0,
+                "p95": 5096200,
+                "max": 6072100
+              },
+              "process_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 11447750.0,
+                "p95": 15135100,
+                "max": 17957700
+              },
+              "parent_rss": {
+                "observed": 100,
+                "missing": 0,
+                "median": 8441856.0,
+                "p95": 8638464,
+                "max": 8667136
+              },
+              "sampled_tree_rss": {
+                "observed": 60,
+                "missing": 40,
+                "median": 8286208.0,
+                "p95": 8425472,
+                "max": 8642560
+              },
+              "pack_read_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 26086.0,
+                "p95": 26086,
+                "max": 26086
+              },
+              "inventory_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 1643989.0,
+                "p95": 1723752,
+                "max": 1726485
+              }
+            }
+          },
+          "edit-sixteen/16/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 43949700,
+                "p95": 52893100,
+                "max": 53475300
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 51697200,
+                "p95": 63587500,
+                "max": 64925200
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8949760,
+                "p95": 9121792,
+                "max": 9125888
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8458240,
+                "p95": 8822784,
+                "max": 8830976
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 2893,
+                "p95": 2893,
+                "max": 2893
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 581736,
+                "p95": 872020,
+                "max": 872020
+              }
+            }
+          },
+          "edit-sixteen/256/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 101714500,
+                "p95": 104721500,
+                "max": 105473600
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 109746200,
+                "p95": 112870100,
+                "max": 112878000
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 9887744,
+                "p95": 10022912,
+                "max": 10027008
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8806400,
+                "p95": 9846784,
+                "max": 9936896
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 7509,
+                "p95": 7509,
+                "max": 7509
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 1502845,
+                "p95": 2090313,
+                "max": 2090313
+              }
+            }
+          },
+          "edit-sixteen/1024/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 150514800,
+                "p95": 167518300,
+                "max": 170015900
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 160324100,
+                "p95": 177749200,
+                "max": 182374600
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 10551296,
+                "p95": 10862592,
+                "max": 10887168
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 9072640,
+                "p95": 10420224,
+                "max": 10424320
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15041,
+                "p95": 15041,
+                "max": 15041
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3284879,
+                "p95": 4214643,
+                "max": 4214643
+              }
+            }
+          },
+          "import-fresh/16/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 23927600,
+                "p95": 27214600,
+                "max": 27214600
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 35139300,
+                "p95": 35841900,
+                "max": 35841900
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8343552,
+                "p95": 8355840,
+                "max": 8355840
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8216576,
+                "p95": 8343552,
+                "max": 8343552
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              }
+            }
+          },
+          "import-fresh/16/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 7172800,
+                "p95": 7817600,
+                "max": 7817600
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14751700,
+                "p95": 19274500,
+                "max": 19274500
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8429568,
+                "p95": 8437760,
+                "max": 8437760
+              },
+              "sampled_tree_rss": {
+                "observed": 3,
+                "missing": 2,
+                "median": 8220672,
+                "p95": 8372224,
+                "max": 8372224
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              }
+            }
+          },
+          "import-fresh/16/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 6071700,
+                "p95": 6640100,
+                "max": 6640100
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13471500,
+                "p95": 13911000,
+                "max": 13911000
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8450048,
+                "p95": 8478720,
+                "max": 8478720
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 7991296,
+                "p95": 8384512,
+                "max": 8384512
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              }
+            }
+          },
+          "import-fresh/16/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 5874600,
+                "p95": 6136200,
+                "max": 6136200
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13605900,
+                "p95": 17477600,
+                "max": 17477600
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8376320,
+                "p95": 8421376,
+                "max": 8421376
+              },
+              "sampled_tree_rss": {
+                "observed": 4,
+                "missing": 1,
+                "median": 8155136.0,
+                "p95": 8372224,
+                "max": 8372224
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              }
+            }
+          },
+          "import-fresh/256/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 328898800,
+                "p95": 337054300,
+                "max": 337054300
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 336320800,
+                "p95": 346725100,
+                "max": 346725100
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8704000,
+                "p95": 8757248,
+                "max": 8757248
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8679424,
+                "p95": 8757248,
+                "max": 8757248
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 468093,
+                "p95": 468093,
+                "max": 468093
+              }
+            }
+          },
+          "import-fresh/256/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 44678800,
+                "p95": 46498800,
+                "max": 46498800
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 52731400,
+                "p95": 54229900,
+                "max": 54229900
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8769536,
+                "p95": 8806400,
+                "max": 8806400
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8712192,
+                "p95": 8794112,
+                "max": 8794112
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 468093,
+                "p95": 468093,
+                "max": 468093
+              }
+            }
+          },
+          "import-fresh/256/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 38460100,
+                "p95": 38584900,
+                "max": 38584900
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 46288700,
+                "p95": 47874000,
+                "max": 47874000
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8916992,
+                "p95": 8994816,
+                "max": 8994816
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8765440,
+                "p95": 8839168,
+                "max": 8839168
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 468093,
+                "p95": 468093,
+                "max": 468093
+              }
+            }
+          },
+          "import-fresh/256/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 67299000,
+                "p95": 67881400,
+                "max": 67881400
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 74969100,
+                "p95": 76875200,
+                "max": 76875200
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9576448,
+                "p95": 9609216,
+                "max": 9609216
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9031680,
+                "p95": 9572352,
+                "max": 9572352
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 468093,
+                "p95": 468093,
+                "max": 468093
+              }
+            }
+          },
+          "import-fresh/1024/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1284983700,
+                "p95": 1298145900,
+                "max": 1298145900
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1292561700,
+                "p95": 1306678700,
+                "max": 1306678700
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9109504,
+                "p95": 9138176,
+                "max": 9138176
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9093120,
+                "p95": 9117696,
+                "max": 9117696
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              }
+            }
+          },
+          "import-fresh/1024/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 183905400,
+                "p95": 187386700,
+                "max": 187386700
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 191366300,
+                "p95": 195063300,
+                "max": 195063300
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9113600,
+                "p95": 9121792,
+                "max": 9121792
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9084928,
+                "p95": 9097216,
+                "max": 9097216
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              }
+            }
+          },
+          "import-fresh/1024/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 154121600,
+                "p95": 156234900,
+                "max": 156234900
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 161754900,
+                "p95": 166150100,
+                "max": 166150100
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9289728,
+                "p95": 9318400,
+                "max": 9318400
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9134080,
+                "p95": 9166848,
+                "max": 9166848
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              }
+            }
+          },
+          "import-fresh/1024/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 305323800,
+                "p95": 308451000,
+                "max": 308451000
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 313872300,
+                "p95": 316253600,
+                "max": 316253600
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9990144,
+                "p95": 10047488,
+                "max": 10047488
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9543680,
+                "p95": 9994240,
+                "max": 9994240
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              }
+            }
+          },
+          "import-unchanged/16/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8338000,
+                "p95": 9182500,
+                "max": 9182500
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14369000,
+                "p95": 15886200,
+                "max": 15886200
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8294400,
+                "p95": 8368128,
+                "max": 8368128
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8187904,
+                "p95": 8220672,
+                "max": 8220672
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 19430,
+                "p95": 19430,
+                "max": 19430
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 85040,
+                "p95": 85040,
+                "max": 85040
+              }
+            }
+          },
+          "import-unchanged/16/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 3948500,
+                "p95": 4162600,
+                "max": 4162600
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10511600,
+                "p95": 14338200,
+                "max": 14338200
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8294400,
+                "p95": 8384512,
+                "max": 8384512
+              },
+              "sampled_tree_rss": {
+                "observed": 2,
+                "missing": 3,
+                "median": 8278016.0,
+                "p95": 8290304,
+                "max": 8290304
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 19430,
+                "p95": 19430,
+                "max": 19430
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 85040,
+                "p95": 85040,
+                "max": 85040
+              }
+            }
+          },
+          "import-unchanged/16/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 3703000,
+                "p95": 3812100,
+                "max": 3812100
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9911000,
+                "p95": 10255600,
+                "max": 10255600
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8359936,
+                "p95": 8376320,
+                "max": 8376320
+              },
+              "sampled_tree_rss": {
+                "observed": 3,
+                "missing": 2,
+                "median": 8302592,
+                "p95": 8323072,
+                "max": 8323072
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 19430,
+                "p95": 19430,
+                "max": 19430
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 85040,
+                "p95": 85040,
+                "max": 85040
+              }
+            }
+          },
+          "import-unchanged/16/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 3861100,
+                "p95": 4088500,
+                "max": 4088500
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9983100,
+                "p95": 13538900,
+                "max": 13538900
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8331264,
+                "p95": 8396800,
+                "max": 8396800
+              },
+              "sampled_tree_rss": {
+                "observed": 4,
+                "missing": 1,
+                "median": 8224768.0,
+                "p95": 8282112,
+                "max": 8282112
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 19430,
+                "p95": 19430,
+                "max": 19430
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 85040,
+                "p95": 85040,
+                "max": 85040
+              }
+            }
+          },
+          "import-unchanged/256/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 88895600,
+                "p95": 94360400,
+                "max": 94360400
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 95647100,
+                "p95": 101086700,
+                "max": 101086700
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8609792,
+                "p95": 8646656,
+                "max": 8646656
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8531968,
+                "p95": 8568832,
+                "max": 8568832
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 308147,
+                "p95": 308147,
+                "max": 308147
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 451581,
+                "p95": 451581,
+                "max": 451581
+              }
+            }
+          },
+          "import-unchanged/256/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 28308200,
+                "p95": 28766700,
+                "max": 28766700
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 34946300,
+                "p95": 38151400,
+                "max": 38151400
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8630272,
+                "p95": 8667136,
+                "max": 8667136
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8572928,
+                "p95": 8613888,
+                "max": 8613888
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 308147,
+                "p95": 308147,
+                "max": 308147
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 451581,
+                "p95": 451581,
+                "max": 451581
+              }
+            }
+          },
+          "import-unchanged/256/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 24898600,
+                "p95": 25168000,
+                "max": 25168000
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 33458200,
+                "p95": 35028900,
+                "max": 35028900
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8638464,
+                "p95": 8667136,
+                "max": 8667136
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8577024,
+                "p95": 8622080,
+                "max": 8622080
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 308147,
+                "p95": 308147,
+                "max": 308147
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 451581,
+                "p95": 451581,
+                "max": 451581
+              }
+            }
+          },
+          "import-unchanged/256/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 24070600,
+                "p95": 24353600,
+                "max": 24353600
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 34630700,
+                "p95": 34780400,
+                "max": 34780400
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8802304,
+                "p95": 8888320,
+                "max": 8888320
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8667136,
+                "p95": 8736768,
+                "max": 8736768
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 308147,
+                "p95": 308147,
+                "max": 308147
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 451581,
+                "p95": 451581,
+                "max": 451581
+              }
+            }
+          },
+          "import-unchanged/1024/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 354649600,
+                "p95": 364238000,
+                "max": 364238000
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 361339000,
+                "p95": 370922800,
+                "max": 370922800
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8695808,
+                "p95": 8712192,
+                "max": 8712192
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8663040,
+                "p95": 8691712,
+                "max": 8691712
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1232649,
+                "p95": 1232649,
+                "max": 1232649
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1589075,
+                "p95": 1589075,
+                "max": 1589075
+              }
+            }
+          },
+          "import-unchanged/1024/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 105401700,
+                "p95": 110668800,
+                "max": 110668800
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 114115400,
+                "p95": 119222800,
+                "max": 119222800
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8708096,
+                "p95": 8740864,
+                "max": 8740864
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8683520,
+                "p95": 8708096,
+                "max": 8708096
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1232649,
+                "p95": 1232649,
+                "max": 1232649
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1589075,
+                "p95": 1589075,
+                "max": 1589075
+              }
+            }
+          },
+          "import-unchanged/1024/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 93305900,
+                "p95": 95794800,
+                "max": 95794800
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 102874700,
+                "p95": 104663700,
+                "max": 104663700
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8765440,
+                "p95": 8798208,
+                "max": 8798208
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8740864,
+                "p95": 8740864,
+                "max": 8740864
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1232649,
+                "p95": 1232649,
+                "max": 1232649
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1589075,
+                "p95": 1589075,
+                "max": 1589075
+              }
+            }
+          },
+          "import-unchanged/1024/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 89692300,
+                "p95": 92368800,
+                "max": 92368800
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 96188800,
+                "p95": 99480500,
+                "max": 99480500
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9003008,
+                "p95": 9023488,
+                "max": 9023488
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8937472,
+                "p95": 8970240,
+                "max": 8970240
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1232649,
+                "p95": 1232649,
+                "max": 1232649
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1589075,
+                "p95": 1589075,
+                "max": 1589075
+              }
+            }
+          }
+        },
+        "scope": "five serial blocks; native includes store/control-file reads, process includes ACK observer; capture separate from edits; sampled tree RSS may miss a process/peak and double-count shared pages, missing observations excluded explicitly; parent ACK RSS retained; no device-cold or owner-complete memory claim"
+      },
+      "paired": {
+        "status": "pass",
+        "host": "windows",
+        "samples": 240,
+        "calls": 320,
+        "groups": {
+          "indexed-edit-one/16/1": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3342800,
+                "p95": 3840000,
+                "max": 3933100
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14085000,
+                "p95": 15856200,
+                "max": 16525600
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8376320,
+                "p95": 8425472,
+                "max": 8429568
+              },
+              "sampled_tree_rss": {
+                "observed": 10,
+                "missing": 15,
+                "median": 8284160.0,
+                "p95": 8355840,
+                "max": 8355840
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 6648,
+                "p95": 6648,
+                "max": 6648
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 113086,
+                "p95": 129662,
+                "max": 129662
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 13,
+                "p95": 13,
+                "max": 13
+              }
+            }
+          },
+          "indexed-edit-one/1024/1": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 4010100,
+                "p95": 4867000,
+                "max": 5571400
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 12084800,
+                "p95": 15554100,
+                "max": 15781700
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8458240,
+                "p95": 8679424,
+                "max": 8687616
+              },
+              "sampled_tree_rss": {
+                "observed": 16,
+                "missing": 9,
+                "median": 8341504.0,
+                "p95": 8642560,
+                "max": 8642560
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 26086,
+                "p95": 26086,
+                "max": 26086
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 1643989,
+                "p95": 1726485,
+                "max": 1726485
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 13,
+                "p95": 13,
+                "max": 13
+              }
+            }
+          },
+          "indexed-edit-sixteen/16/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 6646000,
+                "p95": 7124000,
+                "max": 7132500
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14651400,
+                "p95": 18350200,
+                "max": 22234900
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 9097216,
+                "p95": 9240576,
+                "max": 9256960
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8519680,
+                "p95": 9175040,
+                "max": 9203712
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 2893,
+                "p95": 2893,
+                "max": 2893
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 581736,
+                "p95": 872020,
+                "max": 872020
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 103,
+                "p95": 103,
+                "max": 103
+              }
+            }
+          },
+          "indexed-edit-sixteen/1024/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15783600,
+                "p95": 17510100,
+                "max": 19106200
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 24250400,
+                "p95": 28793100,
+                "max": 28810300
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 10780672,
+                "p95": 11091968,
+                "max": 11100160
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 9068544,
+                "p95": 9924608,
+                "max": 10625024
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15041,
+                "p95": 15041,
+                "max": 15041
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3284879,
+                "p95": 4214643,
+                "max": 4214643
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 103,
+                "p95": 103,
+                "max": 103
+              }
+            }
+          },
+          "indexed-import/16/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 5864400,
+                "p95": 6313300,
+                "max": 6313300
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13484200,
+                "p95": 13666500,
+                "max": 13666500
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8503296,
+                "p95": 8519680,
+                "max": 8519680
+              },
+              "sampled_tree_rss": {
+                "observed": 3,
+                "missing": 2,
+                "median": 8413184,
+                "p95": 8454144,
+                "max": 8454144
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 112,
+                "p95": 112,
+                "max": 112
+              }
+            }
+          },
+          "indexed-import/16/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 5965300,
+                "p95": 6457500,
+                "max": 6457500
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13963300,
+                "p95": 15445600,
+                "max": 15445600
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8429568,
+                "p95": 8437760,
+                "max": 8437760
+              },
+              "sampled_tree_rss": {
+                "observed": 4,
+                "missing": 1,
+                "median": 8136704.0,
+                "p95": 8294400,
+                "max": 8294400
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 112,
+                "p95": 112,
+                "max": 112
+              }
+            }
+          },
+          "indexed-import/1024/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 115492800,
+                "p95": 119317500,
+                "max": 119317500
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 125180800,
+                "p95": 127089600,
+                "max": 127089600
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9428992,
+                "p95": 9547776,
+                "max": 9547776
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9375744,
+                "p95": 9437184,
+                "max": 9437184
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 6346,
+                "p95": 6346,
+                "max": 6346
+              }
+            }
+          },
+          "indexed-import/1024/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 98706400,
+                "p95": 101143800,
+                "max": 101143800
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 108796300,
+                "p95": 111730500,
+                "max": 111730500
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10510336,
+                "p95": 10579968,
+                "max": 10579968
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10162176,
+                "p95": 10244096,
+                "max": 10244096
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 6346,
+                "p95": 6346,
+                "max": 6346
+              }
+            }
+          },
+          "reference-edit-one/16/1": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3377800,
+                "p95": 3769700,
+                "max": 5662600
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 12050500,
+                "p95": 15457300,
+                "max": 15923800
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8376320,
+                "p95": 8409088,
+                "max": 8417280
+              },
+              "sampled_tree_rss": {
+                "observed": 17,
+                "missing": 8,
+                "median": 8294400,
+                "p95": 8335360,
+                "max": 8335360
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 6648,
+                "p95": 6648,
+                "max": 6648
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 113086,
+                "p95": 129662,
+                "max": 129662
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 13,
+                "p95": 22,
+                "max": 22
+              }
+            }
+          },
+          "reference-edit-one/1024/1": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 4065800,
+                "p95": 5654800,
+                "max": 5958400
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 12782300,
+                "p95": 16019900,
+                "max": 16259900
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8454144,
+                "p95": 8663040,
+                "max": 8675328
+              },
+              "sampled_tree_rss": {
+                "observed": 17,
+                "missing": 8,
+                "median": 8372224,
+                "p95": 8474624,
+                "max": 8474624
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 26086,
+                "p95": 26086,
+                "max": 26086
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 1643989,
+                "p95": 1726485,
+                "max": 1726485
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 13,
+                "p95": 21,
+                "max": 21
+              }
+            }
+          },
+          "reference-edit-sixteen/16/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 44309000,
+                "p95": 51632200,
+                "max": 51947000
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 51854200,
+                "p95": 63295500,
+                "max": 63757400
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8974336,
+                "p95": 9121792,
+                "max": 9138176
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8495104,
+                "p95": 9023488,
+                "max": 9060352
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 2893,
+                "p95": 2893,
+                "max": 2893
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 581736,
+                "p95": 872020,
+                "max": 872020
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3892,
+                "p95": 4768,
+                "max": 4768
+              }
+            }
+          },
+          "reference-edit-sixteen/1024/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 151396500,
+                "p95": 169786900,
+                "max": 169872100
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 160281000,
+                "p95": 180159900,
+                "max": 180676900
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 10551296,
+                "p95": 10878976,
+                "max": 10932224
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 9080832,
+                "p95": 10653696,
+                "max": 10833920
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15041,
+                "p95": 15041,
+                "max": 15041
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3284879,
+                "p95": 4214643,
+                "max": 4214643
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 4128,
+                "p95": 4436,
+                "max": 4436
+              }
+            }
+          },
+          "reference-import/16/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 6126400,
+                "p95": 6266300,
+                "max": 6266300
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13831800,
+                "p95": 17603500,
+                "max": 17603500
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8384512,
+                "p95": 8425472,
+                "max": 8425472
+              },
+              "sampled_tree_rss": {
+                "observed": 4,
+                "missing": 1,
+                "median": 8294400.0,
+                "p95": 8372224,
+                "max": 8372224
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 265,
+                "p95": 265,
+                "max": 265
+              }
+            }
+          },
+          "reference-import/16/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 6330000,
+                "p95": 6862500,
+                "max": 6862500
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13828900,
+                "p95": 15469400,
+                "max": 15469400
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8421376,
+                "p95": 8454144,
+                "max": 8454144
+              },
+              "sampled_tree_rss": {
+                "observed": 4,
+                "missing": 1,
+                "median": 7036928.0,
+                "p95": 8372224,
+                "max": 8372224
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 265,
+                "p95": 265,
+                "max": 265
+              }
+            }
+          },
+          "reference-import/1024/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 153919100,
+                "p95": 156197400,
+                "max": 156197400
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 163747100,
+                "p95": 165140900,
+                "max": 165140900
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9318400,
+                "p95": 9396224,
+                "max": 9396224
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9199616,
+                "p95": 9367552,
+                "max": 9367552
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 25362,
+                "p95": 25362,
+                "max": 25362
+              }
+            }
+          },
+          "reference-import/1024/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 305534900,
+                "p95": 307006600,
+                "max": 307006600
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 316746000,
+                "p95": 318315100,
+                "max": 318315100
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10059776,
+                "p95": 10100736,
+                "max": 10100736
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9826304,
+                "p95": 9912320,
+                "max": 9912320
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 100568,
+                "p95": 100568,
+                "max": 100568
+              }
+            }
+          }
+        },
+        "scope": "five serial blocks; native includes store/control-file reads, process includes ACK observer; capture separate from edits; sampled tree RSS may miss a process/peak and double-count shared pages, missing observations excluded explicitly; parent ACK RSS retained; no device-cold or owner-complete memory claim"
+      },
+      "pair_gains": {
+        "import/16/64": {
+          "native_median_ratio": 1.0446763522269968,
+          "reference_id_calls": 265,
+          "indexed_id_calls": 112
+        },
+        "import/16/256": {
+          "native_median_ratio": 1.0611369084538917,
+          "reference_id_calls": 265,
+          "indexed_id_calls": 112
+        },
+        "edit-one/16/1": {
+          "native_median_ratio": 1.010470264448965,
+          "reference_id_calls": 13,
+          "indexed_id_calls": 13
+        },
+        "edit-sixteen/16/16": {
+          "native_median_ratio": 6.667017755040626,
+          "reference_id_calls": 3892,
+          "indexed_id_calls": 103
+        },
+        "import/1024/64": {
+          "native_median_ratio": 1.3327159788315808,
+          "reference_id_calls": 25362,
+          "indexed_id_calls": 6346
+        },
+        "import/1024/256": {
+          "native_median_ratio": 3.0953909776873636,
+          "reference_id_calls": 100568,
+          "indexed_id_calls": 6346
+        },
+        "edit-one/1024/1": {
+          "native_median_ratio": 1.0138899279319717,
+          "reference_id_calls": 13,
+          "indexed_id_calls": 13
+        },
+        "edit-sixteen/1024/16": {
+          "native_median_ratio": 9.592013228921159,
+          "reference_id_calls": 4128,
+          "indexed_id_calls": 103
+        }
+      },
+      "phase_1024": {
+        "1": {
+          "first_scan_including_publish_ns": 1244435300,
+          "verification_ns": 37116100,
+          "snapshot_publish_ns": 1392900,
+          "publish_calls": 1057,
+          "publish_ns": 1184100300,
+          "peak_records": 1,
+          "peak_encoded_bytes": 5041
+        },
+        "16": {
+          "first_scan_including_publish_ns": 141897700,
+          "verification_ns": 36784700,
+          "snapshot_publish_ns": 1397300,
+          "publish_calls": 67,
+          "publish_ns": 100180000,
+          "peak_records": 16,
+          "peak_encoded_bytes": 20622
+        },
+        "64": {
+          "first_scan_including_publish_ns": 114114600,
+          "verification_ns": 36843500,
+          "snapshot_publish_ns": 1595200,
+          "publish_calls": 17,
+          "publish_ns": 72870700,
+          "peak_records": 64,
+          "peak_encoded_bytes": 74660
+        },
+        "256": {
+          "first_scan_including_publish_ns": 264470500,
+          "verification_ns": 36823600,
+          "snapshot_publish_ns": 1709900,
+          "publish_calls": 5,
+          "publish_ns": 222859000,
+          "peak_records": 228,
+          "peak_encoded_bytes": 261454
+        }
+      },
+      "receipt_count": 2965,
+      "binary": "c09a2e1858088a04b7e9d7b52fa04bb58ae72cf220cef5723c509d58f7794b00"
+    },
+    "wsl": {
+      "proof": {
+        "status": "pass",
+        "cases": 33,
+        "calls": 451,
+        "negative_control": "two-scans-not-atomic",
+        "host": "wsl"
+      },
+      "actions": {
+        "status": "pass",
+        "cases": 34,
+        "calls": 186,
+        "max_sampled_tree_rss": 63438848
+      },
+      "numeric": {
+        "status": "pass",
+        "cases": 34,
+        "calls": 181,
+        "max_observed_file_bytes": 14028514
+      },
+      "bounds": {
+        "status": "pass",
+        "cases": 2,
+        "calls": 7,
+        "scope": "staged record cap and oversized request rejected without head/catalog mutation"
+      },
+      "bench": {
+        "status": "pass",
+        "host": "wsl",
+        "samples": 495,
+        "calls": 615,
+        "groups": {
+          "edit-one/16/1": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 4788650.0,
+                "p95": 25070892,
+                "max": 36867777
+              },
+              "process_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 8052228.5,
+                "p95": 28619021,
+                "max": 40234150
+              },
+              "parent_rss": {
+                "observed": 100,
+                "missing": 0,
+                "median": 14417920.0,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 100,
+                "missing": 0,
+                "median": 14417920.0,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 6648.0,
+                "p95": 6648,
+                "max": 6648
+              },
+              "inventory_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 113086.0,
+                "p95": 113086,
+                "max": 129662
+              }
+            }
+          },
+          "edit-one/256/1": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 4999466.0,
+                "p95": 6682528,
+                "max": 8643723
+              },
+              "process_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 8168846.0,
+                "p95": 9909204,
+                "max": 12153341
+              },
+              "parent_rss": {
+                "observed": 100,
+                "missing": 0,
+                "median": 14417920.0,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 100,
+                "missing": 0,
+                "median": 14417920.0,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 14788.0,
+                "p95": 14788,
+                "max": 14788
+              },
+              "inventory_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 486675.0,
+                "p95": 528932,
+                "max": 544403
+              }
+            }
+          },
+          "edit-one/1024/1": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 5426895.0,
+                "p95": 38417730,
+                "max": 116484396
+              },
+              "process_ns": {
+                "observed": 100,
+                "missing": 0,
+                "median": 9009376.5,
+                "p95": 41948145,
+                "max": 119890855
+              },
+              "parent_rss": {
+                "observed": 100,
+                "missing": 0,
+                "median": 14417920.0,
+                "p95": 14680064,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 100,
+                "missing": 0,
+                "median": 14417920.0,
+                "p95": 14680064,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 26086.0,
+                "p95": 26086,
+                "max": 26086
+              },
+              "inventory_bytes": {
+                "observed": 100,
+                "missing": 0,
+                "median": 1643989.0,
+                "p95": 1723752,
+                "max": 1726485
+              }
+            }
+          },
+          "edit-sixteen/16/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 34126445,
+                "p95": 55701524,
+                "max": 68394865
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 37574624,
+                "p95": 59204893,
+                "max": 71466168
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 2893,
+                "p95": 2893,
+                "max": 2893
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 581736,
+                "p95": 872020,
+                "max": 872020
+              }
+            }
+          },
+          "edit-sixteen/256/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 74716173,
+                "p95": 79054210,
+                "max": 80133995
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 77581285,
+                "p95": 81931899,
+                "max": 83191251
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15990784,
+                "p95": 16252928,
+                "max": 16252928
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15990784,
+                "p95": 16252928,
+                "max": 16252928
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 7509,
+                "p95": 7509,
+                "max": 7509
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 1502845,
+                "p95": 2090313,
+                "max": 2090313
+              }
+            }
+          },
+          "edit-sixteen/1024/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 111226754,
+                "p95": 151972871,
+                "max": 165844404
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 114156450,
+                "p95": 156177603,
+                "max": 169401570
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 16515072,
+                "p95": 16777216,
+                "max": 16777216
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 16515072,
+                "p95": 16777216,
+                "max": 16777216
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15041,
+                "p95": 15041,
+                "max": 15041
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3284879,
+                "p95": 4214643,
+                "max": 4214643
+              }
+            }
+          },
+          "import-fresh/16/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 86003955,
+                "p95": 88831476,
+                "max": 88831476
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 89086198,
+                "p95": 91994407,
+                "max": 91994407
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              }
+            }
+          },
+          "import-fresh/16/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14639629,
+                "p95": 16330920,
+                "max": 16330920
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 17838034,
+                "p95": 19632966,
+                "max": 19632966
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              }
+            }
+          },
+          "import-fresh/16/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10722068,
+                "p95": 68363652,
+                "max": 68363652
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13870336,
+                "p95": 71572319,
+                "max": 71572319
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              }
+            }
+          },
+          "import-fresh/16/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10872283,
+                "p95": 64253811,
+                "max": 64253811
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14607303,
+                "p95": 67245751,
+                "max": 67245751
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              }
+            }
+          },
+          "import-fresh/256/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1147702271,
+                "p95": 1203352139,
+                "max": 1203352139
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1150751275,
+                "p95": 1206656735,
+                "max": 1206656735
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 468093,
+                "p95": 468093,
+                "max": 468093
+              }
+            }
+          },
+          "import-fresh/256/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 91381769,
+                "p95": 100484662,
+                "max": 100484662
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 94381530,
+                "p95": 103602363,
+                "max": 103602363
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 468093,
+                "p95": 468093,
+                "max": 468093
+              }
+            }
+          },
+          "import-fresh/256/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 42285092,
+                "p95": 226603058,
+                "max": 226603058
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 45329948,
+                "p95": 230685133,
+                "max": 230685133
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 15204352,
+                "max": 15204352
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 15204352,
+                "max": 15204352
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 468093,
+                "p95": 468093,
+                "max": 468093
+              }
+            }
+          },
+          "import-fresh/256/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 51993861,
+                "p95": 52886181,
+                "max": 52886181
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 55228721,
+                "p95": 56137314,
+                "max": 56137314
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15466496,
+                "p95": 15728640,
+                "max": 15728640
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15466496,
+                "p95": 15728640,
+                "max": 15728640
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 468093,
+                "p95": 468093,
+                "max": 468093
+              }
+            }
+          },
+          "import-fresh/1024/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 4648029690,
+                "p95": 4707830402,
+                "max": 4707830402
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 4651051968,
+                "p95": 4711042968,
+                "max": 4711042968
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              }
+            }
+          },
+          "import-fresh/1024/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 340945348,
+                "p95": 368218207,
+                "max": 368218207
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 344290915,
+                "p95": 371364167,
+                "max": 371364167
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 15204352,
+                "max": 15204352
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 15204352,
+                "max": 15204352
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              }
+            }
+          },
+          "import-fresh/1024/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 149473711,
+                "p95": 636200217,
+                "max": 636200217
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 153311671,
+                "p95": 639392257,
+                "max": 639392257
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15204352,
+                "max": 15204352
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15204352,
+                "max": 15204352
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              }
+            }
+          },
+          "import-fresh/1024/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 218521127,
+                "p95": 219819943,
+                "max": 219819943
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 221318076,
+                "p95": 223372737,
+                "max": 223372737
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15990784,
+                "p95": 15990784,
+                "max": 15990784
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15990784,
+                "p95": 15990784,
+                "max": 15990784
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              }
+            }
+          },
+          "import-unchanged/16/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 6455028,
+                "p95": 6562011,
+                "max": 6562011
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9326408,
+                "p95": 9466760,
+                "max": 9466760
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 19430,
+                "p95": 19430,
+                "max": 19430
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 85040,
+                "p95": 85040,
+                "max": 85040
+              }
+            }
+          },
+          "import-unchanged/16/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 2956365,
+                "p95": 10019666,
+                "max": 10019666
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 6027112,
+                "p95": 13418273,
+                "max": 13418273
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 19430,
+                "p95": 19430,
+                "max": 19430
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 85040,
+                "p95": 85040,
+                "max": 85040
+              }
+            }
+          },
+          "import-unchanged/16/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 2881427,
+                "p95": 12146363,
+                "max": 12146363
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 5779190,
+                "p95": 15465215,
+                "max": 15465215
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 19430,
+                "p95": 19430,
+                "max": 19430
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 85040,
+                "p95": 85040,
+                "max": 85040
+              }
+            }
+          },
+          "import-unchanged/16/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 2597490,
+                "p95": 10019586,
+                "max": 10019586
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 5477904,
+                "p95": 13266956,
+                "max": 13266956
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 19430,
+                "p95": 19430,
+                "max": 19430
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 85040,
+                "p95": 85040,
+                "max": 85040
+              }
+            }
+          },
+          "import-unchanged/256/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 64544457,
+                "p95": 69192909,
+                "max": 69192909
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 67386855,
+                "p95": 72429900,
+                "max": 72429900
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 308147,
+                "p95": 308147,
+                "max": 308147
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 451581,
+                "p95": 451581,
+                "max": 451581
+              }
+            }
+          },
+          "import-unchanged/256/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 11873111,
+                "p95": 12785453,
+                "max": 12785453
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14845420,
+                "p95": 15956575,
+                "max": 15956575
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 308147,
+                "p95": 308147,
+                "max": 308147
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 451581,
+                "p95": 451581,
+                "max": 451581
+              }
+            }
+          },
+          "import-unchanged/256/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 9229931,
+                "p95": 9685886,
+                "max": 9685886
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 12419779,
+                "p95": 12815944,
+                "max": 12815944
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 308147,
+                "p95": 308147,
+                "max": 308147
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 451581,
+                "p95": 451581,
+                "max": 451581
+              }
+            }
+          },
+          "import-unchanged/256/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 8721195,
+                "p95": 32055441,
+                "max": 32055441
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 11729549,
+                "p95": 35028071,
+                "max": 35028071
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 308147,
+                "p95": 308147,
+                "max": 308147
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 451581,
+                "p95": 451581,
+                "max": 451581
+              }
+            }
+          },
+          "import-unchanged/1024/1": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 258494628,
+                "p95": 263791370,
+                "max": 263791370
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 262164304,
+                "p95": 266800404,
+                "max": 266800404
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1232649,
+                "p95": 1232649,
+                "max": 1232649
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1589075,
+                "p95": 1589075,
+                "max": 1589075
+              }
+            }
+          },
+          "import-unchanged/1024/16": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 41673076,
+                "p95": 42298596,
+                "max": 42298596
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 44956648,
+                "p95": 45606411,
+                "max": 45606411
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1232649,
+                "p95": 1232649,
+                "max": 1232649
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1589075,
+                "p95": 1589075,
+                "max": 1589075
+              }
+            }
+          },
+          "import-unchanged/1024/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 31305277,
+                "p95": 53168524,
+                "max": 53168524
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 34299637,
+                "p95": 56006226,
+                "max": 56006226
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1232649,
+                "p95": 1232649,
+                "max": 1232649
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1589075,
+                "p95": 1589075,
+                "max": 1589075
+              }
+            }
+          },
+          "import-unchanged/1024/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 27852664,
+                "p95": 28149157,
+                "max": 28149157
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 31047181,
+                "p95": 31313289,
+                "max": 31313289
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14942208,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1232649,
+                "p95": 1232649,
+                "max": 1232649
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1589075,
+                "p95": 1589075,
+                "max": 1589075
+              }
+            }
+          }
+        },
+        "scope": "five serial blocks; native includes store/control-file reads, process includes ACK observer; capture separate from edits; sampled tree RSS may miss a process/peak and double-count shared pages, missing observations excluded explicitly; parent ACK RSS retained; no device-cold or owner-complete memory claim"
+      },
+      "paired": {
+        "status": "pass",
+        "host": "wsl",
+        "samples": 240,
+        "calls": 320,
+        "groups": {
+          "indexed-edit-one/16/1": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 5358179,
+                "p95": 6515152,
+                "max": 6925894
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8251349,
+                "p95": 9394801,
+                "max": 10099413
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 6648,
+                "p95": 6648,
+                "max": 6648
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 113086,
+                "p95": 129662,
+                "max": 129662
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 13,
+                "p95": 13,
+                "max": 13
+              }
+            }
+          },
+          "indexed-edit-one/1024/1": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 6194710,
+                "p95": 7787983,
+                "max": 7945331
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 9082918,
+                "p95": 10631127,
+                "max": 10867822
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 26086,
+                "p95": 26086,
+                "max": 26086
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 1643989,
+                "p95": 1726485,
+                "max": 1726485
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 13,
+                "p95": 13,
+                "max": 13
+              }
+            }
+          },
+          "indexed-edit-sixteen/16/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 7696294,
+                "p95": 8538484,
+                "max": 8602494
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 10565757,
+                "p95": 11700925,
+                "max": 12033253
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 2893,
+                "p95": 2893,
+                "max": 2893
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 581736,
+                "p95": 872020,
+                "max": 872020
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 103,
+                "p95": 103,
+                "max": 103
+              }
+            }
+          },
+          "indexed-edit-sixteen/1024/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 13983561,
+                "p95": 16253031,
+                "max": 16601728
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 17088855,
+                "p95": 19331296,
+                "max": 19363745
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 16777216,
+                "p95": 17039360,
+                "max": 17039360
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 16777216,
+                "p95": 17039360,
+                "max": 17039360
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15041,
+                "p95": 15041,
+                "max": 15041
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3284879,
+                "p95": 4214643,
+                "max": 4214643
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 103,
+                "p95": 103,
+                "max": 103
+              }
+            }
+          },
+          "indexed-import/16/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10574416,
+                "p95": 11601214,
+                "max": 11601214
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13796333,
+                "p95": 14672447,
+                "max": 14672447
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 112,
+                "p95": 112,
+                "max": 112
+              }
+            }
+          },
+          "indexed-import/16/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10847921,
+                "p95": 11009631,
+                "max": 11009631
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13340504,
+                "p95": 13834691,
+                "max": 13834691
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 112,
+                "p95": 112,
+                "max": 112
+              }
+            }
+          },
+          "indexed-import/1024/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 114077290,
+                "p95": 118128599,
+                "max": 118128599
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 117123976,
+                "p95": 121289199,
+                "max": 121289199
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 6346,
+                "p95": 6346,
+                "max": 6346
+              }
+            }
+          },
+          "indexed-import/1024/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 58588375,
+                "p95": 59430162,
+                "max": 59430162
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 61532206,
+                "p95": 62293868,
+                "max": 62293868
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 16252928,
+                "p95": 16515072,
+                "max": 16515072
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 16252928,
+                "p95": 16515072,
+                "max": 16515072
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 6346,
+                "p95": 6346,
+                "max": 6346
+              }
+            }
+          },
+          "reference-edit-one/16/1": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 5408661,
+                "p95": 6279782,
+                "max": 6898087
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8440112,
+                "p95": 9844665,
+                "max": 9870953
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 6648,
+                "p95": 6648,
+                "max": 6648
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 113086,
+                "p95": 129662,
+                "max": 129662
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 13,
+                "p95": 22,
+                "max": 22
+              }
+            }
+          },
+          "reference-edit-one/1024/1": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 6002415,
+                "p95": 7587334,
+                "max": 7758714
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 8748131,
+                "p95": 10368699,
+                "max": 10597270
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14942208
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 14680064,
+                "p95": 14680064,
+                "max": 14942208
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 26086,
+                "p95": 26086,
+                "max": 26086
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 1643989,
+                "p95": 1726485,
+                "max": 1726485
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 13,
+                "p95": 21,
+                "max": 21
+              }
+            }
+          },
+          "reference-edit-sixteen/16/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 34175859,
+                "p95": 39982681,
+                "max": 40272367
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 37260800,
+                "p95": 43161082,
+                "max": 43240296
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15204352,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 2893,
+                "p95": 2893,
+                "max": 2893
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 581736,
+                "p95": 872020,
+                "max": 872020
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3892,
+                "p95": 4768,
+                "max": 4768
+              }
+            }
+          },
+          "reference-edit-sixteen/1024/16": {
+            "n": 25,
+            "metrics": {
+              "native_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 108358252,
+                "p95": 122206434,
+                "max": 122470074
+              },
+              "process_ns": {
+                "observed": 25,
+                "missing": 0,
+                "median": 111273201,
+                "p95": 125510788,
+                "max": 125834185
+              },
+              "parent_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 16515072,
+                "p95": 17039360,
+                "max": 17039360
+              },
+              "sampled_tree_rss": {
+                "observed": 25,
+                "missing": 0,
+                "median": 16515072,
+                "p95": 17039360,
+                "max": 17039360
+              },
+              "pack_read_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 15041,
+                "p95": 15041,
+                "max": 15041
+              },
+              "inventory_bytes": {
+                "observed": 25,
+                "missing": 0,
+                "median": 3284879,
+                "p95": 4214643,
+                "max": 4214643
+              },
+              "record_id_calls": {
+                "observed": 25,
+                "missing": 0,
+                "median": 4128,
+                "p95": 4436,
+                "max": 4436
+              }
+            }
+          },
+          "reference-import/16/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10589726,
+                "p95": 10831037,
+                "max": 10831037
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13497570,
+                "p95": 13694148,
+                "max": 13694148
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14680064,
+                "max": 14680064
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 265,
+                "p95": 265,
+                "max": 265
+              }
+            }
+          },
+          "reference-import/16/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 10154304,
+                "p95": 10263593,
+                "max": 10263593
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 13135537,
+                "p95": 13606817,
+                "max": 13606817
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 14417920,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 101552,
+                "p95": 101552,
+                "max": 101552
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 265,
+                "p95": 265,
+                "max": 265
+              }
+            }
+          },
+          "reference-import/1024/64": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 140674941,
+                "p95": 147055550,
+                "max": 147055550
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 143785276,
+                "p95": 149977002,
+                "max": 149977002
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15466496,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 15466496,
+                "p95": 15466496,
+                "max": 15466496
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 25362,
+                "p95": 25362,
+                "max": 25362
+              }
+            }
+          },
+          "reference-import/1024/256": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 215923962,
+                "p95": 217518003,
+                "max": 217518003
+              },
+              "process_ns": {
+                "observed": 5,
+                "missing": 0,
+                "median": 219163921,
+                "p95": 220556014,
+                "max": 220556014
+              },
+              "parent_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 16252928,
+                "p95": 16252928,
+                "max": 16252928
+              },
+              "sampled_tree_rss": {
+                "observed": 5,
+                "missing": 0,
+                "median": 16252928,
+                "p95": 16252928,
+                "max": 16252928
+              },
+              "pack_read_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 0,
+                "p95": 0,
+                "max": 0
+              },
+              "inventory_bytes": {
+                "observed": 5,
+                "missing": 0,
+                "median": 1605587,
+                "p95": 1605587,
+                "max": 1605587
+              },
+              "record_id_calls": {
+                "observed": 5,
+                "missing": 0,
+                "median": 100568,
+                "p95": 100568,
+                "max": 100568
+              }
+            }
+          }
+        },
+        "scope": "five serial blocks; native includes store/control-file reads, process includes ACK observer; capture separate from edits; sampled tree RSS may miss a process/peak and double-count shared pages, missing observations excluded explicitly; parent ACK RSS retained; no device-cold or owner-complete memory claim"
+      },
+      "pair_gains": {
+        "import/16/64": {
+          "native_median_ratio": 1.0014478340931547,
+          "reference_id_calls": 265,
+          "indexed_id_calls": 112
+        },
+        "import/16/256": {
+          "native_median_ratio": 0.9360599141531359,
+          "reference_id_calls": 265,
+          "indexed_id_calls": 112
+        },
+        "edit-one/16/1": {
+          "native_median_ratio": 1.0094214844259588,
+          "reference_id_calls": 13,
+          "indexed_id_calls": 13
+        },
+        "edit-sixteen/16/16": {
+          "native_median_ratio": 4.440560482746631,
+          "reference_id_calls": 3892,
+          "indexed_id_calls": 103
+        },
+        "import/1024/64": {
+          "native_median_ratio": 1.2331546533056668,
+          "reference_id_calls": 25362,
+          "indexed_id_calls": 6346
+        },
+        "import/1024/256": {
+          "native_median_ratio": 3.685440362529256,
+          "reference_id_calls": 100568,
+          "indexed_id_calls": 6346
+        },
+        "edit-one/1024/1": {
+          "native_median_ratio": 0.9689581917474749,
+          "reference_id_calls": 13,
+          "indexed_id_calls": 13
+        },
+        "edit-sixteen/1024/16": {
+          "native_median_ratio": 7.748974098943752,
+          "reference_id_calls": 4128,
+          "indexed_id_calls": 103
+        }
+      },
+      "phase_1024": {
+        "1": {
+          "first_scan_including_publish_ns": 4632218595,
+          "verification_ns": 9154484,
+          "snapshot_publish_ns": 4420969,
+          "publish_calls": 1057,
+          "publish_ns": 4613448733,
+          "peak_records": 1,
+          "peak_encoded_bytes": 5041
+        },
+        "16": {
+          "first_scan_including_publish_ns": 325235253,
+          "verification_ns": 9210640,
+          "snapshot_publish_ns": 4354357,
+          "publish_calls": 67,
+          "publish_ns": 313041930,
+          "peak_records": 16,
+          "peak_encoded_bytes": 20622
+        },
+        "64": {
+          "first_scan_including_publish_ns": 129582827,
+          "verification_ns": 9069504,
+          "snapshot_publish_ns": 5101097,
+          "publish_calls": 17,
+          "publish_ns": 118176932,
+          "peak_records": 64,
+          "peak_encoded_bytes": 74660
+        },
+        "256": {
+          "first_scan_including_publish_ns": 200727667,
+          "verification_ns": 8804959,
+          "snapshot_publish_ns": 4761595,
+          "publish_calls": 5,
+          "publish_ns": 189056627,
+          "peak_records": 228,
+          "peak_encoded_bytes": 261454
+        }
+      },
+      "receipt_count": 2973,
+      "binary": "1c08b43b2de47d83f6b81519d9145c1bf62e085ec0ddcec149ca2d0fab3cfe21"
+    }
+  },
+  "archives": {
+    "windows": {
+      "host": "windows",
+      "archive": "windows.zip",
+      "archive_bytes": 3626008,
+      "archive_sha256": "28d68d7543d4fd7b0bd4033f1cb0ffc8c6cefe6997304b0d58397bfb1e7b37c4",
+      "binary_hashes": {
+        "s1": "d486db4c523b08a30e9cbbd03e145b4f4e1aef4feb4f54a579984e002d19c44a",
+        "s2": "def9e88d033d3d28c1f67641802178d50e2d94c98223468455cffa306a53df76",
+        "s3": "c09a2e1858088a04b7e9d7b52fa04bb58ae72cf220cef5723c509d58f7794b00"
+      },
+      "scope": "s1/s2/s3 sources/builds, failed argv runs, depth negative/fix controls, source proof/bounds, action/numeric regressions, s2 serial matrix and s3 paired benchmarks; exact harness/control files retained; DB/packs/binaries reproducible on SSD"
+    },
+    "wsl": {
+      "host": "wsl",
+      "archive": "wsl.zip",
+      "archive_bytes": 5201050,
+      "archive_sha256": "f6ed84bfa490367709d5d3181d32366349bd4c9835592d48684eb49821f17feb",
+      "binary_hashes": {
+        "s1": "c5653a0a45e4a5b8ad1706f9637aa85ed05698afe9b84948bd5b08511fd42937",
+        "s2": "7b8411aee1f4543e44751a4c20df41d1c2962ff0a65bcb59ffe2bb2572311d7d",
+        "s3": "1c08b43b2de47d83f6b81519d9145c1bf62e085ec0ddcec149ca2d0fab3cfe21"
+      },
+      "scope": "s1/s2/s3 sources/builds, failed argv runs, depth negative/fix controls, source proof/bounds, action/numeric regressions, s2 serial matrix and s3 paired benchmarks; exact harness/control files retained; DB/packs/binaries reproducible on SSD"
+    }
+  },
+  "scope": "finite source study; mixed live capture explicitly non-atomic; no G1/M0 pass"
+}

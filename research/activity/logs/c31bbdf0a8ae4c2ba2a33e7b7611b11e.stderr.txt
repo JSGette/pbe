@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/capture/proof.py", line 57, in <module>
+    c.call(store,'source-edit',head='main',base=head['snapshot'],generation=head['generation'],edits=ops,expect=2)
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/capture/common.py", line 67, in call
+    try:row=self.runner.call(config,expect=expect,env={'PBE_FAULT':fault} if fault else None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/runner.py", line 13, in call
+    row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/slice/measure.py", line 35, in call
+    p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={**os.environ,**(env or {})})
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/usr/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+OSError: [Errno 7] Argument list too long: '/var/tmp/pbe-m0-20261205/g2suite/build-s1/pbe-g2-suite'

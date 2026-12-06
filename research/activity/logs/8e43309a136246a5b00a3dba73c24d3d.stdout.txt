@@ -1,0 +1,44 @@
+//! Disposable shared-catalog composition; pure actions only.
+use anyhow::{bail,ensure,Context,Result};
+use fs2::FileExt;
+use rusqlite::{Connection,hooks::{AuthAction,AuthContext,Authorization}};
+use serde_json::{json,Value};
+use std::{collections::BTreeMap,fs::{self,File,OpenOptions},io::{self,Write},path::Path,sync::{Arc,Mutex},time::Instant};
+use crate::storage::{self,Backend,Store,Change};
+pub fn checkpoint(db:&Connection)->Result<()>{let(b,l,d):(i64,i64,i64)=db.query_row("PRAGMA wal_checkpoint(TRUNCATE)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;ensure!(b==0&&l<=0&&d<=0,"Backpressure: checkpoint busy");Ok(())}
+fn n(c:&Value,k:&str,d:u64)->u64{c[k].as_u64().unwrap_or(d)}
+fn emit(v:&Value)->Result<()>{println!("{v}");io::stdout().flush()?;Ok(())}
+fn lock(dir:&Path)->Result<File>{let f=OpenOptions::new().create(true).truncate(false).read(true).write(true).open(dir.join("writer.lock"))?;FileExt::try_lock_exclusive(&f).context("Backpressure: writer busy")?;Ok(f)}
+pub fn hex(v:&[u8])->String{v.iter().map(|b|format!("{b:02x}")).collect()}
+fn unhex(s:&str)->Result<Vec<u8>>{ensure!(s.len()==64&&s.bytes().all(|x|x.is_ascii_hexdigit()),"invalid CAS id");(0..64).step_by(2).map(|i|u8::from_str_radix(&s[i..i+2],16).map_err(Into::into)).collect()}
+#[derive(Clone)]struct Record{kind:String,data:Vec<u8>,refs:Vec<Vec<u8>>}
+impl Record{
+ fn id(&self)->Vec<u8>{unhex(&crate::original_store::identity(&self.kind,&self.data,&self.refs.iter().map(|r|hex(r)).collect::<Vec<_>>())).unwrap()}
+ fn encode(&self)->Result<Vec<u8>>{
+  ensure!(!self.kind.is_empty()&&self.kind.len()<=64&&self.refs.len()<=64,"invalid record header");
+  ensure!(self.refs.iter().all(|r|r.len()==32),"invalid reference");
+  let mut v=b"PBC1".to_vec();v.push(self.kind.len()as u8);v.extend((self.data.len()as u64).to_le_bytes());v.extend((self.refs.len()as u32).to_le_bytes());v.extend(self.kind.as_bytes());v.extend(&self.data);for r in &self.refs{v.extend(r);}ensure!(v.len()<=1<<20,"record exceeds chunk bound");Ok(v)
+ }
+ fn decode(v:&[u8])->Result<Self>{
+  ensure!(v.len()>=17&&v.len()<=1<<20&&&v[..4]==b"PBC1","Corrupt: envelope");
+  let k=v[4]as usize;let d=u64::from_le_bytes(v[5..13].try_into()?)as usize;let r=u32::from_le_bytes(v[13..17].try_into()?)as usize;
+  ensure!(k>0&&k<=64&&r<=64&&d<=1<<20&&17+k+d+32*r==v.len(),"Corrupt: record lengths");
+  Ok(Self{kind:std::str::from_utf8(&v[17..17+k])?.into(),data:v[17+k..17+k+d].to_vec(),refs:v[17+k+d..].chunks_exact(32).map(|r|r.to_vec()).collect()})
+ }
+}
+fn record(kind:&str,data:Vec<u8>,refs:Vec<Vec<u8>>)->Record{Record{kind:kind.into(),data,refs}}
+fn binding(context:&[u8],label:&str)->Result<Vec<u8>>{ensure!(context.len()==32&&!label.is_empty()&&label.len()<=256,"invalid binding key");let mut k=vec![b'B'];k.extend(context);k.extend((label.len()as u16).to_be_bytes());k.extend(label.as_bytes());Ok(k)}
+fn bound(root:&[u8])->Vec<u8>{let mut v=vec![1];v.extend(root);v}
+fn load(s:&mut Store,id:&[u8],kind:&str)->Result<Record>{let loc=s.backend.get(0,id)?.context("Unavailable: CAS record")?;let r=Record::decode(&s.read_location(&loc)?)?;ensure!(r.kind==kind&&r.id()==id,"Corrupt: record type or identity");Ok(r)}
+fn put(s:&mut Store,records:&[Record],bindings:&[(Vec<u8>,Vec<u8>)],q:u64)->Result<()>{
+ let mut rows=Vec::new();let mut extra=Vec::<Change>::new();
+ for r in records{let id=r.id();let bytes=r.encode()?;
+  if let Some(loc)=s.backend.get(0,&id)?{ensure!(s.read_location(&loc)?==bytes,"Corrupt: immutable record conflict");continue;}
+  for child in &r.refs{ensure!(s.backend.get(0,child)?.is_some()||records.iter().any(|r|r.id()==*child),"Unavailable: child");}
+  for(i,child)in r.refs.iter().enumerate(){let mut key=id.clone();key.extend((i as u64).to_be_bytes());extra.push((1,key,Some(child.clone())));}
+  rows.push((id,bytes));
+ }
+ for(k,v)in bindings{if let Some(old)=s.backend.get(3,k)?{ensure!(old==*v,"immutable binding conflict");}extra.push((3,k.clone(),Some(v.clone())));}
+ s.cas_publish(&rows,&extra,q)
+}
+fn exact(s:&mut Store,contex

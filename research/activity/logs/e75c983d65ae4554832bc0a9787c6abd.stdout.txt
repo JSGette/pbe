@@ -1,0 +1,14 @@
+research/g2suite/build.py:21:    t=time.monotonic();r=subprocess.run(argv,env=env,capture_output=True)
+research/execution/execution.rs:12: let mut f=File::open(std::env::current_exe()?)?;ensure!(f.metadata()?.len()<=64<<20,"runtime bound");let mut h=Sha256::new();let mut buf=[0u8;65536];loop{let n=f.read(&mut buf)?;if n==0{break;}h.update(&buf[..n]);}
+research/execution/execution.rs:50:    s.cas_publish(&records.iter().map(|r|Ok((r.id(),r.encode()?))).collect::<Result<Vec<_>>>()?,&extra,q)?;storage::fault("execution_after_action_commit");
+research/execution/execution.rs:82:  "capture"=>forest::capture(&mut s,Path::new(c["workspace"].as_str().context("workspace")?),q,c["pause"].as_str()==Some("after_capture"))?,
+research/execution/prepare.py:14:t=(ROOT/'research/native/src/source_tree.rs').read_text(encoding='utf-8');part=t[t.index('pub fn name_valid'):t.index('fn put<T:Serialize>')]
+research/execution/prepare.py:17:part=part.replace('self.nodes.len()<=256','self.nodes.len()<=64').replace('self.roots.len()<=256','self.roots.len()<=16')
+research/composition/composition.rs:13:fn unhex(s:&str)->Result<Vec<u8>>{ensure!(s.len()==64&&s.bytes().all(|x|x.is_ascii_hexdigit()),"invalid CAS id");(0..64).step_by(2).map(|i|u8::from_str_radix(&s[i..i+2],16).map_err(Into::into)).collect()}
+research/composition/composition.rs:14:#[derive(Clone)]struct Record{kind:String,data:Vec<u8>,refs:Vec<Vec<u8>>}
+research/composition/composition.rs:18:  ensure!(!self.kind.is_empty()&&self.kind.len()<=64&&self.refs.len()<=64,"invalid record header");
+research/composition/composition.rs:20:  let mut v=b"PBC1".to_vec();v.push(self.kind.len()as u8);v.extend((self.data.len()as u64).to_le_bytes());v.extend((self.refs.len()as u32).to_le_bytes());v.extend(self.kind.as_bytes());v.extend(&self.data);for r in &self.refs{v.extend(r);}ensure!(v.len()<=1<<20,"record exceeds chunk bound");Ok(v)
+research/composition/composition.rs:29:fn record(kind:&str,data:Vec<u8>,refs:Vec<Vec<u8>>)->Record{Record{kind:kind.into(),data,refs}}
+research/composition/composition.rs:33:fn put(s:&mut Store,records:&[Record],bindings:&[(Vec<u8>,Vec<u8>)],q:u64)->Result<()>{
+research/composition/composition.rs:42: s.cas_publish(&rows,&extra,q)
+research/composition/composition.rs:59:pub fn run(c:&Value)->Result<Value>{

@@ -1,0 +1,9 @@
+research/capture/common.py:7:def save(path,data):Path(path).write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+research/capture/common.py:21:def inventory(path):
+research/capture/common.py:51:        save(self.out/'provenance.json',dict(host=host,version=version,binary_sha256=sha(self.binary),sources={p.name:sha(p) for p in harness.iterdir()}))
+research/capture/common.py:57:                v=inventory(path)
+research/capture/common.py:60:                    try:processes.append(dict(pid=process.pid,rss=process.memory_info().rss))
+research/capture/common.py:62:                if processes:tree.append(dict(monotonic_ns=time.perf_counter_ns(),rss=sum(p['rss'] for p in processes),processes=processes))
+research/capture/common.py:63:                if v!=last:samples.append(dict(monotonic_ns=time.perf_counter_ns(),**v));last=v
+research/capture/common.py:70:            assert not path_config.exists();save(path_config,config)
+research/capture/common.py:77:        row.update(config=config,fault=fault,length_observations=samples,process_tree_samples=tree,sampled_tree_peak_rss=max((r["rss"] for r in tree),default=None),after=inventory(path));self.rows.append(row);save(self.out/'rows.json',self.rows)

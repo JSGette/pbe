@@ -1,0 +1,106 @@
+"""Reuse ACK/OS observer, adding process I/O before ACK and a long job deadline."""
+import json,os,sys
+from pathlib import Path
+import psutil
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'slice'))
+from measure import Runner as OriginalRunner
+class Runner(OriginalRunner):
+    def line(self,p,timeout=3600):
+        value=super().line(p,timeout)
+        self.io=psutil.Process(p.pid).io_counters()._asdict() if value else None
+        return value
+    def call(self,config,**kwargs):
+        row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        row['os_io']=self.io
+        self.log({'kind':'io_observation','id':row['id'],'os_io':self.io,'scope':'process file I/O counters on Windows; /proc storage read/write bytes plus syscall chars on Linux; excludes filesystem journal/global device write amplification'})
+        if row['value'] is None and row['stdout'].strip():row['value']=json.loads(row['stdout'])
+        return row
+
+#![allow(dead_code)]
+mod composition;
+mod lifetime;
+mod storage;
+mod workloads;
+mod accounting;
+mod evaluator;
+mod async_workers;
+#[allow(dead_code)]mod original_store {include!("reference/store.rs");}
+mod p04;
+mod submitters;
+use anyhow::Result;
+use serde_json::{json,Value};
+use std::{io::{self,Write},time::Instant};
+
+fn run()->Result<Value>{let arg=std::env::args().nth(1).ok_or_else(||anyhow::anyhow!("JSON config argument required"))?;
+ let config:Value=serde_json::from_str(&arg)?;match config["op"].as_str(){Some("eval")=>evaluator::run(&config),Some("reap-eval")=>evaluator::reap(&config),Some("inspect-eval")=>evaluator::inspect(&config),Some("seed-eval-inventory")=>evaluator::seed_inventory(&config),Some("p04")=>p04::run(&config),Some("composition")=>composition::run(&config),Some("execution")=>composition::execution_run(&config),_=>workloads::run(&config)}}
+fn main(){if std::env::args().nth(1).as_deref()==Some("--execution-leaf"){composition::leaf_main();return;}let start=Instant::now();let mut result=match run(){Ok(value)=>json!({"status":"pass","result":value,"native_ns":start.elapsed().as_nanos()as u64}),Err(e)=>json!({"status":"error","error":format!("{e:#}"),"native_ns":start.elapsed().as_nanos()as u64})};result["allocation"]=accounting::snapshot();
+ println!("{result}");io::stdout().flush().unwrap();if std::env::args().any(|a|a=="--ack"){let mut ack=String::new();io::stdin().read_line(&mut ack).unwrap();}
+ if result["status"]!="pass"{std::process::exit(2)}
+}
+
+"""Black-box native command receipts with OS accounting and explicit observer cost."""
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import threading
+import time
+import uuid
+import psutil
+
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+class Runner:
+    def __init__(self,exe,out):
+        self.exe=str(Path(exe).resolve());self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
+    def log(self,record):
+        record={"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),**record}
+        with (self.out/"commands.jsonl").open("a",encoding="utf-8") as f:
+            f.write(json.dumps(record,ensure_ascii=False)+"\n");f.flush();os.fsync(f.fileno())
+    def line(self,p,timeout=60):
+        q=queue.Queue();threading.Thread(target=lambda:q.put(p.stdout.readline()),daemon=True).start()
+        try:return q.get(timeout=timeout)
+        except queue.Empty:p.kill();p.wait();raise TimeoutError("native response deadline")
+    def call(self,command,*,expect=0,env=None):
+        ident=uuid.uuid4().hex;argv=[self.exe,*map(str,command),"--ack"]
+        self.log({"kind":"start","id":ident,"argv":argv,"environment_override":env or {}})
+        if os.name!="nt":
+            import resource
+            old=resource.getrusage(resource.RUSAGE_CHILDREN)
+        start=time.perf_counter_ns();observer=time.process_time_ns()
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={**os.environ,**(env or {})})
+        # Drain stderr while waiting for the stdout/ACK protocol. A large error
+        # receipt can fill a Windows pipe before the child closes stdout.
+        error_chunks=[]
+        error_reader=threading.Thread(target=lambda:error_chunks.append(p.stderr.read()),daemon=True)
+        error_reader.start()
+        peak=None;line=self.line(p);ready=time.perf_counter_ns()
+        if line:
+            process=psutil.Process(p.pid)
+            if os.name=="nt":peak=process.memory_info().peak_wset
+            else:
+                status=Path(f"/proc/{p.pid}/status").read_text()
+                peak=int(next(x.split()[1] for x in status.splitlines() if x.startswith("VmHWM:")))*1024
+            p.stdin.write(b"\n");p.stdin.flush()
+        handed=time.perf_counter_ns();p.stdin.close();code=p.wait(timeout=60)
+        remaining=p.stdout.read();error_reader.join(timeout=10)
+        assert not error_reader.is_alive(),"stderr drain deadline"
+        stderr=b"".join(error_chunks).decode("utf-8",errors="replace")
+        wall=time.perf_counter_ns()-start;observer_cpu=time.process_time_ns()-observer
+        if os.name=="nt":
+            from ctypes.wintypes import FILETIME
+            creation,exit_time,kernel,user=FILETIME(),FILETIME(),FILETIME(),FILETIME()
+            fn=ctypes.WinDLL("kernel32",use_last_error=True).GetProcessTimes
+            fn.argtypes=[ctypes.c_void_p]+[ctypes.POINTER(FILETIME)]*4;fn.restype=ctypes.c_int
+            ok=fn(int(p._handle),ctypes.byref(creation),ctypes.byref(exit_time),ctypes.byref(kernel),ctypes.byref(user))
+            if not ok:raise ctypes.WinError(ctypes.get_last_error())
+            cpu=((kernel.dwHighDateTime<<32)+kernel.dwLowDateTime+(user.dwHighDateTime<<32)+user.dwLowDateTime)*100
+        else:
+            new=resource.getrusage(resource.RUSAGE_CHILDREN)
+            cpu=int(((new.ru_utime-old.ru_utime)+(new.ru_stime-old.ru_stime))*1e9)
+        row={"kind":"finish","id":ident,"argv":argv,"exit_code":code,"process_wall_ns":wall,
+             "observable_complet

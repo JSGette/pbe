@@ -1,0 +1,35 @@
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs:9: pub fn cas_publish(&mut self,rows:&[Row],extra:&[Change],total:u64)->Result<()>{
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-10-  ensure!(!self.quota_pending()?,"Backpressure: relocation pending");
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-11-  let bytes=rows.iter().map(|(_,v)|v.len()as u64).sum();self.quota_admit(total,bytes,false)?;self.quota_checkpoint()?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-12-  let end=self.pack_bytes.checked_add(bytes).context("pack end overflow")?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-13-  let mut changes=extra.to_vec();changes.push((3,END.to_vec(),Some(end.to_le_bytes().to_vec())));
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-14-  self.publish(rows,&changes)?;self.quota_inventory(total)?;Ok(())
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-15- }
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-16- pub fn cas_gc(&mut self)->Result<Value>{
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-17-  fs2::FileExt::unlock(&self.lifetime)?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-18-  if fs2::FileExt::try_lock_exclusive(&self.lifetime).is_err(){fs2::FileExt::lock_shared(&self.lifetime)?;return Ok(json!({"deferred_pinned":true}));}
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-19-  let result=(||->Result<Value>{
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-20-   self.quota_checkpoint()?;let Backend::Sql(db)=&mut self.backend else{bail!("SQLite required")};
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-21-   db.execute("DELETE FROM cas_live",[])?;crate::composition::checkpoint(db)?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-22-   db.execute("INSERT OR IGNORE INTO cas_live SELECT substr(v,2,32),0 FROM cas_bindings WHERE substr(k,1,1)=x'42' AND length(v)=33",[])?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-23-   crate::composition::checkpoint(db)?;let mut marked=0;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-24-   loop{
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-25-    let ids:Vec<Vec<u8>>=db.prepare("SELECT id FROM cas_live WHERE scanned=0 ORDER BY id LIMIT 128")?.query_map([],|r|r.get(0))?.collect::<rusqlite::Result<_>>()?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-26-    if ids.is_empty(){break;}
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-27-    let tx=db.transaction()?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-28-    for id in &ids{
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-29-     let exists:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM cas_records WHERE k=?)",[id],|r|r.get(0))?;ensure!(exists,"Corrupt: reachable record missing");
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-30-     tx.execute("INSERT OR IGNORE INTO cas_live SELECT v,0 FROM cas_edges WHERE substr(k,1,32)=?",[id])?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-31-     tx.execute("UPDATE cas_live SET scanned=1 WHERE id=?",[id])?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-32-    }
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-33-    tx.commit()?;marked+=ids.len();crate::composition::checkpoint(db)?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-34-   }
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-35-   let tx=db.transaction()?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-36-   tx.execute("DELETE FROM cas_edges WHERE substr(k,1,32) NOT IN(SELECT id FROM cas_live)",[])?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-37-   let removed=tx.execute("DELETE FROM cas_records WHERE k NOT IN(SELECT id FROM cas_live)",[])?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-38-   tx.execute("DELETE FROM cas_live",[])?;tx.commit()?;crate::composition::checkpoint(db)?;
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-39-   Ok(json!({"deferred_pinned":false,"marked":marked,"removed":removed}))
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-40-  })();
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-41-  fs2::FileExt::unlock(&self.lifetime)?;fs2::FileExt::lock_shared(&self.lifetime)?;result
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-42- }
+E:/pbe-m0-20261205/g2suite/build-e3/source/src\cas_store.rs-43-}

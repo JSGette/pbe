@@ -1,0 +1,57 @@
+rence-import | 1024 | 256 | 5 | 305.535 | 307.007 | 316.746 | 100568 | 9.63 |
+| wsl / indexed-edit-one | 16 | 1 | 25 | 5.358 | 6.515 | 8.251 | 13 | 14.00 |
+| wsl / indexed-edit-one | 1024 | 1 | 25 | 6.195 | 7.788 | 9.083 | 13 | 14.25 |
+| wsl / indexed-edit-sixteen | 16 | 16 | 25 | 7.696 | 8.538 | 10.566 | 103 | 14.75 |
+| wsl / indexed-edit-sixteen | 1024 | 16 | 25 | 13.984 | 16.253 | 17.089 | 103 | 16.25 |
+| wsl / indexed-import | 16 | 64 | 5 | 10.574 | 11.601 | 13.796 | 112 | 14.00 |
+| wsl / indexed-import | 16 | 256 | 5 | 10.848 | 11.010 | 13.341 | 112 | 14.00 |
+| wsl / indexed-import | 1024 | 64 | 5 | 114.077 | 118.129 | 117.124 | 6346 | 14.75 |
+| wsl / indexed-import | 1024 | 256 | 5 | 58.588 | 59.430 | 61.532 | 6346 | 15.75 |
+| wsl / reference-edit-one | 16 | 1 | 25 | 5.409 | 6.280 | 8.440 | 13 | 14.00 |
+| wsl / reference-edit-one | 1024 | 1 | 25 | 6.002 | 7.587 | 8.748 | 13 | 14.25 |
+| wsl / reference-edit-sixteen | 16 | 16 | 25 | 34.176 | 39.983 | 37.261 | 3892 | 14.75 |
+| wsl / reference-edit-sixteen | 1024 | 16 | 25 | 108.358 | 122.206 | 111.273 | 4128 | 16.25 |
+| wsl / reference-import | 16 | 64 | 5 | 10.590 | 10.831 | 13.498 | 265 | 14.00 |
+| wsl / reference-import | 16 | 256 | 5 | 10.154 | 10.264 | 13.136 | 265 | 13.75 |
+| wsl / reference-import | 1024 | 64 | 5 | 140.675 | 147.056 | 143.785 | 25362 | 14.75 |
+| wsl / reference-import | 1024 | 256 | 5 | 215.924 | 217.518 | 219.164 | 100568 | 15.50 |
+
+При1024 файлах отношение reference/indexed native median:
+
+- windows: import64 — 1.33×; import256 — 3.10×; одна правка — 1.01×;16 правок — 9.59×.
+- wsl: import64 — 1.23×; import256 — 3.69×; одна правка — 0.97×;16 правок — 7.75×.
+
+Одна правка затрагивает2 directory decodes в Editor плюс1 проверку корня v2: всего3 независимо от16/256/1024 inventory в основном наборе.16 операций дают32+1; общий предок пока копируется заново для каждой операции. Промежуточные staged directories также публикуются и могут позже быть собраны GC. Это не оптимальный coalesced TreeBuilder и не доказательство масштаба1M→10M/миллионной ширины.
+
+## Решения для RFC и оставшаяся работа
+
+Сохранить bounded batching и indexed put, explicit immutable EditBatch, generation-fenced heads, атомарную публикацию и старые roots. Default batch64 остаётся консервативным исследовательским параметром;256 допускается при той же byte cap. Окончательный page codec, размер пакета и RAM ownership ещё не фиксируются. Удаление повторного хеширования обосновано парным контролем; увеличение batch само по себе не является универсальной оптимизацией.
+
+Проверки нельзя выдавать за быстрое автоматическое обнаружение изменений обычного workspace. Full live import по-прежнему требует два обхода; быстрые CAS edits требуют явного поступления bytes/операций от сотрудничающего источника. Ни watcher, ни metadata-only shortcut здесь не внедрены. Требуется отдельная модель ingress/capabilities и масштабные P01/P02 controls.
+
+М0 остаётся открытым: полные G1 capability/scale, G2 thresholds и accounting, G4 discovery/execution overlap/claims/effects/fairness, G3/G5/G6 решения, применимые S01–S20 и G0 review. Не заявляются power-loss/device-cold, native Mac/ARM,24h soak или production stability. Исходная условность S14 и prerequisite24h для long-lived production stability сохраняются. Нового сравнения с Bazel в этой серии нет.
+
+## Доказательства
+
+[Audit](audit.py) выполнил **96,324** проверок; [машинный итог](summary.json), [replay](REPLAY.md), [журнал действий](../activity/actions.jsonl), [ведомость М0](../M0-GATES.md). Исходники/ошибки s1–s3 и обе benchmark-серии сохранены. Число проверок — счётчик конкретного audit, не мера полноты доказательства.
+
+- [windows.zip](evidence/windows.zip), SHA-256 `28d68d7543d4fd7b0bd4033f1cb0ffc8c6cefe6997304b0d58397bfb1e7b37c4`; [manifest](evidence/windows-manifest.json); s3 binary `c09a2e1858088a04b7e9d7b52fa04bb58ae72cf220cef5723c509d58f7794b00`; 2965 ACK receipts плюс interactive probes.
+- [wsl.zip](evidence/wsl.zip), SHA-256 `f6ed84bfa490367709d5d3181d32366349bd4c9835592d48684eb49821f17feb`; [manifest](evidence/wsl-manifest.json); s3 binary `1c08b43b2de47d83f6b81519d9145c1bf62e085ec0ddcec149ca2d0fab3cfe21`; 2973 ACK receipts плюс interactive probes.
+
+'https://github.com/JSGette/pbe/blob/'+head+'/'
+for source_name,dest_name in [('research/capture/REPORT.md','pbe-capture-report.md'),('research/capture/REPLAY.md','pbe-capture-replay.md'),('research/M0-GATES.md','pbe-m0-gates-v025.md')]:
+    source=ROOT/source_name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(('http:','https:','#')): return match.group(0)
+        return ']('+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+')'
+    dest=out/dest_name
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    append({'kind':'deliverable_written','path':str(dest),'sha256':sha(dest)})
+result={'utc':now(),'commit':head,'remote_head':remote.split()[0],'worktree':'clean',
+    'branch_url':'https://github.com/JSGette/pbe/tree/'+BRANCH,
+    'report_url':base+'research/capture/REPORT.md','rfc_url':base+'docs/architecture/RFC-001.md',
+    'journal_url':base+'research/activity/actions.jsonl','source_ingress_and_edits_study':'complete','g2':'incomplete','m0':'incomplete',
+    'receipt_sha256':sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(result))
+

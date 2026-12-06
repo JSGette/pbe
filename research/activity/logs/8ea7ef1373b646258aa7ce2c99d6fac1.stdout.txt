@@ -1,0 +1,288 @@
+57:11. Optional remote metadata cache and immutable graphlets ......................................................................... 39
+104:  • OpenTelemetry-first: единая instrumentation и typed structured facts; нативные OTLP traces/metrics/
+107:  • Portable VFS/PAL: SourceFs, ArtifactFs, HostFs; неизменяемые directory projections, path semantics,
+109:  • Pre-implementation research: 13 небольших независимых PoC P00–P12, 16 stress scenarios S01–S16,
+112:  • Сохранены исходные требования полной совместимости, immutable exact-hit, отсутствия
+119:  — evaluator; §5 — GraphStore; §6 — immutable-by-construction; §7 — scheduler и память.
+153:  • Disk-native, не spill-native. Дисковое каноническое представление узлов, ребер, immutable
+164:   только доказанно эквивалентные immutable значения и действия; бюджеты глобальные, output
+185:  • Portable VFS как граница семантики и OS. SourceFs читает immutable snapshots; ArtifactFs
+187:   handles, пути, syscalls, watchers и materialization. Без обязательного FUSE/ProjFS или Linux-only
+203:независимо: дисковый evaluator, отсутствие глобальных фаз, immutable bundle, совместимость
+274:                                        Trace overhead высок, большая         family; сохраняем цели −50% RAM,
+277:                                      к immutable completed bundles, а не   объявляем M1 успехом или
+356: C09                              Нет глобальных плановых барьеров   Trace доказывает выполнение
+366:                                    immutable transitively; exact hit в       freshness_checks ,
+383:                                   публикуются новыми roots, старые     differential fuzz, crash/GC race,
+388: C13                                     OTel-native traces/metrics/logs/         P00/P10; OTLP standard Collector,
+394: C14                                    Portable VFS/PAL и sealed source        P01/P02/P08/P12; path/oracle/
+529:   |      immutable records + local CAS + paged indexes  |
+542:semantic metadata; CAS хранит immutable bytes и не решает актуальность. Evaluator —
+575:                                                                       effects; immutable repo bindings.
+632:descriptors, а не до evaluation. ValueId — identity immutable содержания. BundleId — полная identity
+642:debug API означает immutable BundleId , не mutable version counter.
+676:Для live filesystem режим Verified(epoch) относится к provisional binding, а не к Sealed<T> .
+705:    atomically seal_and_commit(value, descriptor, binding, ticket_generation)
+714:immutable action/claim manifest без выполнения rule body; не пропускать необходимые claims,
+716:command обязан сделать один lookup. В live mode get_exact заменяется epoch/proof path (§6.3).
+719:node, записать новый immutable список ребер, старый список оставить. select() сначала получает
+754:immutable segment store для значений/длинных списков. Production backend выбирается по P03/
+765: SQLite WAL + packs                  Range scan B-tree, atomic multi-table    Single writer, WAL checkpoint/pinned
+783:                                           write index, минимальный runtime      atomicity/durability; не писать
+789:каталог. P03 сравнивает зрелые варианты на одном trace-shaped KV/schema benchmark; если SQLite
+794:должна остаться, например single catalog commit + immutable shard records. Не вводить
+800:таблицы WITHOUT ROWID где выгодно; references immutable blocks. Следующая схема нормативна по
+816:  contexts(context_id)                                 immutable snapshot roots, profile, evaluator semantic ID,
+825:                                                               insert-once (evictable); optional immutable persistent map
+827:                                                         live_bindings(view_id,key_id) отдельно: epoch,
+831:                                                    dependency kind; compressed immutable lists; reverse
+847:  tickets(view_id,key_id,generation)                         state, frame_ref, priority, owner, lease_epoch;
+865:  journal(seq) / dirty_frontier(...)                    только mutable ingress / live compatibility: watcher epoch,
+913:  проверенный weighted policy) с byte admission и pin accounting. L2: local immutable packs и DB. L3:
+924:   rent; легкие leaves вычислять заново, отрицательные lookup TTL ограничен epoch, недоступность
+939: 1. Writer stages immutable record/segment в same-filesystem temp. Проверяет digest/length, flush/fsync
+940:    file; atomic rename/replacement и durable directory/Windows equivalent где поддержано. Publish
+942: 2. Одна DB transaction проверяет generation, вставляет immutable bundle, exact binding, immutable
+944:   confirmed commits; другой backend обязан обеспечить эквивалентную durable atomicity;
+959:  не ждать до ENOSPC. Удаление action outputs не удаляет immutable results. clean инвалидирует
+969:уже использует immutable SkyValues [B1]; отличием PBE является неизменяемость транзитивного
+975:constructive traces и deep constructive traces [R2] полезны для выбора granularity; Nix [R3]
+976:демонстрирует ценность immutable references и разделения input-addressed и content-addressed
+1001:Неизменяемость bytes не означает, что внешний executor всегда детерминирован; immutable
+1022:                                    mediated by an immutable capability.    clock/network/FFI; внешние эффекты
+1034:                                                                                 catalog publication, atomic generation
+1068:semantic profile. Дерево каталогов — immutable sorted B-tree / radix tree с page fanout, prefix-
+1072:Разные views разделяют одинаковые immutable subtrees и blobs физически. Для glob нужны
+1107:может быть immutable base, если blobs действительно являются effective input bytes (не
+1110:собственный CAS) и проверенном чтении. Простая ссылка на mutable path не есть immutable ref.
+1126:Sealed source — предпочтительный для агентов, CI, concurrent worktrees. Получает immutable base +
+1132:APFS/Btrfs/VSS для correctness. Новые fetch/repo effect receipts закрепляются отдельными immutable
+1144:некооперирующих arbitrary writes (ABA, timestamp granularity, non-atomic directory changes). Можно
+1145:seal individual immutable captured blobs, но нельзя назвать весь writable workspace SealedSnapshot
+1147:профиля явно документируются. Это единственный обычный режим, где freshness validation, watcher
+1157:                                          с полным immutable input contract;      availability отдельна.
+1181:immutable content. Внешние credentials не копировать в graph. Toolchain version, path/host properties,
+1194:  Explicit immutable inputs               InputId = H(op, canonical           O(числа явно заданных input refs
+1201:                                    immutable projections/semantic deps;    full demanded footprint либо
+1229:equal_projections читает immutable trees и уже proven dependency values, не mutable filesystem;
+1246:immutable delta ChangedProjections между parent/child roots. Offline/lazy exact disjointness proof
+1287:  • Повторное вычисление F(k,C) имеет те же inputs, потому что C transitively immutable; exact
+1308:binding/ticket/GC протокола, reference interpreter/immutable map oracle, differential clean rebuild,
+1316:Что больше не учитываем: per-node dirty flag и validated_epoch для sealed bindings, eager reverse
+1330:включает immutable root ID, directory projection ID, traversal position и glob automaton state. В sealed
+1340:доказательство sealed snapshot. source_epoch scoped; small changes -> on-disk reverse observation
+1342:исходном порядке по semantic digests до decode; shared observations memoized within verified epoch.
+1343:Отдельный freshness epoch перед publication только в live mode, не в sealed mode. Никакого
+1345:Написанные на диск witness/observations immutable; изменяется только provisional live admission
+1347:contract, promote в новую immutable binding только после подтверждения.
+1393: arenas                                                                        frozen records; large atomic rules
+1443:separate; immutable data shared by digest, exact context bindings separate (live validity separate). No
+1465:Mutable VM arena per evaluation, frozen immutable module/provider values as typed relocatable objects;
+1546:     -> verify ActionResult -> immutable artifacts -> private materialization
+1559:Output claims: at action registration atomically reserve (invocation, normalized logical output) in
+1609:local/remote, not race identical work. Optional racing only hermetic idempotent actions with resource
+1616:hash/size/link metadata, stage in private execroot or generation dir; use atomic replace/rename and output
+1623:cannot atomically switch a directory tree, stage individual outputs and publish a generation manifest under
+1625:atomic multi-file visibility to non-cooperating readers.
+1680:  • Parse/lex Starlark once per immutable module/profile and cache frozen bytecode; intern repeated spans
+1693:   queue/latency; per-worker batched counters and bounded histograms; no global atomic per graph
+1701:counts, I/O and memory residency before selecting optimization. PGO/LTO only after representative trace
+1723:                                     available, waitpid                                            completion ports, graceful
+1767:узкими интерфейсами. Это продолжение immutable-модели §6: logical namespace может
+1784:                    SealedSourceFs            LiveIngressFs
+1789:                            Typed immutable FS nodes
+1793:            logical inputs + outputs                 ranged immutable reads
+1803:  SourceFs                             (SnapshotId, RepoId, RelPath,      В sealed view записи нет.
+1819:StorageFs — специализированный потребитель HostFs с контрактами seal_pack , atomic_replace ,
+1886:SnapshotManager . Every lookup/read returns immutable ref or explicit failure; access denial, unknown
+1889:состоит из immutable directory/projection ID, key/byte offset и schema; bounded read credits
+1894:write_staging , atomic_publish , sync , clone_or_copy , watch , spawn/kill/wait , clock ,
+1929:   of immutable bytes (inode reuse, hardlinks, concurrent in-place writes). Не включать mtime в identity
+1958: Cooperating editor / agent / CI edit      Да: known bytes/deletes + immutable   O(changed bytes + changed tree
+1959: API                                    base, atomic manifest publish.           pages); сохранять старые roots. Не
+1974:  Existing CAS / fully resolved Git tree      Да, только при pinned immutable       Git checkout filters, LFS, submodules,
+1990:изменении — retry/uncertain. Это обнаруживает многие races, но не доказывает непрерывную
+1991:неизменность обычного файла, в особенности ABA или adversarial writer. Strict mode принимает
+1992:только источник, способный гарантировать immutable bytes. Watcher events не являются authority
+2004:нужную race, fail strict or use trusted remote isolation. realpath string prefix + open не security
+2019:                           readdir                     getattrlistbulk           handle enumeration       into immutable sorted
+2062:optimize immutable input copies only when writes cannot change shared bytes; mutable hardlinks
+2065:from semantic content. Missing CAS triggers rewind/re-execute, not dirtying immutable value. Atomic
+2066:output claims (§9) check logical prefix collisions before publication; on platforms without atomic directory
+2076:placement or uses explicit local store. Native Windows tests required, WSL is not substitute. See PoC P01/
+2077:P02/P05/P08 and stress matrix §15.5.
+2084:универсальные abstraction layers зачастую избыточны: нам известны типы ID, layout immutable
+2175: Merkle namespace, depset and bitsets  Own immutable sorted pages +          Structural sharing, exact membership/
+2182:                               own immutable page catalog           reduced transactional surface, not a
+2202: PAL ( nix , windows , windows-sys ,     Own narrow SourceFs/ArtifactFs/        Avoid pulling unrelated OS features.
+2258:P03 remains the database economics baseline. P16 additionally tests a PageCatalog built for immutable
+2259:data: content-addressed sealed packs hold records/adjacency; a copy-on-write B+tree or sorted immutable
+2262:committed under one atomic generation/root manifest. No in-place update of sealed semantic records.
+2265:never infer power-loss atomicity from a sector write or rename alone. If crash recovery or GC concurrency
+2267:packs; checksums, torn-write recovery, atomic multi-key publication, quota, Windows/macOS durable file
+2304:matched workloads and no violation of §7/§12 budgets. At least one real or trace-derived integrated
+2314:Recommended default after M0: specialized immutable graph data model, scheduler, record codecs,
+2320:11. Optional remote metadata cache and immutable
+2325:After local store passes performance gates, provide a metadata service that shares immutable bundles
+2326:between workers, worktrees and CI. The unit is a ResultBundle with typed closure and immutable source/
+2360:Publish DAG in topological order (children durable/available before catalog record) or atomic pack closure,
+2411:compatibility lane имеет отдельную гарантию доставки и не использует sampled OTLP trace как input.
+2417:  CLI / daemon / evaluator / SourceFs / store / execution / materializer
+2422:             ├─ OTel Traces (operations, links, latency) ────────────────┐
+2454:into PBE. No phases in trace topology: loading/configuring/action planning/execution are operation kinds
+2457:applicable. Standard OTLP transport for traces, metrics and logs is stable; OTel Profiles spec Alpha, OTLP
+2469:12.2. Event schema, immutable audit facts and compatibility projection
+2483:      event_id: EventId,             // daemon boot/epoch + durable seq; stable on replay
+2500:versioned payload ref). Large artifacts, input/output lists, command lines and test logs are immutable
+2544:  build.action.subscribed , .unsubscribedinvocation, .reused demand ID, producer/          link producer traces, dedup savings,
+2557:  build.diagnostic , build.progress ,     severity, code, message or blob ref,      OTel logs with TraceId/SpanId and BEP
+2598:reservations. Never silently drop required records or block indefinitely. Optional log/trace/metric drops
+2602:12.3. Trace model for a shared DAG, not a phase tree
+2605:continues validated incoming W3C traceparent / tracestate from CLI/CI/agent or starts a new trace [O4].
+2615:  Trace A (CI / agent A)                   Trace B (agent B)
+2620:                          Trace P: build.action.produce
+2628:arbitrary parent assignment or duplicating physical action duration per trace. At producer creation link
+2630:SpanContext (or structured event with IDs if not sampled). Links do not merge traces [O4]; backend that
+2631:cannot render cross-trace links can query build.producer.id from span/log attributes. Bound producer
+2635:cannot be reconstructed from a sampled trace tree; measure exact ready/blocked/completion intervals
+2657:dynamic race separate physical attempts and winning result; do not double count loser as successful
+2660:Context propagation and hermeticity. RPC metadata can carry W3C trace context independently of REAPI
+2664:fabricated remote trace. Compiler/worker invocation may read TRACEPARENT , TRACESTATE or inherited env
+2666:invocation ID/trace ID into action key. For instrumented tools/worker protocol use explicitly negotiated out-
+2667:of-band trace carrier with semantically non-observable contract, or declare tracing-enabled action
+2669:unconditional traceparent injection into sandbox or persistent worker global env; per-request context and
+2671:OS profiling and process timings. This restriction is required to preserve interoperability and immutable
+2684:workspace path, command args, commit/root digest, target/label, invocation/trace/span ID, user/tenant
+2814:                                                ticket dependency/ready events,         Bazel Chrome Trace JSON --profile
+2821:                                      time ordering; longest-path DP over     graph in memory. Sampled-only trace
+2874:OTel Profiles data model supports dictionaries and optional trace/span links [O2]; as of verification profile
+2881:kind=cpu,alloc,lock --otlp-profile=... and pbe trace --output=... optional extensions. --profile
+2890:   diagnostic (bounded full operation traces, profiles opt-in), audit (full required exact DAG/PoC counts
+2891:   and journal, strict coverage). Proposal trace sample rate default 1% at invocation/producer level with
+2893:   cannot resurrect entire unsampled trace from error-only span. Tail sampling optional in external
+2936:   by default. traceparent is correlation data, not auth; validate incoming context and restrict baggage
+2952:trace --invocation <id> , pbe profile --kind ... , pbe daemon status , pbe diff <snapshot-a>
+2953:<snapshot-b> , pbe telemetry replay --spool ... . UI shows trace ID (when valid), source mode, work
+2956:mismatch, volatile effects and memory refusal. pbe trace reads native local records/OTLP, no conduit.
+2968:loss, profile correlation. Alert on queue saturation, lost watcher epochs, retries/failed commit, high metric
+2978:baseline evidence. Raw artifacts immutable with checksums, stats derived offline from receipts; do not
+2985:malicious cache poisoning, concurrent commands, disk/power loss, stale watchers, resource exhaustion.
+3046:namespace, read-old/write-new only with verified migration, atomic switch and rollback. Cache entries not
+3097: #21689                           Recomputed                              Persist immutable ActionResult and
+3109:                                               local override, symlink content race       effective bindings; live watcher not
+3111:                                                              ABA and overflow fault tests.
+3113: #26713                              Concurrent repository cache race       Immutable repo tree staging + atomic
+3143:   mutable validity graph in sealed mode with immutable contexts and exact bindings. Bazel memory-
+3149:   immutable artifact content from mutable presentation. Build without Bytes [B4]: materialization is
+3185:   commit race, DB crash, leases and GC, external effect policy, conflicting exact bindings. TLA+/PlusCal or
+3191:   TerminateProcess and reopen. Test on four native host targets. Same-user data race with read-only
+3256:  Early execution                                                Trace: ready isolated action starts before unrelated
+3335:выдавать trace overhead за product overhead. Использовать OTel-first harness P00 и точные local
+3344: P01                              Persistent Merkle snapshot +    P00                                   Strict immutability, G1
+3345:                             immutable projection
+3347: P02                            Portable VFS, path policy, live    P00/P01 interface             Все четыре хоста, G1
+3353: P04                            Exact hit без semantic          P01/P03                         Central immutable contract,
+3360: P06                           Cross-snapshot dynamic        P01/P04                      Shared analysis, G3
+3366: P08                         Shared physical action          P02/P05                        Multiworktree/action
+3370: P09                           Frozen Starlark value           P01/P03                        Bazel dialect approach, G5
+3377: P11                            Real immutable bundle on      P06/P08/P09                  Economics of shared semantic
+3380: P12                            Integrated thin vertical slice,     P01–P10; P11 if promoted;     G0 review before product
+3395:P00/P01/P03/P09 standalone tracks can overlap after schemas/protocol freeze. P13–P16 are bounded
+3405:before composing P12. P12 tests selected implementations, not all alternatives linked together. P02/P10
+3407:shared metadata can be explicitly deferred if economics fail, without relaxing exact immutable-hit
+3409:part of integrated experiment. Early-execution, immutable correctness, bounded RAM, portable VFS and
+3415:monotonic clocks, exact per-run counters, OTel SDK traces/metrics/logs, direct OTLP exporter + local
+3421:counters rather than trace durations.
+3424:child process, seed replay, root+producer+subscriber trace contexts, OS profiler calibration. Warm vs cold
+3437:P01 — Immutable namespace and structural sharing
+3438:Hypothesis: immutable source view over effective input bytes can support edits, old-view reads and
+3441:root lease and atomic head compare-and-swap. No Bazel code. Control: full recursive serialized map/tree,
+3470:or revise ADR-003/009. No untrusted live scan labelled immutable.
+3472:P02 — Portable VFS contract and filesystem traps
+3473:Hypothesis: SourceFs/ArtifactFs semantics can be implemented with ordinary host files on all four native
+3485:privilege escalation); dropped watcher events, reorder/coalesce, watcher disabled, ignored dir symlink,
+3486:rename bursts and ABA. Huge directory test 4k/100k/1M logical entries and feasible 100k actual files; glob
+3488:immutable source and ordinary live source in distinct arms; live race oracle must assert known limits
+3497:capture + conservative watcher fallback) on Linux x86_64/aarch64, macOS arm64, Windows x86_64 without
+3509:baseline; simple in-memory map oracle and append-only flat store control. Compare same atomic write
+3512:warm, actual read/write amp and OS page cache. Use synthetic trace generator (point reads, batch fanout,
+3513:dependency range, exact lookups, dynamic wait edges, insertion, publish, crash). Real trace-shaped
+3522:distribution from fork graph counts and public workload, not claim raw trace coverage unavailable; mark
+3536:atomic batch profile (§5.1); publish p50/p95/p99 and batching/fsync policy. P03 selects winner based on full
+3537:trace lifecycle under memory cap; if SQLite misses either bound or >20% worse full trace wall than RocksDB
+3542:memory growth with total index except charged pages. Artifact: database adapter API, trace generator/
+3545:P04 — Exact sealed lookup and immutable lifetime
+3546:Hypothesis: same (ContextId, LogicalKey) lookup can yield correct immutable bundle after daemon
+3557:producer, missing blob, corrupt index, lease/GC/pack relocation race, duplicate commit conflicting result
+3589:cancel/GC/commit races) before stress.
+3596:all subscribers, oversized atomic value (terminal resource error), disk quota/backpressure. Separate total
+3606:failure; after last subscriber detaches, release within predeclared bounded grace (initial p99 ≤1 s for
+3613:disposable scheduler + safety model + trace-shaped record access distributions feeding P03.
+3616:Hypothesis: unchanged computation can reuse immutable bundles across changed contexts without re-
+3679:pure eligible workloads. Artifact: action-claim protocol + trace proof, regression cases linked to §14.
+3684:constructed ExecKey , immutable pinned action specs/inputs, producer state + lease/generation,
+3707:Linux process groups and explicit cleanup (child spawn race); ensure each client private output cannot
+3715:leaked child after shutdown within configured grace+kill deadline (initial 5 s process cleanup for
+3719:namespace or trace ID in action key. Run performance N=4/10 with real fixture and no-sharing controls;
+3727:canonical immutable records without holding VM heaps or rehydrating everything. Spike using pinned
+3784:log/analyze-profile tools and independent graph validator; check trace correlation links and exact source
+3786:endpoint, no conduit. Verify no trace propagation modifies action digest or deterministic output; if opt-in
+3815:P11 — Real immutable result bundle, one genuine rule family
+3818:trace importer [F12]. Pick one tractable rule family with real dependency discovery and providers (initial
+3824:compatibility. Capture completed immutable bundle with dependency closure and explicit input context,
+3834:post-return drain. Baseline no reuse and normal action cache, plus reference same immutable input
+3848:native OTel traces/receipts, cost report. This is explicitly separate from proof of phase-free or paging
+3857:ready while B has unrelated discovery; cancel original subscriber; both old/new view immutable; crash after
+3864:Gate: P01/P02/P04/P05/P07/P08/P09/P10 correctness and applicable performance gates remain true under
+3920:Hypothesis: an append-only typed page index plus small atomic operational state can reduce I/O, cache
+3934:bytes, charged page cache, CPU and real trace replay. Gate: P03/P04 correctness, no committed false hit,
+3955: S01 Sparse galaxy                  1M/10M/100M stored nodes, 1k/10k     Startup and exact hit only demand/
+3960: S02 Deep chain                 1M dependent nodes, 1/4/16 workers,  No recursion/native stack overflow;
+3965: S03 Wide fan-in/out              1M children/parents, 10M edges,       Bounded waiters, dependency list and
+3969: S04 Diamonds / depsets               Repeated overlapping DAGs, 1M         Preserve order/type and dedup, no
+3974: S05 Overlay storm                 1M/10M logical files, 100/1k            Old snapshots stable, new manifests
+3975:                                        snapshots, 100 edits/s synthetic, N=10   atomic, path-local changes, disk
+3980: S06 Negative & conditional            10k seeded mutations of exists/glob/   No stale candidate; unchanged explicit
+3996: S07 FS hazards                         Native path case/Unicode/long-name,    Exact path policy, missing vs
+3997:                                       symlink/reparse/mount/ABA, watcher    inaccessible, no alias/traversal, strict
+4001: S08 Agent worktree cohort              1/2/4/8/10/16/64 views, 0/25/75/100%   Correct private outputs, dedup
+4006: S09 Early execution & late conflict       100/10k/100k tasks, discovery delay,     Trace causal overlap, no publish of
+4028:                                   16 MiB cap, required spool full         no full trace RAM; overhead
+4071: S20 PageCatalog disaster recovery     100M entries, batch commits,           Durable atomic outcomes vs reference
+4090:freed object while valid lease; no two healthy physical producers per eligible key in same owner epoch; no
+4100:corrupt fixture object, lost watcher notification, delayed IO/RPC, ENOSPC emulation, generation rollover.
+4133:       traces.otlp.pb       # length-framed batches, manifest specifies framing/schema
+4200:lifecycle cost. Publish local immutable evidence and OTel records without reliance on a remote backend;
+4207: G1 — Immutable source & portable     P01/P02 correctness, actual four        Redesign source model/backend. No
+4209:                                             capability matrix                     immutable source and portable
+4239: G0 — Integrated decision             P12 composition, S01–S20 applicable   No product implementation. Choose
+4276: and CAS                                 SourceFs/ArtifactFs/HostFs/PAL,        P01–P04 regressions incl. 1M-depth
+4347: TEL-001                            Typed OTel event registry, context,      P00/P10 accepted; sampling/trace
+4351: VFS-001                            PAL HostFs/HostProcess and capability   P02/P08 accepted; native path/handle/
+4352:                                     probes for four host targets             watch/atomicity conformance.
+4354: VFS-002                              SourceFs + ArtifactFs, seekable          VFS-001/SRC-001; no kernel mount, no
+4455: 002                            SQLite WAL + immutable         Always-resident graph;          Portable durable transactions;
+4472: 006                          Root leases + tracing GC,        Per-edge atomic refcount      Bounded accounting, safe
+4473:                             immutable objects             updates on hot path; never-      reclaim, generation fences.
+4476: 007                                   Strict immutable edit API +      Pretend Git commit/worktree    Portable correctness and no
+4477:                                 Bazel live compatibility        mtime provides immutable     mandatory changes to
+4487:                                host access separate           watcher as immutable proof     accelerators; P02 gate.
+4489: 010                            OpenTelemetry-first typed      BEP→trace postprocessor,        Native correlation and
+4490:                                   events, native OTLP all         sampled trace as BEP source,    compatibility without conduit;
+4517:promotion experiments, not adjusted after results. The intended architecture prioritizes immutable source
+4541:  Full snapshot ingest of live working tree dominates no-op    Use cooperating immutable edit API, persistent base and
+4543:                                                       snapshot from watcher alone.
+4564: Native filesystem semantics and snapshot capture differ     P01/P02 native capabilities; path policy, explicit
+4565:                                                      unsupported operations, ordinary-file fallback, no watcher-
+4569:                                                                   capability receipts; no fabricated remote traces; P10 tests
+4595:contract; approve immutable context contract and effect model; freeze the exact Bazel 9.3.3 inventory and
+4676: B1                                                        Bazel Skyframe reference — immutable SkyValues, dynamic
+4753:                                                               constructive traces.
+4755: R3                                                       Nix store derivations, content-addressing — immutable
+4763: O1                                              OTLP Specification — stable trace/metric/log signals,
+4786: O4                                                      OTel traces data model and Tracing API — links, W3C
+4787:                                                            context and distinct trace membership.
+4808:                                                                        identity, not proof of immutable content.
+4815:results inspected in this session; no exhaustive crawl of all branches, all source code, raw traces, design-doc
+4817:and S01–S20 are specified, not implemented or executed; all gates remain open. The document is a
+4826:evaluation over a sealed, immutable context; persist the result as an immutable object and treat a

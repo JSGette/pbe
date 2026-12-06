@@ -1,0 +1,23 @@
+12:pub struct Entry {pub name:String,pub kind:String,pub digest:String,pub executable:bool}
+19:pub fn name_valid(name:&str)->bool {
+24:fn components(path:&str)->Result<Vec<&str>> {if path.is_empty(){return Ok(vec![]);}let parts:Vec<_>=path.split('/').collect();ensure!(parts.len()<=64 && parts.iter().all(|p|name_valid(p)),"unsafe/unsupported snapshot path");Ok(parts)}
+25:fn canonical<T:Serialize>(value:&T)->Result<Vec<u8>> {Ok(serde_json::to_vec(&serde_json::to_value(value)?)?)}
+26:fn metadata_link(meta:&fs::Metadata)->bool {
+30:fn executable(meta:&fs::Metadata)->bool {
+34:fn put<T:Serialize>(store:&Store,value:&T,scan:&mut Scan)->Result<String> {
+39:fn scan_dir(store:&mut Store,path:&Path,excluded:&Path,capture:bool,depth:usize,scan:&mut Scan)->Result<String> {
+56:pub fn snapshot(store:&mut Store,workspace:&Path)->Result<Value> {
+73:pub struct View<'a> {store:&'a Store,root:String,descriptor:Snapshot}
+75:    pub fn open(store:&'a Store,root:&str)->Result<Self> {
+83:    fn directory(&self,id:&str)->Result<Directory> {
+94:    fn lookup(&self,path:&str)->Result<(Option<Entry>,Vec<String>)> {
+101:    pub fn file(&self,path:&str)->Result<Entry> {let (entry,_)=self.lookup(path)?;let entry=entry.context("snapshot path missing")?;ensure!(entry.kind=="file","snapshot path is not a file");self.store.cas(&entry.digest)?;Ok(entry)}
+102:    pub fn read(&self,path:&str)->Result<Vec<u8>> {let entry=self.file(path)?;let path=self.store.cas(&entry.digest)?;ensure!(fs::metadata(&path)?.len()<=MAX_BYTES,"snapshot read exceeds 1MiB");Ok(fs::read(path)?)}
+103:    pub fn query(&self,op:&str,path:&str)->Result<Value> {
+113:    fn glob(&self,pattern:&str)->Result<Value> {
+115:        fn walk(view:&View,id:&str,prefix:&str,pattern:&[&str],depth:usize,seen:&mut usize,witness:&mut Vec<String>,found:&mut Vec<String>)->Result<()> {
+125:fn component_match(pattern:&str,name:&str)->bool {
+129:fn glob_match(pattern:&[&str],path:&[&str])->bool {
+135:    #[test] fn portable_names_and_paths(){for n in ["CON","aux.txt","LPT1","a.","..","a b","é"]{assert!(!name_valid(n));}for p in ["/a","a//b","../a","a\\b","C:/a"]{assert!(components(p).is_err());}assert!(components("src/A.cc").is_ok());}
+136:    #[test] fn glob_semantics(){assert!(glob_match(&["**","*.cc"],&["src","x.cc"]));assert!(glob_match(&["**","*.cc"],&["x.cc"]));assert!(!glob_match(&["*"],&["a","b"]));assert!(component_match("a?*","abc"));assert!(!component_match("a?","abc"));}
+137:    #[test] fn canonical_and_unknown_fields(){let d=Directory{protocol:PROTOCOL.into(),entries:vec![]};assert_eq!(canonical(&d).unwrap(),b"{\"entries\":[],\"protocol\":\"pbe-source-tree/v1\"}");assert!(serde_json::from_str::<Directory>(r#"{"entries":[],"protocol":"x","extra":1}"#).is_err());}

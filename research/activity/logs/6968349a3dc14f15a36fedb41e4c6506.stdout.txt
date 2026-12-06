@@ -1,0 +1,6 @@
+research/execution/proof.py:3:p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--name',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+research/execution/proof.py:5:def case(name,**kw):cases.append(dict(case=name,**kw));save(c.out/'cases.json',cases);print(name,flush=True)
+research/execution/proof.py:82:save(c.out/'summary.json',dict(status='pass',cases=len(cases),calls=len(c.rows),max_sampled_tree_rss=max(r['sampled_tree_peak_rss'] or 0 for r in c.rows)))
+research/composition/proof.py:3:p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--name',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+research/composition/proof.py:5:def case(name,**kw):cases.append(dict(case=name,**kw));save(c.out/'cases.json',cases);print(name,flush=True)
+research/composition/proof.py:61:    save(c.out/'summary.json',dict(status='pass',cases=len(cases),calls=len(c.rows),max_observed_file_bytes=max(v['total'] for r in c.rows for v in [r['after'],*r['length_observations']])) )

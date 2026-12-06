@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\capture\bench.py", line 34, in <module>
+    xs=sorted(x[metric] for x in rows);metrics[metric]=dict(median=statistics.median(xs),p95=xs[math.ceil(.95*len(xs))-1],max=max(xs))
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<' not supported between instances of 'int' and 'NoneType'

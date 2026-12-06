@@ -2,7 +2,17 @@
 
 Это ведомость исследовательской кампании, а не утверждение о прохождении G2.
 
-Новый follow-up: [снимки исходников и реальные действия в общем CAS](../execution/REPORT.md), RFC v0.24.
+Новый follow-up: [пакетный source ingress и immutable edits](../capture/REPORT.md), RFC v0.25.
+s3 устраняет повторное вычисление CAS ID при проверке ссылок внутри batch,
+сохраняя тот же durable commit. Парный контроль в одном бинарнике подтверждает
+снижение ID calls и стоимости16-file EditBatch; source head/generation и snapshot
+публикуются атомарно в общем arena. Повторены34 numeric и34 action regression
+records на каждом хосте (3 Windows action capability exclusions).
+Это не новый100M storage/readpath прогон и не закрытие численных G2 gates.
+Отрицательный контроль доказывает предел двух live scans; явные CAS edits
+не заменяют квалификацию ingress/capabilities и1M→10M namespace.
+
+Предыдущий follow-up: [снимки исходников и реальные действия в общем CAS](../execution/REPORT.md), RFC v0.24.
 e3 сохраняет общий каталог/arena и числовой evaluator, добавляя конечный source/action
 путь, атомарный action AC и actual-pack read потребителя после relocation.
 На хост: 34 case records (Windows: 31 сценарий + 3 ограничения), 34 группы
