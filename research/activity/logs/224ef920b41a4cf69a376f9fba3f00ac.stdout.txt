@@ -1,0 +1,80 @@
+"""Immutable source snapshots and optimized dual-backend candidate builds."""
+import argparse,hashlib,json,os,shutil,subprocess,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--source',help='exact archived source directory for historical candidate replay');a=p.parse_args()
+base=Path(a.root).resolve();out=base/f'build-{a.version}';out.mkdir(parents=True,exist_ok=False)
+project=out/'source';shutil.copytree(Path(a.source) if a.source else ROOT/'research/g2suite/native',project)
+if not a.source:
+    reference=project/'src/reference';reference.mkdir(exist_ok=True)
+    shutil.copy2(ROOT/'research/native/src/slice/store.rs',reference/'store.rs')
+env=dict(os.environ)
+if os.name=='nt':assert base.drive.upper()=='E:';env['CARGO_HOME']=str(base/'cargo')
+env.update(CARGO_TARGET_DIR=str(base/'target'),LIBCLANG_PATH=str(base/'tooling/clang/native'),RUSTFLAGS='-C target-cpu=native',
+           CFLAGS='/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native',
+           CXXFLAGS='/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native',CARGO_BUILD_JOBS='4')
+if os.name!='nt':env['BINDGEN_EXTRA_CLANG_ARGS']='-isystem /usr/lib/gcc/x86_64-linux-gnu/13/include'
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+data={'status':'running','sources':{p.relative_to(project).as_posix():sha(p) for p in project.rglob('*') if p.is_file()},
+      'environment':{k:env.get(k) for k in ['CARGO_HOME','CARGO_TARGET_DIR','LIBCLANG_PATH','RUSTFLAGS','CFLAGS','CXXFLAGS','CARGO_BUILD_JOBS','BINDGEN_EXTRA_CLANG_ARGS']},'commands':[]}
+for name,argv in [('version',['rustc','--version','--verbose']),('build',['cargo','build','--offline','--locked','--profile','perf','--manifest-path',str(project/'Cargo.toml')])]:
+    t=time.monotonic();r=subprocess.run(argv,env=env,capture_output=True)
+    row={'argv':argv,'exit_code':r.returncode,'seconds':time.monotonic()-t}
+    for stream in ['stdout','stderr']:
+        dest=out/(name+'.'+stream+'.txt');dest.write_bytes(getattr(r,stream));row[stream+'_sha256']=sha(dest)
+    data['commands'].append(row);(out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8');print(json.dumps(row),flush=True)
+    if r.returncode:print(r.stderr.decode('utf-8','replace')[-7000:]);r.check_returncode()
+binary=base/'target/perf'/('pbe-g2-suite.exe' if os.name=='nt' else 'pbe-g2-suite');dest=out/binary.name;shutil.copy2(binary,dest)
+data['binary']={'path':str(dest),'sha256':sha(dest)};data['status']='pass';(out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8');print(json.dumps(data['binary']))
+"""Reuse ACK/OS observer, adding process I/O before ACK and a long job deadline."""
+import json,os,sys
+from pathlib import Path
+import psutil
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'slice'))
+from measure import Runner as OriginalRunner
+class Runner(OriginalRunner):
+    def line(self,p,timeout=3600):
+        value=super().line(p,timeout)
+        self.io=psutil.Process(p.pid).io_counters()._asdict() if value else None
+        return value
+    def call(self,config,**kwargs):
+        row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        row['os_io']=self.io
+        self.log({'kind':'io_observation','id':row['id'],'os_io':self.io,'scope':'process file I/O counters on Windows; /proc storage read/write bytes plus syscall chars on Linux; excludes filesystem journal/global device write amplification'})
+        if row['value'] is None and row['stdout'].strip():row['value']=json.loads(row['stdout'])
+        return row
+"""Selective original Store reads; verified WSL guest page-cache eviction."""
+import argparse,ctypes,hashlib,json,mmap,os,shutil,sqlite3
+from pathlib import Path
+from runner import Runner
+HERE=Path(__file__).resolve().parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+base=Path(a.root);out=base/'p04-scale-v4';out.mkdir(exist_ok=False);build=json.loads((base/'build-v4/build.json').read_text());proof=json.loads((base/'p04-correctness-v4b/result.json').read_text());assert build['binary']==proof['binary']
+for path in [Path(__file__),HERE/'P04-CHUNK-PROTOCOL.md']:shutil.copy2(path,out/path.name)
+r=Runner(build['binary']['path'],out/'native');db=out/'chunks.db';rows=[]
+def call(action,**kw):
+    row=r.call(dict(op='p04',action=action,path=str(db),**kw));rows.append({'action':action,'config':kw,**row});return row
+call('seed',count=64)
+for block in range(5):
+    for indices in [[],[0],[0,31,63],list(range(64))]:
+        row=call('read',indices=indices);v=row['value']['result'];assert v['record_reads']==1+len(indices) and v['loaded_payload_bytes']==len(indices)*(1<<20)
+cold=[]
+if os.name!='nt':
+    con=sqlite3.connect(db);con.execute('PRAGMA wal_checkpoint(TRUNCATE)');con.close()
+    libc=ctypes.CDLL(None,use_errno=True);libc.mincore.argtypes=[ctypes.c_void_p,ctypes.c_size_t,ctypes.c_void_p];libc.mincore.restype=ctypes.c_int
+    def evict(path):
+        size=path.stat().st_size
+        if not size:return {'file':path.name,'bytes':0,'resident_pages':0}
+        with path.open('rb') as f:
+            os.fsync(f.fileno());os.posix_fadvise(f.fileno(),0,0,os.POSIX_FADV_DONTNEED)
+            mm=mmap.mmap(f.fileno(),0,flags=mmap.MAP_PRIVATE,prot=mmap.PROT_READ|mmap.PROT_WRITE)
+            ptr=ctypes.addressof(ctypes.c_char.from_buffer(mm));pages=(size+mmap.PAGESIZE-1)//mmap.PAGESIZE;vec=(ctypes.c_ubyte*pages)()
+            code=libc.mincore(ptr,size,vec);assert code==0,ctypes.get_errno();resident=sum(x&1 for x in vec);mm.close()
+        return {'file':path.name,'bytes':size,'pages':pages,'resident_pages':resident}
+    for block in range(5):
+        for indices in [[],[0]]:
+            receipts=[evict(p) for p in [db,Path(str(db)+'-wal')] if p.exists()]
+            qualified=all(x['resident_pages']==0 for x in receipts);r.log({'kind':'guest_cache_eviction','receipts':receipts,'qualified':qualified})
+            row=call('read',indices=indices);cold.append({'block':block,'indices':indices,'qualified':qualified,'eviction':receipts,'row_id':row['id']})
+result={'status':'pass','host':a.host,'build':build,'rows':rows,'cold':cold,'windows_os_cold':'unqualified' if os.name=='nt' else 'not applicable','guest_cold_scope':'WSL guest page cache only; host VHD and device cache not controlled'}
+(out/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8');print(json.dumps({'status':'pass','rows':len(rows),'cold_qualified':sum(x['qualified'] for x in cold)}))

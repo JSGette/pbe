@@ -1,0 +1,145 @@
+"""Append-only action journal and command runner for this research campaign.
+
+No shell interpolation. Raw command output is retained, never silently truncated.
+Only task commands without secrets may use this public evidence logger.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import uuid
+
+ROOT = Path(__file__).resolve().parents[2]
+ACTIVITY = ROOT / "research" / "activity"
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def append(row):
+    ACTIVITY.mkdir(parents=True, exist_ok=True)
+    with (ACTIVITY / "actions.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def note(action, detail, *, retrospective=False, paths=()):
+    files = {}
+    for name in paths:
+        p = ROOT / name
+        files[name] = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+    row = {"id": uuid.uuid4().hex, "recorded_at_utc": now(), "kind": "note",
+           "action": action, "detail": detail, "retrospective": retrospective,
+           "file_sha256": files}
+    append(row)
+    return row
+
+
+def run(argv, *, cwd=None, timeout=600, action="command"):
+    if not argv:
+        raise ValueError("empty command")
+    ident = uuid.uuid4().hex
+    ACTIVITY.mkdir(parents=True, exist_ok=True)
+    logs = ACTIVITY / "logs"
+    logs.mkdir(exist_ok=True)
+    out = logs / (ident + ".stdout.txt")
+    err = logs / (ident + ".stderr.txt")
+    record = {"id": ident, "kind": "command_started", "action": action,
+              "started_at_utc": now(), "argv": list(argv),
+              "cwd": str(Path(cwd or ROOT).resolve()), "timeout_seconds": timeout,
+              "stdout": str(out.relative_to(ROOT)).replace("\\", "/"),
+              "stderr": str(err.relative_to(ROOT)).replace("\\", "/")}
+    append(record)
+    start = time.perf_counter()
+    timed_out = False
+    with out.open("wb") as fo, err.open("wb") as fe:
+        try:
+            process = subprocess.Popen(argv, cwd=cwd or ROOT, stdout=fo, stderr=fe)
+            try:
+                code = process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                # Commands must own their child lifetime; research workers also
+                # have per-case deadlines. This runner only terminates its child.
+                process.kill()
+                code = process.wait()
+        except OSError as exc:
+            fe.write(str(exc).encode("utf-8"))
+            code = 127
+    result = {"id": ident, "kind": "command_finished", "finished_at_utc": now(),
+              "exit_code": code, "timed_out": timed_out,
+              "wall_seconds": time.perf_counter() - start,
+              "stdout_sha256": hashlib.sha256(out.read_bytes()).hexdigest(),
+              "stderr_sha256": hashlib.sha256(err.read_bytes()).hexdigest()}
+    append(result)
+    # Preserve full files; keep console output small and useful.
+    print(json.dumps({**record, **result}, ensure_ascii=False),flush=True)
+    for path in (out, err):
+        data = path.read_bytes()
+1-"""Check retained receipts/hashes/links, independently of experiment assertions."""
+2-import hashlib
+3-import json
+4-from pathlib import Path
+5-import re
+6-
+7-ROOT=Path(__file__).resolve().parents[2]
+8-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+9:rows=[json.loads(line) for line in (ROOT/"research/activity/actions.jsonl").read_text(encoding="utf-8").splitlines()]
+10-starts={};finished=set();checks=0
+11-for row in rows:
+12-    if row["kind"]=="command_started":
+13-        assert row["id"] not in starts;starts[row["id"]]=row
+14:    elif row["kind"] in ("command_finished","command_reconciled"):
+15-        assert row["id"] in starts and row["id"] not in finished
+16-        finished.add(row["id"]);start=starts[row["id"]]
+17-        for stream in ("stdout","stderr"):
+18-            assert sha(ROOT/start[stream])==row[stream+"_sha256"],row["id"]
+19-            checks+=1
+20:        if row["kind"]=="command_reconciled":
+21-            assert row["exit_code"] is None and row["outcome"]=="outer_exit_unavailable_nested_evidence_pass"
+22-            assert row["retrospective"] and row["reason"]
+23-            for name,digest in row["evidence_sha256"].items():
+24-                assert sha(ROOT/name)==digest;checks+=1
+25-            assert row["evidence_sha256"]
+26-summary=json.loads((ROOT/"research/results/summary.json").read_text())
+27-assert summary["qualification"]=="M0_INCOMPLETE"
+28-for host,value in summary["hosts"].items():
+29-    assert len(value["cases"])==17
+30-    for key,case in value["cases"].items():
+31-        raw=json.loads((ROOT/case["file"]).read_text(encoding="utf-8"))
+32-        assert key==raw["case"] and raw["status"]==case["status"]=="diagnostic_pass"
+33-        assert raw["m0_gate"]=="not_qualified"
+34-        for name,digest in {**raw["source_sha256"],"PROTOCOL.md":raw["protocol_sha256"]}.items():
+35-            assert sha(ROOT/"research/source-snapshots"/digest/name)==digest;checks+=1
+36-    extra=json.loads((ROOT/f"research/results/{host}-supplement.json").read_text())
+37-    assert extra["independent_seeds"]["data"]["checks"]==100000
+38-    assert extra["exact_scale"]["data"]["unrelated_collected"]==1000000
+39-    assert len(extra["crash"]["data"]["kill_points"])==4
+40-    for sample in extra["exact_scale"]["data"]["samples"]:
+41-        assert "edges" not in sample["access"]["table_reads"]
+42-        assert set(sample["access"]["table_writes"])<={"pins"}
+43-        assert sample["access"]["source_open_attempts"]==0 and not sample["extra_python_io_attempts"]
+44-        checks+=1
+45-lock=json.loads((ROOT/"conformance/bazel-9.3.3.lock.json").read_text())
+46-for host,key in (("windows","windows_x86_64_sha256"),("wsl","linux_x86_64_sha256")):
+47-    env=json.loads((ROOT/f"research/results/{host}-environment.json").read_text())
+48-    assert env["binaries"]["bazel"]["sha256"]==lock["oracle"][key];checks+=1
+49-assert sha(ROOT/"docs/architecture/sources/RFC-001-v0.4.pdf")=="f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0"
+50-for name in ("README.md","research/REPORT.md","research/REPLAY.md","docs/architecture/RFC-001.md"):
+51-    path=ROOT/name
+52-    for target in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding="utf-8")):
+53-        if target.startswith(("https:","http:","#")):continue
+54-        assert (path.parent/target.split("#",1)[0]).exists(),(name,target)
+55-        checks+=1
+56-pending=[starts[k]["action"] for k in starts.keys()-finished]
+57-assert all(x in ("verify-evidence",) for x in pending),pending
+58:print(json.dumps({"checks":checks,"journal_rows":len(rows),"completed_commands":sum(r["kind"]=="command_finished" for r in rows),
+59:                  "reconciled_commands":sum(r["kind"]=="command_reconciled" for r in rows),
+60-                  "pending_self_check":pending,"authoritative_diagnostics":34,"status":"evidence_verified","m0":"incomplete"}))

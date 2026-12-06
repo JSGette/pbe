@@ -1,0 +1,123 @@
+ M research/activity/actions.jsonl
+?? research/activity/logs/0a91ee59953a45a6b0c325dd39727e3c.stderr.txt
+?? research/activity/logs/0a91ee59953a45a6b0c325dd39727e3c.stdout.txt
+# P03–P05: ведомость доказательств и решений
+
+Это ведомость исследовательской кампании, а не утверждение о прохождении G2.
+Успешное завершение процесса означает совпадение с его оракулом. Численные
+пороги, полнота архитектуры и платформенная квалификация проверяются отдельно.
+Нормативные требования: [v0.4](../../docs/architecture/sources/RFC-001-v0.4.txt),
+разделы P03–P05; изменения владельца сохранены в [RFC](../../docs/architecture/RFC-001.md).
+Все значения, включая неудачные варианты, приведены в [отчете](REPORT.md) и
+[машинной сводке](summary.json). Порядок воспроизведения: [REPLAY](REPLAY.md).
+
+Основная масштабная серия P05 — `p05-scale-v4-recheck`: полный повтор
+117 операций на каждом хосте со строгим последовательным запуском Windows,
+затем WSL. Исходная `p05-scale-v4` сохранена как дополнительное свидетельство;
+ее межхостовая граница запуска не прошла квалификацию протокола. Подробности
+и причина повторения: [протокол](P05-RECHECK-PROTOCOL.md).
+
+| Требование / идея | Доказательство | Решение и граница |
+|---|---|---|
+| P03: native SQLite WAL/WITHOUT ROWID против RocksDB CF | `scale-v2`, `p03-tune-v6`; одинаковые 4 семейства, pack codec, FULL/sync, pack-before-index | Сохранить SQLite reference. Смена на RocksDB не обоснована полным lifecycle. |
+| 1M / 10M / 100M фактических записей | Поэтапная публикация в обе базы, чтение настоящих значений и 100k cursor | Проверено для 8-байтного логического ключа и 48-байтного locator. Не квалифицирует окончательную CAS-схему с 256-битными ID и binding indirection. |
+| Uniform, sequential, Zipf .8/1.2 | Baseline uniform/sequential/hot80/hot99; tuned uniform/sequential и дискретный Zipf | Hot80/99 явно не называются Zipf. Все три блока, warmup и настройка RocksDB сохранены. |
+| Fanout 1/4/16/128/1000; 1/4/16/64 submitters; 95/5 и 50/50 | Записи wait-таблицы; настоящие producer threads, ограниченная очередь к одному DB actor | Проверено. Это не 64 параллельных DB writer/read connection. |
+| Значения 32B…64KiB и чанки 1MiB | Смешанный lifecycle; `p03-boundaries-v9` / `v9b` | Обнаружена и исправлена загрузка oversized relocation batch до проверки бюджета. Исправление проверено на 32/96/256MiB. |
+| Ingest/update/open/recovery/delete/relocate/GC/compact | Полные traces, startup/operation/close, RSS/CPU/I/O; interrupted relocation | Проверено для адаптера. Recovery после kill не является power-cut proof. Нет доказательства атомарности каталогов/rename после потери питания. |
+| Atomic records/edges/binding | Faults после pack write/sync, до/после DB commit; старое/новое состояние в новом процессе | Ни одной частичной публикации в проверенных точках. |
+| Stalled reader и переезд pack | Два независимых reader pin; GC откладывается до закрытия/смерти последнего | Проверено coarse store epoch. Это не per-root pin в окончательной shared CAS-композиции. |
+| Quota / ENOSPC / corruption | Предварительная pack quota; corrupt/missing pack; WSL libc ENOSPC после нового pack write+sync | Проверено различимое fail-closed поведение. Quota не включает все DB/WAL/старые packs. Реальное заполнение тома и Windows ENOSPC не квалифицированы. |
+| ≥100k full point reads/s, ≥20k mixed node writes/s | Полные значения, checksum и generated-byte oracle; batch1024 для commits | Пороги не подменяются index-only gets или числом транзакций. Windows uniform read порог не достигнут; запись проходит исследованный профиль. |
+| Общий memory budget 32/96/256MiB | OS peak RSS + Rust allocator + SQLite/Rocks counters; shared Rocks cache/memtable manager | Наблюдаемые превышения не исключаются. Это не строгая общая ByteBudget, учитывающая каждый C++ allocator/FFI owner. |
+| Write amplification ≤5× | Процессные счетчики; отдельный WSL strace с pack/DB/WAL/SST/manifest | Syscall accounting отдельно от latency. Файловые/системные счетчики не доказывают device/NAND amplification и стоимость журналирования ФС. |
+| HDD/throttled control и полностью cold P03 | Не квалифицированы этой кампанией | Не объявлены pass. Решение reference допустимо, глобальная квалификация P03 остается открытой. |
+| P04: zero semantic/source/child-edge work при exact hit | [Ранее: depth1M + unrelated100M](../g2/REPORT.md), SQL authorizer и source trap | Доказательство reader сохранено; его нельзя переносить на evaluator. |
+| P04: выборочное чтение большого значения | `p04-correctness-v4b`, `p04-scale-v4`: 64×1MiB, 0/1/3/64 выбранных чанка | Ровно 1+N чтений записей, N MiB payload, независимый SHA-256; одинаковый root Windows/WSL. SQL authorizer считает обращения к колонкам, а не дисковые страницы. |
+| Revocation/context/type/corruption/leases | Новый chunk corpus + предыдущие [native lifetime](../g2/REPORT.md), [pin group](../multipin/REPORT.md) | Выборочная порча не заставляет читать соседний корректный chunk. Revocation закрывает admission; retained binding по-прежнему владеет данными. |
+| Cold/warm p95 и restart/open | 5 повторов каждого chunk arm; 10 WSL guest-cold arms, `mincore`=0 до чтения | Windows OS cold и host/VHD/device cold не доказаны. Fresh process не равен cold cache; малое N не устанавливает производственный tail. Порог standalone root не закрыт. |
+| P05: typed disk evaluator и RAM control | const/map/branch/join/stream/fail/wait; durable tickets/frames/waits/ready; SQLite-in-memory control | Реальный нерекурсивный evaluator. RAM control использует ту же SQLite схему, не оптимизированный HashMap. Integer stream — агрегат; это не реализация произвольных providers. |
+| 1M→100M inventory при фиксированном demand1k/10k | `p05-scale-v4-recheck`, три блока, 1/64 requesters, attach к настоящему inventory | Независимо от reader проверяются ответы, RSS и рост. Все наблюдения входят в сводку. |
+| 1M chain/fanin/fanout/stream/hot | Настоящие node definitions, persist-backed continuations/waits, exact executions | Проверено; не экстраполировать на произвольную сборку. |
+| 10M bipartite edges / diamonds / cycles2/100k | `p05-fairness-scale-v8`, `p05-scale-v4-recheck` | Пройдено по независимым формулам. 10M dependencies не означает 10M одновременно удерживаемых wait rows. Cycle detection выполняется при quiescence. |
+| Random sparse graphs / no lost wakeups | По 10k typed DAG seeds v4 и 10k настоящих async schedules v9 на хост | Малые случайные DAGs и конечные schedules проверены. Большой sparse-random stress и исчерпывающий model checking не заявлены. |
+| Реальное wait_io и workers1/4/8/16 | `p05-async-proof-v9`, `p05-async-scale-v9`; bounded job/completion queues, файл, задержка, CPU hash | Проверено отдельно от прежнего WAIT-барьера подписчиков. Metadata actor один; это не параллельные транзакции. |
+| Duplicate/stale wakeup, single-flight и shared consumer | Каждое успешное I/O completion повторяется; generation/state guard, 64 subscriber, detach original, million hot I/O | Проверяются точные producer counts и отсутствие повторного выполнения. |
+| Отмена последнего подписчика ≤1s | v4 counterexample → v5 stop-admission → v7 durable epoch fence, отдельный reap; v9 regression | Eager cleanup отклонен как граница отмены. Epoch fence перспективен, но 5 повторов не квалифицируют production p99; физический reclaim и file vacuum учитываются отдельно. |
+| Fairness: ten tiny requests | FIFO и reservation1/8 событий, isolated baseline, 5 блоков на million chain/hot | Диагностика, не доказательство одинаковой доли CPU: цена событий неоднородна. Производственная политика требует временной/байтовой квоты и композиции. |
+| 64/128/256/512MiB и 1/2/4/16/64 requesters | Window sweep + actual worker sweep, OS peak RSS и allocator counters | Наблюдаемые пределы проверены; owner-complete allocation admission не доказан. |
+| Oversized atomic / streamable aggregate | 1MiB atomic success; 128MiB под64MiB → ResourceExhausted до payload allocation; million stream | Проверено фиксированное reservation правило. Это не полная система decoded-byte leasing. |
+| Quota/backpressure/recovery composition | Worker queues bounded; store quota/error cases независимы | Scheduler-wide disk quota/backpressure, restart in-flight I/O, multi-epoch fairness и shared CAS/AC интеграция остаются отдельными требованиями. |
+
+Итоговое решение: результаты достаточны для сохранения SQLite reference,
+отказа от eager cancellation sweep как условия пользовательской отмены и
+продолжения epoch-fenced evaluator. **G2 — не pass; M0 — не закрыт.**
+Нативные Mac/ARM отложены владельцем; они не являются отрицательными или
+положительными результатами Windows/WSL. Общий 24-часовой soak и G0 review
+относятся к композиции M0 и здесь не подменяются короткими синтетическими runs.
+754:immutable segment store для значений/длинных списков. Production backend выбирается по P03/
+788:M0/P03 сравнивает SQLite и RocksDB; P16 (§15.4) добавляет собственный специализированный
+789:каталог. P03 сравнивает зрелые варианты на одном trace-shaped KV/schema benchmark; если SQLite
+945:   группировать до 2–5 ms/1–4 MiB (tune). Локальный miss не может быть «полупопаданием». Crash
+2077:P02/P05/P08 and stress matrix §15.5.
+2258:P03 remains the database economics baseline. P16 additionally tests a PageCatalog built for immutable
+2295:on recorded key/size/fanout/operation distributions from P00/P03/P09/P10, then integrated P12 and later
+3350: P03                              Disk-native metadata DB/pack   P00                           GraphStore, G2
+3353: P04                            Exact hit без semantic          P01/P03                         Central immutable contract,
+3356: P05                       Bounded evaluator:            P03/P04                 No graph-sized RAM, G2
+3360: P06                           Cross-snapshot dynamic        P01/P04                      Shared analysis, G3
+3363: P07                     No global phase barriers,       P05                               Early execution architecture,
+3366: P08                         Shared physical action          P02/P05                        Multiworktree/action
+3370: P09                           Frozen Starlark value           P01/P03                        Bazel dialect approach, G5
+3374: P10                           OTel + lossless BEP projection    P00; P05/P08 synthetic            OTel-first telemetry, G5
+3383: P13                            Lightweight scheduler/         P00/P05 interfaces           G6 runtime decision
+3386: P14                       Compact containers, arena,     P00/P03 interfaces           G6 data layout and
+3392: P16                              Specialized PageCatalog vs      P00/P03/P04 interfaces        G6 DB decision
+3395:P00/P01/P03/P09 standalone tracks can overlap after schemas/protocol freeze. P13–P16 are bounded
+3429:documented; independent wall calibration within 1% or 1 ms (whichever larger) on controlled ≥100 ms jobs,
+3456:show O(k×tree depth) index work plus changed byte cost. Proposed warm p95 single-small-edit seal ≤25 ms
+3505:P03 — Metadata store: compare SQLite vs RocksDB with graph-shaped access
+3536:atomic batch profile (§5.1); publish p50/p95/p99 and batching/fsync policy. P03 selects winner based on full
+3545:P04 — Exact sealed lookup and immutable lifetime
+3554:Matrix: 1/1k/1M chain, 10M unrelated records, 100M sparse store (P03 data), process restart + cold/warm
+3565:remain measured; no artificial requirement to skip needed availability reads. Proposed p95 ≤5 ms cold
+3566:process/store-open excluded (report open separately) for small root on reference NVMe, ≤1 ms warm; main
+3581:P05 — Bounded evaluator, continuations and demand scheduler
+3613:disposable scheduler + safety model + trace-shaped record access distributions feeding P03.
+3645:path still P04 zero. For unrelated edit where all required explicit projections identical, no recursive proof
+3768:and synthetic event/action fixtures (or P05/P08 streams); actual pinned BEP proto encoder and BES test
+3797:reset semantics. Default ≤3% CPU / ≤5% p50 wall on P05/P08 representative quiet runs relative to same
+3864:Gate: P01/P02/P04/P05/P07/P08/P09/P10 correctness and applicable performance gates remain true under
+3890:unbounded wait/future list, same output/deadlock/cancel correctness, match P05 and §10.9.4; choose
+3903:sanitizers and four-host vectors, P04/P05 unchanged; §10.9.4 thresholds including integrated workload. Do
+3929:adapters: prepared/batched SQLite WAL + packs; P03 winner (RocksDB/SQLite); narrow PageCatalog
+3934:bytes, charged page cache, CPU and real trace replay. Gate: P03/P04 correctness, no committed false hit,
+4143:  id = "P04"
+4212: G2 — Disk & demand core             P03/P04/P05 store selection, zero       Redesign identity, paging or store; do
+4276: and CAS                                 SourceFs/ArtifactFs/HostFs/PAL,        P01–P04 regressions incl. 1M-depth
+4387: STO-001                           Chosen P03/P16 backend schema for    CORE-001; durable commit and
+4456:                               packs as reference, pluggable   untested custom DB or         P03/P16 benchmark decides
+//! Chunked-demand arm using the unchanged original Store, not the P03 adapter.
+use anyhow::{ensure,Result};use serde_json::{json,Value};use sha2::{Digest,Sha256};
+use std::{path::Path,time::Instant};use crate::{original_store::Store,storage::payload};
+pub fn run(c:&Value)->Result<Value>{let open=Instant::now();let mut store=Store::open(Path::new(c["path"].as_str().unwrap()))?;let open_ns=open.elapsed().as_nanos()as u64;
+ let context=c["context"].as_str().unwrap_or("p04-chunks-v1");let action=c["action"].as_str().unwrap_or("read");let begin=Instant::now();
+ match action{
+  "seed"=>{let count=c["count"].as_u64().unwrap_or(64);ensure!(count>0&&count<=256,"chunk count bound");let mut ids=Vec::new();
+   for i in 0..count{let bytes=payload(i,1<<20,0);ids.push(store.transaction(||store.put("blob",&bytes,&[]))?);}
+   let manifest=json!({"type":"chunks-v1","chunks":ids,"chunk_bytes":1<<20});
+   let root=store.transaction(||{let root=store.json("target",&manifest,&ids)?;store.bind(context,"//:chunks",&root)?;Ok(root)})?;
+   Ok(json!({"action":action,"root":root,"chunks":ids,"open_ns":open_ns,"wall_ns":begin.elapsed().as_nanos()as u64,"counts":store.counts()?}))
+  },
+  "read"=>{let requested=c["indices"].as_array().cloned().unwrap_or_default();let(lease,bytes,lookup)=store.acquire(context,"//:chunks")?;let root=lease.root.clone();
+   let result=(||->Result<Value>{let manifest:Value=serde_json::from_slice(&bytes)?;ensure!(manifest["type"]=="chunks-v1","type mismatch");let ids=manifest["chunks"].as_array().unwrap();let mut digest=Sha256::new();let mut loaded=0;let mut per_chunk=Vec::new();
+    for index in &requested{let index=index.as_u64().unwrap()as usize;ensure!(index<ids.len(),"chunk index out of bounds");let t=Instant::now();let blob=store.get(ids[index].as_str().unwrap(),"blob")?;per_chunk.push(t.elapsed().as_nanos()as u64);ensure!(blob==payload(index as u64,1<<20,0),"independent generated-byte check");loaded+=blob.len();digest.update(&blob);}
+    let digest:String=digest.finalize().iter().map(|b|format!("{b:02x}")).collect();
+    Ok(json!({"root":root,"lookup":lookup,"requested_chunks":requested,"loaded_payload_bytes":loaded,"manifest_bytes":bytes.len(),"record_reads":store.reads.get(),"digest":digest,"chunk_ns":per_chunk}))})();
+   let release_ns=store.release(lease)?;let mut value=result?;value["open_ns"]=json!(open_ns);value["wall_ns"]=json!(begin.elapsed().as_nanos()as u64);value["release_ns"]=json!(release_ns);Ok(value)
+  },
+  "gc"=>store.gc(),"counts"=>store.counts(),
+  "revoke"=>Ok(json!({"removed":store.unbind(context,"//:chunks",true)?})),
+  _=>anyhow::bail!("unknown P04 action")
+ }
+}

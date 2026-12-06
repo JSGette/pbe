@@ -1,0 +1,100 @@
+# P04: layout больших записей и lifetime локального читателя
+
+2026-12-06. Windows x86_64 и Linux x86_64 в WSL, SSD E:, O3/LTO.
+
+Найдены два независимых источника задержки exact hit: широкие строки
+`WITHOUT ROWID` и запись durable lease при каждом локальном чтении.
+Проверены ROWID-контроль и shared GC guard. У первоначального guard обнаружено
+удержание WAL; короткая read-only транзакция устраняет этот эффект, сохраняя
+защиту данных. **G2 и M0 остаются открытыми**: глобальная задержка GC требует
+quota/backpressure и интеграции с pack-backed CAS, а остальные ворота M0 не исчезли.
+
+На глубине 1M с 100M посторонних записей warm acquire p95 короткого guard:
+**0.0334 мс Windows** и
+**0.0098 мс WSL**.
+Отношение p95 durable/short составляет **27.2× / 243.1×**.
+Это сравнение одного standalone acquire внутри живого процесса; оно не является
+ускорением полной сборки, Bazel или нового процесса. Release, open и полный
+process wall показаны отдельно ниже.
+
+## Доказательства и версии
+
+[Windows archive](evidence/windows.zip), [WSL archive](evidence/wsl.zip), соседние
+SHA-256 manifests, [summary.json](summary.json), [независимый audit](audit.py),
+[replay](REPLAY.md), [журнал действий](../activity/actions.jsonl).
+Аудит выполнил **199,649 проверок**, сверил
+**2,587 native process receipts** и
+**25,463 ответов чтения**
+по всем версиям/контролям. Основная rp3 scale-серия содержит
+**15,150 ответов**.
+
+Финальный rp3 corpus: **108 сценариев на каждом хосте**, в том числе
+64 реальные гонки admission/unbind/GC (32 на каждый epoch mode), два независимых
+reader процесса, close/death, revocation, conflicts, corruption и missing records.
+В этих реальных гонках admission успел завершиться
+64/64 Windows и
+64/64 WSL;
+и miss, и успешное удержание имеют допустимый результат.
+Отдельно 10k seeds конечной двухшаговой модели с 2M assertions на хост.
+Это одинаковый набор seeds на двух платформах, не 20k независимых моделей,
+не exhaustive model checking и не замена процессным тестам.
+
+rp1 вводит long epoch; rp2 добавляет raw root/label для старого большого fixture;
+rp3 сравнивает durable, long epoch и short epoch в одном бинарнике.
+Базовый Store и canonical identity не менялись; его SHA-256
+`a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc`.
+Все source snapshots, Cargo.lock, compiler output и binary hashes сохранены.
+Нативные Mac/ARM отложены владельцем.
+
+## A. Физический layout при неизменном коде и lease
+
+[Протокол](PROTOCOL.md) зафиксирован до измерений. Один старый v9 binary,
+одинаковые 64×1MiB chunks и manifest, WAL/FULL, mmap=0, cache=8MiB,
+fsync lease-файла и транзакционные acquire/release. Только таблица `records`
+меняется с WITHOUT ROWID на ROWID + уникальный индекс ID. `NOT NULL` указан
+явно, чтобы сохранить ограничение старого primary key. Это новые disposable
+fixtures, а не миграция пользовательского кеша.
+
+Root в обоих layouts/хостах:
+`538c7bf19c799eb7079ae2406e9e32a6b7785369873202d3576b38a214596e12`.
+Python независимо проверяет canonical RecordId и SHA-256 payload; SQLite
+integrity/FK checks проходят перед timings. Пять блоков со сменой порядка.
+Свежие процессы имеют **cache uncontrolled**, это не гарантированный warm/cold.
+
+| Хост | Layout | Chunks | Acquire p50 ms | Integrity p50 ms | Операция p50 ms | Process read bytes/chars |
+|---|---|---|---|---|---|---|
+| windows | without-rowid | 0 | 7.7396 | 3.8525 | 8.0828 | 10562678 |
+| windows | rowid | 0 | 1.3777 | 0.0452 | 1.7881 | 53348 |
+| windows | without-rowid | 1 | 7.5584 | 3.8403 | 12.7720 | 17915226 |
+| windows | rowid | 1 | 1.3697 | 0.0475 | 4.0150 | 1110114 |
+| windows | without-rowid | 3 | 7.7566 | 3.9141 | 22.8908 | 33669516 |
+| windows | rowid | 3 | 1.3566 | 0.0442 | 8.1730 | 3219550 |
+| windows | without-rowid | 64 | 7.7636 | 3.8762 | 312.8984 | 487175154 |
+| windows | rowid | 64 | 1.4558 | 0.0483 | 135.0945 | 67514340 |
+| wsl | without-rowid | 0 | 5.3736 | 1.3034 | 6.4601 | 10573182 |
+| wsl | rowid | 0 | 3.2000 | 0.0243 | 4.3087 | 63852 |
+| wsl | without-rowid | 1 | 5.0022 | 1.1527 | 8.4483 | 17925730 |
+| wsl | rowid | 1 | 3.2335 | 0.0231 | 6.1562 | 1120618 |
+| wsl | without-rowid | 3 | 4.9472 | 1.1055 | 12.5803 | 33680020 |
+| wsl | rowid | 3 | 3.3963 | 0.0239 | 9.6086 | 3230054 |
+| wsl | without-rowid | 64 | 4.9235 | 1.1364 | 131.8601 | 487185658 |
+| wsl | rowid | 64 | 3.3767 | 0.0251 | 110.6220 | 67524844 |
+
+Windows bytes — процессный счетчик file read bytes, WSL chars — read syscall
+characters; они не равны физическим SSD bytes. WSL storage read_bytes в этой
+серии равен нулю вследствие кеша. Тем не менее одинаковый бинарник и смена только
+layout дают причинное свидетельство лишнего чтения широкого индекса:
+root-only Windows 10,562,678 → 53,348 bytes, integrity 3.8525 → 0.0452 мс.
+Прежний SQL authorizer считал логические обращения, поэтому этот эффект не был
+виден в `record_reads=1`. Точная стоимость отдельных внутренних SQLite btree
+операций не профилировалась. Результат поддерживает компактный каталог/locators,
+но не выбирает окончательную CAS-схему и не пересматривает P03 backend decision.
+
+## B/C. Три вида временного reader lifetime
+
+- `durable`: неизменный per-root lease — файл, lock, sync, INSERT/DELETE и commits.
+- `epoch`: общий shared kernel lock на неизменяемом gate inode плюс read transaction
+  на всё потребление. GC берет exclusive lock или возвращает `deferred`.
+- `epoch-short`: тот же guard на всё потребление; read-only transaction заканчивается
+  сразу после точной проверки binding/admission/root. Дальше используются immutable
+  RecordId; shared guard препятствует GC. Отдельной записи lease на каждый hit нет.

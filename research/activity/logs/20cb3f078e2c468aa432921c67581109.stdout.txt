@@ -1,0 +1,13 @@
+195-- Audit выявил одну усеченную запись начала read-only inspection при одновременной
+196-  Windows append. Native benchmark receipts не повреждены. Полный исходный журнал
+197-  [сохранён](../activity/recovery/readpath-20261206/original-actions.jsonl.gz),
+198-  [реконструкция](../activity/recovery/readpath-20261206/reconstruction.json) явно
+199-  основана на полном exec tool response; остальные bytes не изменены.
+200-  Logger теперь сериализует запись OS lock. Восемь реальных writers записали
+201:  1600 длинных UTF-8 строк без потерь; [proof](journal-proof.json) и compressed
+202-  [raw journal](evidence/journal-stress.jsonl.gz) проверяются audit.
+203-
+204-## Решение для RFC и оставшаяся работа
+205-
+206-Разделять компактный lookup index и крупные payload; проверять physical/page I/O
+207-отдельно от semantic record census. Исследовать process-scoped temporary reader

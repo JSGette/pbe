@@ -1,0 +1,85 @@
+При N=5 эмпирический p95 совпадает с максимумом.
+
+| Хост | Fixture | Mode | N | Acquire p50 ms | Acquire p95/max ms | Операция p50 ms |
+|---|---|---|---|---|---|---|
+| wsl | small | durable | 5 | 3.7873 | 4.0076 | 4.8818 |
+| wsl | small | epoch | 5 | 0.2228 | 0.2268 | 0.2438 |
+| wsl | small | epoch-short | 5 | 0.2340 | 0.2353 | 0.2488 |
+| wsl | chunks | durable | 5 | 4.5010 | 5.8464 | 5.6857 |
+| wsl | chunks | epoch | 5 | 0.6795 | 0.7313 | 0.7049 |
+| wsl | chunks | epoch-short | 5 | 0.6939 | 0.7456 | 0.7118 |
+
+## Цена stalled reader: WAL и GC
+
+После acquisition root unbound; writer публикует 32×1MiB неподвязанных blobs.
+Проверено чтение удерживаемого child до release. Одинаковые byte counts получены
+на обеих платформах; время GC/VACUUM сохранено в summary.
+
+| Хост | Mode | Фаза | Records | DB bytes | WAL bytes | GC deferred |
+|---|---|---|---|---|---|---|
+| windows | durable | held-after-gc | 3 | 35737600 | 4293072 | False |
+| windows | durable | released-after-gc | 0 | 35737600 | 0 | False |
+| windows | durable | after-explicit-vacuum | 0 | 36864 | 0 | — |
+| windows | epoch | held-after-gc | 35 | 2134016 | 34204272 | True |
+| windows | epoch | released-after-gc | 0 | 35737600 | 0 | False |
+| windows | epoch | after-explicit-vacuum | 0 | 36864 | 0 | — |
+| windows | epoch-short | held-after-gc | 35 | 35737600 | 4284832 | True |
+| windows | epoch-short | released-after-gc | 0 | 35737600 | 0 | False |
+| windows | epoch-short | after-explicit-vacuum | 0 | 36864 | 0 | — |
+| wsl | durable | held-after-gc | 3 | 35737600 | 4293072 | False |
+| wsl | durable | released-after-gc | 0 | 35737600 | 0 | False |
+| wsl | durable | after-explicit-vacuum | 0 | 36864 | 0 | — |
+| wsl | epoch | held-after-gc | 35 | 2134016 | 34204272 | True |
+| wsl | epoch | released-after-gc | 0 | 35737600 | 0 | False |
+| wsl | epoch | after-explicit-vacuum | 0 | 36864 | 0 | — |
+| wsl | epoch-short | held-after-gc | 35 | 35737600 | 4284832 | True |
+| wsl | epoch-short | released-after-gc | 0 | 35737600 | 0 | False |
+| wsl | epoch-short | after-explicit-vacuum | 0 | 36864 | 0 | — |
+
+Long epoch удержал **34,204,272** WAL bytes. Short epoch позволил checkpoint и
+оставил **4,284,832** WAL bytes, близко к **4,293,072** durable control.
+При этом обе epoch-схемы удерживают все 35 records до release; per-root durable
+lease позволяет убрать 32 unrelated garbage records сразу. Следовательно,
+short transaction устраняет удержание snapshot, **но не глобальную задержку GC**.
+Зависший consumer способен задержать сборку мусора неограниченно; без disk quota
+и admission/backpressure данный вариант не должен становиться default.
+
+После release GC удаляет строки, checkpoint освобождает WAL. Сам DB file
+остаётся 35,737,600 bytes; отдельный VACUUM уменьшает его до 36,864 bytes.
+Row reclaim, reusable free pages и возврат файла ОС — разные операции.
+Не следует называть быстрый release постоянным временем полного освобождения места.
+
+## Ошибки harness и прозрачность журнала
+
+- Первый Stage A Python oracle использовал неверное смещение payload после
+  16-byte header. Native проверки прошли, campaign остановилась на первом chunk.
+  Исправленная полная v2 серия независима; первый script и receipts сохранены.
+- Первый WSL interactive observer обращался к `/proc/PID/io` после выхода holder
+  без ACK. Исправлен только интерактивный reader; benchmark ACK/OS observer не менялся.
+  Неудачная попытка и полный последующий corpus сохранены.
+- Audit выявил одну усеченную запись начала read-only inspection при одновременной
+  Windows append. Native benchmark receipts не повреждены. Полный исходный журнал
+  [сохранён](../activity/recovery/readpath-20261206/original-actions.jsonl.gz),
+  [реконструкция](../activity/recovery/readpath-20261206/reconstruction.json) явно
+  основана на полном exec tool response; остальные bytes не изменены.
+  Logger теперь сериализует запись OS lock. На каждом из двух хостов восемь
+  реальных writers записали 1600 длинных UTF-8 строк без потерь. Audit проверяет
+  [Windows proof](journal-proof.json), [WSL proof](journal-proof-wsl.json) и
+  compressed raw journals: [Windows](evidence/journal-stress.jsonl.gz),
+  [WSL](evidence/journal-stress-wsl.jsonl.gz).
+
+## Решение для RFC и оставшаяся работа
+
+Разделять компактный lookup index и крупные payload; проверять physical/page I/O
+отдельно от semantic record census. Исследовать process-scoped temporary reader
+ownership без durable write на каждый hit; lifetime SQLite snapshot не должен
+автоматически совпадать с lifetime consumer. Сохранить короткую transaction +
+guard как следующий кандидат, а long snapshot — как измеренный отрицательный контроль.
+
+CAS и локальный AC по умолчанию, отсутствие output base и source tree через CAS
+остаются в концепции. Это исследование не добавляет product output directories.
+Следующий обязательный шаг — bounded retention/admission quota и более узкое
+pinning вместе с pack relocation, recovery и concurrent GC. Не закрыты полный
+owner accounting, Windows/device cold, power-loss и прочие
+[критерии M0](../M0-GATES.md). Исходный durable baseline по-прежнему имеет свой
+latency miss; быстрый отдельный prototype не превращает весь P04/G2 в pass.

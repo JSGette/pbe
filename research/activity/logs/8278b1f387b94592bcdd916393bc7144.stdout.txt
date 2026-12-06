@@ -1,0 +1,120 @@
+
+Name           Used (GB)     Free (GB) Provider      Root                                               CurrentLocation
+----           ---------     --------- --------      ----                                               ---------------
+C                 434.71         41.14 FileSystem    C:\                                 ...rktrees\pbe-m0-20261205\pbe
+E                1484.16        378.84 FileSystem    E:\                                                               
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\pbe-m0-20261205\g2suite\p04-scale-v4\chunks.leases
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\pbe-m0-20261205\g2suite\p04-scale-v4
+PSChildName       : chunks.leases
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : chunks.leases
+FullName          : E:\pbe-m0-20261205\g2suite\p04-scale-v4\chunks.leases
+Parent            : p04-scale-v4
+Exists            : True
+Root              : E:\
+Extension         : .leases
+CreationTime      : 12/5/2026 9:40:58 PM
+CreationTimeUtc   : 12/5/2026 8:40:58 PM
+LastAccessTime    : 12/5/2026 10:39:49 PM
+LastAccessTimeUtc : 12/5/2026 9:39:49 PM
+LastWriteTime     : 12/5/2026 9:41:01 PM
+LastWriteTimeUtc  : 12/5/2026 8:41:01 PM
+Attributes        : Directory
+Mode              : d-----
+BaseName          : chunks.leases
+Target            : {}
+LinkType          : 
+
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\pbe-m0-20261205\g2suite\p04-scale-v4\native
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\pbe-m0-20261205\g2suite\p04-scale-v4
+PSChildName       : native
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : native
+FullName          : E:\pbe-m0-20261205\g2suite\p04-scale-v4\native
+Parent            : p04-scale-v4
+Exists            : True
+Root              : E:\
+Extension         : 
+CreationTime      : 12/5/2026 9:40:58 PM
+CreationTimeUtc   : 12/5/2026 8:40:58 PM
+LastAccessTime    : 12/5/2026 10:39:49 PM
+LastAccessTimeUtc : 12/5/2026 9:39:49 PM
+LastWriteTime     : 12/5/2026 9:40:58 PM
+LastWriteTimeUtc  : 12/5/2026 8:40:58 PM
+Attributes        : Directory
+Mode              : d-----
+BaseName          : native
+Target            : {}
+LinkType          : 
+
+
+LastWriteTime : 12/5/2026 9:41:01 PM
+Length        : 67469312
+Name          : chunks.db
+
+
+LastWriteTime : 12/5/2026 9:39:13 PM
+Length        : 1452
+Name          : P04-CHUNK-PROTOCOL.md
+
+
+LastWriteTime : 12/5/2026 9:39:13 PM
+Length        : 2974
+Name          : p04_scale.py
+
+
+LastWriteTime : 12/5/2026 9:41:01 PM
+Length        : 94665
+Name          : result.json
+
+mod storage;
+mod workloads;
+mod accounting;
+mod evaluator;
+mod async_workers;
+#[allow(dead_code)]mod original_store {include!("reference/store.rs");}
+mod p04;
+mod submitters;
+use anyhow::Result;
+use serde_json::{json,Value};
+use std::{io::{self,Write},time::Instant};
+
+fn run()->Result<Value>{let arg=std::env::args().nth(1).ok_or_else(||anyhow::anyhow!("JSON config argument required"))?;
+ let config:Value=serde_json::from_str(&arg)?;match config["op"].as_str(){Some("eval")=>evaluator::run(&config),Some("reap-eval")=>evaluator::reap(&config),Some("inspect-eval")=>evaluator::inspect(&config),Some("seed-eval-inventory")=>evaluator::seed_inventory(&config),Some("p04")=>p04::run(&config),_=>workloads::run(&config)}}
+fn main(){let start=Instant::now();let mut result=match run(){Ok(value)=>json!({"status":"pass","result":value,"native_ns":start.elapsed().as_nanos()as u64}),Err(e)=>json!({"status":"error","error":format!("{e:#}"),"native_ns":start.elapsed().as_nanos()as u64})};result["allocation"]=accounting::snapshot();
+ println!("{result}");io::stdout().flush().unwrap();if std::env::args().any(|a|a=="--ack"){let mut ack=String::new();io::stdin().read_line(&mut ack).unwrap();}
+ if result["status"]!="pass"{std::process::exit(2)}
+}
+"""One host-tuned binary with runtime timing on/off and immutable receipts."""
+import argparse,hashlib,json,os,shutil,subprocess
+from pathlib import Path
+HERE=Path(__file__).resolve().parent; ROOT=HERE.parents[1]
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+p=argparse.ArgumentParser();p.add_argument('--output',required=True);p.add_argument('--bin-dir',required=True);p.add_argument('--target',required=True);a=p.parse_args()
+out=Path(a.output).resolve();out.mkdir(parents=True,exist_ok=False)
+bins=Path(a.bin_dir).resolve();bins.mkdir(parents=True,exist_ok=False)
+target=Path(a.target).resolve();assert os.name!='nt' or target.drive.upper()=='E:'
+env={**os.environ,'CARGO_TARGET_DIR':str(target),'RUSTFLAGS':'-C target-cpu=native',
+     'CFLAGS':'/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native'}
+data={'status':'running','sources':{},'environment':{k:env[k] for k in ('CARGO_TARGET_DIR','RUSTFLAGS','CFLAGS')},'commands':[]}
+files=[ROOT/'research/native/Cargo.toml',ROOT/'research/native/Cargo.lock',ROOT/'research/native/src/bin/pbe-lease-cost.rs',
+       ROOT/'research/native/src/slice/store.rs',ROOT/'research/native/src/slice/sqlite_memory.rs',*HERE.glob('*.py'),HERE/'PROTOCOL.md',* (HERE/'generated').glob('*')]
+for path in files:
+    digest=sha(path);dest=out/'sources'/digest/path.name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(path.read_bytes());data['sources'][path.relative_to(ROOT).as_posix()]=digest
+def save(): (out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+save()
+for name,argv in [('version',['rustc','--version','--verbose']),('build',['cargo','rustc','--offline','--locked','--profile','perf','--manifest-path','research/native/Cargo.toml','--bin','pbe-lease-cost','--','-A','dead_code'])]:
+    r=subprocess.run(argv,cwd=ROOT,env=env,capture_output=True)
+    for stream,value in [('stdout',r.stdout),('stderr',r.stderr)]: (out/(name+'.'+stream+'.txt')).write_bytes(value)
+    data['commands'].append({'name':name,'argv':argv,'exit_code':r.returncode,**{s+'_sha256':sha(out/(name+'.'+s+'.txt')) for s in ('stdout','stderr')}});save();r.check_returncode()
+    if name=='version': assert b'rustc 1.94.0' in r.stdout
+extension='.exe' if os.name=='nt' else '';source=target/'perf'/('pbe-lease-cost'+extension);dest=bins/source.name
+shutil.copy2(source,dest);data['binary']={'path':str(dest),'sha256':sha(dest)};data['status']='pass';save();print(json.dumps(data['binary']))
+
+

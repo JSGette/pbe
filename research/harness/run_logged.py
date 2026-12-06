@@ -24,10 +24,32 @@ def now():
 
 def append(row):
     ACTIVITY.mkdir(parents=True, exist_ok=True)
-    with (ACTIVITY / "actions.jsonl").open("a", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
-        f.flush()
-        os.fsync(f.fileno())
+    payload = (json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
+    # Windows append can seek to EOF separately from the write. Serialize writers,
+    # including multi-write UTF-8 records; readers need not take this short lock.
+    with (ACTIVITY / "actions.jsonl").open("a+b", buffering=0) as f:
+        if os.name == "nt":
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+        try:
+            f.seek(0, os.SEEK_END)
+            remaining = memoryview(payload)
+            while remaining:
+                written = f.write(remaining)
+                if not written:
+                    raise OSError("journal write made no progress")
+                remaining = remaining[written:]
+            os.fsync(f.fileno())
+        finally:
+            if os.name == "nt":
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 
 
 def note(action, detail, *, retrospective=False, paths=()):

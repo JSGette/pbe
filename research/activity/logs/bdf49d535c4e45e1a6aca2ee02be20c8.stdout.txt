@@ -1,0 +1,267 @@
+@functools.lru_cache(maxsize=16)
+def selected_digest(indices):
+    h=hashlib.sha256()
+    for i in indices:h.update(chunk(i))
+    return h.hexdigest()
+def q(values,p):return sorted(values)[math.ceil(len(values)*p)-1]
+def latency(samples):
+    acq=[v['lookup']['lookup_ns']/1e6 for v in samples];total=[v['wall_ns']/1e6 for v in samples]
+    return dict(n=len(samples),acquire_p50_ms=statistics.median(acq),acquire_p95_ms=q(acq,.95),acquire_p99_ms=q(acq,.99),acquire_max_ms=max(acq),total_p50_ms=statistics.median(total),total_p95_ms=q(total,.95),release_p50_ms=statistics.median(v['release_ns']/1e6 for v in samples))
+report={'hosts':{},'scope':'P04 layout/local-lifetime experiment; not full G2 qualification'}
+for host in ['windows','wsl']:
+    m=json.loads((HERE/'evidence'/f'{host}-manifest.json').read_text(encoding='utf-8'));archive=HERE/'evidence'/m['archive'];check(sha(archive.read_bytes())==m['archive_sha256'])
+    with zipfile.ZipFile(archive) as z:
+        check(set(z.namelist())==set(m['files']));files={name:z.read(name) for name in z.namelist()}
+    for name,value in files.items():check(sha(value)==m['files'][name]['sha256'] and len(value)==m['files'][name]['bytes'],name)
+    def read(name):return json.loads(files[name])
+    for version in ['rp1','rp2','rp3']:
+        b=read(f'build-{version}/build.json');check(b['status']=='pass')
+        for path,digest in b['sources'].items():check(sha(files[f'build-{version}/source/{path}'])==digest,path)
+        check(b['sources']['src/reference/store.rs']=='a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc')
+    check(files['build-rp3/source/src/read_epoch.rs']==(HERE/'read_epoch.rs').read_bytes())
+    raw_roots={};finish={};io={};configs={};processes=0;native_samples=0;utc_backsteps=[]
+    for name,data in files.items():
+        if not name.endswith('/native/commands.jsonl'):continue
+        active={};previous=None
+        for row in map(json.loads,data.splitlines()):
+            if previous and row.get('utc','')<previous:utc_backsteps.append(dict(journal=name,utc=row['utc'],previous=previous))
+            previous=row.get('utc',previous)
+            kind=row['kind']
+            if kind=='start':check(not active,(name,'overlapping measured commands'));active[row['id']]=row
+            elif kind=='finish':
+                check(row['id'] in active);start=active.pop(row['id']);check(start['argv']==row['argv'])
+                check(row['id'] not in finish);finish[row['id']]=row;config=json.loads(row['argv'][1]);configs[row['id']]=config;processes+=1
+                value=json.loads(row['stdout']);check((row['exit_code']==0)==(value['status']=='pass'))
+                if value['status']!='pass':continue
+                if config.get('op')=='p04' and config.get('action')=='seed':
+                    ids=[identity('blob',chunk(i),[]) for i in range(config['count'])]
+                    payload=canonical(dict(type='chunks-v1',chunks=ids,chunk_bytes=2**20));root=identity('target',payload,ids)
+                    check(value['result']['root']==root and value['result']['chunks']==ids);raw_roots[root]=sha(payload)
+            elif kind=='io_observation':io[row['id']]=row['os_io']
+        check(not active,(name,'incomplete measured command'))
+    # Deep fixture roots are recomputed from independent canonical input receipts.
+    for campaign in ['readpath-scale-v1','readpath-scale-v2']:
+        source=read(campaign+'/deep-source-receipt.json')
+        for v in source['roots'].values():
+            payload=canonical(v['value']);check(identity('target',payload,v['refs'])==v['id']);raw_roots[v['id']]=sha(payload)
+    for key,row in finish.items():
+        config=configs[key];value=json.loads(row['stdout'])
+        if value['status']!='pass':continue
+        if config.get('op')=='readpath' and config.get('action','read')=='read':
+            samples=value['result']['samples'];check(len(samples)==config.get('iterations',1))
+            indices=tuple(config.get('indices',[]));mode=config.get('mode','epoch')
+            for sample in samples:
+                check(sample['root'] in raw_roots);check(sample['record_reads']==1+len(indices))
+                expected=raw_roots[sample['root']] if config.get('raw') else selected_digest(indices)
+                check(sample['consumed']['digest']==expected)
+                access=sample['lookup']['sql_access'];check(access['denied']==0)
+                check(access['reads']=={'bindings':4,'records':5 if mode=='durable' else 4})
+                check(access['writes']==({'leases':1} if mode=='durable' else {}))
+                check(sample['wall_ns']>=sample['lookup']['lookup_ns']+sample['release_ns']);native_samples+=1
+        elif config.get('op')=='p04' and config.get('action')=='read':
+            v=value['result'];check(v['root'] in raw_roots);indices=tuple(config.get('indices',[]));check(v['digest']==selected_digest(indices));check(v['record_reads']==1+len(indices));native_samples+=1
+    for name,data in files.items():
+        if not name.endswith('/result.json'):continue
+        result=json.loads(data)
+        for row in result.get('rows',[]):
+            if 'id' not in row:continue
+            original=finish[row['id']]
+            for field in ['stdout','exit_code','process_wall_ns','os_process_cpu_ns','os_peak_rss_bytes_at_completion']:
+                check(row[field]==original[field],(name,field))
+            check(row['value']==json.loads(original['stdout']));check(row['os_io']==io[row['id']])
+    proof=read('readpath-proof-v4/result.json');check(proof['count']==108 and len(proof['cases'])==108)
+    check(proof['model_assertions']==2000000 and sum(proof['model_event_counts'].values())==1000000)
+    check(proof['binary']==read('build-rp3/build.json')['binary'])
+    layout=read('readpath-layout-v2/result.json');check(len(layout['rows'])==42)
+    layouts=[]
+    for n in [0,1,3,64]:
+        for mode in ['without-rowid','rowid']:
+            rr=[r for r in layout['rows'] if r['action']=='read' and r['layout']==mode and len(r['config']['indices'])==n];check(len(rr)==5)
+            vv=[r['value']['result'] for r in rr]
+            layouts.append(dict(layout=mode,chunks=n,acquire_p50_ms=statistics.median(v['lookup']['lookup_ns'] for v in vv)/1e6,integrity_p50_ms=statistics.median(v['lookup']['integrity_ns'] for v in vv)/1e6,
+                read_bytes=statistics.median(r['os_io']['read_bytes'] for r in rr),read_chars=statistics.median(r['os_io'].get('read_chars',0) for r in rr),total_p50_ms=statistics.median(v['wall_ns'] for v in vv)/1e6))
+    scale=read('readpath-scale-v2/result.json');check(scale['status']=='pass');check(scale['binary']==proof['binary']);check(len(scale['rows'])==(135 if host=='windows' else 165))
+    scales=[]
+    for shape in scale['fixtures']:
+        for mode in ['durable','epoch','epoch-short']:
+            rr=[r for r in scale['rows'] if r['shape']==shape and r['mode']==mode and r['arm']=='repeated'];check(len(rr)==5)
+            samples=[s for r in rr for s in r['value']['result']['samples'][1:]];first=[r['value']['result']['samples'][0] for r in rr]
+            scales.append(dict(shape=shape,mode=mode,warm=latency(samples),first=latency(first),block_p95_ms=[latency(r['value']['result']['samples'][1:])['acquire_p95_ms'] for r in rr],
+                rss_max_mib=max(r['os_peak_rss_bytes_at_completion'] for r in rr)/2**20,open_p50_ms=statistics.median(r['value']['result']['open_ns'] for r in rr)/1e6,
+                process_wall_p50_ms=statistics.median(r['process_wall_ns'] for r in rr)/1e6,os_cpu_p50_ms=statistics.median(r['os_process_cpu_ns'] for r in rr)/1e6))
+    chunks=[]
+    for mode in ['durable','epoch','epoch-short']:
+        for n in [0,1,3,64]:
+            rr=[r for r in scale['rows'] if r['arm']=='fresh-chunks' and r['mode']==mode and len(r['indices'])==n];check(len(rr)==5)
+            chunks.append(dict(mode=mode,chunks=n,**latency([r['value']['result']['samples'][0] for r in rr]),rss_max_mib=max(r['os_peak_rss_bytes_at_completion'] for r in rr)/2**20))
+    colds=[]
+    for row in scale['cold']:
+        check(row['qualified'] and all(x['resident_pages']==0 for x in row['receipts']))
+    for shape in ['small','chunks']:
+        for mode in ['durable','epoch','epoch-short']:
+            rr=[r for r in scale['rows'] if r['shape']==shape and r['mode']==mode and r['arm']=='guest-cold']
+            if rr:colds.append(dict(shape=shape,mode=mode,**latency([r['value']['result']['samples'][0] for r in rr])))
+    retention=read('readpath-retention-v2/result.json');check(retention['status']=='pass' and retention['binary']==proof['binary']);check(len(retention['rows'])==18)
+    for mode in ['durable','epoch','epoch-short']:
+        rows={r['phase']:r for r in retention['rows'] if r['mode']==mode}
+        check(rows['held-after-32mib-writes']['records']==35)
+        check(rows['held-after-gc']['records']==(3 if mode=='durable' else 35))
+        check(rows['released-after-gc']['records']==0 and rows['after-checkpoint']['sizes']['-wal']==0)
+    report['hosts'][host]=dict(process_receipts=processes,verified_read_responses=native_samples,proof_cases=proof['count'],model_assertions=proof['model_assertions'],
+        race_admitted=sum(c.get('admitted',False) for c in proof['cases']),race_total=sum(c['case']=='admission-unbind-gc-race' for c in proof['cases']),
+        layout=layouts,primary_scale=scales,fresh_chunks=chunks,guest_cold=colds,cold_qualified=len(scale['cold']),retention=retention['rows'],utc_backsteps=utc_backsteps,
+        source_fixture=scale['fixture_copy'],primary_rows=len(scale['rows']),primary_responses=sum(len(r['value']['result']['samples']) for r in scale['rows']))
+# Windows host timestamps establish cross-host serialization, independent of WSL UTC.
+journal=list(map(json.loads,(REPO/'research/activity/actions.jsonl').read_text(encoding='utf-8').splitlines()))
+starts={r['id']:r for r in journal if r['kind']=='command_started'}
+completed=[{**starts[r['id']],**r} for r in journal if r['kind']=='command_finished']
+envelopes=[]
+for prefix in ['p04-layout-v2','epoch-read-scale','short-epoch-scale']:
+    pair=[]
+    for host in ['windows','wsl']:
+        rows=[r for r in completed if r.get('action')==prefix+'-'+host]
+        check(len(rows)==1 and rows[0]['exit_code']==0);pair.append(rows[0])
+    check(pair[0]['finished_at_utc']<pair[1]['started_at_utc']);envelopes.append(dict(campaign=prefix,windows_end=pair[0]['finished_at_utc'],wsl_start=pair[1]['started_at_utc']))
+recovery=REPO/'research/activity/recovery/readpath-20261206'
+fix=json.loads((recovery/'reconstruction.json').read_text(encoding='utf-8'));compressed=(recovery/'original-actions.jsonl.gz').read_bytes();original=gzip.decompress(compressed)
+check(sha(compressed)==fix['compressed_sha256'] and sha(original)==fix['original_sha256'])
+lines=original.splitlines(keepends=True);i=fix['replaced_line_1based']-1;check(lines[i].decode()==fix['damaged_line'])
+lines[i]=(json.dumps(fix['reconstructed_start'],ensure_ascii=False,sort_keys=True)+'\n').encode();repaired=b''.join(lines)
+check(sha(repaired)==fix['repaired_prefix_sha256'] and len(repaired)==fix['repaired_prefix_bytes'])
+check((REPO/'research/activity/actions.jsonl').read_bytes().startswith(repaired))
+jp=json.loads((HERE/'journal-proof.json').read_text(encoding='utf-8'));compressed=(HERE/'evidence/journal-stress.jsonl.gz').read_bytes();raw=gzip.decompress(compressed)
+check(sha(compressed)==jp['compressed_sha256'] and sha(raw)==jp['raw_sha256']);check(sha((REPO/'research/harness/run_logged.py').read_bytes())==jp['source_sha256'])
+stress=list(map(json.loads,raw.splitlines()));check(len(stress)==1600 and len({r['id'] for r in stress})==1600)
+check({(r['writer'],r['sequence']) for r in stress}=={(i,j) for i in range(8) for j in range(200)})
+for row in stress:check(row['payload']=='Ð–x'*5000)
+report['journal_recovery']=dict(reconstructed_readonly_start=fix['reconstructed_start']['id'],original_preserved=True,other_lines_unchanged=True,concurrent_writers=8,stress_rows=1600)
+report['serialized_host_envelopes']=envelopes;report['audit_checks']=checks
+(HERE/'summary.json').write_text(json.dumps(report,indent=2),encoding='utf-8',newline='\n')
+print(json.dumps(dict(status='pass',checks=checks,hosts={h:{k:v for k,v in x.items() if k in ['process_receipts','verified_read_responses','proof_cases','model_assertions','primary_rows','primary_responses','cold_qualified']} for h,x in report['hosts'].items()})))
+ M README.md
+ M docs/architecture/RFC-001.md
+ M research/M0-GATES.md
+ M research/REPORT.md
+ M research/activity/actions.jsonl
+ M research/g2suite/ACCEPTANCE.md
+ M research/harness/run_logged.py
+?? research/activity/logs/06a364bbb19740a4838950a9bd4068a9.stderr.txt
+?? research/activity/logs/06a364bbb19740a4838950a9bd4068a9.stdout.txt
+?? research/activity/logs/0a91ee59953a45a6b0c325dd39727e3c.stderr.txt
+?? research/activity/logs/0a91ee59953a45a6b0c325dd39727e3c.stdout.txt
+?? research/activity/logs/0c7492e9437043e5a5fd7081cd23c929.stderr.txt
+?? research/activity/logs/0c7492e9437043e5a5fd7081cd23c929.stdout.txt
+?? research/activity/logs/0f6a0f61d8bd4ef08b1e5391869a2aef.stderr.txt
+?? research/activity/logs/0f6a0f61d8bd4ef08b1e5391869a2aef.stdout.txt
+?? research/activity/logs/11909f9abe4e4eb0bb73604aad533b60.stderr.txt
+?? research/activity/logs/11909f9abe4e4eb0bb73604aad533b60.stdout.txt
+?? research/activity/logs/17889cce9edb4991bba326cec26c4331.stderr.txt
+?? research/activity/logs/17889cce9edb4991bba326cec26c4331.stdout.txt
+?? research/activity/logs/1cb5d2cee6924540aa77434c805f302d.stderr.txt
+?? research/activity/logs/1cb5d2cee6924540aa77434c805f302d.stdout.txt
+?? research/activity/logs/2069eda4fe31403187e25229fa014307.stderr.txt
+?? research/activity/logs/2069eda4fe31403187e25229fa014307.stdout.txt
+?? research/activity/logs/224ef920b41a4cf69a376f9fba3f00ac.stderr.txt
+?? research/activity/logs/224ef920b41a4cf69a376f9fba3f00ac.stdout.txt
+?? research/activity/logs/2a9168f8525c487689fe0d1143505004.stderr.txt
+?? research/activity/logs/2a9168f8525c487689fe0d1143505004.stdout.txt
+?? research/activity/logs/3110a9456e5249cd992cb77a100552b7.stderr.txt
+?? research/activity/logs/3110a9456e5249cd992cb77a100552b7.stdout.txt
+?? research/activity/logs/33f20f0fde7d4fe7bdc08eb25e56d50c.stderr.txt
+?? research/activity/logs/33f20f0fde7d4fe7bdc08eb25e56d50c.stdout.txt
+?? research/activity/logs/366446a62f5c4e3991c36b26e289e668.stderr.txt
+?? research/activity/logs/366446a62f5c4e3991c36b26e289e668.stdout.txt
+?? research/activity/logs/3ef9264d195f45268f03b7fe2accb9f5.stderr.txt
+?? research/activity/logs/3ef9264d195f45268f03b7fe2accb9f5.stdout.txt
+?? research/activity/logs/47fb16e8486049b685a4ae7a05788c4e.stderr.txt
+?? research/activity/logs/47fb16e8486049b685a4ae7a05788c4e.stdout.txt
+?? research/activity/logs/4915df563264453c936ed65f965e5069.stderr.txt
+?? research/activity/logs/4915df563264453c936ed65f965e5069.stdout.txt
+?? research/activity/logs/4967eed69bc04c02b261a8dfea4a1414.stderr.txt
+?? research/activity/logs/4967eed69bc04c02b261a8dfea4a1414.stdout.txt
+?? research/activity/logs/4b3a68b025ff4e0b8b2305c91d5c5c37.stderr.txt
+?? research/activity/logs/4b3a68b025ff4e0b8b2305c91d5c5c37.stdout.txt
+?? research/activity/logs/4fd3f46e9c604e949043e36ccb3d6738.stderr.txt
+?? research/activity/logs/4fd3f46e9c604e949043e36ccb3d6738.stdout.txt
+?? research/activity/logs/5a7b1d00228e4b9e9edda1eaec2b2a40.stderr.txt
+?? research/activity/logs/5a7b1d00228e4b9e9edda1eaec2b2a40.stdout.txt
+?? research/activity/logs/5bbe2459bd5940eab939d3fe00bed171.stderr.txt
+?? research/activity/logs/5bbe2459bd5940eab939d3fe00bed171.stdout.txt
+?? research/activity/logs/5c836486cc394fb49eae456caa495d7e.stderr.txt
+?? research/activity/logs/5c836486cc394fb49eae456caa495d7e.stdout.txt
+?? research/activity/logs/62d9e2668f534b4b8306fa76e19c7cd2.stderr.txt
+?? research/activity/logs/62d9e2668f534b4b8306fa76e19c7cd2.stdout.txt
+?? research/activity/logs/67e9943a0e9c4a5b9bb3bc32a9921c83.stderr.txt
+?? research/activity/logs/67e9943a0e9c4a5b9bb3bc32a9921c83.stdout.txt
+?? research/activity/logs/69b2e35e20b9473489ce2bc6bc64cf4e.stderr.txt
+?? research/activity/logs/69b2e35e20b9473489ce2bc6bc64cf4e.stdout.txt
+?? research/activity/logs/69e7177187b446caa5cd5ce27a4c8fdc.stderr.txt
+?? research/activity/logs/69e7177187b446caa5cd5ce27a4c8fdc.stdout.txt
+?? research/activity/logs/6cab60b050d540759ea1883035ad7114.stderr.txt
+?? research/activity/logs/6cab60b050d540759ea1883035ad7114.stdout.txt
+?? research/activity/logs/6d3cc85b4c414245b5c7cb97e6410b3e.stderr.txt
+?? research/activity/logs/6d3cc85b4c414245b5c7cb97e6410b3e.stdout.txt
+?? research/activity/logs/744378e0331a425f8b56e70feab520ba.stderr.txt
+?? research/activity/logs/744378e0331a425f8b56e70feab520ba.stdout.txt
+?? research/activity/logs/7601d991592d45cea456dbd6b3db5b3a.stderr.txt
+?? research/activity/logs/7601d991592d45cea456dbd6b3db5b3a.stdout.txt
+?? research/activity/logs/7b388984b5c0475c8bf9f6b192f6ef55.stderr.txt
+?? research/activity/logs/7b388984b5c0475c8bf9f6b192f6ef55.stdout.txt
+?? research/activity/logs/8278b1f387b94592bcdd916393bc7144.stderr.txt
+?? research/activity/logs/8278b1f387b94592bcdd916393bc7144.stdout.txt
+?? research/activity/logs/8c543a3389da49ba93cbb35ca479e326.stderr.txt
+?? research/activity/logs/8c543a3389da49ba93cbb35ca479e326.stdout.txt
+?? research/activity/logs/8d92c0ed759a4cc7868c3e756066ea0b.stderr.txt
+?? research/activity/logs/8d92c0ed759a4cc7868c3e756066ea0b.stdout.txt
+?? research/activity/logs/8e6db491b8764ece966a26dceaae7b11.stderr.txt
+?? research/activity/logs/8e6db491b8764ece966a26dceaae7b11.stdout.txt
+?? research/activity/logs/9493c159cc8a49718c80c19d6b1f7dcd.stderr.txt
+?? research/activity/logs/9493c159cc8a49718c80c19d6b1f7dcd.stdout.txt
+?? research/activity/logs/9b98917007bd435c85711611520e1562.stderr.txt
+?? research/activity/logs/9b98917007bd435c85711611520e1562.stdout.txt
+?? research/activity/logs/9e21f4ca821847c2b44f83b7a57c4a06.stderr.txt
+?? research/activity/logs/9e21f4ca821847c2b44f83b7a57c4a06.stdout.txt
+?? research/activity/logs/b122075b3d6f4be69f8737fffb751023.stderr.txt
+?? research/activity/logs/b122075b3d6f4be69f8737fffb751023.stdout.txt
+?? research/activity/logs/b58557050fd543dab375f54467468b73.stderr.txt
+?? research/activity/logs/b58557050fd543dab375f54467468b73.stdout.txt
+?? research/activity/logs/ba2ec060428f47d78068ba38c9e0c77c.stderr.txt
+?? research/activity/logs/ba2ec060428f47d78068ba38c9e0c77c.stdout.txt
+?? research/activity/logs/bbb33fec47eb48b1b3834ccfec5b9fce.stderr.txt
+?? research/activity/logs/bbb33fec47eb48b1b3834ccfec5b9fce.stdout.txt
+?? research/activity/logs/bdf49d535c4e45e1a6aca2ee02be20c8.stderr.txt
+?? research/activity/logs/bdf49d535c4e45e1a6aca2ee02be20c8.stdout.txt
+?? research/activity/logs/c0bb05757243438baf8e68679761286a.stderr.txt
+?? research/activity/logs/c0bb05757243438baf8e68679761286a.stdout.txt
+?? research/activity/logs/c2189dfefb934bca99afee6b79b12849.stderr.txt
+?? research/activity/logs/c2189dfefb934bca99afee6b79b12849.stdout.txt
+?? research/activity/logs/c7881719759e4f35b7a375b0a23507a9.stderr.txt
+?? research/activity/logs/c7881719759e4f35b7a375b0a23507a9.stdout.txt
+?? research/activity/logs/ca5beccfc43b4d49bb511a5e4d6ca582.stderr.txt
+?? research/activity/logs/ca5beccfc43b4d49bb511a5e4d6ca582.stdout.txt
+?? research/activity/logs/ccf7fed9781a4d6eb0d0816d06a9cbf3.stderr.txt
+?? research/activity/logs/ccf7fed9781a4d6eb0d0816d06a9cbf3.stdout.txt
+?? research/activity/logs/cf460b73102f4261afd7397d20fd62b7.stderr.txt
+?? research/activity/logs/cf460b73102f4261afd7397d20fd62b7.stdout.txt
+?? research/activity/logs/d172dffea8224487abd0dbc3d5965782.stderr.txt
+?? research/activity/logs/d172dffea8224487abd0dbc3d5965782.stdout.txt
+?? research/activity/logs/d6d9de96b93442259d6ea74f639a8764.stderr.txt
+?? research/activity/logs/d6d9de96b93442259d6ea74f639a8764.stdout.txt
+?? research/activity/logs/dfd9a7f4d9b34d10a52a22e02677e881.stderr.txt
+?? research/activity/logs/dfd9a7f4d9b34d10a52a22e02677e881.stdout.txt
+?? research/activity/logs/e0af63a018174abfb24f48c42dd961ad.stderr.txt
+?? research/activity/logs/e0af63a018174abfb24f48c42dd961ad.stdout.txt
+?? research/activity/logs/e14142a45bdc41568cc8737a4783787e.stderr.txt
+?? research/activity/logs/e14142a45bdc41568cc8737a4783787e.stdout.txt
+?? research/activity/logs/e36d03ad854544a2a9c6b184580a43e9.stderr.txt
+?? research/activity/logs/e36d03ad854544a2a9c6b184580a43e9.stdout.txt
+?? research/activity/logs/eb86021a91ba4ca4b7a3156345f0e48f.stderr.txt
+?? research/activity/logs/eb86021a91ba4ca4b7a3156345f0e48f.stdout.txt
+?? research/activity/logs/ef53dde5e4a946359d4622e4481211b2.stderr.txt
+?? research/activity/logs/ef53dde5e4a946359d4622e4481211b2.stdout.txt
+?? research/activity/logs/fbe18781c75e43429184e20657e34686.stderr.txt
+?? research/activity/logs/fbe18781c75e43429184e20657e34686.stdout.txt
+?? research/activity/logs/fe668af0d31641b6930661443795b675.stderr.txt
+?? research/activity/logs/fe668af0d31641b6930661443795b675.stdout.txt
+?? research/activity/recovery/
+?? research/readpath/

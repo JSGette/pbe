@@ -1,0 +1,33 @@
+Traceback (most recent call last):
+  File "/var/tmp/pbe-m0-20261205/venv/lib/python3.12/site-packages/psutil/_pslinux.py", line 1593, in wrapper
+    return fun(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/pbe-m0-20261205/venv/lib/python3.12/site-packages/psutil/_pslinux.py", line 1796, in io_counters
+    with open_binary(fname) as f:
+         ^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/pbe-m0-20261205/venv/lib/python3.12/site-packages/psutil/_common.py", line 682, in open_binary
+    return open(fname, "rb", buffering=FILE_READ_BUFFER_SIZE)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/proc/600/io'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/readpath/proof.py", line 53, in <module>
+    assert h.send('read')['digest']==digest([0]);h.close(kill=death);live.remove(h)
+                                                 ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/readpath/common.py", line 43, in close
+    v=self.send('release');assert v['status']=='pass'
+      ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/readpath/common.py", line 38, in send
+    value=json.loads(self.r.line(self.p,timeout=30));self.r.log({'kind':'holder_stdout','pid':self.p.pid,'value':value});return value
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/runner.py", line 10, in line
+    self.io=psutil.Process(p.pid).io_counters()._asdict() if value else None
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/pbe-m0-20261205/venv/lib/python3.12/site-packages/psutil/__init__.py", line 836, in io_counters
+    return self._proc.io_counters()
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/pbe-m0-20261205/venv/lib/python3.12/site-packages/psutil/_pslinux.py", line 1595, in wrapper
+    raise AccessDenied(pid, name) from err
+psutil.AccessDenied: (pid=600)

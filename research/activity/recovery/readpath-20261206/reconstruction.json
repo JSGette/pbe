@@ -1,0 +1,39 @@
+{
+  "retrospective": true,
+  "reason": "Concurrent Windows text append truncated one read-only inspection start record; complete exec tool response retained the metadata above. No native benchmark receipt was affected.",
+  "reconstruction_source": "exec_command tool result chunk 57fa87, action inspect-build-and-run-protocol, 2026-12-06T04:41:45.911354+00:00; this is a disclosed reconstruction, not original-file provenance",
+  "original_sha256": "1705ef7495ed1a86fd5c63e970e84f558d0572e77427be4301eabc10f5dd19fa",
+  "compressed_sha256": "0279278a743f49647349bfc053d50a0604e7b479ab95a66a677ffc36d8d6015f",
+  "original_bytes": 1229742,
+  "replaced_line_1based": 1978,
+  "damaged_line": "\"research/activity/logs/224ef920b41a4cf69a376f9fba3f00ac.stdout.txt\", \"timeout_seconds\": 120}\n",
+  "reconstructed_start": {
+    "action": "inspect-build-and-run-protocol",
+    "argv": [
+      "powershell",
+      "-NoProfile",
+      "-Command",
+      "Get-Content -Encoding utf8 research/g2suite/build.py; Get-Content -Encoding utf8 research/g2suite/runner.py; Get-Content -Encoding utf8 research/g2suite/p04_scale.py"
+    ],
+    "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+    "id": "224ef920b41a4cf69a376f9fba3f00ac",
+    "kind": "command_started",
+    "started_at_utc": "2026-12-06T04:41:45.911354+00:00",
+    "stderr": "research/activity/logs/224ef920b41a4cf69a376f9fba3f00ac.stderr.txt",
+    "stdout": "research/activity/logs/224ef920b41a4cf69a376f9fba3f00ac.stdout.txt",
+    "timeout_seconds": 120
+  },
+  "matching_original_finish": {
+    "exit_code": 0,
+    "finished_at_utc": "2026-12-06T04:41:46.509073+00:00",
+    "id": "224ef920b41a4cf69a376f9fba3f00ac",
+    "kind": "command_finished",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "38b372ce0dcc99d443523f53e28040ffb9add987d54d914f17761b41aa2f1ce7",
+    "timed_out": false,
+    "wall_seconds": 0.5965831000003163
+  },
+  "repaired_prefix_sha256": "f65380ae1f2511132a3b0a580584e2d2705474333e6897fb0fbd3c27f6bc0620",
+  "repaired_prefix_bytes": 1230287,
+  "unchanged_other_lines": true
+}

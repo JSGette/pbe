@@ -1,0 +1,109 @@
+Durable публикация records/edges/bindings остаётся WAL/FULL и не менялась.
+Revocation закрывает новый admission, но существующий consumer может закончить.
+
+Все destructive GC/relocation actors обязаны соблюдать один gate и одну
+каноническую cache identity. Gate не удаляется/не заменяется при живых участниках.
+Данный prototype поддерживает отдельный disposable cache; смешивание с legacy
+GC, aliases/hardlinks путей, distributed FS и production pack relocation не
+квалифицированы. При contention новый acquire получает явный busy/error;
+поведение под непрерывной GC-нагрузкой здесь не ранжировалось.
+
+## Warm acquire, полная операция и память
+
+Пять процессов ×100 вызовов для каждой строки. Первый вызов отделен;
+warm таблица содержит 495 наблюдений (5×99). Между вызовами guard полностью
+освобождается: это не batching нескольких root в один pin. Порядок трёх modes
+ротируется по блокам. First, per-block p95, OS CPU/I/O и все raw samples сохранены.
+Межхостовые performance wrapper интервалы строго последовательны; большие
+fixture копируются и хешируются до timed цикла, оригиналы не изменялись.
+
+`small` — небольшой root с одним 1MiB child, `chunks` — manifest64×1MiB,
+оба ROWID. `depth-*` — прежняя WITHOUT ROWID база с компактными metadata,
+100M посторонних записей и требуемой глубиной. Полное время операции включает
+consume/checksum и release; acquire включает gate/lock/admission/integrity,
+а для short mode также COMMIT read-only transaction.
+
+| Хост | Fixture | Mode | Acquire p50 ms | p95 ms | p99 ms | Операция p95 ms | Peak RSS MiB |
+|---|---|---|---|---|---|---|---|
+| windows | small | durable | 0.7475 | 0.9391 | 1.0249 | 1.3160 | 8.5000 |
+| windows | small | epoch | 0.0265 | 0.0339 | 0.0566 | 0.0483 | 8.2578 |
+| windows | small | epoch-short | 0.0276 | 0.0324 | 0.0448 | 0.0493 | 8.2617 |
+| windows | chunks | durable | 0.7450 | 0.8870 | 1.0098 | 1.2412 | 8.6289 |
+| windows | chunks | epoch | 0.0366 | 0.0441 | 0.0637 | 0.0602 | 8.3438 |
+| windows | chunks | epoch-short | 0.0379 | 0.0454 | 0.0636 | 0.0614 | 8.4062 |
+| windows | depth-1 | durable | 0.7303 | 0.8568 | 0.9420 | 1.2041 | 8.4922 |
+| windows | depth-1 | epoch | 0.0265 | 0.0304 | 0.0551 | 0.0451 | 8.2539 |
+| windows | depth-1 | epoch-short | 0.0274 | 0.0326 | 0.0595 | 0.0450 | 8.2656 |
+| windows | depth-1000 | durable | 0.7502 | 0.9120 | 1.0045 | 1.2713 | 8.4961 |
+| windows | depth-1000 | epoch | 0.0265 | 0.0314 | 0.0500 | 0.0432 | 8.2578 |
+| windows | depth-1000 | epoch-short | 0.0274 | 0.0338 | 0.0540 | 0.0465 | 8.2578 |
+| windows | depth-1000000 | durable | 0.7441 | 0.9073 | 1.1856 | 1.2753 | 8.5039 |
+| windows | depth-1000000 | epoch | 0.0264 | 0.0300 | 0.0405 | 0.0434 | 8.2539 |
+| windows | depth-1000000 | epoch-short | 0.0272 | 0.0334 | 0.0528 | 0.0459 | 8.2656 |
+| wsl | small | durable | 2.0978 | 2.3217 | 2.4294 | 3.5057 | 14.2500 |
+| wsl | small | epoch | 0.0058 | 0.0079 | 0.0332 | 0.0134 | 14.2500 |
+| wsl | small | epoch-short | 0.0064 | 0.0081 | 0.0359 | 0.0133 | 14.2500 |
+| wsl | chunks | durable | 2.1027 | 2.3775 | 3.0598 | 3.6036 | 14.5000 |
+| wsl | chunks | epoch | 0.0133 | 0.0266 | 0.0453 | 0.0402 | 14.2500 |
+| wsl | chunks | epoch-short | 0.0139 | 0.0212 | 0.0485 | 0.0308 | 14.2500 |
+| wsl | depth-1 | durable | 2.0566 | 2.3222 | 2.5769 | 3.5210 | 14.2500 |
+| wsl | depth-1 | epoch | 0.0059 | 0.0080 | 0.0315 | 0.0127 | 14.2500 |
+| wsl | depth-1 | epoch-short | 0.0066 | 0.0135 | 0.0375 | 0.0201 | 14.2500 |
+| wsl | depth-1000 | durable | 2.0737 | 2.3391 | 2.5981 | 3.5322 | 14.2500 |
+| wsl | depth-1000 | epoch | 0.0058 | 0.0086 | 0.0312 | 0.0132 | 14.2500 |
+| wsl | depth-1000 | epoch-short | 0.0066 | 0.0079 | 0.0421 | 0.0122 | 14.2500 |
+| wsl | depth-1000000 | durable | 2.1291 | 2.3746 | 2.4815 | 3.5888 | 14.2500 |
+| wsl | depth-1000000 | epoch | 0.0060 | 0.0069 | 0.0288 | 0.0121 | 14.2500 |
+| wsl | depth-1000000 | epoch-short | 0.0068 | 0.0098 | 0.0447 | 0.0137 | 14.2500 |
+
+RSS — максимум пика native процесса среди пяти блоков, включая ограниченный
+буфер 100 diagnostic samples. Это не owner-complete ByteBudget; OS page cache,
+Windows host cache и WSL VHD cache в RSS не входят. p95/p99 эмпирические;
+одна машина/пять блоков не дают гарантию production tail или fleet confidence.
+
+## Первый вызов и полный процесс на depth1M + unrelated100M
+
+Пять первых вызовов — cache uncontrolled. Process wall/CPU включает все 100
+acquire/consume/release, startup/open и диагностический вывод. Это не время
+одного cold lookup; пять samples также не квалифицируют production p95.
+
+| Хост | Mode | First acquire p50 ms | First max ms | Open p50 ms | 100-call process wall p50 ms | Process CPU p50 ms |
+|---|---|---|---|---|---|---|
+| windows | durable | 1.4863 | 1.9124 | 0.7029 | 118.1533 | 46.8750 |
+| windows | epoch | 0.1233 | 0.1445 | 0.7244 | 11.1263 | 0.0000 |
+| windows | epoch-short | 0.1219 | 0.1237 | 0.7059 | 11.3679 | 15.6250 |
+| wsl | durable | 3.5774 | 3.9307 | 0.2913 | 336.3604 | 31.4460 |
+| wsl | epoch | 0.0430 | 0.0650 | 0.2977 | 4.9537 | 3.8160 |
+| wsl | epoch-short | 0.0436 | 0.0672 | 0.2944 | 5.0486 | 3.7770 |
+
+## Guest cold
+
+После checkpoint/fsync/posix_fadvise `mincore` подтвердил 0 resident pages перед
+каждым из **30/30** WSL rp3 reads (пять на mode/fixture). Open измеряется отдельно.
+Windows cold, Windows host/VHD/device cache остаются неквалифицированными.
+При N=5 эмпирический p95 совпадает с максимумом.
+
+| Хост | Fixture | Mode | N | Acquire p50 ms | Acquire p95/max ms | Операция p50 ms |
+|---|---|---|---|---|---|---|
+| wsl | small | durable | 5 | 3.7873 | 4.0076 | 4.8818 |
+| wsl | small | epoch | 5 | 0.2228 | 0.2268 | 0.2438 |
+| wsl | small | epoch-short | 5 | 0.2340 | 0.2353 | 0.2488 |
+
+**Fairness requires an explicit resource denominator.** Keep isolated tiny-job
+baseline and full background completion cost alongside latency. A one-in-eight
+event reservation is diagnostic; heterogeneous event costs do not establish
+one-eighth CPU time. The production policy must bound time/bytes and compose
+with disk quota, pinning, backpressure and durable restart. Do not infer this
+from successful million-node completion or a small number of tail samples.
+
+P03–P05 results support these reference decisions and repairs. G2 remains open
+for numerical misses, complete ownership/accounting and the unqualified cells
+enumerated in the acceptance ledger. They do not close G0, the composition
+stress suite or 24-hour soak, and do not establish a new Bazel build-speed ratio.
+
+| Пакет | Текущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
+| G2 / P03–P05 | [Native campaign и все результаты](g2suite/REPORT.md): SQLite/RocksDB+packs до100M, full lifecycle и [ADR-002](g2suite/ADR-002.md); 1MiB chunks/guest cold; sparse inventory1M→100M, demanded1M graphs,10M edges; durable epoch cancellation, fairness probes и реальные I/O workers; прежние [exact lookup](g2/REPORT.md) и [pin groups](multipin/REPORT.md) | [Подробная карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s и standalone P04 latency не закрыты. Окончательная256-bit CAS key/binding schema, owner-complete ByteBudget, полный cold/device/power-loss scope, scheduler disk quota/recovery/shared CAS composition и CPU-time fairness остаются неквалифицированными. Большие графы и исправление cancellation/relocation проверены; это не полный G2 pass. |
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+| G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы | Интегрированное доказательство overlap, claims/errors/effects и независимых producer/cancel на требуемом масштабе; применимые execution/REAPI и recovery cases. Учитывать измененную владельцем модель артефактов. |

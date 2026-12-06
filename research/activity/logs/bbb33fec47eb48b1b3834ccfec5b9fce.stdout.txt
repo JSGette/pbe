@@ -1,0 +1,109 @@
+P03 — Metadata store: compare SQLite vs RocksDB with graph-shaped access
+Hypothesis: persistent metadata/index/records cheaper than rehydrating a graph and small enough under
+byte budget. Two adapters to StoreApi , no evaluator needed. Use SQLite WAL WITHOUT ROWID indexes +
+packs and RocksDB column families + same pack codec/semantic contract. Optional LMDB read-heavy
+baseline; simple in-memory map oracle and append-only flat store control. Compare same atomic write
+unit, fsync/durability, data layout and constraints; not unsafe async SQLite vs sync RocksDB or cache size
+mismatch. Record first-ingest CPU, bulk load, online update, open/recovery, GC, compaction, cache cold/
+warm, actual read/write amp and OS page cache. Use synthetic trace generator (point reads, batch fanout,
+dependency range, exact lookups, dynamic wait edges, insertion, publish, crash). Real trace-shaped
+
+
+
+5 декабря 2026 · Проект для ревью                                                                           58 / 79
+
+=== PAGE 59 ===
+PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+
+distribution from fork graph counts and public workload, not claim raw trace coverage unavailable; mark
+synthetic vs actual.
+
+Matrix: DB 1M/10M/100M node metadata, fanout 1/4/16/128/1k, Zipf hot key 0/0.8/1.2 and sequential,
+values 32 B–64 KiB plus 1 MiB block chunks; 1/4/16/64 reader/writer submitters with global writer as
+configured, 95/5 and 50/50 read/write mix, cache=32/96/256 MiB charged incl. all connections/memtable/
+WAL/FFI, HDD/throttled IO as nonpromotion robustness arm, local NVMe as reference. Evict page pins;
+100k long cursor steps; deliberately stalled reader/compaction; ENOSPC and corrupt pack, kill around
+durability boundaries. Baseline graph serialization/decoding from §1, if available recreate actual key/value
+shape, not compare unrelated formats.
+
+Gate: same logical transaction/oracle and crash outcome (committed reachable refs present or explicit
+recoverable unavailable/corrupt, never wrong record); no full startup scan at 100M. Primary reference
+NVMe goals ≥100k point reads/s and ≥20k node commits/s at 256 MiB budget for predeclared mixed-size/
+atomic batch profile (§5.1); publish p50/p95/p99 and batching/fsync policy. P03 selects winner based on full
+trace lifecycle under memory cap; if SQLite misses either bound or >20% worse full trace wall than RocksDB
+at equal semantics and memory, revisit ADR-002, do not choose on raw get() throughput. If neither
+candidate meets gates, redesign access granularity/paging/batching and repeat before production. Target
+sustained write amplification ≤5× logical canonical writes in steady-state workload after bootstrap
+(predeclare exact denominator and separately report packs/DB/WAL/GC), not a universal bound. No
+memory growth with total index except charged pages. Artifact: database adapter API, trace generator/
+measurements/recovery corpus; candidate can be discarded.
+
+P04 — Exact sealed lookup and immutable lifetime
+Hypothesis: same (ContextId, LogicalKey) lookup can yield correct immutable bundle after daemon
+restart without semantic revalidation or traversal even with 1M transitive dependency edges. Minimal
+writer builds chain/diamond synthetic records with sealed refs, exact mapping, context manifest, admission
+check and root pin; reader loads only requested value and needed index pages. Control: recursive
+validation of all witnesses and Java-style eager full graph rehydrate simulation; cached in-memory lookup
+baseline for lower bound, no network. Separate semantic lookup from execution/materialization. Include
+instrumented SealedFs trap which panics/fails if host source access attempted.
+
+Matrix: 1/1k/1M chain, 10M unrelated records, 100M sparse store (P03 data), process restart + cold/warm
+OS page cache separate arms, root value small vs chunked large value (measure bytes intentionally
+demanded), unchanged snapshot, new unrelated root, different profile/config/trust/effect policy, revoked
+producer, missing blob, corrupt index, lease/GC/pack relocation race, duplicate commit conflicting result
+IDs. Mutate old live files after seal, retain source view; exact returned bytes unchanged. Simulate initial
+publication and final user reads, not only read-side savings.
+
+Gate: for successful exact metadata hit: exact receipt freshness_checks=0 , dep_edges_walked=0 ,
+source_host_stat/read/readdir=0 , dirty_updates=0 , child_refcount_updates=0 at depths 1..1M,
+checked also by instrumented trap and call census, not sampled spans. No positive hit on incorrect context,
+revoked/missing/corrupt record or incompatible type. DB page reads and integrity/admission/lease work
+remain measured; no artificial requirement to skip needed availability reads. Proposed p95 ≤5 ms cold
+process/store-open excluded (report open separately) for small root on reference NVMe, ≤1 ms warm; main
+gate depth independence of dependency visits and no O(depth) lookup growth. Full process restart plus
+lookup measured separately. GC safety model (pins survive compaction; no refs to reclaimed record) passes
+≥10k randomized schedules. This is core go/no-go: if any freshness/edge walk is required by architecture
+for same fully sealed context, redesign identity/store before implementing frontend.
+
+
+
+
+
+5 декабря 2026 · Проект для ревью                                                                           59 / 79
+
+=== PAGE 60 ===
+PBE / RFC-001 v0.4                                                                        ARCHITECTURE SPECIFICATION
+
+P05 — Bounded evaluator, continuations and demand scheduler
+Hypothesis: active memory follows resource windows, not number/depth of graph nodes or waiting
+parents, while scheduling remains competitive. Implement minimal synthetic typed evaluator ( const , map ,
+branch , join , concat_stream , fail , wait_io ) + resumable bytecode/frames, durable ready/wait index,
+single-flight tickets, generation fencing, cancellation and cycle detection. In-memory evaluator with same
+functions and work scheduling as reference, naive spill-of-values control that keeps wait edges resident
+(failure mode of old sidecar). Use deterministic interpreter oracle for small cases and closed-form digest/
+count oracle for massive synthetic graph. Model check small ticket state machine (queue/evict/wait/notify/
+cancel/GC/commit races) before stress.
+
+Matrix: graph inventory 1M/10M/100M stored with fixed demanded subgraph of 1k or 10k; demanded
+chains 1M depth, star 1M fan-out and fan-in, diamonds, bipartite graph 10M edges, skewed hot child with
+1M waiting parents, sparse random branching, cycles of length 2/100k, dynamic selectors, repeated
+wakeups, missing/failed child, 1/2/4/16/64 requests, memory caps 64/128/256/512 MiB, worker CPU slots
+1/4/8/16, I/O delay, eviction at every suspend/registration, cancellation of original producer subscriber and
+all subscribers, oversized atomic value (terminal resource error), disk quota/backpressure. Separate total
+resident requests vs active frames and charged bytes; hidden runtime futures/wakers, wake lists, interner,
+DB cursors, page pins, ready queue, event buffers all sampled and counted. Test writer starvation,
+exhausted reserve, high fanout wakeup chunking and fair service.
+
+Gate: under 512 MiB profile and fixed sparse demand, 1M→100M graph measured engine resident growth
+≤10% in reference controlled host (OS cache accounted separately), bounded charged allocations <=
+budget; no whole-graph startup/recursive native stack. For synthetic streamable 1M chain/fanin/fanout all
+complete with correct digest, no arbitrary rejection to meet memory goal; intentionally indivisible oversize
+value fails promptly with explicit diagnostic, not OOM. All waiting tickets terminate after cancellation/
+failure; after last subscriber detaches, release within predeclared bounded grace (initial p99 ≤1 s for
+synthetic in-process work, process termination P08 has own bound), no lost wakeups/deadlocks over ≥10k
+seeds, exact producer execution count for deterministic shared operations. p95 latency of 10 tiny demand
+jobs under huge build <=2× isolated normalized queue service at equal reserved slice, or ADR scheduler
+review (predeclare fair-share baseline); report full CPU/I/O vs in-memory control; if sparse demand wall >2×
+in-memory when in-memory fits, inspect per-record I/O and batch before advancing. Do not require disk-
+backed deep workloads faster than RAM when entire graph fits; bound tradeoff explicitly. Artifact:
+disposable scheduler + safety model + trace-shaped record access distributions feeding P03.

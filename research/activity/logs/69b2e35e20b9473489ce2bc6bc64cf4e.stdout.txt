@@ -1,0 +1,65 @@
+"""Cross-process pack ownership and bounded submitter correctness."""
+import argparse,json,os,subprocess
+from pathlib import Path
+from runner import Runner
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);a=p.parse_args()
+base=Path(a.root);out=base/f'p03-lifetime-{a.version}';out.mkdir(exist_ok=False);(out/'p03_lifetime.py').write_bytes(Path(__file__).read_bytes())
+build=json.loads((base/f'build-{a.version}/build.json').read_text());r=Runner(build['binary']['path'],out/'native');cases=[]
+def call(kind,path,op,**kwargs):return r.call(dict(backend=kind,path=str(path),op=op,**kwargs),env={'PBE_ROCKS_BLOOM':'1'})
+for kind in ['sqlite','rocks']:
+    for death in [False,True]:
+        path=out/f'{kind}-{death}';call(kind,path,'ingest',count=513,batch=128)
+        holders=[]
+        for i in range(2):
+            argv=[build['binary']['path'],json.dumps(dict(op='pin-file',path=str(path)))];r.log({'kind':'pin_start','argv':argv})
+            proc=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE);event=json.loads(r.line(proc));assert event['event']=='pin-held';holders.append(proc);r.log({'kind':'pin_held','pid':proc.pid,'event':event})
+        call(kind,path,'relocate');assert call(kind,path,'gc')['value']['result']['details']['pinned']
+        for i,proc in enumerate(holders):
+            if death:proc.kill();proc.wait(timeout=10);r.log({'kind':'pin_killed','pid':proc.pid,'exit_code':proc.returncode})
+            else:
+                proc.stdin.write(b'\n');proc.stdin.flush();result=json.loads(proc.stdout.readline());proc.wait(timeout=10);assert result['status']=='pass' and result['result']['pinned_bytes_unchanged'];r.log({'kind':'pin_released','pid':proc.pid,'value':result})
+            gc=call(kind,path,'gc')['value']['result']['details'];assert gc['pinned']==(i==0)
+            if i==1:assert gc['removed']==1
+        call(kind,path,'read',count=513,inventory=513,distribution='sequential');cases.append({'backend':kind,'case':'two-pins-death' if death else 'two-pins-close','pass':True})
+    for submitters in [1,4,16,64]:
+        for pct in [5,50]:
+            path=out/f'{kind}-{submitters}-{pct}';call(kind,path,'ingest',count=10000,batch=1024)
+            row=call(kind,path,'submitters',count=1000,inventory=10000,submitters=submitters,write_pct=pct)
+            v=row['value']['result']['details'];assert v['writes']==pct*10 and v['reads']==1000-pct*10
+            cases.append({'backend':kind,'case':f'submitters-{submitters}-{pct}','pass':True})
+(out/'result.json').write_text(json.dumps({'status':'pass','binary':build['binary'],'cases':cases,'count':len(cases)},indent=2),encoding='utf-8');print(json.dumps({'status':'pass','cases':len(cases)}))
+8:import queue
+20:    def log(self,record):
+24:    def line(self,p,timeout=60):
+25:        q=queue.Queue();threading.Thread(target=lambda:q.put(p.stdout.readline()),daemon=True).start()
+27:        except queue.Empty:p.kill();p.wait();raise TimeoutError("native response deadline")
+28:    def call(self,command,*,expect=0,env=None):
+#![allow(dead_code)]
+#[path="../../../lease-cost/generated/store.rs"] mod store;
+#[path="../slice/sqlite_memory.rs"] mod sqlite_memory;
+use anyhow::{Context,Result,ensure};
+use serde::Deserialize;
+use serde_json::json;
+use std::{collections::BTreeMap,io::{self,Write},path::Path,time::Instant};
+#[derive(Deserialize)] struct Root {schema:String,label:String,node:String,context:String}
+fn run()->Result<()> {
+    let total=Instant::now();let mut args=std::env::args().skip(1);let mut options=BTreeMap::new();let mut ack=false;
+    while let Some(key)=args.next() {if key=="--ack" {ack=true;} else {options.insert(key,args.next().context("missing value")?);}}
+    let option=|key:&str|->Result<&str>{Ok(options.get(key).with_context(||format!("missing {key}"))?.as_str())};
+    let start=Instant::now();let mut store=store::Store::open(Path::new(option("--db")?))?;let open_ns=start.elapsed().as_nanos();
+    let instrument=option("--instrument")?;ensure!(matches!(instrument,"on"|"off"),"invalid instrumentation mode");
+    store.instrument=instrument=="on";let n:usize=option("--count")?.parse()?;ensure!((1..=1000).contains(&n),"invalid count");
+    let context=option("--context")?;let label=option("--label")?;let mut samples=Vec::new();let mut root_id=String::new();
+    for _ in 0..n {
+        let (lease,bytes,lookup)=store.acquire(context,label)?;
+        let acquire_stages=store.take_stages();let root:Root=serde_json::from_slice(&bytes)?;
+        ensure!(root.context==context&&root.label==label,"binding identity mismatch");root_id=lease.root.clone();
+        let release_ns=store.release(lease)?;let release_stages=store.take_stages();
+        samples.push(json!({"lookup":lookup,"release_ns":release_ns,"acquire_stages":acquire_stages,"release_stages":release_stages}));
+    }
+    let reads=store.reads.get();let sqlite=sqlite_memory::connection(&store.db)?;drop(store);
+    println!("{}",json!({"instrument":instrument,"result":{"root":root_id},"record_reads":reads,"samples":samples,"open_ns":open_ns,
+        "sqlite_memory":{"before_close":sqlite,"after_close":sqlite_memory::global()},"native_wall_ns":total.elapsed().as_nanos()}));
+    io::stdout().flush()?;if ack {let mut input=String::new();io::stdin().read_line(&mut input)?;}Ok(())
+}
+fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}

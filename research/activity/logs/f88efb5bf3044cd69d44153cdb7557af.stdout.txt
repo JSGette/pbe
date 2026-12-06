@@ -1,0 +1,53 @@
+research/readpath/audit.py:43:            if previous and row.get('utc','')<previous:utc_backsteps.append(dict(journal=name,utc=row['utc'],previous=previous))
+research/readpath/audit.py:128:        layout=layouts,primary_scale=scales,fresh_chunks=chunks,guest_cold=colds,cold_qualified=len(scale['cold']),retention=retention['rows'],utc_backsteps=utc_backsteps,
+research/readpath/audit.py:131:journal=list(map(json.loads,(REPO/'research/activity/actions.jsonl').read_text(encoding='utf-8').splitlines()))
+research/readpath/audit.py:132:starts={r['id']:r for r in journal if r['kind']=='command_started'}
+research/readpath/audit.py:133:completed=[{**starts[r['id']],**r} for r in journal if r['kind']=='command_finished']
+research/readpath/audit.py:148:jp=json.loads((HERE/'journal-proof.json').read_text(encoding='utf-8'));compressed=(HERE/'evidence/journal-stress.jsonl.gz').read_bytes();raw=gzip.decompress(compressed)
+research/readpath/audit.py:150:stress=list(map(json.loads,raw.splitlines()));check(len(stress)==1600 and len({r['id'] for r in stress})==1600)
+research/readpath/audit.py:153:report['journal_recovery']=dict(reconstructed_readonly_start=fix['reconstructed_start']['id'],original_preserved=True,other_lines_unchanged=True,concurrent_writers=8,stress_rows=1600)
+research/readpath/write_report.py:16:    for r in h['fresh_chunks']:chunks.append([host,r['mode'],r['chunks'],f(r['acquire_p50_ms']),f(r['total_p50_ms']),f(r['total_p95_ms']),f(r['rss_max_mib'])])
+research/readpath/write_report.py:124:ротируется по блокам. First, per-block p95, OS CPU/I/O и все raw samples сохранены.
+research/readpath/write_report.py:142:Пять первых вызовов — cache uncontrolled. Process wall/CPU включает все 100
+research/readpath/write_report.py:146:{table(['Хост','Mode','First acquire p50 ms','First max ms','Open p50 ms','100-call process wall p50 ms','Process CPU p50 ms'],first)}
+research/readpath/write_report.py:147:Windows OS CPU имеет дискретность порядка 15,625 мс: нулевое значение не означает
+research/readpath/write_report.py:201:  1600 длинных UTF-8 строк без потерь; [proof](journal-proof.json) и compressed
+research/readpath/write_report.py:202:  [raw journal](evidence/journal-stress.jsonl.gz) проверяются audit.
+            if rr:colds.append(dict(shape=shape,mode=mode,**latency([r['value']['result']['samples'][0] for r in rr])))
+    retention=read('readpath-retention-v2/result.json');check(retention['status']=='pass' and retention['binary']==proof['binary']);check(len(retention['rows'])==18)
+    for mode in ['durable','epoch','epoch-short']:
+        rows={r['phase']:r for r in retention['rows'] if r['mode']==mode}
+        check(rows['held-after-32mib-writes']['records']==35)
+        check(rows['held-after-gc']['records']==(3 if mode=='durable' else 35))
+        check(rows['released-after-gc']['records']==0 and rows['after-checkpoint']['sizes']['-wal']==0)
+    report['hosts'][host]=dict(process_receipts=processes,verified_read_responses=native_samples,proof_cases=proof['count'],model_assertions=proof['model_assertions'],
+        race_admitted=sum(c.get('admitted',False) for c in proof['cases']),race_total=sum(c['case']=='admission-unbind-gc-race' for c in proof['cases']),
+        layout=layouts,primary_scale=scales,fresh_chunks=chunks,guest_cold=colds,cold_qualified=len(scale['cold']),retention=retention['rows'],utc_backsteps=utc_backsteps,
+        source_fixture=scale['fixture_copy'],primary_rows=len(scale['rows']),primary_responses=sum(len(r['value']['result']['samples']) for r in scale['rows']))
+# Windows host timestamps establish cross-host serialization, independent of WSL UTC.
+journal=list(map(json.loads,(REPO/'research/activity/actions.jsonl').read_text(encoding='utf-8').splitlines()))
+starts={r['id']:r for r in journal if r['kind']=='command_started'}
+completed=[{**starts[r['id']],**r} for r in journal if r['kind']=='command_finished']
+envelopes=[]
+for prefix in ['p04-layout-v2','epoch-read-scale','short-epoch-scale']:
+    pair=[]
+    for host in ['windows','wsl']:
+        rows=[r for r in completed if r.get('action')==prefix+'-'+host]
+        check(len(rows)==1 and rows[0]['exit_code']==0);pair.append(rows[0])
+    check(pair[0]['finished_at_utc']<pair[1]['started_at_utc']);envelopes.append(dict(campaign=prefix,windows_end=pair[0]['finished_at_utc'],wsl_start=pair[1]['started_at_utc']))
+recovery=REPO/'research/activity/recovery/readpath-20261206'
+fix=json.loads((recovery/'reconstruction.json').read_text(encoding='utf-8'));compressed=(recovery/'original-actions.jsonl.gz').read_bytes();original=gzip.decompress(compressed)
+check(sha(compressed)==fix['compressed_sha256'] and sha(original)==fix['original_sha256'])
+lines=original.splitlines(keepends=True);i=fix['replaced_line_1based']-1;check(lines[i].decode()==fix['damaged_line'])
+lines[i]=(json.dumps(fix['reconstructed_start'],ensure_ascii=False,sort_keys=True)+'\n').encode();repaired=b''.join(lines)
+check(sha(repaired)==fix['repaired_prefix_sha256'] and len(repaired)==fix['repaired_prefix_bytes'])
+check((REPO/'research/activity/actions.jsonl').read_bytes().startswith(repaired))
+jp=json.loads((HERE/'journal-proof.json').read_text(encoding='utf-8'));compressed=(HERE/'evidence/journal-stress.jsonl.gz').read_bytes();raw=gzip.decompress(compressed)
+check(sha(compressed)==jp['compressed_sha256'] and sha(raw)==jp['raw_sha256']);check(sha((REPO/'research/harness/run_logged.py').read_bytes())==jp['source_sha256'])
+stress=list(map(json.loads,raw.splitlines()));check(len(stress)==1600 and len({r['id'] for r in stress})==1600)
+check({(r['writer'],r['sequence']) for r in stress}=={(i,j) for i in range(8) for j in range(200)})
+for row in stress:check(row['payload']=='Жx'*5000)
+report['journal_recovery']=dict(reconstructed_readonly_start=fix['reconstructed_start']['id'],original_preserved=True,other_lines_unchanged=True,concurrent_writers=8,stress_rows=1600)
+report['serialized_host_envelopes']=envelopes;report['audit_checks']=checks
+(HERE/'summary.json').write_text(json.dumps(report,indent=2),encoding='utf-8',newline='\n')
+print(json.dumps(dict(status='pass',checks=checks,hosts={h:{k:v for k,v in x.items() if k in ['process_receipts','verified_read_responses','proof_cases','model_assertions','primary_rows','primary_responses','cold_qualified']} for h,x in report['hosts'].items()})))

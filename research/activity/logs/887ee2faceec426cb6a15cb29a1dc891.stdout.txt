@@ -1,0 +1,162 @@
+diff --git a/README.md b/README.md
+index 90970d0..34142c5 100644
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,8 @@ Architecture and research proposals are developed on dedicated branches before i
+ 
+ ## M0 research branch — 2026-12-05
+ 
+-- [Adapted RFC v0.20, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
++- [Adapted RFC v0.21, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
++- [P04 read path: physical layout, local reader guard, WAL/GC tradeoff (Russian)](research/readpath/REPORT.md), [replay](research/readpath/REPLAY.md)
+ - [P03–P05 native storage/evaluator campaign, negative results and decisions (Russian)](research/g2suite/REPORT.md)
+ - [P03–P05 acceptance ledger](research/g2suite/ACCEPTANCE.md), [ADR-002](research/g2suite/ADR-002.md), [replay](research/g2suite/REPLAY.md)
+ - [M0 acceptance gates and remaining work (Russian)](research/M0-GATES.md)
+diff --git a/docs/architecture/RFC-001.md b/docs/architecture/RFC-001.md
+index 63834f6..387c02e 100644
+--- a/docs/architecture/RFC-001.md
++++ b/docs/architecture/RFC-001.md
+@@ -1,7 +1,10 @@
+-# RFC-001 v0.20: PBE research plan with SkyWalker transfer
++# RFC-001 v0.21: PBE research plan with SkyWalker transfer
+ 
+ Status: research specification; no G0 approval or production implementation claim.
+ 
++Latest follow-up: [P04 physical layout and local reader lifetime](../../research/readpath/REPORT.md)
++(2026-12-06), including short-snapshot GC guards and measured retention costs.
++
+ Version v0.20 adds the [native P03–P05 campaign](../../research/g2suite/REPORT.md),
+ [per-requirement acceptance ledger](../../research/g2suite/ACCEPTANCE.md) and
+ [ADR-002 storage review](../../research/g2suite/ADR-002.md). Section 25 records
+@@ -988,3 +991,49 @@ P03–P05 results support these reference decisions and repairs. G2 remains open
+ for numerical misses, complete ownership/accounting and the unqualified cells
+ enumerated in the acceptance ledger. They do not close G0, the composition
+ stress suite or 24-hour soak, and do not establish a new Bazel build-speed ratio.
++
++## 26. P04 physical read path and process-scoped lifetime (v0.21)
++
++Evidence: [readpath report](../../research/readpath/REPORT.md),
++[independent audit](../../research/readpath/audit.py) and
++[replay](../../research/readpath/REPLAY.md), 2026-12-06. These are isolated
++Windows/WSL candidates on SSD E:, not production promotion or a complete G2 pass.
++
++**Measure physical access separately from semantic visits.** In an unchanged
++native Store, replacing wide WITHOUT ROWID records with a ROWID payload table
++and a separate unique ID index reduced root-only process read traffic from
++about 10.6MB to 53KB on the 64x1MiB fixture. Preserve a compact lookup catalog
++separate from large payload. Logical `record_reads=1` and zero dependency walks
++do not establish small page traffic. The final CAS locator/schema still needs
++P03/P16 qualification under the complete memory and durability contract.
++
++**Distinguish temporary local readers from durable ownership.** A process-scoped
++read guard may use a shared kernel lock while every destructive GC/relocation
++actor requires the same gate exclusively. Validate exact binding, admission,
++type and canonical integrity before returning the root. Process death releases
++temporary ownership; persistent user references, resumable roots and remote
++leases retain their separate durable protocols. Producer publication remains
++WAL/FULL and does not inherit weaker durability from a read-only operation.
++
++**A consumer lifetime need not retain a database snapshot.** In the candidate,
++the guard protects immutable IDs and their records after the read-only admission
++transaction commits. Keeping that transaction open for the entire consumer
++held 34.2MB WAL under 32MiB of writes; ending it after acquisition reduced retained
++WAL to 4.3MB, while the shared guard continued to prevent GC. Both modes pass
++the tested close/death/revocation races. Preserve the long-snapshot result as a
++negative control rather than presenting it as equivalent to short acquisition.
++
++**Bound retained storage before choosing a default.** A coarse guard still
++defers all GC, including unrelated garbage. Require disk-space admission,
++backpressure and bounded consumer/cancellation handling; evaluate narrower
++per-root/per-segment ownership with pack relocation. Row removal, WAL checkpoint,
++reusable free pages and actual file shrink are different costs. Never unlink
++or replace the gate inode while participants exist. All clients must agree on
++one canonical cache identity; mixing legacy/uncoordinated GC, path aliases,
++network filesystems or remote leases is outside this candidate's qualification.
++
++The short-transaction candidate observed warm p95 acquire of 0.0334ms Windows
++and 0.0098ms WSL at depth1M plus unrelated100M. These are standalone acquires
++inside a live process, with complete release between calls. Report first-call,
++full-process, memory, selected payload and guest-cold results separately. The
++measured lookup gain is not a Bazel/full-build speedup or a closure of G2/M0.
+diff --git a/research/M0-GATES.md b/research/M0-GATES.md
+index cbe0237..ab25f47 100644
+--- a/research/M0-GATES.md
++++ b/research/M0-GATES.md
+@@ -22,7 +22,7 @@ WSL. Это не 17 закрытых критериев приемки. Посл
+ | Пакет | Текущие доказательства | Что нужно для закрытия |
+ |---|---|---|
+ | G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
+-| G2 / P03–P05 | [Native campaign и все результаты](g2suite/REPORT.md): SQLite/RocksDB+packs до100M, full lifecycle и [ADR-002](g2suite/ADR-002.md); 1MiB chunks/guest cold; sparse inventory1M→100M, demanded1M graphs,10M edges; durable epoch cancellation, fairness probes и реальные I/O workers; прежние [exact lookup](g2/REPORT.md) и [pin groups](multipin/REPORT.md) | [Подробная карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s и standalone P04 latency не закрыты. Окончательная256-bit CAS key/binding schema, owner-complete ByteBudget, полный cold/device/power-loss scope, scheduler disk quota/recovery/shared CAS composition и CPU-time fairness остаются неквалифицированными. Большие графы и исправление cancellation/relocation проверены; это не полный G2 pass. |
++| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): layout, короткий reader epoch, depth1M/unrelated100M, selective chunks и guest cold; измерена цена WAL/задержки GC. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут. Старый durable P04 baseline сохраняет latency miss; новый локальный guard проходит измеренные warm/guest-cold пороги, но требует quota/backpressure, bounded retention и pack relocation integration. Окончательная256-bit CAS key/binding schema, owner-complete ByteBudget, полный cold/device/power-loss scope, scheduler quota/recovery/shared CAS composition и CPU-time fairness открыты. G2 не pass. |
+ | G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+ | G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы | Интегрированное доказательство overlap, claims/errors/effects и независимых producer/cancel на требуемом масштабе; применимые execution/REAPI и recovery cases. Учитывать измененную владельцем модель артефактов. |
+ | G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
+diff --git a/research/REPORT.md b/research/REPORT.md
+index 1164f61..7a7cc87 100644
+--- a/research/REPORT.md
++++ b/research/REPORT.md
+@@ -1,4 +1,6 @@
+-> Новый этап от 2026-12-05: [P03–P05: native storage до 100M, миллионные графы, 40 000 seeded прогонов Windows/WSL, selective chunks, отмена и I/O workers](g2suite/REPORT.md). RFC v0.20; [полная карта приемки](g2suite/ACCEPTANCE.md) и [ADR-002](g2suite/ADR-002.md). Исправлены relocation byte admission и cancellation; отрицательные результаты, повторный strict-serial набор и ограничения сохранены. G2 и M0 остаются открытыми.
++> Новый этап от 2026-12-06: [P04: layout и process-scoped reader guard](readpath/REPORT.md). RFC v0.21; по 108 correctness-сценариев Windows/WSL, 15 150 ответов основной серии. На depth1M + unrelated100M warm acquire p95 короткого guard 0,0334 / 0,0098 мс. Разделены стоимость lookup, полный процесс, WAL и задержанный GC. Quota/backpressure и интеграция с pack-backed CAS остаются обязательными; G2/M0 не закрыты.
++
++> Этап от 2026-12-05: [P03–P05: native storage до 100M, миллионные графы, 40 000 seeded прогонов Windows/WSL, selective chunks, отмена и I/O workers](g2suite/REPORT.md). RFC v0.20; [полная карта приемки](g2suite/ACCEPTANCE.md) и [ADR-002](g2suite/ADR-002.md). Исправлены relocation byte admission и cancellation; отрицательные результаты, повторный strict-serial набор и ограничения сохранены. G2 и M0 остаются открытыми.
+ 
+ > Этап от 2026-12-05: [pin-group разных корней: полный lifecycle, первый результат и восстановление](multipin/REPORT.md). RFC v0.19; 54 correctness-сценария и 44 440 ответов. Для 1000 разных корней большого fixture пакет ускорен в 11,17× / 50,24× Windows/WSL, но первый результат задержан до 51,20 / 28,60 мс. N=1 имеет отрицательный результат. Production batching policy, P03/P05 и M0 остаются открытыми.
+ 
+diff --git a/research/g2suite/ACCEPTANCE.md b/research/g2suite/ACCEPTANCE.md
+index 8a754f3..63eeea5 100644
+--- a/research/g2suite/ACCEPTANCE.md
++++ b/research/g2suite/ACCEPTANCE.md
+@@ -1,6 +1,11 @@
+ # P03–P05: ведомость доказательств и решений
+ 
+ Это ведомость исследовательской кампании, а не утверждение о прохождении G2.
++
++Последующее исследование от 2026-12-06: [P04 layout и локальный reader guard](../readpath/REPORT.md).
++Отдельный короткий epoch-кандидат улучшил standalone latency и позволил checkpoint
++при живом consumer, но задерживает весь GC. Это не переоценка старых timings и
++не полный P04/G2 pass; quota/backpressure и pack-backed интеграция остаются открытыми.
+ Успешное завершение процесса означает совпадение с его оракулом. Численные
+ пороги, полнота архитектуры и платформенная квалификация проверяются отдельно.
+ Нормативные требования: [v0.4](../../docs/architecture/sources/RFC-001-v0.4.txt),
+diff --git a/research/harness/run_logged.py b/research/harness/run_logged.py
+index 03706ce..202a1fc 100644
+--- a/research/harness/run_logged.py
++++ b/research/harness/run_logged.py
+@@ -24,10 +24,32 @@ def now():
+ 
+ def append(row):
+     ACTIVITY.mkdir(parents=True, exist_ok=True)
+-    with (ACTIVITY / "actions.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+-        f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+-        f.flush()
+-        os.fsync(f.fileno())
++    payload = (json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
++    # Windows append can seek to EOF separately from the write. Serialize writers,
++    # including multi-write UTF-8 records; readers need not take this short lock.
++    with (ACTIVITY / "actions.jsonl").open("a+b", buffering=0) as f:
++        if os.name == "nt":
++            import msvcrt
++            f.seek(0)
++            msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
++        else:
++            import fcntl
++            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
++        try:
++            f.seek(0, os.SEEK_END)
++            remaining = memoryview(payload)
++            while remaining:
++                written = f.write(remaining)
++                if not written:
++                    raise OSError("journal write made no progress")
++                remaining = remaining[written:]
++            os.fsync(f.fileno())
++        finally:
++            if os.name == "nt":
++                f.seek(0)
++                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
++            else:
++                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+ 
+ 
+ def note(action, detail, *, retrospective=False, paths=()):

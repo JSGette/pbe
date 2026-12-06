@@ -1,0 +1,27 @@
+40:pub struct Lookup { pub lookup_ns: u128, pub integrity_ns: u128, pub sql_access: Access }
+43:    pub fn open(path: &Path) -> Result<Self> {
+49:            CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,data BLOB NOT NULL,refs BLOB NOT NULL) WITHOUT ROWID;
+50:            CREATE TABLE IF NOT EXISTS edges(parent TEXT NOT NULL REFERENCES records(id),ordinal INTEGER NOT NULL,child TEXT NOT NULL REFERENCES records(id),PRIMARY KEY(parent,ordinal)) WITHOUT ROWID;
+51:            CREATE INDEX IF NOT EXISTS edges_child ON edges(child);
+52:            CREATE TABLE IF NOT EXISTS bindings(context TEXT NOT NULL,label TEXT NOT NULL,root TEXT NOT NULL REFERENCES records(id),admitted INTEGER NOT NULL,PRIMARY KEY(context,label)) WITHOUT ROWID;
+53:            CREATE INDEX IF NOT EXISTS bindings_root ON bindings(root);
+54:            CREATE TABLE IF NOT EXISTS leases(token TEXT PRIMARY KEY,root TEXT NOT NULL REFERENCES records(id)) WITHOUT ROWID;
+55:            CREATE INDEX IF NOT EXISTS leases_root ON leases(root);")?;
+68:        let old: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[&id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+77:    pub fn get(&self, id: &str, expected: &str)->Result<Vec<u8>> {
+79:        let row: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+82:        ensure!(kind==expected && identity(&kind,&data,&refs)==id,"record integrity/type mismatch");Ok(data)
+87:        let old:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=?",params![context,label],|r|r.get(0)).optional()?;
+103:    pub fn acquire(&mut self,context:&str,label:&str)->Result<(Lease,Vec<u8>,Lookup)> {
+115:            let root:Option<String>=self.db.query_row("SELECT root FROM bindings WHERE context=? AND label=? AND admitted=1",params![context,label],|r|r.get(0)).optional()?;
+120:            let integrity=Instant::now();let bytes=self.get(&root,"target")?;let integrity_ns=integrity.elapsed().as_nanos();
+121:            Ok((Lease{root,token,file},bytes,integrity_ns))
+126:            Ok((lease,bytes,integrity_ns))=> { let sql_access=std::mem::take(&mut *access.lock().unwrap());Ok((lease,bytes,Lookup{lookup_ns:elapsed,integrity_ns,sql_access})) },
+130:    pub fn release(&self,lease:Lease)->Result<u128> {
+140:            let row:Option<String>=self.db.query_row("SELECT token FROM leases WHERE token>? ORDER BY token LIMIT 1",[&after],|r|r.get(0)).optional()?;
+160:            self.db.execute_batch("CREATE TEMP TABLE live(id TEXT PRIMARY KEY) WITHOUT ROWID;
+161:                WITH RECURSIVE reach(id) AS (SELECT root FROM bindings UNION SELECT root FROM leases UNION SELECT child FROM edges JOIN reach ON parent=reach.id) INSERT INTO live SELECT id FROM reach;
+162:                DELETE FROM edges WHERE parent NOT IN (SELECT id FROM live);")?;
+163:            let removed=self.db.execute("DELETE FROM records WHERE id NOT IN (SELECT id FROM live)",[])?;
+171:                let exists:bool=self.db.query_row("SELECT EXISTS(SELECT 1 FROM leases WHERE token=?)",[&token],|r|r.get(0))?;
+187:        let mut out=BTreeMap::new();for table in ["records","edges","bindings","leases"] {let n:i64=self.db.query_row(&format!("SELECT count(*) FROM {table}"),[],|r|r.get(0))?;out.insert(table,n);}
