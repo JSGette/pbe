@@ -1,0 +1,62 @@
+# G1/G4: sealed source tree и реальные действия в общем CAS
+
+Завершён конечный исследовательский этап e3 по [протоколу](PROTOCOL.md): directory capture → sealed context → DAG дочерних процессов → артефакты и локальный AC в общем CAS → новый consumer. Проверено на Windows x86_64/NTFS и WSL x86_64/ext4 на SSD E:. Production SourceFs, произвольные компиляторы и полный G1/G4/G2/M0 pass не заявляются.
+
+## Реализация и повторное использование
+
+Основа — [c3](../composition/REPORT.md): canonical256-bit records, packs, ordered edges, bindings, общий SQLite arena, quota recovery, reader gate и GC. Из прежних source_tree/actions прототипов переиспользованы проверки имён, reparse/execute-bit, Plan validation, детерминированный byte contract action tool и логика ready/reap/deduplicate. OS containment взят из lifetime.rs: Windows private kill-on-close Job и Linux parent-death SIGKILL с проверкой родителя. Точные исходники и преобразования сохранены.
+
+Новый конечный source profile допускает глубину64,64 children/directory,4096 entries,64KiB/file. Директории содержат отсортированные entries и согласованные ordered refs; сохраняются пустые директории и доступный Unix execute bit. Symlinks/reparse/special files, небезопасные имена и case-fold collisions отвергаются. CAS и workspace должны быть раздельны. Capture публикует snapshot binding после совпадения двух сканов; промежуточные неподтверждённые записи остаются GC-кандидатами. Два скана не доказывают атомарность или отсутствие ABA при конкурентной записи. Это не watcher и не весь API SourceFs.
+
+Plan читается из snapshot, context удерживает snapshot и runtime identity. Реальный доверенный child запускается из того же bootstrap executable; его SHA-256 входит в context и action key. Это встроенный fixture tool с отдельным процессом, не произвольный compiler backend. Bootstrap runtime не является генерируемым артефактом и не извлекается в output tree. Входные байты передаются из CAS через ограниченный stdin;65-байтный stdout проверяется и сразу публикуется в CAS. Внешних output-файлов, второго loose-object cache или output base нет.
+
+Action key включает runtime, flavor и упорядоченные CAS inputs. Action-result record, edges, local AC binding и completion attempt записываются одним pack/index commit. Default AC переиспользует неизменившиеся действия между различными context. Exact context hit допускает только binding/target SQL reads: ни plan/source, ни runtime hash, ни scheduler не запускаются. Он возвращает ссылки; новый consumer отдельно проверяет выбранные output blobs. Exact lookup не выдаётся за полную рекурсивную проверку всех объектов.
+
+Координатор ограничен64 nodes,16 roots,32 inputs/deps и1MiB input/action,1..8 children. Зависимый action стартует после commit его входов. Один writer сериализует изменения каталога; CAS/evaluator/attempt metadata делят c3 arena. Числовой evaluator сохранён и проверен регрессией. Доказан стык через общий CAS/arena; это не единый общий phase-free interpreter с перекрытием disc
+# M0: приемка и оставшаяся работа
+
+Состояние на 2026-12-05. **M0 не завершен; G0 остается NO-GO.**
+Основание — [исходный RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+§15.8 (ворота приемки) и §16 (границы этапов), с явными
+[изменениями владельца](../docs/architecture/RFC-001.md).
+
+M0 — исследование с минимальными одноразовыми PoC, проверкой гипотез и
+выбором компонентов. Production-реализация SourceFs и evaluator относится
+к M1/M2. Наличие ограничений у экспериментального кода само по себе не
+означает, что их все нужно устранить до конца M0. Но непроверенный
+обязательный критерий нельзя заменить успешным соседним экспериментом.
+
+Все P00–P16 имеют первоначальный диагностический результат на Windows и
+WSL. Это не 17 закрытых критериев приемки. Последующие эксперименты
+проверили реальные Rust/Starlark/SQLite пути, сравнение с Bazel,
+учет памяти, процессы и восстановление, CAS/AC и снимки исходников.
+Ни один пакет ниже не объявлен полностью пройденным.
+
+## Ворота
+
+| Пакет | Текущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
+| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](composition/REPORT.md) теперь проверена: canonical256-bit IDs/bindings/edges, один каталог и metadata arena,35 групп correctness на хост, exact bypass и100k unrelated. Окончательный disk format, квалификация новой схемы до100M, scheduler admission/fairness и менее расточительный reserve ещё открыты. Owner-complete ByteBudget, полный cold/device/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+| G4 / 
+# PBE — Phase-free Build Engine
+
+Architecture and research proposals are developed on dedicated branches before implementation.
+
+## M0 research branch — 2026-12-05
+
+- [Adapted RFC v0.23, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Shared CAS / local AC / evaluator composition: correctness, quotas and exact-hit benchmarks (Russian)](research/composition/REPORT.md), [replay](research/composition/REPLAY.md)
+- [Bounded pack retention: quota, resumable relocation, crash recovery and measured costs (Russian)](research/quota/REPORT.md), [replay](research/quota/REPLAY.md)
+- [P04 read path: physical layout, local reader guard, WAL/GC tradeoff (Russian)](research/readpath/REPORT.md), [replay](research/readpath/REPLAY.md)
+- [P03–P05 native storage/evaluator campaign, negative results and decisions (Russian)](research/g2suite/REPORT.md)
+- [P03–P05 acceptance ledger](research/g2suite/ACCEPTANCE.md), [ADR-002](research/g2suite/ADR-002.md), [replay](research/g2suite/REPLAY.md)
+- [M0 acceptance gates and remaining work (Russian)](research/M0-GATES.md)
+- [Distinct-root pin groups: full lifecycle gain and first-result cost (Russian)](research/multipin/REPORT.md)
+- [One-root read session: GC/recovery tests and first/batch latency (Russian)](research/session/REPORT.md)
+- [Exact lookup: lease sync and SQLite commit cost, controlled Windows/WSL diagnosis (Russian)](research/lease-cost/REPORT.md)
+- [Native exact lookup: 1M depth and 100M unrelated records on SSD E (Russian)](research/g2/REPORT.md)
+- [CAS source Merkle snapshots, source-free execution and measured costs (Russian)](research/trees/REPORT.md)
+- [CAS-native executable DAG, default local AC and checkpoints (Russian)](research/actions/REPORT.md)
+- [Supervisor-death containment, fenced replay and cost (Russian)

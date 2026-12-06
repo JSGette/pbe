@@ -1,0 +1,28 @@
+# G1/G4: sealed source tree и реальные действия в общем CAS
+
+Завершён конечный исследовательский этап e3 по [протоколу](PROTOCOL.md): directory capture → sealed context → DAG дочерних процессов → артефакты и локальный AC в общем CAS → новый consumer. Проверено на Windows x86_64/NTFS и WSL x86_64/ext4 на SSD E:. Production SourceFs, произвольные компиляторы и полный G1/G4/G2/M0 pass не заявляются.
+
+## Реализация и повторное использование
+
+Основа — [c3](../composition/REPORT.md): canonical256-bit records, packs, ordered edges, bindings, общий SQLite arena, quota recovery, reader gate и GC. Из прежних source_tree/actions прототипов переиспользованы проверки имён, reparse/execute-bit, Plan validation, детерминированный byte contract action tool и логика ready/reap/deduplicate. OS containment взят из lifetime.rs: Windows private kill-on-close Job и Linux parent-death SIGKILL с проверкой родителя. Точные исходники и преобразования сохранены.
+
+Новый конечный source profile допускает глубину64,64 children/directory,4096 entries,64KiB/file. Ди
+{'execution-final-verify.py': '7ed2dfa6595f033216e91f0694f6e1db7aaa34fd279715ceb2cb8155b3f23c28', 'execution-prepublication-review.py': '61f8b92ad3bac0fdfb89a672a364964bfb8c4b09bfec35a603d6999cf3aef8f3', 'publish.py': '5f3c936f41792210bd876cf9f31a161c23d2ecbfc50af89515607502709ad600'}
+=remote.split()[0] and not status
+base='https://github.com/JSGette/pbe/blob/'+head+'/'
+for source_name,dest_name in [('research/execution/REPORT.md','pbe-execution-report.md'),('research/execution/REPLAY.md','pbe-execution-replay.md'),('research/M0-GATES.md','pbe-m0-gates-v024.md')]:
+    source=ROOT/source_name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(('http:','https:','#')): return match.group(0)
+        return ']('+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+')'
+    dest=out/dest_name
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    append({'kind':'deliverable_written','path':str(dest),'sha256':sha(dest)})
+result={'utc':now(),'commit':head,'remote_head':remote.split()[0],'worktree':'clean',
+    'branch_url':'https://github.com/JSGette/pbe/tree/'+BRANCH,
+    'report_url':base+'research/execution/REPORT.md','rfc_url':base+'docs/architecture/RFC-001.md',
+    'journal_url':base+'research/activity/actions.jsonl','source_action_composition_study':'complete','g2':'incomplete','m0':'incomplete',
+    'receipt_sha256':sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(result))
+

@@ -2,7 +2,17 @@
 
 Это ведомость исследовательской кампании, а не утверждение о прохождении G2.
 
-Новый follow-up: [общая CAS/AC/evaluator композиция](../composition/REPORT.md), RFC v0.23.
+Новый follow-up: [снимки исходников и реальные действия в общем CAS](../execution/REPORT.md), RFC v0.24.
+e3 сохраняет общий каталог/arena и числовой evaluator, добавляя конечный source/action
+путь, атомарный action AC и actual-pack read потребителя после relocation.
+На хост: 34 case records (Windows: 31 сценарий + 3 ограничения), 34 группы
+регрессии c3 и 160 timing samples. Отрицательный e2 контроль удаления
+action-definition сохранён, e3 отвергает повреждение. Full scan 1024 файлов
+занимает 1,29 с Windows / 4,63 с WSL; capture/seal исключены из action timings
+и измерены отдельно. Это не общий phase-free evaluator, не дешёвый incremental
+seal и не закрытие численных G2 gates, полного G1/G4 или M0.
+
+Предыдущий follow-up: [общая CAS/AC/evaluator композиция](../composition/REPORT.md), RFC v0.23.
 Canonical256-bit IDs, bindings, ordered edges и evaluator разделяют один каталог
 и metadata arena; exact-hit bypass доказан authorizer. По35 групп correctness
 и5 serial benchmark-блоков на Windows/WSL. Это закрывает минимальный стык

@@ -1,0 +1,74 @@
+# RFC-001 v0.23: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+
+Latest follow-up: [minimal shared CAS / AC / evaluator composition](../../research/composition/REPORT.md).
+Section 28 records canonical IDs, one metadata arena and the exact-hit bypass.
+Section 21 restores the original conditional S14 soak wording; it does not waive
+the >=24h prerequisite for long-lived production-stability claims in section15.5.
+
+Previous follow-up: [bounded pack retention and resumable relocation](../../research/quota/REPORT.md).
+Section 27 adds quota scope, maintenance reserve and recovery requirements.
+
+Previous follow-up: [P04 physical layout and local reader lifetime](../../research/readpath/REPORT.md)
+(2026-12-06), including short-snapshot GC guards and measured retention costs.
+
+Version v0.20 adds the [native P03–P05 campaign](../../research/g2suite/REPORT.md),
+[per-requirement acceptance ledger](../../research/g2suite/ACCEPTANCE.md) and
+[ADR-002 storage review](../../research/g2suite/ADR-002.md). Section 25 records
+byte-bounded relocation, durable epoch cancellation and duplicate-safe worker
+completion requirements. Successful finite workloads do not close G2 or M0.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends requirements, storage architecture, execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns an
+
+## 28. Minimal shared CAS / AC / evaluator composition (v0.23)
+
+The [c3 study](../../research/composition/REPORT.md) composes v9 packs and the
+original typed evaluator with q4 retention/recovery in one SQLite catalog.
+Canonical 256-bit IDs, ordered edges and ContextId/label bindings replace the
+old synthetic-key adapter. Source bytes, sealed plan, context and target are
+immutable CAS records; local AC is enabled by construction, with no output tree.
+This is a research schema, not a frozen production disk format.
+
+An exact hit must not initialize or visit evaluator state, source records or
+graph edges. The study's authorizer permits only binding/root reads during
+lookup; target integrity and context are verified. Store open/reader admission,
+native lifetime, full process/observer and lookup costs remain separate metrics.
+The 63-byte target read is pack payload only, not total process OS I/O.
+
+CAS and evaluator tables share an arena Q/16 inside metadata reserve Q/4.
+Normal pack admission uses (Q-Q/4)/2 and maintenance uses Q-Q/4. The single
+writer checkpoints committed evaluator quanta and uses committed-end recovery
+before publication. Pure crashed attempts are recomputed. Successful live demand
+is required for atomic target/edge/binding publication. External effects,
+exactly-once actions, concurrent scheduler writers and fairness are out of scope.
+
+Logical GC marks the closure of admitted and revoked bindings using a bounded
+disk worklist under the reader gate. Unbinding removes future ownership, not a
+previously admitted reader. Readers may continue reading their old physical
+locator through relocation. Logical and physical GC defer until readers leave;
+this intentionally coarse mechanism can retain more data than necessary.
+
+Windows/WSL each passed34 main groups plus1 pack-boundary group. Metadata FULL
+is fail-closed and a smaller retry succeeds; Q32 packs reject after191 unique
+64KiB sealed inputs and resume after reclamation. Scale covers1k/10k demanded
+nodes at Q32/128/512 and100k unrelated canonical records. Five serial blocks
+per host provide100 fresh-process exact samples and5 miss samples per fixture.
+The report includes errors, raw observations, independent IDs and replay.
+
+Retain this narrow composition for further G1/G4 work. It does not inherit
+100M qualification from an older key schema or close G2/M0. Shared disk arena
+is not owner-complete RAM ByteBudget or physical-volume accounting. Required
+numeric gates, source capture races/capabilities, actions/claims/errors/effects,
+compatibility/telemetry, component decisions and applicable S01-S20 remain open.
+There is no device-cold, power-loss, native Mac/ARM or long-lived soak claim.
+

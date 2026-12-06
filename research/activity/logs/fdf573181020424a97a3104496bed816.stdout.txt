@@ -1,0 +1,172 @@
+lf,command:&mut Command) {
+        use std::os::unix::process::CommandExt;
+        unsafe extern "C" {fn prctl(option:i32,...)->i32;fn getppid()->i32;fn _exit(status:i32)->!;}
+        let expected=std::process::id() as i32;
+        // SAFETY: pre_exec only performs syscalls; no allocation, locks or Rust
+        // unwinding. This single-threaded supervisor owns the spawning thread.
+        unsafe {command.pre_exec(move || {
+            if prctl(1,9_u64,0_u64,0_u64,0_u64)!=0 {return Err(std::io::Error::last_os_error());}
+            if getppid()!=expected {_exit(125);}
+            Ok(())
+        });}
+    }
+    pub fn finish(self) -> Result<()> {Ok(())}
+}
+
+#[cfg(windows)]
+mod windows {
+    use super::*;
+    use std::ffi::c_void;
+    type Handle=*mut c_void;
+    #[repr(C)] #[derive(Default)]
+    struct Basic {process_time:i64,job_time:i64,flags:u32,min_working:usize,max_working:usize,active:u32,affinity:usize,priority:u32,scheduling:u32}
+    #[repr(C)] #[derive(Default)]
+    struct Extended {basic:Basic,io:[u64;6],process_memory:usize,job_memory:usize,peak_process:usize,peak_job:usize}
+    #[link(name="kernel32")]
+    unsafe extern "system" {
+        fn CreateJobObjectW(attributes:*const c_void,name:*const u16)->Handle;
+        fn SetInformationJobObject(job:Handle,class:i32,info:*const c_void,length:u32)->i32;
+        fn AssignProcessToJobObject(job:Handle,process:Handle)->i32;
+        fn GetCurrentProcess()->Handle;
+        fn CloseHandle(handle:Handle)->i32;
+    }
+    pub struct Containment {handle:Handle}
+    impl Containment {
+        pub fn new()->Result<Self> {
+            // SAFETY: C-layout structures and synchronous kernel calls. NULL
+            // security attributes create a noninheritable, unnamed handle.
+            unsafe {
+                let handle=CreateJobObjectW(std::ptr::null(),std::ptr::null());
+                ensure!(!handle.is_null(),"CreateJobObject: {}",std::io::Error::last_os_error());
+                let mut limits=Extended::default();limits.basic.flags=0x2000;
+                if SetInformationJobObject(handle,9,&limits as *const _ as *const c_void,std::mem::size_of::<Extended>() as u32)==0 {
+                    let error=std::io::Error::last_os_error();CloseHandle(handle);return Err(error.into());
+                }
+                if AssignProcessToJobObject(handle,GetCurrentProcess())==0 {
+                    let error=std::io::Error::last_os_error();CloseHandle(handle);return Err(error.into());
+                }
+                Ok(Self{handle})
+            }
+        }
+        pub fn name(&self)->&'static str {"windows-inherited-private-kill-on-close-job"}
+        pub fn prepare(&self,_command:&mut Command) {}
+        pub fn finish(self)->Result<()> {
+            // Called only after every direct trusted leaf has been reaped. This
+            // process itself is a member, so disarm before explicitly closing.
+            unsafe {
+                let limits=Extended::default();
+                ensure!(SetInformationJobObject(self.handle,9,&limits as *const _ as *const c_void,std::mem::size_of::<Extended>() as u32)!=0,"disarm Job Object failed");
+                ensure!(CloseHandle(self.handle)!=0,"close Job Object failed");
+            }
+            Ok(())
+        }
+    }
+    // Intentionally no Drop: error/abort paths retain the handle until process
+    // termination. OS closes it and kills members. There is one per CLI run.
+}
+#[cfg(windows)] pub use windows::Containment;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn generation_lock_and_stale_owner() {
+        let dir=std::env::temp_dir().join(format!("pbe-generation-unit-{}",std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let first=Recovery::open(&dir).unwrap();
+        assert!(Recovery::open(&dir).is_err());
+        let lease=GenerationLease::join(&first.path,first.id).unwrap();
+        assert!(GenerationLease::join(&first.path,first.id+1).is_err());
+        drop(lease);drop(first);
+        let second=Recovery::open(&dir).unwrap();assert_eq!(second.id,2);drop(second);
+        std::fs::write(dir.join("generation"),"broken").unwrap();assert!(Recovery::open(&dir).is_err());
+        // Remove only this test's known files and then its empty private folder.
+        std::fs::remove_file(dir.join("generation")).unwrap();std::fs::remove_file(dir.join("coordinator.lock")).unwrap();std::fs::remove_dir(dir).unwrap();
+    }
+}
+
+   }
+    fs::remove_file(temp)?;Ok(id)
+}
+
+pub fn execute(store:&mut Store,sealed:&Sealed,context:&str,generation:&lifetime::Recovery,containment:&lifetime::Containment,jobs:usize,timeout:Duration)->Result<Value> {
+    ensure!((1..=8).contains(&jobs) && !timeout.is_zero(),"invalid jobs/timeout");
+    let needed=sealed.plan.validate()?;let tool=store.cas(&sealed.tool)?;
+    #[cfg(unix)] {use std::os::unix::fs::PermissionsExt;fs::set_permissions(&tool,fs::Permissions::from_mode(0o755))?;}
+    let start=Instant::now();let mut done=BTreeMap::<String,Completed>::new();let mut active=Vec::<Active>::new();
+    let mut executed=0;let mut hits=0;let mut max_active=0;
+    emit("plan_sealed",json!({"context":context,"generation":generation.id,"needed":needed.len(),"containment":containment.name()}))?;
+    while done.len()<needed.len() {
+        let mut progressed=false;
+        // Reap before publishing a result or making dependants runnable.
+        let mut i=0;
+        while i<active.len() {
+            if let Some(status)=active[i].child.try_wait()? {
+                let mut task=active.remove(i);task.reaped=true;progressed=true;
+                emit("reaped",json!({"node":task.node,"attempt":task.attempt,"success":status.success()}))?;
+                if !status.success() {store.db.execute("UPDATE attempts SET state='failed' WHERE id=?",[&task.attempt])?;bail!("action {} failed: {status}",task.node);}
+                let stdout=task.dir.join("stdout.jsonl");ensure!(fs::metadata(&stdout)?.len()<=16384,"tool receipt too large");
+                let receipt:Value=serde_json::from_slice(&fs::read(stdout)?)?;
+                ensure!(receipt["event"]=="tool_finished" && receipt["generation"]==generation.id,"invalid tool receipt");
+                let id=receipt["output_digest"].as_str().context("missing output digest")?;
+                let artifact=store.cas(id)?;let bytes=fs::read(&artifact)?;
+                ensure!(bytes.len()==65 && bytes[64]==b'\n' && bytes[..64].iter().all(|b|b.is_ascii_digit() || (b'a'..=b'f').contains(b)),"invalid fixture output");
+                lifetime::pause("actions-before-commit")?;
+                store.commit(&task.key,&task.definition,id,&task.attempt)?;
+                lifetime::pause("actions-after-commit")?;
+                emit("committed",json!({"node":task.node,"key":task.key,"digest":id,"attempt":task.attempt}))?;
+                done.insert(task.node.clone(),Completed{key:task.key.clone(),digest:id.into(),cache_hit:false});
+            }else{
+                if active[i].start.elapsed()>timeout {store.db.execute("UPDATE attempts SET state='failed' WHERE id=?",[&active[i].attempt])?;bail!("action {} timed out",active[i].node);}
+                i+=1;
+            }
+        }
+        for node in &sealed.plan.nodes {
+            if active.len()>=jobs {break;}
+            if !needed.contains(&node.id) || done.contains_key(&node.id) || active.iter().any(|a|a.node==node.id) || !node.deps.iter().all(|d|done.contains_key(d)) {continue;}
+            let mut digests=Vec::new();
+            for name in &node.sources {digests.push(sealed.sources.get(name).context("unsealed source")?.clone());}
+            for name in &node.deps {digests.push(done[name].digest.clone());}
+            let inputs:Vec<_>=digests.iter().enumerate().map(|(i,d)|(format!("{i}.in"),d)).collect();
+            let definition=serde_json::to_vec(&json!({"protocol":"pbe-action/v1","tool":sealed.tool,"environment":{"PBE_ACTION_FLAVOR":node.flavor},"inputs":inputs}))?;
+            let key=hash(&definition);
+            // Validate every input closure, even on an AC hit. GC must not leave
+            // a successful reference to a missing/corrupt object.
+            let paths:Vec<_>=digests.iter().map(|id|store.cas(id)).collect::<Result<_>>()?;
+            if let Some(id)=store.result(&key,&definition)? {
+                emit("cached",json!({"node":node.id,"key":key,"digest":id}))?;
+                done.insert(node.id.clone(),Completed{key,digest:id,cache_hit:true});hits+=1;progressed=true;continue;
+            }
+            if active.iter().any(|a|a.key==key) {continue;}
+            store.serial+=1;let attempt=format!("{}-{}",generation.id,store.serial);let dir=store.root.join("control/attempts").join(&attempt);fs::create_dir(&dir)?;
+            store.db.execute("INSERT INTO attempts VALUES (?,?,?,?,'running')",params![attempt,i64::try_from(generation.id)?,node.id,key])?;
+            emit("started",json!({"node":node.id,"key":key,"attempt":attempt,"deps":node.deps}))?;
+            lifetime::pause("actions-after-running")?;
+            let mut command=Command::new(&tool);command.env_clear().env("PBE_ACTION_FLAVOR",&node.flavor)
+                .arg("--cas-root").arg(&store.root).arg("--generation-file").arg(&generation.path).arg("--generation-id").arg(generation.id.to_string())
+                .stdin(Stdio::null()).stdout(File::create(dir.join("stdout.jsonl"))?).stderr(File::create(dir.join("stderr.txt"))?);
+            for path in paths {command.arg("--input").arg(path);}
+            #[cfg(feature="lifecycle-probe")] for key in ["PBE_LIFETIME_PAUSE","PBE_LIFETIME_MARKERS"] {if let Some(value)=std::env::var_os(key) {command.env(key,value);}}
+            containment.prepare(&mut command);
+            let child=match command.spawn() {Ok(child)=>child,Err(error)=>{store.db.execute("UPDATE attempts SET state='failed' WHERE id=?",[&attempt])?;return Err(error.into());}};
+            let pid=child.id();active.push(Active{node:node.id.clone(),key:key.clone(),definition,attempt:attempt.clone(),dir,child,start:Instant::now(),reaped:false});
+            emit("spawned",json!({"node":node.id,"key":key,"attempt":attempt,"pid":pid}))?;
+            executed+=1;max_active=max_active.max(active.len());progressed=true;
+        }
+        ensure!(progressed || !active.is_empty(),"scheduler stalled");
+        if !progressed {std::thread::sleep(Duration::from_millis(1));}
+    }
+    ensure!(active.is_empty(),"unreaped work at completion");
+    let roots:BTreeMap<_,_>=sealed.plan.roots.iter().map(|id|(id.clone(),done[id].digest.clone())).collect();
+    Ok(json!({"context":context,"generation":generation.id,"nodes":done,"roots":roots,"executed":executed,"cache_hits":hits,"max_active":max_active,"elapsed_seconds":start.elapsed().as_secs_f64(),"materialized_output_bytes":0,"artifact_store":"cas","local_ac":"enabled"}))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn node(id:&str,deps:Vec<&str>)->Node {Node{id:id.into(),deps:deps.into_iter().map(String::from).collect(),sources:vec!["inputs/a".into()],flavor:"v".into()}}
+    #[test] fn graph_validation_and_demand() {
+        let mut p=Plan{nodes:vec![node("a",vec![]),node("b",vec!["a"]),node("unused",vec![])],roots:vec!["b".into()]};assert_eq!(p.validate().unwrap().len(),2);
+        p.nodes[0].deps.push("b".into());assert!(p.validate().is_err());p.nodes[0].deps=vec!["missing".into()];assert!(p.validate().is_err());
+    }
+    #[test] fn reject_unsafe_names_and_

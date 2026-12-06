@@ -1,0 +1,29 @@
+research/g2suite/ACCEPTANCE.md:1:# P03–P05: ведомость доказательств и решений
+research/g2suite/ACCEPTANCE.md:5:Новый follow-up: [общая CAS/AC/evaluator композиция](../composition/REPORT.md), RFC v0.23.
+research/g2suite/ACCEPTANCE.md:66:| Quota/backpressure/recovery composition | Worker queues bounded; store quota/error cases независимы | Scheduler-wide disk quota/backpressure, restart in-flight I/O, multi-epoch fairness и shared CAS/AC интеграция остаются отдельными требованиями. |
+research/REPORT.md:1:> Новый этап: [общая CAS / локальный AC / evaluator композиция](composition/REPORT.md). RFC v0.23; canonical256-bit keys, единая metadata arena,35 групп correctness на Windows/WSL, пять serial benchmark-блоков,100k unrelated ×1k/10k demand. Exact bypass подтверждён SQL authorizer и63-байтным target read. Ошибки, квоты, cancel, crash/retry и reader/GC lifetime проверены. Уточнена исходная условность S14; полного G2/M0 pass и production stability нет.
+research/REPORT.md:29:# PBE: отчет о M0-диагностике и проверке идей P00–P16
+research/REPORT.md:40:## Что опубликовано
+research/REPORT.md:53:## SkyWalker: что переиспользовано
+research/REPORT.md:74:## Стенд и измерения
+research/REPORT.md:109:## Численные результаты
+research/REPORT.md:146:## Результаты всех идей и решения
+research/REPORT.md:170:## Большой граф, crash и независимые seeds
+research/REPORT.md:194:## Ошибки, исправления и неподходящие варианты
+research/REPORT.md:218:## S01–S20 и незавершенная программа RFC
+research/REPORT.md:243:G1: immutable/VFS — модели и статические случаи, hostile-native policy открыт.
+research/REPORT.md:246:G4: phase/actions — причинные и cancellation probes, полного native execution нет.
+research/REPORT.md:258:## Как проверить отчет
+research/M0-GATES.md:1:# M0: приемка и оставшаяся работа
+research/M0-GATES.md:20:## Ворота
+research/M0-GATES.md:24:| G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
+research/M0-GATES.md:25:| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](composition/REPORT.md) теперь проверена: canonical256-bit IDs/bindings/edges, один каталог и metadata arena,35 групп correctness на хост, exact bypass и100k unrelated. Окончательный disk format, квалификация новой схемы до100M, scheduler admission/fairness и менее расточительный reserve ещё открыты. Owner-complete ByteBudget, полный cold/device/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
+research/M0-GATES.md:27:| G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы | Интегрированное доказательство overlap, claims/errors/effects и независимых producer/cancel на требуемом масштабе; применимые execution/REAPI и recovery cases. Учитывать измененную владельцем модель артефактов. |
+research/M0-GATES.md:30:| G0 / P12 + stress | Часть вертикальных native сценариев и конечных randomized моделей | G1/G2/G4/G5/G6 pass; G3 pass или мотивированное defer; composition, применимые S01–S20, ADR/риски и review. Пока не выполнено. |
+research/M0-GATES.md:32:## Порядок завершения
+research/M0-GATES.md:38:2. Довести G1/G4 на минимальной композиции source snapshot → demand → action
+research/M0-GATES.md:52:## Ограничения интерпретации
+README.md:1:# PBE — Phase-free Build Engine
+README.md:5:## M0 research branch — 2026-12-05
+README.md:7:- [Adapted RFC v0.23, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+README.md:8:- [Shared CAS / local AC / evaluator composition: correctness, quotas and exact-hit benchmarks (Russian)](research/composition/REPORT.md), [replay](research/composition/REPLAY.md)

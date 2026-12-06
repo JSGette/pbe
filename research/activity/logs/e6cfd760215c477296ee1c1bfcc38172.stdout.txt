@@ -1,0 +1,19 @@
+ README.md                       |   3 +-
+ docs/architecture/RFC-001.md    |  75 ++++++++++++++++++++++++++-
+ research/M0-GATES.md            |  10 ++--
+ research/REPORT.md              |   4 +-
+ research/activity/actions.jsonl | 111 ++++++++++++++++++++++++++++++++++++++++
+ research/g2suite/ACCEPTANCE.md  |  12 ++++-
+ 6 files changed, 206 insertions(+), 9 deletions(-)
+2	1	README.md
+73	2	docs/architecture/RFC-001.md
+6	4	research/M0-GATES.md
+3	1	research/REPORT.md
+111	0	research/activity/actions.jsonl
+11	1	research/g2suite/ACCEPTANCE.md
+{"host": "windows", "proof": {"status": "pass", "cases": 34, "calls": 182, "max_sampled_tree_rss": 47964160}, "limitations": ["case-collision-not-representable-on-host", "symlink-capability-unavailable", "execute-bit-unavailable-explicit"], "bench_samples": 160}
+{"host": "wsl", "proof": {"status": "pass", "cases": 34, "calls": 186, "max_sampled_tree_rss": 63176704}, "limitations": [], "bench_samples": 160}
+{"python_syntax_files": 11, "local_links": 202, "execution_bytes": 5064414, "doc_sha256": {"README.md": "5448139e9958a6e3dc24f0e0696dc08392024e3244fcad45d544b291c6127756", "docs/architecture/RFC-001.md": "ec5433cef3b2aecd740c59af96a6ebd76b67672455efb8879497c803da3f6232", "research/REPORT.md": "3445f180cb7bc35a74075739a291cec7e315804b61ade4aef37a2bcf432ca159", "research/M0-GATES.md": "0eec327216e8aa994363a71acc8e5baef381b33781a57090e1b1ef8a05622846", "research/g2suite/ACCEPTANCE.md": "0505b15c8d14249b46f62832a28c0526c3e0f1f5955cae1e34cfa74b81416636", "research/execution/PROTOCOL.md": "7609b2158e52679b8f6358b3f257a44e47d4a8d3aaa828e2bee2d8442970b389", "research/execution/REPLAY.md": "919582a58401279d55b6db57c04a2c43d89b1e943ef7c90348f3460ce52fc78c", "research/execution/REPORT.md": "005da48e42172e105a3fb552d98969dc9e448558c947dafcd9e41aa6705c8047"}}
+{"argv": ["git", "-c", "core.whitespace=trailing-space,space-before-tab,cr-at-eol", "diff", "--check"]}
+{"argv": ["git", "diff", "--stat"]}
+{"argv": ["git", "diff", "--numstat"]}

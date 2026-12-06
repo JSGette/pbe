@@ -1,0 +1,146 @@
+# G1/G4: sealed source tree Ð¸ Ñ€ÐµÐ°Ð»ÑŒÐ½Ñ‹Ðµ Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ñ Ð² Ð¾Ð±Ñ‰ÐµÐ¼ CAS
+
+Ð—Ð°Ð²ÐµÑ€ÑˆÑ‘Ð½ ÐºÐ¾Ð½ÐµÑ‡Ð½Ñ‹Ð¹ Ð¸ÑÑÐ»ÐµÐ´Ð¾Ð²Ð°Ñ‚ÐµÐ»ÑŒÑÐºÐ¸Ð¹ ÑÑ‚Ð°Ð¿ e3 Ð¿Ð¾ [Ð¿Ñ€Ð¾Ñ‚Ð¾ÐºÐ¾Ð»Ñƒ](PROTOCOL.md): directory capture â†’ sealed context â†’ DAG Ð´Ð¾Ñ‡ÐµÑ€Ð½Ð¸Ñ… Ð¿Ñ€Ð¾Ñ†ÐµÑÑÐ¾Ð² â†’ Ð°Ñ€Ñ‚ÐµÑ„Ð°ÐºÑ‚Ñ‹ Ð¸ Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ñ‹Ð¹ AC Ð² Ð¾Ð±Ñ‰ÐµÐ¼ CAS â†’ Ð½Ð¾Ð²Ñ‹Ð¹ consumer. ÐŸÑ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð¾ Ð½Ð° Windows x86_64/NTFS Ð¸ WSL x86_64/ext4 Ð½Ð° SSD E:. Production SourceFs, Ð¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð»ÑŒÐ½Ñ‹Ðµ ÐºÐ¾Ð¼Ð¿Ð¸Ð»ÑÑ‚Ð¾Ñ€Ñ‹ Ð¸ Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ G1/G4/G2/M0 pass Ð½Ðµ Ð·Ð°ÑÐ²Ð»ÑÑŽÑ‚ÑÑ.
+
+## Ð ÐµÐ°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ Ð¸ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð½Ð¾Ðµ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ð½Ð¸Ðµ
+
+ÐžÑÐ½Ð¾Ð²Ð° â€” [c3](../composition/REPORT.md): canonical256-bit records, packs, ordered edges, bindings, Ð¾Ð±Ñ‰Ð¸Ð¹ SQLite arena, quota recovery, reader gate Ð¸ GC. Ð˜Ð· Ð¿Ñ€ÐµÐ¶Ð½Ð¸Ñ… source_tree/actions Ð¿Ñ€Ð¾Ñ‚Ð¾Ñ‚Ð¸Ð¿Ð¾Ð² Ð¿ÐµÑ€ÐµÐ¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ð½Ñ‹ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð¸Ð¼Ñ‘Ð½, reparse/execute-bit, Plan validation, Ð´ÐµÑ‚ÐµÑ€Ð¼Ð¸Ð½Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ð¹ byte contract action tool Ð¸ Ð»Ð¾Ð³Ð¸ÐºÐ° ready/reap/deduplicate. OS containment Ð²Ð·ÑÑ‚ Ð¸Ð· lifetime.rs: Windows private kill-on-close Job Ð¸ Linux parent-death SIGKILL Ñ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¾Ð¹ Ñ€Ð¾Ð´Ð¸Ñ‚ÐµÐ»Ñ. Ð¢Ð¾Ñ‡Ð½Ñ‹Ðµ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¸ Ð¸ Ð¿Ñ€ÐµÐ¾Ð±Ñ€Ð°Ð·Ð¾Ð²Ð°Ð½Ð¸Ñ ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ñ‹.
+
+ÐÐ¾Ð²Ñ‹Ð¹ ÐºÐ¾Ð½ÐµÑ‡Ð½Ñ‹Ð¹ source profile Ð´Ð¾Ð¿ÑƒÑÐºÐ°ÐµÑ‚ Ð³Ð»ÑƒÐ±Ð¸Ð½Ñƒ64,64 children/directory,4096 entries,64KiB/file. Ð”Ð¸Ñ€ÐµÐºÑ‚Ð¾Ñ€Ð¸Ð¸ ÑÐ¾Ð´ÐµÑ€Ð¶Ð°Ñ‚ Ð¾Ñ‚ÑÐ¾Ñ€Ñ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ðµ entries Ð¸ ÑÐ¾Ð³Ð»Ð°ÑÐ¾Ð²Ð°Ð½Ð½Ñ‹Ðµ ordered refs; ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÑŽÑ‚ÑÑ Ð¿ÑƒÑÑ‚Ñ‹Ðµ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¾Ñ€Ð¸Ð¸ Ð¸ Ð´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ñ‹Ð¹ Unix execute bit. Symlinks/reparse/special files, Ð½ÐµÐ±ÐµÐ·Ð¾Ð¿Ð°ÑÐ½Ñ‹Ðµ Ð¸Ð¼ÐµÐ½Ð° Ð¸ case-fold collisions Ð¾Ñ‚Ð²ÐµÑ€Ð³Ð°ÑŽÑ‚ÑÑ. CAS Ð¸ workspace Ð´Ð¾Ð»Ð¶Ð½Ñ‹ Ð±Ñ‹Ñ‚ÑŒ Ñ€Ð°Ð·Ð´ÐµÐ»ÑŒÐ½Ñ‹. Capture Ð¿ÑƒÐ±Ð»Ð¸ÐºÑƒÐµÑ‚ snapshot binding Ð¿Ð¾ÑÐ»Ðµ ÑÐ¾Ð²Ð¿Ð°Ð´ÐµÐ½Ð¸Ñ Ð´Ð²ÑƒÑ… ÑÐºÐ°Ð½Ð¾Ð²; Ð¿Ñ€Ð¾Ð¼ÐµÐ¶ÑƒÑ‚Ð¾Ñ‡Ð½Ñ‹Ðµ Ð½ÐµÐ¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´Ñ‘Ð½Ð½Ñ‹Ðµ Ð·Ð°Ð¿Ð¸ÑÐ¸ Ð¾ÑÑ‚Ð°ÑŽÑ‚ÑÑ GC-ÐºÐ°Ð½Ð´Ð¸Ð´Ð°Ñ‚Ð°Ð¼Ð¸. Ð”Ð²Ð° ÑÐºÐ°Ð½Ð° Ð½Ðµ Ð´Ð¾ÐºÐ°Ð·Ñ‹Ð²Ð°ÑŽÑ‚ Ð°Ñ‚Ð¾Ð¼Ð°Ñ€Ð½Ð¾ÑÑ‚ÑŒ Ð¸Ð»Ð¸ Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²Ð¸Ðµ ABA Ð¿Ñ€Ð¸ ÐºÐ¾Ð½ÐºÑƒÑ€ÐµÐ½Ñ‚Ð½Ð¾Ð¹ Ð·Ð°Ð¿Ð¸ÑÐ¸. Ð­Ñ‚Ð¾ Ð½Ðµ watcher Ð¸ Ð½Ðµ Ð²ÐµÑÑŒ API SourceFs.
+
+Plan Ñ‡Ð¸Ñ‚Ð°ÐµÑ‚ÑÑ Ð¸Ð· snapshot, context ÑƒÐ´ÐµÑ€Ð¶Ð¸Ð²Ð°ÐµÑ‚ snapshot Ð¸ runtime identity. Ð ÐµÐ°Ð»ÑŒÐ½Ñ‹Ð¹ Ð´Ð¾Ð²ÐµÑ€ÐµÐ½Ð½Ñ‹Ð¹ child Ð·Ð°Ð¿ÑƒÑÐºÐ°ÐµÑ‚ÑÑ Ð¸Ð· Ñ‚Ð¾Ð³Ð¾ Ð¶Ðµ bootstrap executable; ÐµÐ³Ð¾ SHA-256 Ð²Ñ…Ð¾Ð´Ð¸Ñ‚ Ð² context Ð¸ action key. Ð­Ñ‚Ð¾ Ð²ÑÑ‚Ñ€Ð¾ÐµÐ½Ð½Ñ‹Ð¹ fixture tool Ñ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ñ‹Ð¼ Ð¿Ñ€Ð¾Ñ†ÐµÑÑÐ¾Ð¼, Ð½Ðµ Ð¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð»ÑŒÐ½Ñ‹Ð¹ compiler backend. Bootstrap runtime Ð½Ðµ ÑÐ²Ð»ÑÐµÑ‚ÑÑ Ð³ÐµÐ½ÐµÑ€Ð¸Ñ€ÑƒÐµÐ¼Ñ‹Ð¼ Ð°Ñ€Ñ‚ÐµÑ„Ð°ÐºÑ‚Ð¾Ð¼ Ð¸ Ð½Ðµ Ð¸Ð·Ð²Ð»ÐµÐºÐ°ÐµÑ‚ÑÑ Ð² output tree. Ð’Ñ…Ð¾Ð´Ð½Ñ‹Ðµ Ð±Ð°Ð¹Ñ‚Ñ‹ Ð¿ÐµÑ€ÐµÐ´Ð°ÑŽÑ‚ÑÑ Ð¸Ð· CAS Ñ‡ÐµÑ€ÐµÐ· Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð½Ñ‹Ð¹ stdin;65-Ð±Ð°Ð¹Ñ‚Ð½Ñ‹Ð¹ stdout Ð¿Ñ€Ð¾Ð²ÐµÑ€ÑÐµÑ‚ÑÑ Ð¸ ÑÑ€Ð°Ð·Ñƒ Ð¿ÑƒÐ±Ð»Ð¸ÐºÑƒÐµÑ‚ÑÑ Ð² CAS. Ð’Ð½ÐµÑˆÐ½Ð¸Ñ… output-Ñ„Ð°Ð¹Ð»Ð¾Ð², Ð²Ñ‚Ð¾Ñ€Ð¾Ð³Ð¾ loose-object cache Ð¸Ð»Ð¸ output base Ð½ÐµÑ‚.
+
+Action key Ð²ÐºÐ»ÑŽÑ‡Ð°ÐµÑ‚ runtime, flavor Ð¸ ÑƒÐ¿Ð¾Ñ€ÑÐ´Ð¾Ñ‡ÐµÐ½Ð½Ñ‹Ðµ CAS inputs. Action-result record, edges, local AC binding Ð¸ completion attempt Ð·Ð°Ð¿Ð¸ÑÑ‹Ð²Ð°ÑŽÑ‚ÑÑ Ð¾Ð´Ð½Ð¸Ð¼ pack/index commit. Default AC Ð¿ÐµÑ€ÐµÐ¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÑ‚ Ð½ÐµÐ¸Ð·Ð¼ÐµÐ½Ð¸Ð²ÑˆÐ¸ÐµÑÑ Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ñ Ð¼ÐµÐ¶Ð´Ñƒ Ñ€Ð°Ð·Ð»Ð¸Ñ‡Ð½Ñ‹Ð¼Ð¸ context. Exact context hit Ð´Ð¾Ð¿ÑƒÑÐºÐ°ÐµÑ‚ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ binding/target SQL reads: Ð½Ð¸ plan/source, Ð½Ð¸ runtime hash, Ð½Ð¸ scheduler Ð½Ðµ Ð·Ð°Ð¿ÑƒÑÐºÐ°ÑŽÑ‚ÑÑ. ÐžÐ½ Ð²Ð¾Ð·Ð²Ñ€Ð°Ñ‰Ð°ÐµÑ‚ ÑÑÑ‹Ð»ÐºÐ¸; Ð½Ð¾Ð²Ñ‹Ð¹ consumer Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÑÐµÑ‚ Ð²Ñ‹Ð±Ñ€Ð°Ð½Ð½Ñ‹Ðµ output blobs. Exact lookup Ð½Ðµ Ð²Ñ‹Ð´Ð°Ñ‘Ñ‚ÑÑ Ð·Ð° Ð¿Ð¾Ð»Ð½ÑƒÑŽ Ñ€ÐµÐºÑƒÑ€ÑÐ¸Ð²Ð½ÑƒÑŽ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÑƒ Ð²ÑÐµÑ… Ð¾Ð±ÑŠÐµÐºÑ‚Ð¾Ð².
+
+ÐšÐ¾Ð¾Ñ€Ð´Ð¸Ð½Ð°Ñ‚Ð¾Ñ€ Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½64 nodes,16 roots,32 inputs/deps Ð¸1MiB input/action,1..8 children. Ð—Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ð¹ action ÑÑ‚Ð°Ñ€Ñ‚ÑƒÐµÑ‚ Ð¿Ð¾ÑÐ»Ðµ commit ÐµÐ³Ð¾ Ð²Ñ…Ð¾Ð´Ð¾Ð². ÐžÐ´Ð¸Ð½ writer ÑÐµÑ€Ð¸Ð°Ð»Ð¸Ð·ÑƒÐµÑ‚ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ñ ÐºÐ°Ñ‚Ð°Ð»Ð¾Ð³Ð°; CAS/evaluator/attempt metadata Ð´ÐµÐ»ÑÑ‚ c3 arena. Ð§Ð¸ÑÐ»Ð¾Ð²Ð¾Ð¹ evaluator ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½ Ð¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½ Ñ€ÐµÐ³Ñ€ÐµÑÑÐ¸ÐµÐ¹. Ð”Ð¾ÐºÐ°Ð·Ð°Ð½ ÑÑ‚Ñ‹Ðº Ñ‡ÐµÑ€ÐµÐ· Ð¾Ð±Ñ‰Ð¸Ð¹ CAS/arena; ÑÑ‚Ð¾ Ð½Ðµ ÐµÐ´Ð¸Ð½Ñ‹Ð¹ Ð¾Ð±Ñ‰Ð¸Ð¹ phase-free interpreter Ñ Ð¿ÐµÑ€ÐµÐºÑ€Ñ‹Ñ‚Ð¸ÐµÐ¼ discovery/execution.
+
+## ÐšÐ¾Ñ€Ñ€ÐµÐºÑ‚Ð½Ð¾ÑÑ‚ÑŒ, Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ñ Ð¿Ð»Ð°Ñ‚Ñ„Ð¾Ñ€Ð¼ Ð¸ Ð½Ð°Ð¹Ð´ÐµÐ½Ð½Ñ‹Ð¹ Ð´ÐµÑ„ÐµÐºÑ‚
+
+ÐÑƒÐ´Ð¸Ñ‚: **17,190 Ð¿Ñ€Ð¾Ð²ÐµÑ€Ð¾Ðº**, **2,498 ACK-Ð¾Ñ‚Ð²ÐµÑ‚Ð¾Ð²** Ð²ÑÐµÑ… ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½Ð½Ñ‹Ñ… ÑÐµÑ€Ð¸Ð¹ Ð¿Ð»ÑŽÑ Ð¸Ð½Ñ‚ÐµÑ€Ð°ÐºÑ‚Ð¸Ð²Ð½Ñ‹Ðµ probes. Ð¤Ð¸Ð½Ð°Ð»ÑŒÐ½Ñ‹Ð¹ e3:34 Ð·Ð°Ð¿Ð¸ÑÐ¸ Ð¾ÑÐ½Ð¾Ð²Ð½Ð¾Ð³Ð¾ ÐºÐ¾Ñ€Ð¿ÑƒÑÐ° Ð½Ð° ÐºÐ°Ð¶Ð´Ð¾Ð¼ Ñ…Ð¾ÑÑ‚Ðµ. Windows â€”31 Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð½Ñ‹Ð¹ ÑÑ†ÐµÐ½Ð°Ñ€Ð¸Ð¹ Ð¸3 ÑÐ²Ð½Ð¾ Ð¾Ñ‚Ð¼ÐµÑ‡ÐµÐ½Ð½Ñ‹Ñ… Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ñ; WSL â€”34 Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð½Ñ‹Ñ… ÑÑ†ÐµÐ½Ð°Ñ€Ð¸Ñ. Ð”Ð¾Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾ Ð½Ð° ÐºÐ°Ð¶Ð´Ð¾Ð¼ Ñ…Ð¾ÑÑ‚Ðµ Ð¿Ñ€Ð¾ÑˆÐ»Ð¸34 Ð³Ñ€ÑƒÐ¿Ð¿Ñ‹ c3-Ñ€ÐµÐ³Ñ€ÐµÑÑÐ¸Ð¸. Ð’ÑÐµ counts Ð¾Ñ‚Ð´ÐµÐ»ÐµÐ½Ñ‹ Ð¾Ñ‚ benchmark.
+
+| ÐŸÑ€Ð¾Ð²ÐµÑ€ÐºÐ° | Ð ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚ |
+|---|---|
+| Source-free DAG, jobs1/4/8 | Workspace Ð¿ÐµÑ€ÐµÐ¸Ð¼ÐµÐ½Ð¾Ð²Ð°Ð½ Ð²Ð½Ðµ Ð´Ð¾ÑÑ‚ÑƒÐ¿Ð½Ð¾Ð³Ð¾ Ð¿ÑƒÑ‚Ð¸; Python Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ð¾ Ð²Ð¾ÑÑÑ‚Ð°Ð½Ð¾Ð²Ð¸Ð» Merkle/context/action/output identities; committed deps Ð¿Ñ€ÐµÐ´ÑˆÐµÑÑ‚Ð²ÑƒÑŽÑ‚ spawn |
+| ÐžÐ±Ñ‰Ð¸Ð¹ semantic key |8 ÑÐºÐ²Ð¸Ð²Ð°Ð»ÐµÐ½Ñ‚Ð½Ñ‹Ñ… leaf demands Ð´Ð°ÑŽÑ‚1 producer, Ð·Ð°Ñ‚ÐµÐ¼ Ð¾Ð±Ñ‰Ð¸Ð¹ root; executed2, cache_hits7 |
+| Edit/rename/delete/flavor/order | Ð˜Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ðµ Ð¾Ð´Ð½Ð¾Ð³Ð¾ Ð²Ñ…Ð¾Ð´Ð° Ð¿ÐµÑ€ÐµÑÑ‡Ð¸Ñ‚Ñ‹Ð²Ð°ÐµÑ‚ ÐµÐ³Ð¾ leaf Ð¸ root; Ð½ÐµÐ¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÐ¼Ñ‹Ð¹ Ñ„Ð°Ð¹Ð» â€”0 Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ð¹; Ð¿ÐµÑ€ÐµÐ¸Ð¼ÐµÐ½Ð¾Ð²Ð°Ð½Ð¸Ðµ Ð¿Ñ€Ð¸ Ñ‚ÐµÑ… Ð¶Ðµ Ð±Ð°Ð¹Ñ‚Ð°Ñ… ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÐµÑ‚ action key; flavor Ð¸ Ð¿Ð¾Ñ€ÑÐ´Ð¾Ðº Ð²Ñ…Ð¾Ð´Ð¾Ð² Ð²Ñ…Ð¾Ð´ÑÑ‚ Ð² identity |
+| Cancel one/all,64 requests | ÐžÑ‚Ð¼ÐµÐ½Ð° Ð¾Ð´Ð½Ð¾Ð³Ð¾ Ð¾ÑÑ‚Ð°Ð²Ð»ÑÐµÑ‚63 Ð¿Ð¾Ð´Ð¿Ð¸ÑÑ‡Ð¸ÐºÐ°; all Ð¿Ñ€ÐµÐºÑ€Ð°Ñ‰Ð°ÐµÑ‚ Ð´ÐµÑ‚ÐµÐ¹ Ð¸ Ð½Ðµ Ð¿ÑƒÐ±Ð»Ð¸ÐºÑƒÐµÑ‚ target; retry Ð¿Ñ€Ð¾Ñ…Ð¾Ð´Ð¸Ñ‚ |
+| Error/timeout/supervisor death | ÐžÑˆÐ¸Ð±Ð¾Ñ‡Ð½Ñ‹Ð¹ action Ð¸ timeout Ð½Ðµ Ð¿ÑƒÐ±Ð»Ð¸ÐºÑƒÑŽÑ‚ target; Ñ€ÐµÐ°Ð»ÑŒÐ½Ñ‹Ð¹ Ð¶Ð¸Ð²Ð¾Ð¹ child Ð¿Ñ€ÐµÐºÑ€Ð°Ñ‰Ð°ÐµÑ‚ÑÑ Ð¿Ð¾ÑÐ»Ðµ ÑÐ¼ÐµÑ€Ñ‚Ð¸ supervisor |
+| Publication faults | ÐŸÐ¾ÑÐ»Ðµ output/before commit Ð½ÐµÐ¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´Ñ‘Ð½Ð½Ð¾Ðµ Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ðµ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€ÑÐµÑ‚ÑÑ; after action commit Ð¿ÐµÑ€ÐµÐ¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÑ‚ÑÑ; before target commit ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÑŽÑ‚ÑÑ Ð²ÑÐµ action results |
+{
+  "status": "pass",
+  "checks": 17190,
+  "hosts": {
+    "windows": {
+      "proof": {
+        "status": "pass",
+        "cases": 34,
+        "calls": 182,
+        "max_sampled_tree_rss": 47964160
+      },
+      "platform_limitations": [
+        "case-collision-not-representable-on-host",
+        "symlink-capability-unavailable",
+        "execute-bit-unavailable-explicit"
+      ],
+      "regression": {
+        "status": "pass",
+        "cases": 34,
+        "calls": 181,
+        "max_observed_file_bytes": 14028514
+      },
+      "bench": {
+        "status": "pass",
+        "host": "windows",
+        "calls": 370,
+        "samples": 160,
+        "groups": {
+          "capture/16": {
+            "n": 5,
+ M research/activity/actions.jsonl
+?? research/activity/logs/097c657ffbe84266ba0e2eb8857ab1a0.stderr.txt
+?? research/activity/logs/097c657ffbe84266ba0e2eb8857ab1a0.stdout.txt
+?? research/activity/logs/09d79594429f41ec92a45374bde3fbc3.stderr.txt
+?? research/activity/logs/09d79594429f41ec92a45374bde3fbc3.stdout.txt
+?? research/activity/logs/124e4b6fb773408987e3eaa763ea83ee.stderr.txt
+?? research/activity/logs/124e4b6fb773408987e3eaa763ea83ee.stdout.txt
+?? research/activity/logs/13abd90ba489496e946a7921d74c64f7.stderr.txt
+?? research/activity/logs/13abd90ba489496e946a7921d74c64f7.stdout.txt
+?? research/activity/logs/13b16b1f50074ca29f7bde7f08ac3d10.stderr.txt
+?? research/activity/logs/13b16b1f50074ca29f7bde7f08ac3d10.stdout.txt
+?? research/activity/logs/177a729d75224c178d3b524258ee03f2.stderr.txt
+?? research/activity/logs/177a729d75224c178d3b524258ee03f2.stdout.txt
+?? research/activity/logs/193fdbec950d4600823b518f6d11cb32.stderr.txt
+?? research/activity/logs/193fdbec950d4600823b518f6d11cb32.stdout.txt
+?? research/activity/logs/1a50a2bbf1914e4387b0be5e7ce2ed5b.stderr.txt
+?? research/activity/logs/1a50a2bbf1914e4387b0be5e7ce2ed5b.stdout.txt
+?? research/activity/logs/331c578eb1a245bbb23982418e77812e.stderr.txt
+?? research/activity/logs/331c578eb1a245bbb23982418e77812e.stdout.txt
+?? research/activity/logs/3e662467de61420f90b5061db3ae573f.stderr.txt
+?? research/activity/logs/3e662467de61420f90b5061db3ae573f.stdout.txt
+?? research/activity/logs/41718b1987b54d06b686c7d90f8e7e1a.stderr.txt
+?? research/activity/logs/41718b1987b54d06b686c7d90f8e7e1a.stdout.txt
+?? research/activity/logs/4230c150b1dd4f0189031c66d9518840.stderr.txt
+?? research/activity/logs/4230c150b1dd4f0189031c66d9518840.stdout.txt
+?? research/activity/logs/43de07f1a1a945fcaf5e2ff3e72736d4.stderr.txt
+?? research/activity/logs/43de07f1a1a945fcaf5e2ff3e72736d4.stdout.txt
+?? research/activity/logs/4f0f55a0bb6141e7811fe7eb16e95446.stderr.txt
+?? research/activity/logs/4f0f55a0bb6141e7811fe7eb16e95446.stdout.txt
+?? research/activity/logs/538d6eaad48e4d6e9d3f573312c4d54d.stderr.txt
+?? research/activity/logs/538d6eaad48e4d6e9d3f573312c4d54d.stdout.txt
+?? research/activity/logs/58af3a403fc84d07a2f932e537cc83a8.stderr.txt
+?? research/activity/logs/58af3a403fc84d07a2f932e537cc83a8.stdout.txt
+?? research/activity/logs/5f8020adfaa24bf6a82e72c648fb27e0.stderr.txt
+?? research/activity/logs/5f8020adfaa24bf6a82e72c648fb27e0.stdout.txt
+?? research/activity/logs/6446ee97fdeb49a89b570d0ff5723152.stderr.txt
+?? research/activity/logs/6446ee97fdeb49a89b570d0ff5723152.stdout.txt
+?? research/activity/logs/6664223c44eb4c37a9431d727760d59b.stderr.txt
+?? research/activity/logs/6664223c44eb4c37a9431d727760d59b.stdout.txt
+?? research/activity/logs/6fb479d3b00d4a4e88eb5d11a8cba690.stderr.txt
+?? research/activity/logs/6fb479d3b00d4a4e88eb5d11a8cba690.stdout.txt
+?? research/activity/logs/7694fda1a94f417187a237000b3a4b92.stderr.txt
+?? research/activity/logs/7694fda1a94f417187a237000b3a4b92.stdout.txt
+?? research/activity/logs/810d4053065144fb8a7c66ad6c266dc5.stderr.txt
+?? research/activity/logs/810d4053065144fb8a7c66ad6c266dc5.stdout.txt
+?? research/activity/logs/82a17f2d90114f80b9f04197a10bec97.stderr.txt
+?? research/activity/logs/82a17f2d90114f80b9f04197a10bec97.stdout.txt
+?? research/activity/logs/933e7affe84944c396f80bf8d4743698.stderr.txt
+?? research/activity/logs/933e7affe84944c396f80bf8d4743698.stdout.txt
+?? research/activity/logs/a2ae236dc20f4ad3b0eeb5b033ab3fd5.stderr.txt
+?? research/activity/logs/a2ae236dc20f4ad3b0eeb5b033ab3fd5.stdout.txt
+?? research/activity/logs/a4dd17cff1284b64ae5e4261fe11d3c3.stderr.txt
+?? research/activity/logs/a4dd17cff1284b64ae5e4261fe11d3c3.stdout.txt
+?? research/activity/logs/a5fdc932bf8243aabc60f3b93b9116ef.stderr.txt
+?? research/activity/logs/a5fdc932bf8243aabc60f3b93b9116ef.stdout.txt
+?? research/activity/logs/b0a9446288c84b96b37928d5f62275bd.stderr.txt
+?? research/activity/logs/b0a9446288c84b96b37928d5f62275bd.stdout.txt
+?? research/activity/logs/c1e84414efce4560ae413fae199ad495.stderr.txt
+?? research/activity/logs/c1e84414efce4560ae413fae199ad495.stdout.txt
+?? research/activity/logs/c98330582604485690393c64de55a60e.stderr.txt
+?? research/activity/logs/c98330582604485690393c64de55a60e.stdout.txt
+?? research/activity/logs/dd22119d10194cfe9868a35622e31b3b.stderr.txt
+?? research/activity/logs/dd22119d10194cfe9868a35622e31b3b.stdout.txt
+?? research/activity/logs/e1f5893c647541a8b2492ef16bd048a1.stderr.txt
+?? research/activity/logs/e1f5893c647541a8b2492ef16bd048a1.stdout.txt
+?? research/activity/logs/e689fb1fc9234b9ebc911f95fb6885c6.stderr.txt
+?? research/activity/logs/e689fb1fc9234b9ebc911f95fb6885c6.stdout.txt
+?? research/activity/logs/eb55944169c54d6797e09b03107a8a69.stderr.txt
+?? research/activity/logs/eb55944169c54d6797e09b03107a8a69.stdout.txt
+?? research/activity/logs/ebe0709ee2c54f9dae87dde42becbd94.stderr.txt
+?? research/activity/logs/ebe0709ee2c54f9dae87dde42becbd94.stdout.txt
+?? research/activity/logs/ef387b6ad6a04f998bf6a1bd975ea45c.stderr.txt
+?? research/activity/logs/ef387b6ad6a04f998bf6a1bd975ea45c.stdout.txt
+?? research/activity/logs/eff27e8c425c47858e0b8b60d8959352.stderr.txt
+?? research/activity/logs/eff27e8c425c47858e0b8b60d8959352.stdout.txt
+?? research/activity/logs/fd97e0fe8fed453d9f2041e4fa601453.stderr.txt
+?? research/activity/logs/fd97e0fe8fed453d9f2041e4fa601453.stdout.txt
+?? research/activity/logs/fdf573181020424a97a3104496bed816.stderr.txt
+?? research/activity/logs/fdf573181020424a97a3104496bed816.stdout.txt
+?? research/activity/logs/fe43eafe369e4cccb36dbe7d8ac84ef9.stderr.txt
+?? research/activity/logs/fe43eafe369e4cccb36dbe7d8ac84ef9.stdout.txt
+?? research/activity/logs/ff198d880d644230bcf37be9f53af3b1.stderr.txt
+?? research/activity/logs/ff198d880d644230bcf37be9f53af3b1.stdout.txt
+?? research/execution/
+{"exit_code": 0, "finished_at_utc": "2026-12-06T06:56:04.895352+00:00", "id": "ef387b6ad6a04f998bf6a1bd975ea45c", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "timed_out": false, "wall_seconds": 0.03908359999877575}
+{"action": "execution-summary-review", "argv": ["C:\\Users\\jgett\\AppData\\Local\\Programs\\Python\\Python311\\python.exe", "-X", "utf8", "-c", "from pathlib import Path; import json; s=json.loads(Path('research/execution/summary.json').read_text()); print(json.dumps({h:{'proof':v['proof'],'bench_calls':v['bench']['calls'],'selected':{k:v['bench']['groups'][k] for k in ['cold-actions/4','one-input-edit/4','unobserved-edit/4','exact/4','capture/1024']}} for h,v in s['hosts'].items()},indent=2))"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "331c578eb1a245bbb23982418e77812e", "kind": "command_started", "started_at_utc": "2026-12-06T06:56:05.120550+00:00", "stderr": "research/activity/logs/331c578eb1a245bbb23982418e77812e.stderr.txt", "stdout": "research/activity/logs/331c578eb1a245bbb23982418e77812e.stdout.txt", "timeout_seconds": 120}
+{"exit_code": 0, "finished_at_utc": "2026-12-06T06:56:05.157483+00:00", "id": "331c578eb1a245bbb23982418e77812e", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "7da644a547ad7d3b0a510a26bdbaede11f4afed3344ba71486b7b62b111216c4", "timed_out": false, "wall_seconds": 0.031616700000085984}
+{"action": "execution-resume-review", "argv": ["powershell", "-NoProfile", "-Command", "Get-Content -LiteralPath 'research/execution/REPORT.md' -TotalCount 28; Get-Content -LiteralPath 'research/execution/summary.json' -TotalCount 30; git status --short; Get-Content -LiteralPath 'research/activity/actions.jsonl' -Tail 4"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "5f8020adfaa24bf6a82e72c648fb27e0", "kind": "command_started", "started_at_utc": "2026-12-06T06:58:11.747206+00:00", "stderr": "research/activity/logs/5f8020adfaa24bf6a82e72c648fb27e0.stderr.txt", "stdout": "research/activity/logs/5f8020adfaa24bf6a82e72c648fb27e0.stdout.txt", "timeout_seconds": 120}

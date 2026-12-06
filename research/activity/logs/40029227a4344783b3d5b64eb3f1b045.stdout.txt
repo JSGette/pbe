@@ -1,0 +1,98 @@
+"""Authorized non-force PoC publication; Git receipts stay outside their commit."""
+import argparse, datetime, hashlib, json, os, re, subprocess, time
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+BRANCH='poc/m0-benchmarks-20261205'
+p=argparse.ArgumentParser(); p.add_argument('--outputs',required=True); p.add_argument('--resume',action='store_true')
+a=p.parse_args(); out=Path(a.outputs).resolve(); out.mkdir(parents=True,exist_ok=True)
+receipt=out/'pbe-composition-publication-actions.jsonl'; result_path=out/'pbe-composition-publication.json'
+assert not result_path.exists()
+assert not receipt.exists() or a.resume
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def append(row):
+    with receipt.open('a',encoding='utf-8',newline='\n') as f:
+        f.write(json.dumps({'utc':now(),**row},ensure_ascii=False)+'\n'); f.flush(); os.fsync(f.fileno())
+def command(argv):
+    append({'kind':'command_started','cwd':str(ROOT),'argv':argv}); start=time.perf_counter()
+    r=subprocess.run(argv,cwd=ROOT,capture_output=True,encoding='utf-8',errors='replace')
+    append({'kind':'command_finished','argv':argv,'exit_code':r.returncode,'wall_seconds':time.perf_counter()-start,'stdout':r.stdout,'stderr':r.stderr})
+    print(r.stdout[-2000:]); print(r.stderr[-2000:]); r.check_returncode(); return r.stdout.strip()
+
+assert command(['git','branch','--show-current'])==BRANCH
+commands=[['git','add','--','README.md','docs/architecture/RFC-001.md','research'],
+    ['git','-c','core.whitespace=trailing-space,space-before-tab,cr-at-eol','diff','--cached','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/composition','research/g2suite/ACCEPTANCE.md','research/harness/run_logged.py'],
+    ['git','commit','-m','research: compose canonical CAS and evaluator in one quota arena'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+plan_path=ROOT/'research/activity/COMPOSITION_PUBLICATION_PLAN.json'
+if plan_path.exists():
+    assert a.resume; plan=json.loads(plan_path.read_text(encoding='utf-8')); assert plan['commands']==commands
+    append({'kind':'publication_plan_resumed','sha256':sha(plan_path)})
+else:
+    plan={'utc':now(),'branch':BRANCH,'commands':commands,'external_receipt':str(receipt),
+        'policy':'authorized non-force PoC push; external Git receipts avoid self-reference'}
+    plan_path.write_text(json.dumps(plan,indent=2),encoding='utf-8',newline='\n')
+    append({'kind':'publication_plan_written','sha256':sha(plan_path)})
+for argv in commands[:4]: command(argv)
+head=command(commands[4]); remote=command(commands[5]); status=command(commands[6])
+assert head==remote.split()[0] and not status
+base='https://github.com/JSGette/pbe/blob/'+head+'/'
+for source_name,dest_name in [('research/composition/REPORT.md','pbe-composition-report.md'),('research/composition/REPLAY.md','pbe-composition-replay.md'),('research/M0-GATES.md','pbe-m0-gates-v023.md')]:
+    source=ROOT/source_name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(('http:','https:','#')): return match.group(0)
+        return ']('+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+')'
+    dest=out/dest_name
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    append({'kind':'deliverable_written','path':str(dest),'sha256':sha(dest)})
+result={'utc':now(),'commit':head,'remote_head':remote.split()[0],'worktree':'clean',
+    'branch_url':'https://github.com/JSGette/pbe/tree/'+BRANCH,
+    'report_url':base+'research/composition/REPORT.md','rfc_url':base+'docs/architecture/RFC-001.md',
+    'journal_url':base+'research/activity/actions.jsonl','minimal_composition_study':'complete','g2':'incomplete','m0':'incomplete',
+    'receipt_sha256':sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(result))
+
+import datetime,hashlib,json,os,subprocess,time
+from pathlib import Path
+repo=Path(r'C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe')
+out=Path(r'C:\Users\jgett\Documents\Codex\2026-12-05\https-github-com-jsgette-pbe-https\outputs')
+log=out/'pbe-composition-post-publication-actions.jsonl';result_path=out/'pbe-composition-verification.json'
+assert not log.exists() and not result_path.exists()
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def append(row):
+    with log.open('a',encoding='utf-8',newline='\n') as f:
+        f.write(json.dumps({'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),**row},ensure_ascii=False)+'\n');f.flush();os.fsync(f.fileno())
+def cmd(argv):
+    append({'kind':'command_started','argv':argv,'cwd':str(repo)});start=time.perf_counter()
+    r=subprocess.run(argv,cwd=repo,capture_output=True,encoding='utf-8',errors='replace')
+    append({'kind':'command_finished','argv':argv,'exit_code':r.returncode,'seconds':time.perf_counter()-start,'stdout':r.stdout,'stderr':r.stderr})
+    r.check_returncode();return r.stdout.strip()
+append({'kind':'verification_started','script':str(Path(__file__)),'script_sha256':sha(Path(__file__))})
+pub_path=out/'pbe-composition-publication.json';pub=json.loads(pub_path.read_text(encoding='utf-8'))
+read_path=out/'pbe-composition-github-readback.json';read=json.loads(read_path.read_text(encoding='utf-8'))
+append({'kind':'input_read','publication_sha256':sha(pub_path),'readback_sha256':sha(read_path),'plan_sha256':sha(out/'pbe-composition-github-readback-plan.json')})
+assert sha(out/'pbe-composition-publication-actions.jsonl')==pub['receipt_sha256']
+assert pub['commit']==read['commit']
+checks=[]
+for request,response in zip(read['requests'],read['results'],strict=True):
+    assert response['status']=='fulfilled' and not response['value'].get('isError')
+    api=response['value']['structuredContent'];local=cmd(['git','hash-object',request['path']])
+    assert local==api['sha'] and request['ref']==pub['commit']
+    checks.append({'path':request['path'],'sha':local,'github_url':api['display_url'],'match':True})
+head=cmd(['git','rev-parse','HEAD']);remote=cmd(['git','ls-remote','origin','refs/heads/poc/m0-benchmarks-20261205']).split()[0]
+assert head==remote==pub['commit'];assert not cmd(['git','status','--porcelain'])
+deliverables=[]
+for row in map(json.loads,(out/'pbe-composition-publication-actions.jsonl').read_text(encoding='utf-8').splitlines()):
+    if row['kind']=='deliverable_written':
+        assert sha(Path(row['path']))==row['sha256'];deliverables.append(row)
+assert len(deliverables)==3
+append({'kind':'verification_completed','commit':head,'github_files':checks,'deliverables':deliverables,'worktree':'clean'})
+value={'status':'pass','commit':head,'remote_head':remote,'github_files':checks,'worktree':'clean',
+       'publication_receipt_unchanged':True,'post_publication_log_sha256':sha(log),'m0':'incomplete'}
+result_path.write_text(json.dumps(value,indent=2),encoding='utf-8',newline='\n')
+print(json.dumps(value))
+

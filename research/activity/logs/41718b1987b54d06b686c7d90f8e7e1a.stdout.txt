@@ -1,0 +1,123 @@
+## poc/m0-benchmarks-20261205...origin/poc/m0-benchmarks-20261205
+ M research/activity/actions.jsonl
+?? research/activity/logs/41718b1987b54d06b686c7d90f8e7e1a.stderr.txt
+?? research/activity/logs/41718b1987b54d06b686c7d90f8e7e1a.stdout.txt
+FILE research/M0-GATES.md
+# M0: приемка и оставшаяся работа
+
+Состояние на 2026-12-05. **M0 не завершен; G0 остается NO-GO.**
+Основание — [исходный RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+§15.8 (ворота приемки) и §16 (границы этапов), с явными
+[изменениями владельца](../docs/architecture/RFC-001.md).
+
+M0 — исследование с минимальными одноразовыми PoC, проверкой гипотез и
+выбором компонентов. Production-реализация SourceFs и evaluator относится
+к M1/M2. Наличие ограничений у экспериментального кода само по себе не
+означает, что их все нужно устранить до конца M0. Но непроверенный
+обязательный критерий нельзя заменить успешным соседним экспериментом.
+
+Все P00–P16 имеют первоначальный диагностический результат на Windows и
+WSL. Это не 17 закрытых критериев приемки. Последующие эксперименты
+проверили реальные Rust/Starlark/SQLite пути, сравнение с Bazel,
+учет памяти, процессы и восстановление, CAS/AC и снимки исходников.
+Ни один пакет ниже не объявлен полностью пройденным.
+
+## Ворота
+
+| Пакет | Текущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
+| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](composition/REPORT.md) теперь проверена: canonical256-bit IDs/bindings/edges, один каталог и metadata arena,35 групп correctness на хост, exact bypass и100k unrelated. Окончательный disk format, квалификация новой схемы до100M, scheduler admission/fairness и менее расточительный reserve ещё открыты. Owner-complete ByteBudget, полный cold/device/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+| G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing
+FILE research/actions/PROTOCOL.md
+# Preregistered finite executable DAG and durable result checkpoints
+
+Date: 2026-12-05; parent 5379a2ec98e88fbdeecae145fa6d2bee3c042d2e180f43baa28aa9026ddc8666.
+
+Add a native finite action coordinator plus a deterministic native leaf tool. The
+same tool and dependency graph run through real Bazel 9.3.3 ctx.actions.run for
+byte comparison. This qualifies a custom fixture action protocol, not arbitrary
+Bazel rules, compilers, REAPI compatibility or phase-free discovery overlap.
+
+Seal a <=1MiB manifest, <=256 nodes, ordered inputs/dependencies, selected roots,
+explicit flavor environment and exact tool bytes into a dedicated SQLite/CAS
+store. Resume by sealed context without original plan/workspace/tool files. Keys
+include protocol, tool digest, normalized ordered input digests and explicit env.
+Only reachable nodes execute. Validate unknown fields, identifiers, paths,
+dependencies and cycles before dispatch. Ready work is bounded to 1..8 children.
+
+Use the existing generation/OS parent-death mechanisms. SQLite WAL/FULL records
+running attempts before spawn. Publish verified, fsynced output bytes to CAS
+before atomically committing the immutable action result and attempt completion.
+Restart abandons interrupted attempts only after the generation fence. Completed
+verified results are reused; uncommitted actions may execute again. Execution is
+at-least-once, with private attempt outputs and no exactly-once side-effect claim.
+Keep corrupt state/output failures and orphan CAS/attempt files for diagnosis.
+
+User amendment before the first build/measurement (2026-12-05): no output base,
+bazel-out/bazel-bin analogue or automatically materialized output tree. CAS is
+the sole artifact store; the leaf publishes directly through a CAS incoming file
+and atomic object link. Local AC is enabled by default and stores semantic keys,
+result digests and integrity records in WAL/FULL SQLite under CAS/control.
+Only the CAS location is selectable in this prototype; configurable GC remains
+unimplemented. Successful requests return CAS references, not exported files.
+The original private-output/fresh-output-directory wording above/below is
+superseded by this amendment. Input and tool bytes are read/executed directly from
+CAS. Internal control logs/locks/SQLite are metadata, not build output artifacts.
+Bazel alone still uses its conventional output paths as the independent oracle.
+Add assertions for default CAS/AC, zero warm executions and no artifact copies.
+An incomplete/corrupt AC closure must never become a successful cache hit; this
+prototype reports an integrity error, with automatic repair/GC-aware misses open.
+CAS-direct refinement before timing: after-output pauses inside the live leaf
+after CAS publication but before its completion receipt/exit. Before-commit
+pauses in the coordinator after reaping and verification. These now exercise
+distinct process-lifetime boundaries; the preliminary adjacent parent hooks and
+their passing runs remain historical evidence. Sour
+FILE research/trees/PROTOCOL.md
+# Registered CAS source-tree experiment — 2026-12-05
+
+Parent commit 32280b5bad09b03b67db835385f07f0edb09497c50aaafa4953a246226d47756.
+Windows x86_64/NTFS and WSL2 Linux x86_64/ext4; Mac/ARM remain deferred.
+
+Implement canonical directory nodes and a source-snapshot descriptor in the
+existing CAS, with a WAL/FULL root-registration transaction. Use existing
+generation locking; do not introduce a second artifact store or output tree.
+Flat v1 action contexts remain readable. A v2 context binds a source snapshot;
+its plan, tool and sources are resolved from that snapshot, not from a workspace.
+The fixture action key remains based on its exact observable byte-input contract.
+
+Finite portable-ascii-v1 profile: ASCII names, sorted exact-case lookup, reject
+case-fold collisions and Windows-reserved/ambiguous names, symlinks/reparse points,
+special files, unsafe paths and unsupported glob syntax. Preserve empty dirs and
+Unix execute-bit boolean; Windows has no POSIX execute bit and records false.
+No Unicode normalization or implicit case conversion. Limits: depth 64, 10,000
+entries per complete scan, 4,096 entries per directory, <=1MiB directory metadata.
+Reject unsupported cases explicitly. Generic cross-platform VFS/symlink support
+is not claimed. Source reads from the snapshot have a separate finite size limit.
+
+Snapshot creation ingests a complete candidate tree, then independently scans and
+hashes the workspace again. Publish the descriptor/root only if both digests
+match. Exclude the selected CAS subtree explicitly in the descriptor; reject a
+workspace inside/equal to CAS. This detects tested intervening mutations, not
+atomic point-in-time coherence against arbitrary concurrent/hostile writers.
+Candidate/orphan CAS objects are retained. Automatic GC and incremental watcher
+ingestion are not implemented. Repeated scans may share CAS bytes/directory nodes
+but still read the workspace; measure these costs honestly.
+
+Provide snapshot-relative stat, list, bounded file read and file glob (*, ?, **)
+with root/directory witnesses, including missing-path observations. Queries never
+fall back to live workspace paths. They verify traversed metadata and requested
+file bytes; do not claim eager whole-tree closure verification for every lookup.
+
+Before timing, qualify on each host:
+
+- Native O3/fat-LTO/native-CPU builds and units, immutable sources/binary receipts.
+- Independent Python reconstruction of directory/snapshot digests and complete
+  CAS closure; canonical roots across identical creation orders and locations.
+- Snapshot reads/list/glob/missing observations after quarantining the workspace;
+  an old root stays unchanged after edit/add/delete/rename and empty-dir changes.
+- Localized directory reuse on one-file edits, CAS exclusion, case-sensitive
+  lookup and rejecting invalid names/patterns/collisions/symlinks where creatable.
+- Linux execute-bit change; Windows explicitly records the unavailable POSIX
+  attribute. Record capability limitations; do not 

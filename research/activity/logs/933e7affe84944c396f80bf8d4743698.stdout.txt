@@ -1,0 +1,70 @@
+research/native/src/lifetime.rs:13:fn read_id(file: &mut File) -> Result<u64> {
+research/native/src/lifetime.rs:19:pub struct GenerationLease { _file: File, pub id: u64 }
+research/native/src/lifetime.rs:20:impl GenerationLease {
+research/native/src/lifetime.rs:21:    pub fn join(path: &Path, expected: u64) -> Result<Self> {
+research/native/src/lifetime.rs:30:pub struct Recovery {
+research/native/src/lifetime.rs:33:impl Recovery {
+research/native/src/lifetime.rs:34:    pub fn open(path: &Path) -> Result<Self> {
+research/native/src/lifetime.rs:64:pub fn pause(point: &str) -> Result<()> {
+research/native/src/lifetime.rs:74:pub fn pause(_point: &str) -> Result<()> {Ok(())}
+research/native/src/lifetime.rs:77:pub struct Containment;
+research/native/src/lifetime.rs:79:impl Containment {
+research/native/src/lifetime.rs:80:    pub fn new() -> Result<Self> {Ok(Self)}
+research/native/src/lifetime.rs:81:    pub fn name(&self) -> &'static str {"linux-pdeathsig-sigkill-parent-recheck"}
+research/native/src/lifetime.rs:82:    pub fn prepare(&self,command:&mut Command) {
+research/native/src/lifetime.rs:94:    pub fn finish(self) -> Result<()> {Ok(())}
+research/native/src/lifetime.rs:115:    impl Containment {
+research/native/src/lifetime.rs:116:        pub fn new()->Result<Self> {
+research/native/src/lifetime.rs:132:        pub fn name(&self)->&'static str {"windows-inherited-private-kill-on-close-job"}
+research/native/src/lifetime.rs:133:        pub fn prepare(&self,_command:&mut Command) {}
+research/native/src/lifetime.rs:134:        pub fn finish(self)->Result<()> {
+research/native/src/source_tree.rs:12:pub struct Entry {pub name:String,pub kind:String,pub digest:String,pub executable:bool}
+research/native/src/source_tree.rs:14:struct Directory {protocol:String,entries:Vec<Entry>}
+research/native/src/source_tree.rs:16:struct Snapshot {protocol:String,profile:String,tree:String,excludes:Vec<String>}
+research/native/src/source_tree.rs:18:struct Scan {entries:usize,files:usize,directories:usize,bytes:u64,new_objects:usize,reused_objects:usize}
+research/native/src/source_tree.rs:19:pub fn name_valid(name:&str)->bool {
+research/native/src/source_tree.rs:24:fn components(path:&str)->Result<Vec<&str>> {if path.is_empty(){return Ok(vec![]);}let parts:Vec<_>=path.split('/').collect();ensure!(parts.len()<=64 && parts.iter().all(|p|name_valid(p)),"unsafe/unsupported snapshot path");Ok(parts)}
+research/native/src/source_tree.rs:25:fn canonical<T:Serialize>(value:&T)->Result<Vec<u8>> {Ok(serde_json::to_vec(&serde_json::to_value(value)?)?)}
+research/native/src/source_tree.rs:26:fn metadata_link(meta:&fs::Metadata)->bool {
+research/native/src/source_tree.rs:30:fn executable(meta:&fs::Metadata)->bool {
+research/native/src/source_tree.rs:34:fn put<T:Serialize>(store:&Store,value:&T,scan:&mut Scan)->Result<String> {
+research/native/src/source_tree.rs:39:fn scan_dir(store:&mut Store,path:&Path,excluded:&Path,capture:bool,depth:usize,scan:&mut Scan)->Result<String> {
+research/native/src/source_tree.rs:56:pub fn snapshot(store:&mut Store,workspace:&Path)->Result<Value> {
+research/native/src/source_tree.rs:73:pub struct View<'a> {store:&'a Store,root:String,descriptor:Snapshot}
+research/native/src/source_tree.rs:75:    pub fn open(store:&'a Store,root:&str)->Result<Self> {
+research/native/src/source_tree.rs:101:    pub fn file(&self,path:&str)->Result<Entry> {let (entry,_)=self.lookup(path)?;let entry=entry.context("snapshot path missing")?;ensure!(entry.kind=="file","snapshot path is not a file");self.store.cas(&entry.digest)?;Ok(entry)}
+research/native/src/source_tree.rs:102:    pub fn read(&self,path:&str)->Result<Vec<u8>> {let entry=self.file(path)?;let path=self.store.cas(&entry.digest)?;ensure!(fs::metadata(&path)?.len()<=MAX_BYTES,"snapshot read exceeds 1MiB");Ok(fs::read(path)?)}
+research/native/src/source_tree.rs:103:    pub fn query(&self,op:&str,path:&str)->Result<Value> {
+research/native/src/source_tree.rs:125:fn component_match(pattern:&str,name:&str)->bool {
+research/native/src/source_tree.rs:129:fn glob_match(pattern:&[&str],path:&[&str])->bool {
+research/native/src/actions.rs:17:pub fn hex(bytes:&[u8])->String {bytes.iter().map(|b|format!("{b:02x}")).collect()}
+research/native/src/actions.rs:18:pub fn hash(bytes:&[u8])->String {hex(&Sha256::digest(bytes))}
+research/native/src/actions.rs:19:pub fn digest(path:&Path)->Result<(String,u64)> {
+research/native/src/actions.rs:25:pub fn emit(event:&str,value:Value)->Result<()> {let mut value=value;value["event"]=json!(event);println!("{value}");std::io::stdout().flush()?;Ok(())}
+research/native/src/actions.rs:26:fn valid_id(id:&str)->bool {!id.is_empty() && id.len()<=64 && id.bytes().all(|b|b.is_ascii_alphanumeric() || b==b'_' || b==b'-')}
+research/native/src/actions.rs:27:fn safe_path(value:&str)->bool {!value.is_empty() && !value.contains('\\') && Path::new(value).components().all(|c|matches!(c,Component::Normal(_)))}
+research/native/src/actions.rs:29:pub struct Node {pub id:String,pub sources:Vec<String>,pub deps:Vec<String>,pub flavor:String}
+research/native/src/actions.rs:31:pub struct Plan {pub nodes:Vec<Node>,pub roots:Vec<String>}
+research/native/src/actions.rs:33:pub struct Sealed {pub protocol:String,pub tool:String,pub sources:BTreeMap<String,String>,pub plan:Plan,#[serde(default,skip_serializing_if="Option::is_none")] pub source_tree:Option<String>}
+research/native/src/actions.rs:34:impl Plan {
+research/native/src/actions.rs:35:    pub fn validate(&self)->Result<BTreeSet<String>> {
+research/native/src/actions.rs:54:pub struct Store {pub root:PathBuf,pub db:Connection,serial:u64,generation:u64}
+research/native/src/actions.rs:55:impl Store {
+research/native/src/actions.rs:56:    pub fn open(root:&Path,generation:u64)->Result<Self> {
+research/native/src/actions.rs:67:    pub fn cas(&self,id:&str)->Result<PathBuf> {
+research/native/src/actions.rs:71:    pub fn ingest(&mut self,source:&Path)->Result<String> {
+research/native/src/actions.rs:74:    pub fn ingest_status(&mut self,source:&Path)->Result<(String,bool)> {
+research/native/src/actions.rs:84:    pub fn seal(&mut self,plan_path:&Path,workspace:&Path,tool:&Path)->Result<(String,Sealed)> {
+research/native/src/actions.rs:97:    pub fn seal_tree(&mut self,root:&str,plan_path:&str,tool_path:&str)->Result<(String,Sealed)> {
+research/native/src/actions.rs:106:    pub fn load(&self,context:&str)->Result<Sealed> {
+research/native/src/actions.rs:130:pub struct Completed {pub key:String,pub digest:String,pub cache_hit:bool}
+research/native/src/actions.rs:131:struct Active {node:String,key:String,definition:Vec<u8>,attempt:String,dir:PathBuf,child:Child,start:Instant,reaped:bool}
+research/native/src/actions.rs:132:impl Drop for Active {fn drop(&mut self){if !self.reaped {let _=self.child.kill();let _=self.child.wait();}}}
+research/native/src/actions.rs:136:pub fn publish_bytes(root:&Path,bytes:&[u8])->Result<String> {
+research/native/src/actions.rs:150:pub fn execute(store:&mut Store,sealed:&Sealed,context:&str,generation:&lifetime::Recovery,containment:&lifetime::Containment,jobs:usize,timeout:Duration)->Result<Value> {
+research/native/src/bin/pbe-tree.rs:5:fn run()->Result<()> {
+research/native/src/bin/pbe-tree.rs:14:fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}
+research/native/src/bin/pbe-action-tool.rs:7:fn run()->Result<()> {
+research/native/src/bin/pbe-action-tool.rs:28:fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}
+research/native/src/bin/pbe-actions.rs:5:fn run()->Result<()> {
+research/native/src/bin/pbe-actions.rs:22:fn main(){if let Err(error)=run(){eprintln!("{error:#}");std::process::exit(1);}}

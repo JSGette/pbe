@@ -1,0 +1,284 @@
+{
+  "windows": {
+    "proof": {
+      "status": "pass",
+      "cases": 34,
+      "calls": 182,
+      "max_sampled_tree_rss": 47964160
+    },
+    "bench_calls": 370,
+    "selected": {
+      "cold-actions/4": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 100880900,
+            "p95": 105207000,
+            "max": 105207000
+          },
+          "process_ns": {
+            "median": 108299800,
+            "p95": 118148900,
+            "max": 118148900
+          },
+          "parent_rss": {
+            "median": 8921088,
+            "p95": 8937472,
+            "max": 8937472
+          },
+          "sampled_tree_rss": {
+            "median": 15843328,
+            "p95": 16637952,
+            "max": 16637952
+          }
+        }
+      },
+      "one-input-edit/4": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 29980000,
+            "p95": 30906000,
+            "max": 30906000
+          },
+          "process_ns": {
+            "median": 38238400,
+            "p95": 42115100,
+            "max": 42115100
+          },
+          "parent_rss": {
+            "median": 8806400,
+            "p95": 8830976,
+            "max": 8830976
+          },
+          "sampled_tree_rss": {
+            "median": 14811136,
+            "p95": 16719872,
+            "max": 16719872
+          }
+        }
+      },
+      "unobserved-edit/4": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 11585500,
+            "p95": 11974800,
+            "max": 11974800
+          },
+          "process_ns": {
+            "median": 22889800,
+            "p95": 23943200,
+            "max": 23943200
+          },
+          "parent_rss": {
+            "median": 8421376,
+            "p95": 8437760,
+            "max": 8437760
+          },
+          "sampled_tree_rss": {
+            "median": 8171520,
+            "p95": 8318976,
+            "max": 8318976
+          }
+        }
+      },
+      "exact/4": {
+        "n": 100,
+        "metrics": {
+          "native_ns": {
+            "median": 1364300.0,
+            "p95": 1464300,
+            "max": 1673000
+          },
+          "process_ns": {
+            "median": 7124900.0,
+            "p95": 12016800,
+            "max": 14155400
+          },
+          "parent_rss": {
+            "median": 7950336.0,
+            "p95": 7970816,
+            "max": 7991296
+          },
+          "sampled_tree_rss": {
+            "median": 7897088,
+            "p95": 7946240,
+            "max": 7950336
+          },
+          "lookup_ns": {
+            "median": 69550.0,
+            "p95": 80000,
+            "max": 88500
+          }
+        }
+      },
+      "capture/1024": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 1293679700,
+            "p95": 1305645900,
+            "max": 1305645900
+          },
+          "process_ns": {
+            "median": 1302594400,
+            "p95": 1317387500,
+            "max": 1317387500
+          },
+          "parent_rss": {
+            "median": 8990720,
+            "p95": 9129984,
+            "max": 9129984
+          },
+          "sampled_tree_rss": {
+            "median": 8986624,
+            "p95": 9101312,
+            "max": 9101312
+          }
+        }
+      }
+    }
+  },
+  "wsl": {
+    "proof": {
+      "status": "pass",
+      "cases": 34,
+      "calls": 186,
+      "max_sampled_tree_rss": 63176704
+    },
+    "bench_calls": 370,
+    "selected": {
+      "cold-actions/4": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 230157245,
+            "p95": 233929418,
+            "max": 233929418
+          },
+          "process_ns": {
+            "median": 233686344,
+            "p95": 237129846,
+            "max": 237129846
+          },
+          "parent_rss": {
+            "median": 14680064,
+            "p95": 14942208,
+            "max": 14942208
+          },
+          "sampled_tree_rss": {
+            "median": 26214400,
+            "p95": 26738688,
+            "max": 26738688
+          }
+        }
+      },
+      "one-input-edit/4": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 47214682,
+            "p95": 47734900,
+            "max": 47734900
+          },
+          "process_ns": {
+            "median": 50087545,
+            "p95": 51256451,
+            "max": 51256451
+          },
+          "parent_rss": {
+            "median": 14417920,
+            "p95": 14417920,
+            "max": 14417920
+          },
+          "sampled_tree_rss": {
+            "median": 24903680,
+            "p95": 26476544,
+            "max": 26476544
+          }
+        }
+      },
+      "unobserved-edit/4": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 19161731,
+            "p95": 19691257,
+            "max": 19691257
+          },
+          "process_ns": {
+            "median": 22122044,
+            "p95": 22954190,
+            "max": 22954190
+          },
+          "parent_rss": {
+            "median": 14417920,
+            "p95": 14417920,
+            "max": 14417920
+          },
+          "sampled_tree_rss": {
+            "median": 14417920,
+            "p95": 14417920,
+            "max": 14417920
+          }
+        }
+      },
+      "exact/4": {
+        "n": 100,
+        "metrics": {
+          "native_ns": {
+            "median": 849267.0,
+            "p95": 970303,
+            "max": 1046761
+          },
+          "process_ns": {
+            "median": 3937588.0,
+            "p95": 4376087,
+            "max": 4679818
+          },
+          "parent_rss": {
+            "median": 14417920.0,
+            "p95": 14417920,
+            "max": 14417920
+          },
+          "sampled_tree_rss": {
+            "median": 14155776.0,
+            "p95": 14417920,
+            "max": 14680064
+          },
+          "lookup_ns": {
+            "median": 39674.5,
+            "p95": 49061,
+            "max": 73180
+          }
+        }
+      },
+      "capture/1024": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 4626525703,
+            "p95": 4754089968,
+            "max": 4754089968
+          },
+          "process_ns": {
+            "median": 4629605746,
+            "p95": 4757624991,
+            "max": 4757624991
+          },
+          "parent_rss": {
+            "median": 14680064,
+            "p95": 14942208,
+            "max": 14942208
+          },
+          "sampled_tree_rss": {
+            "median": 14680064,
+            "p95": 14942208,
+            "max": 14942208
+          }
+        }
+      }
+    }
+  }
+}
