@@ -1,0 +1,15 @@
+{'check': 'immutable-seed-reused', 'version': 'n6a', 'group': 'scale', 'count': 10000000, 'source': 'E:\\pbe-m0-20261205\\g2suite\\namespace-refs-windows-comparison\\seed-n6a-scale-10000000', 'hashes': {'gc.lock': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'index.db': 'b8ffef75b6c03219a307e280e3ea94b630d3c12b6e3a0af8a05d220731286cb9', 'pack-00000000.dat': 'aa2328dccf288bf6f53ca2c5f17796b67c7dbb7d38169da962249a2168c60ef8', 'quota.json': '1e29cd21eab64c4e8e56b956e8b2c50c5fe9022ddc3f9482c23e4d4b475ed1a4', 'writer.lock': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}}
+{'samples': 0}
+//! Disposable P01 canonical path index; all traversal stacks are heap allocated.
+use super::*;
+use sha2::{Digest,Sha256};
+const LEAF:usize=128;
+const PAYLOAD:usize=32768;
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct Entry{pub path:String,pub kind:u8,pub executable:bool,pub blob:Option<Vec<u8>>}
+impl Entry{
+ fn validate(&self)->Result<()>{path_valid(&self.path)?;ensure!(self.kind<=2&&(!self.executable||self.kind==0),"invalid entry type/flags");ensure!(if self.kind==1{self.blob.is_none()}else{self.blob.as_ref().is_some_and(|b|b.len()==32)},"invalid entry reference");Ok(())}
+ fn key(&self)->Vec<u8>{symbols(&self.path)}
+ pub fn value(&self)->Value{json!({"path":self.path,"kind":self.kind,"executable":self.executable,"blob":self.blob.as_ref().map(|b|hex(b))})}
+}
+pub fn path_valid(path:&str)->Result<()>{ensure!(!path.is_empty()&&path.len()<=4096&&path.split('/').count()<=1024,"path bound");for part in path.split('/'){ensure!(super::forest::name_valid(part),"invalid path component");}Ok(()

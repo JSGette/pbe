@@ -1,0 +1,179 @@
+[
+  {
+    "exit_code": 0,
+    "finished_at_utc": "2026-12-06T14:42:24.397258+00:00",
+    "id": "c782e9d5109b4e29a34ae1430a0bfbc2",
+    "kind": "command_finished",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "df04a0d3bc4983bb60c95689bb2e4e572c362607eb46f75bbf5e471a42e74525",
+    "timed_out": false,
+    "wall_seconds": 0.11164749999443302
+  },
+  {
+    "action": "broad-format-update-rfc-ledger",
+    "argv": [
+      "C:/Users/jgett/AppData/Local/Programs/Python/Python311/python.exe",
+      "-X",
+      "utf8",
+      "research/namespace-format/update_docs.py"
+    ],
+    "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+    "id": "442b4ea7dd1145ad97a2e91396cc82ac",
+    "kind": "command_started",
+    "started_at_utc": "2026-12-06T14:42:24.626579+00:00",
+    "stderr": "research/activity/logs/442b4ea7dd1145ad97a2e91396cc82ac.stderr.txt",
+    "stdout": "research/activity/logs/442b4ea7dd1145ad97a2e91396cc82ac.stdout.txt",
+    "timeout_seconds": 600
+  },
+  {
+    "exit_code": 0,
+    "finished_at_utc": "2026-12-06T14:42:24.676412+00:00",
+    "id": "442b4ea7dd1145ad97a2e91396cc82ac",
+    "kind": "command_finished",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "c820ab281a333ca0c52fc917f2984f3f97d56c0fa66e5b745438403dd0a6a4e0",
+    "timed_out": false,
+    "wall_seconds": 0.04552770000009332
+  },
+  {
+    "action": "broad-format-report-review",
+    "argv": [
+      "C:/Users/jgett/AppData/Local/Programs/Python/Python311/python.exe",
+      "-X",
+      "utf8",
+      "-c",
+      "from pathlib import Path; s=Path(\"research/namespace-format/REPORT.md\").read_text(encoding=\"utf-8\"); print(s[:6000]); print(s[-1700:])"
+    ],
+    "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+    "id": "0841f6f3cc964ef687f92eb4286d469a",
+    "kind": "command_started",
+    "started_at_utc": "2026-12-06T14:42:47.061502+00:00",
+    "stderr": "research/activity/logs/0841f6f3cc964ef687f92eb4286d469a.stderr.txt",
+    "stdout": "research/activity/logs/0841f6f3cc964ef687f92eb4286d469a.stdout.txt",
+    "timeout_seconds": 120
+  },
+  {
+    "exit_code": 0,
+    "finished_at_utc": "2026-12-06T14:42:47.098499+00:00",
+    "id": "0841f6f3cc964ef687f92eb4286d469a",
+    "kind": "command_finished",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "0e13975526cecb97d9017e1bb0c91e68568a24bda99fa674a696f1870e9a0748",
+    "timed_out": false,
+    "wall_seconds": 0.03208740000263788
+  },
+  {
+    "action": "broad-format-clarify-final-wording",
+    "argv": [
+      "C:/Users/jgett/AppData/Local/Programs/Python/Python311/python.exe",
+      "-X",
+      "utf8",
+      "C:/Users/jgett/Documents/Codex/2026-12-05/https-github-com-jsgette-pbe-https/work/namespace-format-finish-wording.py"
+    ],
+    "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+    "id": "0824bc3eb32a4498b60112955ed25aba",
+    "kind": "command_started",
+    "started_at_utc": "2026-12-06T14:43:12.873951+00:00",
+    "stderr": "research/activity/logs/0824bc3eb32a4498b60112955ed25aba.stderr.txt",
+    "stdout": "research/activity/logs/0824bc3eb32a4498b60112955ed25aba.stdout.txt",
+    "timeout_seconds": 120
+  },
+  {
+    "exit_code": 0,
+    "finished_at_utc": "2026-12-06T14:43:13.058623+00:00",
+    "id": "0824bc3eb32a4498b60112955ed25aba",
+    "kind": "command_finished",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "834711c9b445ec577e86536947b427bab697ce3c86475188618f797e2220e54f",
+    "timed_out": false,
+    "wall_seconds": 0.17968349999864586
+  },
+  {
+    "action": "broad-format-recover-final-wording",
+    "argv": [
+      "C:/Users/jgett/AppData/Local/Programs/Python/Python311/python.exe",
+      "-X",
+      "utf8",
+      "-c",
+      "from pathlib import Path; import json; p=Path(\"research/activity/actions.jsonl\"); rows=[json.loads(x) for x in p.read_text(encoding=\"utf-8\").splitlines()]; print(json.dumps(rows[-8:],ensure_ascii=False,indent=2)); print(Path(\"research/namespace-format/summary.json\").read_text(encoding=\"utf-8\")[:1800])"
+    ],
+    "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+    "id": "44989e4f273b458786130e87ed5d605c",
+    "kind": "command_started",
+    "started_at_utc": "2026-12-06T14:45:22.698684+00:00",
+    "stderr": "research/activity/logs/44989e4f273b458786130e87ed5d605c.stderr.txt",
+    "stdout": "research/activity/logs/44989e4f273b458786130e87ed5d605c.stdout.txt",
+    "timeout_seconds": 120
+  }
+]
+{
+  "status": "pass",
+  "samples": 800,
+  "new_qualification_cases": 0,
+  "reused_qualification_cases": 314,
+  "full_tree_audits": 88,
+  "format_rejection_cases": 4,
+  "decision": "retain-n6a-default-n11a-qualified-candidate",
+  "gates": {
+    "windows": {
+      "deep_medians_improve": true,
+      "all_matrix_latency_within_10percent": false,
+      "all_matrix_rss_within_25percent": true,
+      "deep_edit_p95_ms": 21.9525,
+      "deep_edit_p95_under_25ms": true
+    },
+    "wsl": {
+      "deep_medians_improve": true,
+      "all_matrix_latency_within_10percent": false,
+      "all_matrix_rss_within_25percent": true,
+      "deep_edit_p95_ms": 22.018221,
+      "deep_edit_p95_under_25ms": true
+    }
+  },
+  "comparisons": [
+    {
+      "host": "windows",
+      "study": "matrix",
+      "action": "edit",
+      "group": "depth",
+      "count": 1024,
+      "k": 1,
+      "old": {
+        "study": "matrix",
+        "action": "edit",
+        "version": "n6a",
+        "group": "depth",
+        "count": 1024,
+        "k": 1,
+        "samples": 5,
+        "metrics": {
+          "native_ms": {
+            "min": 54.5675,
+            "median": 84.0817,
+            "p95": 138.1244,
+            "max": 138.1244,
+            "values": [
+              55.6578,
+              54.5675,
+              86.1738,
+              138.1244,
+              84.0817
+            ]
+          },
+          "rss_mib": {
+            "min": 14.4375,
+            "median": 14.45703125,
+            "p95": 14.51171875,
+            "max": 14.51171875,
+            "values": [
+              14.51171875,
+              14.45703125,
+              14.4375,
+              14.44140625,
+              14.4921875
+            ]
+          },
+          "process_wall_ms": {
+            "min": 62.8221,
+            "median": 92.2489,
+    

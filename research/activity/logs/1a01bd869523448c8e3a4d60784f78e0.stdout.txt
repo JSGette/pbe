@@ -1,0 +1,49 @@
+{'python_sources': 9, 'status': 'pass'}
+"""Independent immutable receipt, aggregate and cross-format semantic verifier."""
+import argparse,hashlib,json,math,statistics,zipfile
+from pathlib import Path
+HERE=Path(__file__).parent;checks=0;results={};hostroots={};hostdigests={};sources={}
+p=argparse.ArgumentParser();p.add_argument('--host',choices=['windows','wsl']);a=p.parse_args();hosts=[a.host] if a.host else ['windows','wsl']
+def require(value):
+    global checks
+    assert value;checks+=1
+def parse(z,path):return json.loads(z.read(path))
+for host in hosts:
+    manifest=json.loads((HERE/'evidence'/f'{host}-manifest.json').read_text());archive=HERE/'evidence'/manifest['archive']
+    require(archive.stat().st_size==manifest['archive_bytes']);require(hashlib.sha256(archive.read_bytes()).hexdigest()==manifest['archive_sha256'])
+    with zipfile.ZipFile(archive) as z:
+        require(set(z.namelist())==set(manifest['files']));starts={};finishes={};sources[host]={};reader_starts=0;reader_finishes=0
+        for path,metadata in manifest['files'].items():
+            data=z.read(path);require(len(data)==metadata['bytes']);require(hashlib.sha256(data).hexdigest()==metadata['sha256'])
+            if path.endswith('/commands.jsonl'):
+                campaign=parse(z,path.rsplit('/',1)[0]+'/provenance.json');expected_binary=parse(z,'build-'+campaign['version']+'/build.json')['binary']['path']
+                for line in data.splitlines():
+                    r=json.loads(line)
+                    if r['kind']=='start':require(r['id'] not in starts);require(r['argv'][0]==expected_binary);starts[r['id']]=r
+                    if r['kind']=='finish':
+                        require(r['id'] in starts and r['id'] not in finishes);require(r['argv']==starts[r['id']]['argv']);require(r['exit_code'] in [0,2,86]);finishes[r['id']]=r
+                    if r['kind']=='reader_start':reader_starts+=1
+                    if r['kind']=='reader_finish':reader_finishes+=1;require(r['exit_code']==0)
+            if path.startswith('build-') and path.endswith('/build.json'):
+                b=json.loads(data);prefix=path.rsplit('/',1)[0];sources[host][prefix]=b['sources']
+                for name,digest in b['sources'].items():require(hashlib.sha256(z.read(prefix+'/source/'+name)).hexdigest()==digest)
+                require(b['status']=='pass' and b['binary']['sha256']==manifest['binary_hashes'][prefix.removeprefix('build-')]);require(b['environment']['RUSTFLAGS']=='-C target-cpu=native')
+                cargo=z.read(prefix+'/source/Cargo.toml');require(all(s in cargo for s in [b'opt-level = 3',b'lto = "fat"',b'codegen-units = 1',b'panic = "abort"',b'incremental = false']))
+                require(b['environment']['CFLAGS']==('/O2 /Ob3 /arch:AVX2' if host=='windows' else '-O3 -march=native -mtune=native'))
+            if path.endswith('/provenance.json'):
+                v=json.loads(data);prefix=path.rsplit('/',1)[0];require(v['host']==host and v['binary_sha256']==manifest['binary_hashes'][v['version']])
+                for key,directory in [('sources','harness'),('namespace_sources','namespace-harness'),('refs_sources','refs-harness'),('decode_sources','decode-harness'),('prefix_sources','prefix-harness'),('format_sources','format-harness')]:
+                    for name,digest in v.get(key,{}).items():require(hashlib.sha256(z.read(prefix+'/'+directory+'/'+name)).hexdigest()==digest)
+        require(starts.keys()==finishes.keys());require(reader_starts==reader_finishes==48)
+        for name in z.namelist():
+            if name.startswith('support/'):require(z.read(name)==(HERE.parent/name.removeprefix('support/')).read_bytes())
+        require(sources[host]['build-n6a'].keys()==sources[host]['build-n11a'].keys())
+        changed={k for k in sources[host]['build-n6a'] if sources[host]['build-n6a'][k]!=sources[host]['build-n11a'][k]}
+        require(changed=={'src/forest.rs','src/namespace.rs','src/namespace_api.rs','src/namespace_batch.rs','src/source_validation.rs'})
+        preflight=parse(z,f'namespace-format-{host}-preflight.json');require(preflight['status']=='pass' and preflight['host']==host)
+        for v,study in [('n6a','namespace-refs'),('n11a','namespace-prefix')]:
+            proof=preflight['versions'][v];q=f'{study}-{host}-{v}-qualification'
+            require(proof['binary_sha256']==manifest['binary_hashes'][v])
+            require(proof['build_sha256']==hashlib.sha256(z.read(f'build-{v}/build.json')).hexdigest())
+            require(proof['qualification_sha256']==hashlib.sha256(z.read(q+'/qualification.json')).hexdigest())
+            require(proof['qualification_c

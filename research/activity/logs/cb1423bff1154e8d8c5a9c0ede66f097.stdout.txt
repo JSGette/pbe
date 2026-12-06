@@ -1,0 +1,49 @@
+      if r['exit_code']==0:require(json.loads(f['stdout'])==r['value'])
+        prefix=f'namespace-refs-{host}-comparison';samples=parse(z,prefix+'/samples.json');done=parse(z,prefix+'/complete.json');require(done['status']=='pass' and done['samples']==len(samples)==510)
+        summary=json.loads((HERE/(host+'-summary.json')).read_text());require(summary==parse(z,prefix+'/summary.json'));require(sum(s['action']=='lookup' for s in samples)==165)
+        versions=['n6a','n8b','n9a'];rows={v:parse(z,f'namespace-refs-{host}-{v}-benchmark/rows.json') for v in versions};hostroots[host]={}
+        for s in samples:
+            r=rows[s['version']][s['row']];require(r['exit_code']==0);require(s['native_ns']==r['value']['native_ns']);require(s['rss']==r['os_peak_rss_bytes_at_completion']>0);require(s['result']==r['value']['result']['result']);require(s['phase_trace']==r['value']['result']['phase_trace']);require(s['result']['stats']['pending_bytes_peak']<=1<<20)
+            require(s['before']==summary['seeds'][f"{s['version']}-{s['group']}-{s['count']}"]['inventory']);require(r['config']['action']==s['action'])
+            if s['action']=='edit':require(r['config']['generation']==1 and r['config']['head']=='main')
+            else:require(s['before']==s['after'])
+            key=tuple(s[k] for k in ['action','version','group','count','k']);hostroots[host].setdefault(key,set()).add(json.dumps(s['result'],sort_keys=True))
+        require(all(len(v)==1 for v in hostroots[host].values()))
+        for g in summary['groups']:
+            key=tuple(g[k] for k in ['study','action','version','group','count','k']);ss=[s for s in samples if tuple(s[k] for k in ['study','action','version','group','count','k'])==key];count=30 if g['study']=='tail' else 5
+            require(len(ss)==count and {s['block'] for s in ss}==set(range(count)));rr=[rows[g['version']][s['row']] for s in ss]
+            vals=dict(native_ms=[s['native_ns']/1e6 for s in ss],rss_mib=[s['rss']/(1<<20) for s in ss],process_wall_ms=[r['process_wall_ns']/1e6 for r in rr],process_cpu_ms=[r['os_process_cpu_ns']/1e6 for r in rr],rust_peak_bytes=[r['value']['allocation']['rust_peak_bytes'] for r in rr],rust_total_allocated=[r['value']['allocation']['rust_total_allocated'] for r in rr],pack_read_bytes=[r['value']['result']['pack_read_bytes'] for r in rr],record_id_calls=[r['value']['record_id_calls'] for r in rr],record_growth=[s['after']['records']-s['before']['records'] for s in ss],pack_growth=[s['after']['pack_bytes']-s['before']['pack_bytes'] for s in ss],file_growth=[s['after']['total']-s['before']['total'] for s in ss],ref_page_reads=[s['result']['stats'].get('ref_page_reads',0) for s in ss])
+            for name in ss[0]['result']['stats']:vals[name]=[s['result']['stats'][name] for s in ss]
+            for phase in ss[0]['phase_trace']:vals['phase_'+phase+'_ms']=[s['phase_trace'][phase]['ns']/1e6 for s in ss]
+            require(g['metrics']=={k:dict(min=min(v),median=statistics.median(v),p95=sorted(v)[math.ceil(.95*len(v))-1],max=max(v),values=v) for k,v in vals.items()})
+        require(len(summary['groups'])==87)
+        probes=parse(z,prefix+'/format-probe.json');require(probes==summary['format_probe'] and probes['status']=='pass' and len(probes['checks'])==6)
+        require(all(r['reader']!=r['writer'] and r['exit_code']==2 and r['error']=='invalid namespace snapshot' for r in probes['checks']))
+        for v,cases,calls in [('n6a',72,267),('n8b',75,276),('n9a',85,306)]:
+            pq=f'namespace-refs-{host}-{v}-qualification';require(parse(z,pq+'/complete.json')==dict(status='pass',cases=cases,calls=calls));qq=parse(z,pq+'/qualification.json');require(len(qq)==cases and all(q['status']=='pass' for q in qq))
+            require(sum(q['case']=='indirect-crash-publication' for q in qq)==6);require(any(q['case']=='indirect-source-action-and-old-AC' for q in qq));require(any(q['case']=='indirect-to-direct-live-old-root-gc-relocation' for q in qq))
+            if v=='n9a':require(sum(q['case']=='reference-page-corruption-rejected' for q in qq)==10)
+        cc=parse(z,prefix+'/checks.json');require(cc==summary['checks']);require(sum(c['check']=='seed-full-audit' for c in cc)==33);require(sum(c['check']=='final-full-audit' for c in cc)==33);hostdigests[host]={}
+        for c in cc:
+            if 'semantic_digest' not in c:continue
+            key=tuple(c[k] for k in ['check','group','count','k']);hostdigests[host].setdefault(key,set()).add(c['semantic_digest'])
+            if c['version']=='n9a' and c['group']=='ladder-unique' and c['count']==1024:require(c['entries']==2046 and c['pages']==1 and c['ref_pages']==16)
+        require(all(len(v)==1 for v in hostdigests[host].values()))
+        results[host]=dict(files=len(manifest['files']),native_command_receipts=len(finishes),held_readers=reader_finishes,nonzero_receipts=sum(r['exit_code']!=0 for r in finishes.values()),samples=510,qualification_cases=232,full_tree_audits=66)
+if not a.host:require(hostroots['windows']==hostroots['wsl']);require(hostdigests['windows']==hostdigests['wsl']);require(sources['windows']==sources['wsl'])
+result=dict(status='pass',checks=checks,hosts=results,cross_host_same_format_roots_and_counters='not-run' if a.host else 'equal',cross_format_semantic_digests='equal',cross_host_source_bytes='not-run' if a.host else 'equal',scope='source/harness/archive hashes, native receipts, all sample bindings and aggregates, qualification, full-entry audit receipts and format rejection; no full M0 gate claim')
+(HERE/((a.host+'-' if a.host else '')+'audit-result.json')).write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n');print(json.dumps(result))
+
+os:pos+length].decode('ascii');pos+=length;k,x,r=data[pos:pos+3];pos+=3"
+    new="cp,length=struct.unpack('<HH',data[pos:pos+4]);pos+=4;assert cp<=len(previous);previous=previous[:cp]+data[pos:pos+length];p=previous.decode('ascii');pos+=length;k,x,r=data[pos:pos+3];pos+=3"
+    assert old in source;source=source.replace(old,new)
+    old='prefix=data[pos:pos+n];pos+=n;arity=data[pos]';new='prefix=unpack(data[pos:pos+(n+1)//2],n);pos+=(n+1)//2;arity=data[pos]';assert old in source;source=source.replace(old,new)
+    prefix='''def pack(prefix):
+    return bytes(((prefix[i]-1)<<4)|((prefix[i+1]-1) if i+1<len(prefix) else 0) for i in range(0,len(prefix),2))
+def unpack(data,n):
+    result=bytes(x for b in data for x in (1+(b>>4),1+(b&15)))[:n]
+    assert len(result)==n and pack(result)==data
+    return result
+'''
+    exec(compile(prefix+source,'layoutmodel-'+version,'exec'),m.__dict__);return m
+

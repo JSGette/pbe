@@ -4,11 +4,12 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
+- [Broad n6a/n11a format comparison through 10M entries (Russian)](research/namespace-format/REPORT.md), [replay](research/namespace-format/REPLAY.md)
 - [Complete-component prefix validation: correctness, timing and memory](research/namespace-prefix/REPORT.md), [replay](research/namespace-prefix/REPLAY.md)
 - [Namespace decode and allocation-free name validation (Russian)](research/namespace-decode/REPORT.md), [replay](research/namespace-decode/REPLAY.md)
 - [Namespace reference pages: deep edits, point reads, memory and GC (Russian)](research/namespace-refs/REPORT.md), [replay](research/namespace-refs/REPLAY.md)
 - [Bounded WAL checkpoint policies: timing, memory, quota and recovery (Russian)](research/checkpoint/REPORT.md), [replay](research/checkpoint/REPLAY.md)
-- [Adapted RFC v0.32, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Adapted RFC v0.33, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
 - [Namespace codecs and latency tails: complete Windows/WSL study (Russian)](research/namespace-layout/REPORT.md), [replay](research/namespace-layout/REPLAY.md)
 - [Grouped namespace edits and compatible CAS identity: paired performance, memory and garbage (Russian)](research/namespace-opt/REPORT.md), [replay](research/namespace-opt/REPLAY.md)
 - [Canonical paged namespace to10M entries: sparse edits, seek, retention and deep-path limits (Russian)](research/namespace/REPORT.md), [replay](research/namespace/REPLAY.md)
