@@ -1,0 +1,11 @@
+E:/pbe-m0-20261205/g2suite/build-n6a/source/Cargo.toml:4:edition = "2024"
+E:/pbe-m0-20261205/g2suite/build-n6a/source/Cargo.toml:12:rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks", "cache"] }
+E:/pbe-m0-20261205/g2suite/build-n6a/source/src/storage.rs:4:use rusqlite::{params,Connection,OptionalExtension};
+E:/pbe-m0-20261205/g2suite/build-n6a/source/src/storage.rs:56:  Self::Sql(db)=>{let(mut cache,mut peak)=(0,0);unsafe{rusqlite::ffi::sqlite3_db_status(db.handle(),rusqlite::ffi::SQLITE_DBSTATUS_CACHE_USED,&mut cache,&mut peak,0);}
+E:/pbe-m0-20261205/g2suite/build-n6a/source/src/storage.rs:57:   json!({"sqlite_used":unsafe{rusqlite::ffi::sqlite3_memory_used()},"sqlite_peak":unsafe{rusqlite::ffi::sqlite3_memory_highwater(0)},"cache_used":cache})},
+E:/pbe-m0-20261205/g2suite/build-n6a/source/src/storage.rs:121:include!("arena.rs");
+E:/pbe-m0-20261205/g2suite/build-n6a/source/src/storage.rs:122:include!("cas_store.rs");
+E:/pbe-m0-20261205/g2suite/build-n6a/source/Cargo.lock:276:name = "libsqlite3-sys"
+E:/pbe-m0-20261205/g2suite/build-n6a/source/Cargo.lock:326: "rusqlite",
+E:/pbe-m0-20261205/g2suite/build-n6a/source/Cargo.lock:402:name = "rusqlite"
+E:/pbe-m0-20261205/g2suite/build-n6a/source/Cargo.lock:411: "libsqlite3-sys",

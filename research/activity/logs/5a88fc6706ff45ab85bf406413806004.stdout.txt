@@ -1,0 +1,49 @@
+#[path="namespace.rs"]mod namespace;
+pub fn namespace_run(c:&Value)->Result<Value>{
+ let began=Instant::now();let dir=Path::new(c["path"].as_str().context("path required")?);let action=c["action"].as_str().unwrap_or("inspect");
+ if action=="init"{ensure!(!dir.exists(),"fresh directory required");let q=n(c,"quota",1<<30);ensure!((32<<20..=4u64<<30).contains(&q)&&q%(1<<20)==0,"invalid namespace quota");fs::create_dir(dir)?;let _writer=lock(dir)?;let mut f=OpenOptions::new().write(true).create_new(true).open(dir.join("quota.json"))?;f.write_all(serde_json::to_string(&json!({"version":"namespace/1","quota":q,"metadata_reserve":storage::metadata_reserve(q)}))?.as_bytes())?;f.sync_all()?;let s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;s.cas_schema()?;return s.quota_inventory(q);}
+ let policy:Value=serde_json::from_slice(&fs::read(dir.join("quota.json"))?)?;let q=policy["quota"].as_u64().context("quota")?;ensure!((policy["version"]=="namespace/1"||(policy["version"]=="composition/1"&&q<=1<<30))&&policy["metadata_reserve"]==storage::metadata_reserve(q)&&(32<<20..=4u64<<30).contains(&q)&&q%(1<<20)==0,"invalid policy");
+ let reader=matches!(action,"head"|"lookup"|"range"|"scan"|"hold");let _writer=if reader{None}else{Some(lock(dir)?)};let mut s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;let recovery=if reader{Value::Null}else{s.quota_recover(q)?};let open_ns=began.elapsed().as_nanos()as u64;
+ let result=match action{
+ "seed"|"edit"|"rebuild"=>{
+  let head=c["head"].as_str();let expected=n(c,"generation",0);if let Some(name)=head{ensure!(namespace::head_read(&mut s,name)?.as_ref().map_or(0,|(_,g)|*g)==expected,"stale namespace generation");}
+  let mut tx=namespace::Tx::new(&mut s,q);let mut root;let work_clock=Instant::now();
+  if action=="edit"{let snapshot=unhex(c["snapshot"].as_str().context("snapshot")?)?;if let Some(name)=head{ensure!(namespace::head_read(tx.s,name)?.context("head missing")?.0==snapshot,"stale namespace snapshot");}root=tx.root(&snapshot)?;
+   let edits=c["edits"].as_array().context("edits")?;ensure!(!edits.is_empty()&&edits.len()<=10000,"edit bound");if c["sequential_edits"]==true{for e in edits{let path=e["path"].as_str().context("edit path")?;let entry=if e["delete"]==true{None}else{Some(namespace_entry(&mut tx,e)?)};root=tx.edit(&root,path,entry)?;}}else{let mut changes=Vec::new();for e in edits{let path=e["path"].as_str().context("edit path")?.to_owned();let value=if e["delete"]==true{None}else{Some(namespace_entry(&mut tx,e)?)};changes.push((path,value));}root=tx.edit_batch(&root,changes)?;}
+  }else if let Some(entries)=c["entries"].as_array(){ensure!(entries.len()<=10000,"entries bound");let mut es=Vec::new();for e in entries{es.push(namespace_entry(&mut tx,e)?);}es.sort_by_key(|e|e.path.to_ascii_lowercase());root=tx.build(es.len(),&|i|es[i].clone())?;
+  }else if c["ladder"]==true{let depth=n(c,"depth",1024)as usize;ensure!((2..=1024).contains(&depth),"ladder depth");let mut es=Vec::new();for i in 1..depth{let path=vec!["d";i].join("/");es.push(namespace::Entry{path:path.clone(),kind:1,executable:false,blob:None});let data=format!("ladder-{}",if c["unique"]==true{i}else{i%4});let blob=tx.blob(data.into_bytes())?;es.push(namespace::Entry{path:format!("{path}/f"),kind:0,executable:false,blob:Some(blob)});}es.sort_by_key(|e|e.path.to_ascii_lowercase());root=tx.build(es.len(),&|i|es[i].clone())?;
+  }else if let Some(depth)=c["depth"].as_u64(){ensure!((1..=1024).contains(&depth),"depth bound");let blob=tx.blob(b"7\n".to_vec())?;let es:Vec<_>=(1..=depth as usize).map(|i|namespace::Entry{path:vec!["d";i].join("/"),kind:if i==depth as usize{0}else{1},executable:false,blob:if i==depth as usize{Some(blob.clone())}else{None}}).collect();root=tx.build(es.len(),&|i|es[i].clone())?;
+  }else{let count=n(c,"count",10000);ensure!((1..=10000000).contains(&count),"count bound");let blob=tx.blob(b"7\n".to_vec())?;let mut overrides=BTreeMap::new();if let Some(es)=c["edits"].as_array(){ensure!(es.len()<=10000,"override bound");for e in es{ensure!(e["delete"]!=true,"generated rebuild deletion unsupported");let e=namespace_entry(&mut tx,e)?;overrides.insert(e.path.clone(),e);}}root=tx.build(count as usize,&|i|{let path=format!("f{i:08}");overrides.get(&path).cloned().unwrap_or(namespace::Entry{path,kind:0,executable:false,blob:Some(blob.clone())})})?;}
+  crate::phase_trace::add(9,work_clock);let publish_clock=Instant::now();let published=tx.publish(root,head.map(|name|(name,expected)))?;crate::phase_trace::add(10,publish_clock);published
+ },
+ "head"=>{let (snapshot,generation)=namespace::head_read(&mut s,c["head"].as_str().context("head")?)?.context("head missing")?;json!({"snapshot":hex(&snapshot),"generation":generation})},
+ "lookup"|"range"|"scan"|"hold"=>{let snapshot=unhex(c["snapshot"].as_str().context("snapshot")?)?;let mut tx=namespace::Tx::new(&mut s,q);let root=tx.root(&snapshot)?;
+  let value=if action=="lookup"{let path=c["key"].as_str().context("key")?;json!({"entry":tx.lookup(&root,path)?.map(|e|e.value())})}else if action=="hold"{let loc=tx.s.backend.get(0,&root)?.context("page location")?;let r=load(tx.s,&root,"ns-page")?;emit(&json!({"ready":true,"root":hex(&root),"location":hex(&loc)}))?;loop{let mut line=String::new();if io::stdin().read_line(&mut line)?==0{break}match line.trim(){"read"=>{let held=Record::decode(&tx.s.read_location(&loc)?)?;ensure!(held.id()==r.id(),"held page changed");emit(&json!({"root":hex(&root)}))?},"release"=>break,_=>bail!("reader command")}}json!({"held":hex(&root)})}else{let limit=if action=="scan"{u64::MAX}else{n(c,"limit",128)};ensure!(limit>0&&(action=="scan"||limit<=1024),"range limit");tx.range(&root,c["start"].as_str().unwrap_or(""),n(c,"offset",0),limit,action!="scan")?};json!({"value":value,"stats":tx.stats.value()})},
+ "unbind"=>{let snapshot=unhex(c["snapshot"].as_str().context("snapshot")?)?;s.quota_checkpoint()?;s.backend.apply(&[(3,binding(&snapshot,"//:namespace")?,None)])?;json!({"unbound":hex(&snapshot)})},
+ "logical-gc"=>s.cas_gc()?,"relocate"=>s.quota_relocate(q,n(c,"steps",u64::MAX))?,"gc"=>s.gc()?,
+ "identity-proof"=>record_identity_proof()?,"inspect"=>{let Backend::Sql(db)=&s.backend else{unreachable!()};let records:i64=db.query_row("SELECT count(*) FROM cas_records",[],|r|r.get(0))?;json!({"records":records,"pending":s.quota_pending()?})},_=>bail!("unknown namespace action")};
+ let mut output=json!({"result":result,"inventory":s.quota_inventory(q)?,"recovery":recovery,"open_ns":open_ns,"pack_read_bytes":s.pack_read_bytes,"memory":s.backend.memory()?});let close_clock=Instant::now();drop(s);crate::phase_trace::add(11,close_clock);output["phase_trace"]=crate::phase_trace::value();Ok(output)
+}
+fn namespace_entry(tx:&mut namespace::Tx<'_>,e:&Value)->Result<namespace::Entry>{let path=e["path"].as_str().context("entry path")?.to_owned();namespace::path_valid(&path)?;let kind=match e["kind"].as_str().unwrap_or("file"){"file"=>0,"directory"=>1,"symlink"=>2,_=>bail!("invalid entry kind")};let executable=e["executable"].as_bool().unwrap_or(false);ensure!(!executable||kind==0,"invalid executable flag");let blob=if kind==1{ensure!(e["data"].is_null(),"directory data");None}else{Some(tx.blob(e["data"].as_str().unwrap_or("7\n").as_bytes().to_vec())?)};Ok(namespace::Entry{path,kind,executable,blob})}
+
+h/f'pack-{gen:08}.dat').open('r+b') as f:f.seek(off+20);b=f.read(1);f.seek(off+20);f.write(bytes([b[0]^1]))
+    db.close();c.runner.log(dict(kind='intentional_corruption',path=str(path),type=corruption,key=s['root']));c.ns(path,'lookup',expect=2,snapshot=s['snapshot'],key='f00000000');note('corruption-rejected',type=corruption)
+# Point adapter into the existing action graph, including local AC reuse.
+path=c.out/'actions';c.call(path,'init',quota=128<<20);plan=dict(nodes=[dict(id='leaf',sources=['input'],deps=[],flavor='leaf'),dict(id='root',sources=[],deps=['leaf'],flavor='root')],roots=['root'])
+s=c.ns(path,'seed',entries=[dict(path='plan.json',data=json.dumps(plan,sort_keys=True,separators=(',',':'))),dict(path='input',data='7\n')]);ctx=c.call(path,'seal',snapshot=s['snapshot'])['result']['context'];built=c.call(path,'build',context=ctx)['result'];exact=c.call(path,'exact',context=ctx)['result'];assert exact['roots']==built['roots'] and not exact['scheduler_entered']
+t=c.ns(path,'edit',snapshot=s['snapshot'],edits=[dict(path='input',data='9\n')]);ctx2=c.call(path,'seal',snapshot=t['snapshot'])['result']['context'];built2=c.call(path,'build',context=ctx2)['result'];assert built2['roots']!=built['roots'];assert c.call(path,'exact',context=ctx)['result']['roots']==built['roots'];note('point-action-adapter-old-and-new-AC')
+save(c.out/'complete.json',dict(status='pass',cases=len(cases),calls=len(c.rows)));print(json.dumps(dict(status='pass',cases=len(cases),calls=len(c.rows))))
+
+import json,shutil,sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'namespace'))
+import nscommon
+from nscommon import save,sha,ident
+class Campaign(nscommon.Campaign):
+    def __init__(self,*args):
+        super().__init__(*args);dest=self.out/'layout-harness';dest.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,dest/p.name)
+        p=self.out/'provenance.json';v=json.loads(p.read_text());v['layout_sources']={f.name:sha(f) for f in dest.iterdir()};save(p,v)
+

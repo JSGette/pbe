@@ -1,0 +1,75 @@
+ M research/activity/actions.jsonl
+?? research/activity/logs/2738d235f8c240f687ad8013c9923f87.stderr.txt
+?? research/activity/logs/2738d235f8c240f687ad8013c9923f87.stdout.txt
+# M0: Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ° Ð¸ Ð¾ÑÑ‚Ð°Ð²ÑˆÐ°ÑÑÑ Ñ€Ð°Ð±Ð¾Ñ‚Ð°
+
+Ð¡Ð¾ÑÑ‚Ð¾ÑÐ½Ð¸Ðµ Ð½Ð° 2026-12-05. **M0 Ð½Ðµ Ð·Ð°Ð²ÐµÑ€ÑˆÐµÐ½; G0 Ð¾ÑÑ‚Ð°ÐµÑ‚ÑÑ NO-GO.**
+ÐžÑÐ½Ð¾Ð²Ð°Ð½Ð¸Ðµ â€” [Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ð¹ RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+Â§15.8 (Ð²Ð¾Ñ€Ð¾Ñ‚Ð° Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ¸) Ð¸ Â§16 (Ð³Ñ€Ð°Ð½Ð¸Ñ†Ñ‹ ÑÑ‚Ð°Ð¿Ð¾Ð²), Ñ ÑÐ²Ð½Ñ‹Ð¼Ð¸
+[Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸ÑÐ¼Ð¸ Ð²Ð»Ð°Ð´ÐµÐ»ÑŒÑ†Ð°](../docs/architecture/RFC-001.md).
+
+M0 â€” Ð¸ÑÑÐ»ÐµÐ´Ð¾Ð²Ð°Ð½Ð¸Ðµ Ñ Ð¼Ð¸Ð½Ð¸Ð¼Ð°Ð»ÑŒÐ½Ñ‹Ð¼Ð¸ Ð¾Ð´Ð½Ð¾Ñ€Ð°Ð·Ð¾Ð²Ñ‹Ð¼Ð¸ PoC, Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¾Ð¹ Ð³Ð¸Ð¿Ð¾Ñ‚ÐµÐ· Ð¸
+Ð²Ñ‹Ð±Ð¾Ñ€Ð¾Ð¼ ÐºÐ¾Ð¼Ð¿Ð¾Ð½ÐµÐ½Ñ‚Ð¾Ð². Production-Ñ€ÐµÐ°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ SourceFs Ð¸ evaluator Ð¾Ñ‚Ð½Ð¾ÑÐ¸Ñ‚ÑÑ
+Ðº M1/M2. ÐÐ°Ð»Ð¸Ñ‡Ð¸Ðµ Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ð¹ Ñƒ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ð°Ð»ÑŒÐ½Ð¾Ð³Ð¾ ÐºÐ¾Ð´Ð° ÑÐ°Ð¼Ð¾ Ð¿Ð¾ ÑÐµÐ±Ðµ Ð½Ðµ
+Ð¾Ð·Ð½Ð°Ñ‡Ð°ÐµÑ‚, Ñ‡Ñ‚Ð¾ Ð¸Ñ… Ð²ÑÐµ Ð½ÑƒÐ¶Ð½Ð¾ ÑƒÑÑ‚Ñ€Ð°Ð½Ð¸Ñ‚ÑŒ Ð´Ð¾ ÐºÐ¾Ð½Ñ†Ð° M0. ÐÐ¾ Ð½ÐµÐ¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð½Ñ‹Ð¹
+Ð¾Ð±ÑÐ·Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ð¹ ÐºÑ€Ð¸Ñ‚ÐµÑ€Ð¸Ð¹ Ð½ÐµÐ»ÑŒÐ·Ñ Ð·Ð°Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ ÑƒÑÐ¿ÐµÑˆÐ½Ñ‹Ð¼ ÑÐ¾ÑÐµÐ´Ð½Ð¸Ð¼ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ð¾Ð¼.
+
+Ð’ÑÐµ P00â€“P16 Ð¸Ð¼ÐµÑŽÑ‚ Ð¿ÐµÑ€Ð²Ð¾Ð½Ð°Ñ‡Ð°Ð»ÑŒÐ½Ñ‹Ð¹ Ð´Ð¸Ð°Ð³Ð½Ð¾ÑÑ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ð¹ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚ Ð½Ð° Windows Ð¸
+WSL. Ð­Ñ‚Ð¾ Ð½Ðµ 17 Ð·Ð°ÐºÑ€Ñ‹Ñ‚Ñ‹Ñ… ÐºÑ€Ð¸Ñ‚ÐµÑ€Ð¸ÐµÐ² Ð¿Ñ€Ð¸ÐµÐ¼ÐºÐ¸. ÐŸÐ¾ÑÐ»ÐµÐ´ÑƒÑŽÑ‰Ð¸Ðµ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚Ñ‹
+Ð¿Ñ€Ð¾Ð²ÐµÑ€Ð¸Ð»Ð¸ Ñ€ÐµÐ°Ð»ÑŒÐ½Ñ‹Ðµ Rust/Starlark/SQLite Ð¿ÑƒÑ‚Ð¸, ÑÑ€Ð°Ð²Ð½ÐµÐ½Ð¸Ðµ Ñ Bazel,
+ÑƒÑ‡ÐµÑ‚ Ð¿Ð°Ð¼ÑÑ‚Ð¸, Ð¿Ñ€Ð¾Ñ†ÐµÑÑÑ‹ Ð¸ Ð²Ð¾ÑÑÑ‚Ð°Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ðµ, CAS/AC Ð¸ ÑÐ½Ð¸Ð¼ÐºÐ¸ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¾Ð².
+ÐÐ¸ Ð¾Ð´Ð¸Ð½ Ð¿Ð°ÐºÐµÑ‚ Ð½Ð¸Ð¶Ðµ Ð½Ðµ Ð¾Ð±ÑŠÑÐ²Ð»ÐµÐ½ Ð¿Ð¾Ð»Ð½Ð¾ÑÑ‚ÑŒÑŽ Ð¿Ñ€Ð¾Ð¹Ð´ÐµÐ½Ð½Ñ‹Ð¼.
+
+## Ð’Ð¾Ñ€Ð¾Ñ‚Ð°
+inner attribute; missing storage-module Instant qualification). Retain failed
+source/build logs. Fixed telemetry candidate is n6a; protocol references to
+n6 mean this same-format candidate. No timings were collected for failed n6.
+
+Qualification retained failures: the first4096-byte test used240-byte path
+components, violating the inherited128-byte component policy; corrected to
+31Ã—127-byte components plus128-byte final name. No native change for this.
+n7 passed namespace checks but action seal rejected its snapshot: forest's
+format dispatch still named radix-v1. Final n7a/n8a fix this dispatch only;
+n7/n8 source/build evidence is retained. Final candidates: n6a/n7a/n8a.
+
+Further pre-measurement rejection: Windows n8a reused the n7a executable from
+the shared Cargo target because copy2 preserved source mtimes. Qualification
+rejected the snapshot domain immediately; identical binary hashes confirmed
+the artifact error. build.py now refreshes copied source mtimes before Cargo.
+Final candidates are n6a/n7a/n8b; n8b has exactly n8a source content, rebuilt.
+No invalid n8a performance samples exist. All final candidates must pass the
+format-specific independent oracle before measured runs.
+---
+name: investigate-first
+description: Diagnose ambiguous failures before editing. Use for unknown causes, intermittent behavior, performance regressions, or investigations needing evidence-ranked hypotheses.
+---
+
+# Investigate first
+
+Gather evidence before changing product code.
+
+- Separate observed symptom from inferred cause.
+- Trace inputs, state transitions, ownership boundaries, and failure output.
+- Rank hypotheses by evidence and cheap falsification value.
+- Do not edit until one credible mechanism explains evidence.
+- Stop exploration when evidence is sufficient to name cause or exact blocker.
+
+Report cause and proof. Make no fix unless task authorizes implementation.
+---
+name: lean-build
+description: Build feature work with high overbuilding risk. Use for new behavior, product slices, or integrations where repository reuse, strict scope, and an explicit stop condition matter.
+---
+
+# Lean build
+
+Native Core's architecture-first simplicity remains mandatory. Turn feature into complete narrow outcome fitting system.
+
+- Derive observable acceptance and explicit non-goals from request and repository.
+- Trace entry point through layers owning invariants.
+- Deliver coherent end-to-end path across responsible layers; never force work into one file, direct expression, or local patch.
+- Reuse fitting seam. Refactor when patching duplicates behavior, weakens ownership, or hides root cause.
+- Omit modes, providers, config, extensibility, and polish unless acceptance needs them.
+- Add surface, dependency, service, config, or migration only for lifecycle design or acceptance; state material tradeoff.
+- Keep work runnable; preserve Core safety.
+
+Exercise path. Run focused proof. Stop when acceptance passes. Report only material omissions and trigger.

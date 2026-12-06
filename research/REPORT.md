@@ -1,4 +1,6 @@
-> Новый этап: [форматы namespace и хвосты задержек](namespace-layout/REPORT.md), RFC v0.28. Завершены480 замеров,348 qualification cases и126 полных аудитов Windows/WSL. Новый формат помогает общим данным, но unique-content deep-tree остаётся отрицательным контролем. Полный G1/M0 открыт.
+> Новый этап: [ограниченный WAL и частота checkpoint](checkpoint/REPORT.md), RFC v0.29. Завершены 530 замеров, 336 qualification records и 28 полных аудитов Windows/WSL. Сохранены формат/CAS-ID, FULL и atomic heads; измерены выигрыш времени и рост WAL. Глубокие каталоги и полный G1/G2/M0 остаются открытыми.
+
+> Предыдущий этап: [форматы namespace и хвосты задержек](namespace-layout/REPORT.md), RFC v0.28. Завершены480 замеров,348 qualification cases и126 полных аудитов Windows/WSL. Новый формат помогает общим данным, но unique-content deep-tree остаётся отрицательным контролем. Полный G1/M0 открыт.
 
 > Предыдущий этап: [пакетные правки CAS namespace и совместимый identity fast path](namespace-opt/REPORT.md), RFC v0.27. Windows/WSL: по240 fresh-clone paired samples,103 qualification case records, одинаковые итоговые CAS-ID и полный аудит каталогов. Выигрыш времени сопровождается ростом batch RSS; глубина1024 всё ещё не проходит25мс. Полный G1/M0 остаётся открытым.
 

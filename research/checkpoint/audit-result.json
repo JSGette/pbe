@@ -1,0 +1,57 @@
+{
+  "status": "pass",
+  "checks": 52160,
+  "hosts": {
+    "windows": {
+      "files": 1696,
+      "native_command_receipts": 1949,
+      "nonzero_receipts": 81,
+      "samples": 265,
+      "qualification": {
+        "cp0": {
+          "status": "pass",
+          "cases": 56,
+          "calls": 199
+        },
+        "cp1": {
+          "status": "pass",
+          "cases": 56,
+          "calls": 255
+        },
+        "cp2": {
+          "status": "pass",
+          "cases": 56,
+          "calls": 245
+        }
+      },
+      "full_tree_audits": 14
+    },
+    "wsl": {
+      "files": 1762,
+      "native_command_receipts": 1949,
+      "nonzero_receipts": 81,
+      "samples": 265,
+      "qualification": {
+        "cp0": {
+          "status": "pass",
+          "cases": 56,
+          "calls": 199
+        },
+        "cp1": {
+          "status": "pass",
+          "cases": 56,
+          "calls": 255
+        },
+        "cp2": {
+          "status": "pass",
+          "cases": 56,
+          "calls": 245
+        }
+      },
+      "full_tree_audits": 14
+    }
+  },
+  "cross_host_roots_and_algorithm_counters": "equal",
+  "cross_host_source_bytes": "equal",
+  "scope": "archive/source/harness hashes, native receipts, sample bindings, measured quota envelopes, all aggregates, qualification and physical full-entry audit receipts; no production gate claim"
+}

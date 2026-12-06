@@ -1,0 +1,118 @@
+// Included in storage. All mutators require the adapter's exclusive writer lock.
+impl Store{
+ pub fn cas_schema(&self)->Result<()>{
+  let Backend::Sql(db)=&self.backend else{bail!("SQLite required")};
+  db.execute_batch("CREATE INDEX IF NOT EXISTS cas_edges_parent ON cas_edges(substr(k,1,32));
+   CREATE TABLE IF NOT EXISTS cas_live(id BLOB PRIMARY KEY,scanned INTEGER) WITHOUT ROWID;
+   CREATE INDEX IF NOT EXISTS cas_live_pending ON cas_live(scanned,id);")?;self.quota_checkpoint()
+ }
+ pub fn cas_publish(&mut self,rows:&[Row],extra:&[Change],total:u64)->Result<()>{
+  let phase_clock=std::time::Instant::now();ensure!(!self.quota_pending()?,"Backpressure: relocation pending");
+  let bytes=rows.iter().map(|(_,v)|v.len()as u64).sum();self.quota_admit(total,bytes,false)?;crate::phase_trace::add(3,phase_clock);let phase_clock=std::time::Instant::now();self.quota_checkpoint()?;crate::phase_trace::add(4,phase_clock);
+  let end=self.pack_bytes.checked_add(bytes).context("pack end overflow")?;
+  let mut changes=extra.to_vec();changes.push((3,END.to_vec(),Some(end.to_le_bytes().to_vec())));
+  self.publish(rows,&changes)?;self.quota_inventory(total)?;Ok(())
+ }
+ pub fn cas_gc(&mut self)->Result<Value>{
+  fs2::FileExt::unlock(&self.lifetime)?;
+  if fs2::FileExt::try_lock_exclusive(&self.lifetime).is_err(){fs2::FileExt::lock_shared(&self.lifetime)?;return Ok(json!({"deferred_pinned":true}));}
+  let result=(||->Result<Value>{
+   self.quota_checkpoint()?;let Backend::Sql(db)=&mut self.backend else{bail!("SQLite required")};
+   db.execute("DELETE FROM cas_live",[])?;crate::composition::checkpoint(db)?;
+   db.execute("INSERT OR IGNORE INTO cas_live SELECT substr(v,2,32),0 FROM cas_bindings WHERE substr(k,1,1)=x'42' AND length(v)=33",[])?;
+   crate::composition::checkpoint(db)?;let mut marked=0;
+   loop{
+    let ids:Vec<Vec<u8>>=db.prepare("SELECT id FROM cas_live WHERE scanned=0 ORDER BY id LIMIT 128")?.query_map([],|r|r.get(0))?.collect::<rusqlite::Result<_>>()?;
+    if ids.is_empty(){break;}
+    let tx=db.transaction()?;
+    for id in &ids{
+     let exists:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM cas_records WHERE k=?)",[id],|r|r.get(0))?;ensure!(exists,"Corrupt: reachable record missing");
+     tx.execute("INSERT OR IGNORE INTO cas_live SELECT v,0 FROM cas_edges WHERE substr(k,1,32)=?",[id])?;
+     tx.execute("UPDATE cas_live SET scanned=1 WHERE id=?",[id])?;
+    }
+    tx.commit()?;marked+=ids.len();crate::composition::checkpoint(db)?;
+   }
+   let tx=db.transaction()?;
+   tx.execute("DELETE FROM cas_edges WHERE substr(k,1,32) NOT IN(SELECT id FROM cas_live)",[])?;
+   let removed=tx.execute("DELETE FROM cas_records WHERE k NOT IN(SELECT id FROM cas_live)",[])?;
+   tx.execute("DELETE FROM cas_live",[])?;tx.commit()?;crate::composition::checkpoint(db)?;
+   Ok(json!({"deferred_pinned":false,"marked":marked,"removed":removed}))
+  })();
+  fs2::FileExt::unlock(&self.lifetime)?;fs2::FileExt::lock_shared(&self.lifetime)?;result
+ }
+}
+
+// Included in storage's module to reuse its private pack/lifetime ownership.
+pub fn metadata_reserve(total:u64)->u64{total/4}
+const END:&[u8]=b"quota-end";
+const MOVING:&[u8]=b"quota-relocation";
+
+impl Store {
+ pub fn quota_configure(&self,total:u64)->Result<()> {
+  let Backend::Sql(db)=&self.backend else{bail!("quota candidate requires SQLite")};
+  db.execute_batch("PRAGMA cache_spill=OFF; PRAGMA wal_autocheckpoint=0; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-8192; PRAGMA busy_timeout=0;")?;
+  let mode:String=db.query_row("PRAGMA journal_mode",[],|r|r.get(0))?;ensure!(mode=="wal","quota requires WAL");
+  let spill:i64=db.query_row("PRAGMA cache_spill",[],|r|r.get(0))?;ensure!(spill==0,"spill must be disabled");
+  let page:i64=db.query_row("PRAGMA page_size",[],|r|r.get(0))?;ensure!(page==4096,"unexpected SQLite page size");
+  let pages=(metadata_reserve(total)/4/4096)as i64;let max:i64=db.query_row(&format!("PRAGMA max_page_count={pages}"),[],|r|r.get(0))?;ensure!(max==pages,"index already exceeds quota arena");Ok(())
+ }
+ pub fn quota_checkpoint(&self)->Result<()> {
+  let Backend::Sql(db)=&self.backend else{bail!("SQLite required")};
+  let(busy,log,done):(i64,i64,i64)=db.query_row("PRAGMA wal_checkpoint(TRUNCATE)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+  ensure!(busy==0&&log<=0&&done<=0,"Backpressure: checkpoint busy");Ok(())
+ }
+ pub fn quota_inventory(&self,total:u64)->Result<Value>{
+  let(mut packs,mut metadata,mut count)=(0u64,0u64,0);let mut files=BTreeMap::new();
+  for item in fs::read_dir(&self.dir)?{let e=item?;ensure!(e.file_type()?.is_file(),"unexpected non-regular quota entry");
+   let name=e.file_name().to_string_lossy().to_string();let bytes=e.metadata()?.len();
+   if name.starts_with("pack-")&&name.ends_with(".dat"){packs=packs.checked_add(bytes).context("pack sum overflow")?;count+=1;}
+   else{ensure!(matches!(name.as_str(),"index.db"|"index.db-wal"|"index.db-shm"|"index.db-journal"|"gc.lock"|"writer.lock"|"quota.json"),"unexpected quota entry");metadata=metadata.checked_add(bytes).context("metadata sum overflow")?;}
+   files.insert(name,bytes);
+  }
+  ensure!(count<=256,"Backpressure: pack count limit");ensure!(metadata<=metadata_reserve(total),"metadata envelope exceeded");
+  ensure!(packs.checked_add(metadata_reserve(total)).is_some_and(|v|v<=total),"quota envelope exceeded");
+  Ok(json!({"pack_bytes":packs,"metadata_bytes":metadata,"owned_file_bytes":packs+metadata,"charged_bytes":packs+metadata_reserve(total),"quota":total,"files":files}))
+ }
+ pub fn quota_pending(&self)->Result<bool>{Ok(self.backend.get(3,MOVING)?.is_some())}
+ pub fn quota_admit(&self,total:u64,bytes:u64,maintenance:bool)->Result<Value>{
+  ensure!(total>=32<<20&&(total<=1<<30||(total<=4u64<<30&&serde_json::from_slice::<Value>(&fs::read(self.dir.join("quota.json"))?)?["version"]=="namespace/1"))&&total%(1<<20)==0,"invalid quota");
+  let info=self.quota_inventory(total)?;let cap=if maintenance{total-metadata_reserve(total)}else{(total-metadata_reserve(total))/2};
+  ensure!(info["pack_bytes"].as_u64().unwrap().checked_add(bytes).is_some_and(|n|n<=cap),"Backpressure: total pack capacity");Ok(info)
+ }
+ pub fn quota_recover(&mut self,total:u64)->Result<Value>{
+  let end=self.backend.get(3,END)?.map(|v|->Result<u64>{Ok(u64::from_le_bytes(v.try_into().map_err(|_|anyhow::anyhow!("bad quota watermark"))?))}).transpose()?.unwrap_or(0);
+  let before=self.pack.metadata()?.len();ensure!(before>=end,"Corrupt: committed pack truncated");
+  if before>end{
+   // Windows append-only handles cannot SetEndOfFile. The writer lock owns
+   // recovery; a separate write handle trims only never-committed tail bytes.
+   let recovery=OpenOptions::new().write(true).open(self.dir.join(format!("pack-{:08}.dat",self.generation)))?;
+   recovery.set_len(end)?;recovery.sync_all()?;
+  }self.pack_bytes=end;
+  if let Some(g)=self.backend.get(3,MOVING)?{ensure!(g==self.generation.to_le_bytes(),"inconsistent relocation marker");}
+  let inventory=self.quota_inventory(total)?;Ok(json!({"trimmed_uncommitted_bytes":before-end,"inventory":inventory}))
+ }
+ pub fn quota_publish(&mut self,rows:&[Row],total:u64,maintenance:bool)->Result<Value>{
+  let bytes=rows.iter().try_fold(0u64,|sum,(_,v)|sum.checked_add(v.len()as u64).context("batch overflow"))?;
+  self.quota_admit(total,bytes,maintenance)?;self.quota_checkpoint()?;
+  let end=self.pack_bytes.checked_add(bytes).context("end overflow")?;
+  self.publish(rows,&[(3,END.to_vec(),Some(end.to_le_bytes().to_vec()))])?;
+  self.quota_inventory(total)
+ }
+ pub fn quota_delete(&mut self,first:u64,count:u64,total:u64)->Result<Value>{
+  ensure!(!self.quota_pending()?,"Backpressure: relocation pending");ensure!(count<=4096,"delete batch cap");self.quota_checkpoint()?;
+  let rows:Vec<Change>=(first..first.checked_add(count).context("range overflow")?).map(|i|(0,key(i),None)).collect();
+  self.backend.apply(&rows)?;self.quota_inventory(total)
+ }
+ pub fn quota_relocate(&mut self,total:u64,steps:u64)->Result<Value>{
+  ensure!(steps>0,"steps must be positive");let mut snapshots=Vec::new();
+  if !self.quota_pending()?{
+   let mut cursor=Vec::new();let mut live=0u64;
+   loop{let rows=self.backend.range(0,&cursor,128)?;if rows.is_empty(){break;}
+    for(_,loc)in &rows{ensure!(loc.len()==48,"corrupt locator");live=live.checked_add(u32::from_le_bytes(loc[12..16].try_into()?)as u64).context("live overflow")?;}
+    cursor=rows.last().unwrap().0.clone();cursor.push(0);
+   }
+   self.quota_admit(total,live,true)?;self.quota_checkpoint()?;
+   let mut generation=self.generation.checked_add(1).context("generation overflow")?;
+   while self.dir.join(format!("pack-{generation:08}.dat")).exists(){generation=generation.checked_add(1).context("generation overflow")?;}
+   let file=OpenOptions::new().create_new(true).append(true).read(true).open(self.dir.join(format!("pack-{generation:08}.dat")))?;file.sync_all()?;
+   self.backend.apply(&[(3,b"active-pack".to_vec(),Some(generation.to_le_bytes().to_vec())),(3,MOVING.to_vec(),S

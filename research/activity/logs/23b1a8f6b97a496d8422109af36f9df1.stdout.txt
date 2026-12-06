@@ -1,0 +1,104 @@
+# Bounded pack retention / admission protocol
+
+Frozen before implementation and measurements. Follow-up to RFC v0.21.
+
+Reuse the v9 SQLite/pack Store, checksums, fsync-before-index publication,
+OS reader lifetime lock, byte-window relocation and ACK/OS observer. Add only
+a disposable SQLite quota adapter and resumable relocation. Preserve v9/rp3.
+
+The quota is an owned regular-file logical-length budget, not a whole-volume
+physical allocation, filesystem journal, VHD or NAND quota. Fixed 8MiB metadata
+envelope: SQLite max_page_count=512 at 4096-byte pages; cache_spill=OFF;
+checkpoint(TRUNCATE) succeeds before each transaction; no retained SQL snapshot.
+Account DB/WAL/SHM/config/locks explicitly at checkpoints, including recovery.
+Observe actual file lengths independently. Arbitrary external SQL writers,
+VACUUM, network paths, aliases and uncoordinated legacy processes are excluded.
+
+For total Q, metadata M=8MiB, normal pack admission P=(Q-M)/2, maintenance
+pack ceiling 2P. Count every existing pack, including obsolete and orphan bytes.
+A single kernel writer lock makes check/reserve/write one operation across
+processes. Retryable backpressure must occur before payload allocation/write;
+no waiting while retaining the writer lock. Reads retain only the GC lock.
+
+Commit active generation + relocation marker atomically. Relocation skips
+already-moved locators and runs bounded batches. Each publication commits a
+monotonic active-pack end watermark with its locators. Recovery truncates only
+uncommitted tail beyond that watermark (never committed reader bytes). An
+interrupted relocation resumes instead of allocating another full generation.
+GC may delete obsolete packs only after the last reader releases or dies.
+
+Acceptance per Windows/WSL on SSD E:, optimized native build:
+
+- Q=16/32/64MiB: fill normal allowance, hold two readers, delete half the index
+  records, relocate, force backpressure, release/kill readers, GC, resume writes.
+  Verify captured old locations until last reader closes, checksums and bytes.
+- Legacy active-pack-only quota negative control with repeated relocation.
+- Faults after reserve, pack write/sync, before/after index commit, mid-relocation
+  and restart; verify no partial publication, no lost reservation, bounded growth.
+- Concurrent producers cannot oversubscribe. Cancel a reserved but uncommitted
+  publication and kill its owner; next producer can acquire admission.
+- Metadata pressure fails closed; no observed owned-file length exceeds Q.
+- Five serial timing blocks per host: write, relocate, GC, rejection and reader
+  acquisition; native/OS wall, CPU, peak RSS and file lengths retained. Do not
+  benchmark simultaneously across hosts or during compilation/copying.
+
+Freeze every script/source snapshot with each run. Keep failed attempts. Audit
+raw receipts independently, document scope and counterexamples, update RFC and
+publish report/replay/evidence on the existing PoC branch. Stop this slice when
+the above corpus passes; do not call it full G2, scheduler or production proof.
+
+вшего диск.
+
+| Q, MiB | Metadata reserve M | Normal pack ceiling P=(Q−M)/2 | Maintenance pack ceiling 2P |
+|---|---|---|---|
+| 16 | 8 | 4 | 8 |
+| 32 | 8 | 12 | 24 |
+| 64 | 8 | 28 | 56 |
+
+При admission учитываются **все** существующие packs: активные, старые,
+неиспользуемые и хвосты после сбоя. Проверка и запись принадлежат одному
+межпроцессному writer lock. Обычная запись не расходует maintenance reserve.
+Если total_pack_bytes + requested_bytes > P, возвращается Backpressure до
+генерации payload. Relocation заранее проверяет место для всех ещё живых байтов
+и ограничивает отдельные batches 2MiB при memory profile 32MiB.
+
+M=8MiB — консервативный envelope для данного SQLite-профиля: DB максимум
+512×4096=2MiB, spill отключён, успешный TRUNCATE checkpoint перед каждой
+транзакцией, нет SQL snapshot на время consumer. WAL/SHM/DB/config/locks
+учитываются отдельно. Эти PRAGMA имеют разные роли:
+[max_page_count](https://www.sqlite.org/pragma.html#pragma_max_page_count)
+ограничивает DB; [cache_spill](https://www.sqlite.org/pragma.html#pragma_cache_spill)
+управляет промежуточным сбросом грязных страниц;
+[TRUNCATE checkpoint](https://www.sqlite.org/pragma.html#pragma_wal_checkpoint)
+при успехе обнуляет WAL. Сам по себе max_page_count не является WAL-квотой.
+Проверяются возвращаемые page count, WAL mode и отключение spill.
+
+При занятом checkpoint timeout=0 даёт отказ до pack append. В отдельном
+snapshot-контроле полный процесс отказа занял
+{hosts['windows']['checkpoint_reject_ms']:.3f} / {hosts['wsl']['checkpoint_reject_ms']:.3f} мс Windows/WSL.
+Snapshot после теста закрыт; повторная запись прошла. Это контролируемый
+отрицательный случай, а не поддержка произвольных долгих внешних SQL readers.
+
+## Lifetime и recovery
+
+Переиспользован неизменный P03 Store v9: checksum, публикация синхронизированных
+pack bytes до атомарного индекса, coarse shared GC lock и bounded relocation
+window. 
+import argparse,json,sys,struct,hashlib,sqlite3
+from pathlib import Path
+from layoutcommon import Campaign,save,ident
+import nscommon
+from layoutmodel import model
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--host',required=True);p.add_argument('--name',required=True);a=p.parse_args()
+oracle=model(a.version);sys.modules['nsmodel']=oracle;nscommon.Campaign=Campaign
+base=Path(__file__).parent.parent/'namespace/qualify.py';source=base.read_text()
+source=source.replace("fault='namespace_after_batch',count=100000,", "fault='namespace_after_batch',count=1000000,")
+source=source.replace("expect=2,count=1000000,head='main'", "expect=2,count=10000000,head='main'")
+scope={'__name__':'__main__','__file__':str(base)};exec(compile(source,str(base),'exec'),scope)
+c=scope['c'];note=scope['note'];init=scope['init'];verify=scope['verify'];cases=scope['cases'];entry=oracle.entry;audit=oracle.audit
+(c.out/'complete.json').rename(c.out/'base-complete.json');(c.out/'adapted-base-qualification.py').write_text(source,encoding='utf-8',newline='\n')
+save(c.out/'adaptations.json',dict(reason='Compressed pages must still cross actual flush/quota boundary; same adaptation for all three candidates',intermediate_fault_count=1000000,quota_rejection_count=10000000))
+for count in [127,128,129,2047,2048,2049]:
+    raw=[dict(path=f'X{i:05}',data=str(i%4)) for i in range(count)];s=c.ns(store:=init('count-'+str(count)),'seed',entries=raw);verify(store,s,[entry(**e) for e in raw]);note('front-code-count',count=count)
+for count in [64,65]:
+    raw=[dict(path=('ABC' if i%2 else 'abc')+f'{i:04}',data=str(i)) for i in range(count)];s=c.ns(store:=init('refs-'+str(count)),'seed',entries=raw);verify(store,s,[entry(**e) for e in raw])

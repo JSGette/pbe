@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/build.py", line 6, in <module>
+    base=Path(a.root).resolve();out=base/f'build-{a.version}';out.mkdir(parents=True,exist_ok=False)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/var/tmp/pbe-m0-20261205/g2suite/build-cp1'

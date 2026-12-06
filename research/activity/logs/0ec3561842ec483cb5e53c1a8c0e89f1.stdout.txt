@@ -1,0 +1,20 @@
+# RFC-001 v0.28: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+
+Latest follow-up: [namespace codecs and latency attribution](../../research/namespace-layout/REPORT.md).
+Section33 retains the unique-content deep-tree counterexample; no full G1/M0 approval.
+
+Previous follow-up: [same-format grouped namespace edits and compatible identity](../../research/namespace-opt/REPORT.md).
+Section32 records paired timings, memory and catalogue reachability; depth1024
+still misses25ms. No full G1/M0 approval.
+
+Previous follow-up: [canonical paged namespace to10M entries](../../research/namespace/REPORT.md).
+Section31 records scale, matched durable controls, retained snapshots and the
+deep-path latency limitation; full G1 remains open.
+
+Previous follow-up: [batched source ingress and immutable CAS edits](../../research/capture/REPORT.md).
+Section 30 separates best-effort live ingress from generation-fenced immutable
+edits and records paired publication tuning with retained negative controls.
+
+Previous follow-up: [sealed sources and real actions in shared CAS](../../research/execution/REPORT.md).
