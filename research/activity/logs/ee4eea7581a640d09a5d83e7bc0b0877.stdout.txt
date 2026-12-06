@@ -1,0 +1,62 @@
+for depth in [1,16,128,1024]:
+    s=c.ns(store,'seed',depth=depth);es=[entry('/'.join(['d']*i),kind=0 if i==depth else 1) for i in range(1,depth+1)];verify(store,s,es)
+    key='/'.join(['d']*depth);t=c.ns(store,'edit',snapshot=s['snapshot'],edits=[dict(path=key,data='deep')]);es[-1]=entry(key,'deep');verify(store,t,es);note('logical-depth',depth=depth,stats=t['stats'])
+for window in [32,128,1024]:
+    s=c.ns(store,'seed',count=2000);start=2000-window;x=c.ns(store,'range',snapshot=s['snapshot'],start=f'f{start:08}',limit=window);y=c.ns(store,'range',snapshot=s['snapshot'],offset=start,limit=window)
+    assert x['value']['entries']==y['value']['entries'] and x['value']['digest']==y['value']['digest'];note('seek-ordinal-equality',window=window,seek=x['stats'],ordinal=y['stats'])
+for fault,newhead in [('namespace_before_head',False),('after_pack_write',False),('after_pack_sync',False),('before_index_commit',False),('after_index_commit',True),('namespace_after_head',True)]:
+    path=init('fault-'+fault);s=c.ns(path,'seed',count=32,head='main');c.ns(path,'edit',expect=86,fault=fault,snapshot=s['snapshot'],head='main',generation=1,edits=[dict(path='f00000000',data='new')]);c.ns(path,'inspect');h=c.ns(path,'head',head='main');assert (h['snapshot']!=s['snapshot'])==newhead;assert h['generation']==(2 if newhead else 1);audit(path,h['snapshot']);note('crash-publication',fault=fault,new_head=newhead)
+path=init('fault-batch');s=c.ns(path,'seed',count=1,head='main');c.ns(path,'seed',expect=86,fault='namespace_after_batch',count=100000,head='main',generation=1);assert c.ns(path,'head',head='main')['snapshot']==s['snapshot'];gc=c.ns(path,'logical-gc');note('intermediate-batch-unpublished',gc=gc)
+path=init('quota',32<<20);s=c.ns(path,'seed',count=10,head='main');c.ns(path,'seed',expect=2,count=1000000,head='main',generation=1);assert c.ns(path,'head',head='main')['snapshot']==s['snapshot'];c.ns(path,'logical-gc');c.ns(path,'relocate');c.ns(path,'gc');t=c.ns(path,'edit',snapshot=s['s
+import argparse,hashlib,json,zipfile
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args();base=Path(a.root);out=Path(__file__).parent/'evidence';out.mkdir(exist_ok=True);target=out/(a.host+'.zip');assert not target.exists();files=[];binaries={}
+for path in sorted(base.iterdir()):
+    if path.name.startswith('namespace-') or path.name in ['build-n1','build-n2','build-n3']:
+        if path.is_file() and path.suffix=='.json':files.append(path)
+        elif path.is_dir():files.extend(p for p in path.rglob('*') if p.is_file() and p.suffix in ['.json','.jsonl','.py','.rs','.md','.toml','.lock','.txt'] and 'target' not in p.parts)
+for version in ['n1','n2','n3']:
+    p=base/f'build-{version}/build.json'
+    if not p.exists():continue
+    build=json.loads(p.read_text());binary=build.get('binary')
+    if binary:
+        actual=hashlib.sha256(Path(binary['path']).read_bytes()).hexdigest();assert actual==binary['sha256'];binaries[version]=actual
+manifest={}
+with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+    for path in sorted(files):
+        name=path.relative_to(base).as_posix();data=path.read_bytes();assert name not in manifest;manifest[name]=dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest());info=zipfile.ZipInfo(name,date_time=(2026,12,6,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
+record=dict(host=a.host,archive=target.name,archive_bytes=target.stat().st_size,archive_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),files=manifest,binary_hashes=binaries,scope='n1 failed compiler and n2 admission where present; n2/n3 native source/builds; qualification; n3 serial scale/history benchmark; independent persisted-entry and catalogue audits; exact harness/control/ACK receipts. DB/packs/binaries reproducible on SSD, not embedded.')
+(out/(a.host+'-manifest.json')).write_text(json.dumps(record,indent=2),encoding='utf-8',newline='\n');print(json.dumps({k:v for k,v in record.items() if k!='files'}));print('files',len(manifest))
+
+"""Verify shipped archives, complete receipts, statistics and cross-host roots."""
+import hashlib,json,zipfile,math,statistics
+from collections import defaultdict
+from pathlib import Path
+HERE=Path(__file__).parent;checks=0
+def require(value):
+    global checks
+    assert value;checks+=1
+def parse(z,name):return json.loads(z.read(name))
+summary=json.loads((HERE/'summary.json').read_text());archives={};samples_by_host={};results={}
+for host in ['windows','wsl']:
+    m=json.loads((HERE/'evidence'/f'{host}-manifest.json').read_text());p=HERE/'evidence'/m['archive'];require(p.stat().st_size==m['archive_bytes']);require(hashlib.sha256(p.read_bytes()).hexdigest()==m['archive_sha256']);z=zipfile.ZipFile(p);archives[host]=z;require(set(z.namelist())==set(m['files']))
+    for name,r in m['files'].items():
+        data=z.read(name);require(len(data)==r['bytes']);require(hashlib.sha256(data).hexdigest()==r['sha256'])
+    starts={};finishes={};failed=[]
+    for name in z.namelist():
+        if not name.endswith('/commands.jsonl'):continue
+        for line in z.read(name).splitlines():
+            row=json.loads(line)
+            if row['kind']=='start':require(row['id'] not in starts);starts[row['id']]=row
+            elif row['kind']=='finish':
+                require(row['id'] in starts and row['id'] not in finishes);require(row['argv']==starts[row['id']]['argv']);require(row['exit_code'] in [0,2,86]);finishes[row['id']]=row
+                if row['exit_code']:failed.append(dict(id=row['id'],exit_code=row['exit_code'],campaign=name.split('/')[0]))
+    require(set(starts)==set(finishe
+y2(HERE/'fast_identity.rs',dest/'src/fast_identity.rs')
+    old='unhex(&crate::original_store::identity(&self.kind,&self.data,&self.refs.iter().map(|r|hex(r)).collect::<Vec<_>>())).unwrap()'
+    edit('src/composition.rs',old,'fast_record_id(self)')
+    edit('src/namespace_api.rs','"inspect"=>{let Backend::Sql','"identity-proof"=>record_identity_proof()?,"inspect"=>{let Backend::Sql')
+    p=dest/'src/composition.rs';p.write_text(p.read_text()+'\ninclude!("fast_identity.rs");\n',encoding='utf-8',newline='\n')
+receipt=dict(parent='build-n3/source',fast_identity=a.fast_identity,sources={p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()})
+(base/('namespace-opt-source-'+a.version+'.json')).write_text(json.dumps(receipt,indent=2),encoding='utf-8',newline='\n');print(json.dumps(dict(source=str(dest),files=len(receipt['sources']))))
+

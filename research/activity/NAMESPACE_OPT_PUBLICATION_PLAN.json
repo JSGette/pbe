@@ -1,0 +1,60 @@
+{
+  "utc": "2026-12-06T09:52:14.852128+00:00",
+  "branch": "poc/m0-benchmarks-20261205",
+  "commands": [
+    [
+      "git",
+      "add",
+      "--",
+      "README.md",
+      "docs/architecture/RFC-001.md",
+      "research"
+    ],
+    [
+      "git",
+      "-c",
+      "core.whitespace=trailing-space,space-before-tab,cr-at-eol",
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      "README.md",
+      "docs/architecture/RFC-001.md",
+      "research/REPORT.md",
+      "research/M0-GATES.md",
+      "research/namespace-opt",
+      "research/g2suite/ACCEPTANCE.md",
+      "research/harness/run_logged.py"
+    ],
+    [
+      "git",
+      "commit",
+      "-m",
+      "research: benchmark grouped namespace edits and compatible CAS identity"
+    ],
+    [
+      "git",
+      "push",
+      "origin",
+      "poc/m0-benchmarks-20261205"
+    ],
+    [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "ls-remote",
+      "origin",
+      "refs/heads/poc/m0-benchmarks-20261205"
+    ],
+    [
+      "git",
+      "status",
+      "--porcelain"
+    ]
+  ],
+  "external_receipt": "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\outputs\\pbe-namespace-opt-publication-actions.jsonl",
+  "policy": "authorized non-force PoC push; external Git receipts avoid self-reference"
+}

@@ -1,0 +1,124 @@
+
+FILE research/namespace/nscommon.py
+import sys,json,shutil,importlib.util
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+spec=importlib.util.spec_from_file_location('capture_common',HERE.parent/'capture/common.py')
+capture=importlib.util.module_from_spec(spec);spec.loader.exec_module(capture)
+save,sha,ident,binding=capture.save,capture.sha,capture.ident,capture.binding
+class Campaign(capture.Campaign):
+    def __init__(self,*args):
+        super().__init__(*args);self.monitor=False
+        dest=self.out/'namespace-harness';dest.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,dest/p.name)
+        p=self.out/'provenance.json';v=json.loads(p.read_text());v['namespace_sources']={f.name:sha(f) for f in dest.iterdir()};save(p,v)
+    def ns(self,path,action='inspect',**kw):
+        v=self.call(path,action,op='namespace',**kw)
+        return v.get('result',v) if kw.get('expect',0)==0 else v
+
+
+FILE research/namespace-opt/optcommon.py
+import json,shutil,sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'namespace'))
+import nscommon
+from nscommon import save,sha,ident
+class Campaign(nscommon.Campaign):
+    def __init__(self,*args):
+        super().__init__(*args);dest=self.out/'optimization-harness';dest.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,dest/p.name)
+        p=self.out/'provenance.json';v=json.loads(p.read_text());v['optimization_sources']={f.name:sha(f) for f in dest.iterdir()};save(p,v)
+
+
+FILE research/namespace/benchmark.py
+import argparse,json,math,sqlite3,time
+from pathlib import Path
+from nscommon import Campaign,save
+from nsmodel import audit,entry
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--host',required=True);p.add_argument('--name',required=True);a=p.parse_args()
+c=Campaign(a.root,a.version,a.name,a.host);samples=[];checks=[];seeds={}
+def measured(path,group,inventory_count,block,**config):
+    v=c.ns(path,**config);row=c.rows[-1];samples.append(dict(group=group,count=inventory_count,block=block,row=len(c.rows)-1,native_ns=row['value']['native_ns'],rss=row['os_peak_rss_bytes_at_completion'],result=v));save(c.out/'samples.json',samples);return v
+def check(name,**kw):checks.append(dict(check=name,**kw));save(c.out/'checks.json',checks);print(json.dumps(checks[-1]),flush=True)
+for count in [10000,1000000,10000000]:
+    path=c.out/f'cas-{count}';c.ns(path,'init',quota=4<<30);seed=measured(path,'initial',count,-1,action='seed',count=count,head='main');seeds[str(count)]=seed;save(c.out/'seeds.json',seeds)
+    proof=audit(path,seed['snapshot'],lambda i:entry(f'f{i:08}'));assert proof['entries']==count;check('initial-full-stream-audit',count=count,**proof)
+    last_control=None
+    for block in range(5):
+        for sample in range(20):
+            i=(block*20+sample)*1009%count;edits=[dict(path=f'f{i:08}',data=f'one-{block}-{sample}')]
+            v=measured(path,'edit-1',count,block,action='edit',snapshot=seed['snapshot'],edits=edits);assert c.ns(path,'lookup',snapshot=v['snapshot'],key=edits[0]['path'])['value']['entry']==entry(edits[0]['path'],edits[0]['data']);last_control=(edits,v)
+        for k in [10,100]:
+            edits=[dict(path=f'f{(i*1009+block)%count:08}',data=f'batch-{k}-{block}-{i}') for i in range(k)]
+            v=measured(path,f'edit-{k}',count,block,action='edit',snapshot=seed['snapshot'],edits=edits)
+            for e in [edits[0],edits[-1]]:assert c.ns(path,'lookup',snapshot=v['snapshot'],key=e['path'])['value']['entry']==entry(e['path'],e['data'])
+        edits,want=last_control;rebuilt=measured(path,'full-rebuild-1',count,block,action='rebuild',count=count,edits=edits);assert rebuilt['snapshot']==want['snapshot'];check('full-rebuild-edit-equal',count=count,block=block,snapshot=rebuilt['snapshot'])
+        for window in [32,128,1024]:
+            start=count-window
+            x=measured(path,f'seek-{window}',count,block,action='range',snapshot=seed['snapshot'],start=f'f{start:08}',limit=window)
+            y=measured(path,f'ordinal-{window}',count,block,action='range',snapshot=seed['snapshot'],offset=start,limit=window)
+            assert x['value']['entries']==y['value']['entries'] and x['value']['digest']==y['value']['digest'] and x['value']['count']==window
+        check('block-complete',count=count,block=block)
+    edits=[dict(path=f'f{i*(count//10000):08}',data=f'stress-{i%4}') for i in range(10000)]
+    # Each candidate either completes or leaves an explicit native failure receipt.
+    try:
+        v=measured(path,'edit-10000',count,0,action='edit',snapshot=seed['snapshot'],edits=edits);step=count//10000
+        proof=audit(path,v['snapshot'],lambda i:entry(f'f{i:08}',f'stress-{(i//step)%4}' if i%step==0 else '7\n'));check('stress-full-stream-audit',count=count,**proof)
+    except Exception as exc:
+        save(c.out/f'stress-{count}-failure.json',dict(error=repr(exc)));raise
+    assert c.ns(path,'lookup',snapshot=seed['snapshot'],key='f00000000')['value']['entry']==entry('f00000000');check('old-root-retained',count=count)
+# Sequential hist
+
+FILE research/namespace-opt/PROTOCOL.md
+# Namespace optimization: same-format n4/n5
+
+Parent n3 / ea27b07. Preserve namespace/radix-v1, canonical records, bindings,
+generation fencing, reader lifetime, quotas and O3/fat-LTO/native CPU settings.
+Windows and WSL on E:-backed storage. No format migration or full SourceFs claim.
+
+Observed n3: deep1024 p95 877.586/623.934ms, 13665 page() accesses and1011 staged
+records; bulk10k sequential updates commit many intermediate unreachable pages.
+Code mechanism: repeated collect_small at ancestors and per-key root construction.
+The protocol is frozen before new native implementation and measurements.
+
+n4: group edits by folded key, preserve within-key operation order/validation,
+visit affected branches once and build final changed pages. Retain the original
+sequential path as a control. A branch can only become a leaf when at most128
+entries survive and its path-byte lower bound fits32KiB. If that is possible,
+gather at most128 plus affected deleted keys and rebuild canonically; otherwise
+join children without speculative collapse scans. Heap traversal stacks only.
+Pending CAS publication remains128 records/1MiB. Blobs from overwritten requests
+may remain unbound; report them separately from intermediate namespace pages.
+
+n5: independently replace Record.id's repeated heap hex formatting/parse with
+streaming SHA256 and stack-buffer lowercase hex, preserving the exact existing
+identity byte stream. Compare against n4 to attribute this additional change.
+Do not silently change pack/SQLite durability, cache or quota parameters.
+
+Before final timings: repeat n3 qualification with each candidate; independent
+map/codec oracle and exact n3 roots; mixed insert/delete/replace, delete+readd,
+case-only rename via delete/readd, duplicate operations, invalid prefixes,
+ref-limit splits/collapse, deep deletion/revert; stale heads, batch crashes,
+quota retry, old readers and action/AC integration. Verify n5 identities across
+all record kinds/data/ref bounds against the old implementation and Python.
+
+Serial host campaigns, no concurrent build/copy/hash. Five blocks of depth
+1/16/128/1024 and10k/1M/10M; k1/10/100/10000 updates. Same input bytes and base
+root per variant; preserve raw process/ACK RSS/CPU/native timings. Record new
+catalogue/pack bytes and reachable/unreachable records. Use fresh copies of the
+same quiescent seed per measured block/variant; copying is outside timing.
+Variant order rotates across blocks. Reads validate old/new roots; streaming
+audit every entry of each final scale tree. Final-root publication stays atomic.
+
+Warm OS cache/fresh process, no device-cold claim. n5 p95=max. Original25ms
+single-small-edit criterion unchanged. Report improvement, failure or regression;
+do not declare full P01/G1 from this narrower experiment. No new layout will be
+introduced to hide a same-format depth failure. A new layout, if needed, is a
+separate later decision with semantic rather than same-ID comparisons.
+
+Keep all failed candidates/controls, produce full report/replay/RFC/ledger and
+push to existing PoC branch. Logging applies to every action and publication.
+

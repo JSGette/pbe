@@ -1,0 +1,132 @@
+{
+  "kind": "finish",
+  "id": "c678bb3e0e3e45e29581690f79661856",
+  "argv": [
+    "E:\\pbe-m0-20261205\\g2suite\\build-n5\\pbe-g2-suite.exe",
+    "{\"op\":\"namespace\",\"action\":\"edit\",\"path\":\"E:\\\\pbe-m0-20261205\\\\g2suite\\\\namespace-opt-windows-n5-qualification\\\\canonical\",\"snapshot\":\"1a581a9b25fa6a757d9ab3a624a882f7cd38bfd2d440c2dc28126e9528114a85\",\"head\":\"main\",\"generation\":1,\"edits\":[{\"path\":\"f0172\",\"data\":\"v0-0\"},{\"path\":\"f0328\",\"data\":\"v0-1\"},{\"path\":\"f0350\",\"data\":\"v0-2\"},{\"path\":\"f0100\",\"data\":\"v0-3\"},{\"path\":\"f0343\",\"data\":\"v0-4\"},{\"path\":\"f0411\",\"data\":\"v0-5\"},{\"path\":\"f0220\",\"data\":\"v0-6\"},{\"path\":\"f0269\",\"data\":\"v0-7\"},{\"path\":\"f0065\",\"data\":\"v0-8\"},{\"path\":\"f0246\",\"data\":\"v0-9\"},{\"path\":\"f0033\",\"data\":\"v0-10\"},{\"path\":\"f0240\",\"data\":\"v0-11\"},{\"path\":\"f0141\",\"delete\":true}],\"reference_put\":false}",
+    "--ack"
+  ],
+  "exit_code": 0,
+  "process_wall_ns": 9983400,
+  "observable_completion_ns": 8448500,
+  "observer_handshake_ns": 22900,
+  "observer_cpu_ns": 15625000,
+  "os_process_cpu_ns": 0,
+  "os_peak_rss_bytes_at_completion": 8384512,
+  "stdout": "{\"allocation\":{\"rust_live_bytes\":6991,\"rust_peak_bytes\":82920,\"rust_total_allocated\":398473,\"scope\":\"Rust requested bytes; excludes native DB allocations and allocator overhead\"},\"native_ns\":3233100,\"record_id_calls\":47,\"result\":{\"inventory\":{\"charged_bytes\":33562764,\"files\":{\"gc.lock\":0,\"index.db\":32768,\"index.db-shm\":32768,\"index.db-wal\":16512,\"pack-00000000.dat\":8332,\"quota.json\":71,\"writer.lock\":0},\"metadata_bytes\":82119,\"owned_file_bytes\":90451,\"pack_bytes\":8332,\"quota\":134217728},\"memory\":{\"cache_used\":26824,\"sqlite_peak\":171496,\"sqlite_used\":170864},\"open_ns\":997000,\"pack_read_bytes\":3696,\"recovery\":{\"inventory\":{\"charged_bytes\":33558216,\"files\":{\"gc.lock\":0,\"index.db\":32768,\"index.db-shm\":32768,\"index.db-wal\":0,\"pack-00000000.dat\":3784,\"quota.json\":71,\"writer.lock\":0},\"metadata_bytes\":65607,\"owned_file_bytes\":69391,\"pack_bytes\":3784,\"quota\":134217728},\"trimmed_uncommitted_bytes\":0},\"result\":{\"generation\":2,\"root\":\"d8361d6b768e5df4c6af9db780e742a5014216e0c23e271de37987a14cef0a6a\",\"snapshot\":\"c2fe5426ac349d821aba9a4986935e67764930b8741265d4079d0bac69d27fa1\",\"stats\":{\"encoded_bytes_staged\":4548,\"flushes\":0,\"page_reads\":4,\"pending_bytes_peak\":4548,\"records_staged\":19,\"stack_peak\":6}}},\"status\":\"pass\"}\n",
+  "stderr": "",
+  "value": {
+    "allocation": {
+      "rust_live_bytes": 6991,
+      "rust_peak_bytes": 82920,
+      "rust_total_allocated": 398473,
+      "scope": "Rust requested bytes; excludes native DB allocations and allocator overhead"
+    },
+    "native_ns": 3233100,
+    "record_id_calls": 47,
+    "result": {
+      "inventory": {
+        "charged_bytes": 33562764,
+        "files": {
+          "gc.lock": 0,
+          "index.db": 32768,
+          "index.db-shm": 32768,
+          "index.db-wal": 16512,
+          "pack-00000000.dat": 8332,
+          "quota.json": 71,
+          "writer.lock": 0
+        },
+        "metadata_bytes": 82119,
+        "owned_file_bytes": 90451,
+        "pack_bytes": 8332,
+        "quota": 134217728
+      },
+      "memory": {
+        "cache_used": 26824,
+        "sqlite_peak": 171496,
+        "sqlite_used": 170864
+      },
+      "open_ns": 997000,
+      "pack_read_bytes": 3696,
+      "recovery": {
+        "inventory": {
+          "charged_bytes": 33558216,
+          "files": {
+            "gc.lock": 0,
+            "index.db": 32768,
+            "index.db-shm": 32768,
+            "index.db-wal": 0,
+            "pack-00000000.dat": 3784,
+            "quota.json": 71,
+            "writer.lock": 0
+          },
+          "metadata_bytes": 65607,
+          "owned_file_bytes": 69391,
+          "pack_bytes": 3784,
+          "quota": 134217728
+        },
+        "trimmed_uncommitted_bytes": 0
+      },
+      "result": {
+        "generation": 2,
+        "root": "d8361d6b768e5df4c6af9db780e742a5014216e0c23e271de37987a14cef0a6a",
+        "snapshot": "c2fe5426ac349d821aba9a4986935e67764930b8741265d4079d0bac69d27fa1",
+        "stats": {
+          "encoded_bytes_staged": 4548,
+          "flushes": 0,
+          "page_reads": 4,
+          "pending_bytes_peak": 4548,
+          "records_staged": 19,
+          "stack_peak": 6
+        }
+      }
+    },
+    "status": "pass"
+  },
+  "os_io": {
+    "read_count": 19,
+    "write_count": 16,
+    "read_bytes": 44827,
+    "write_bytes": 38669,
+    "other_count": 114,
+    "other_bytes": 4574
+  },
+  "config": {
+    "op": "namespace",
+    "action": "edit",
+    "path": "E:\\pbe-m0-20261205\\g2suite\\namespace-opt-windows-n5-qualification\\canonical",
+    "snapshot": "1a581a9b25fa6a757d9ab3a624a882f7cd38bfd2d440c2dc28126e9528114a85",
+    "head": "main",
+    "generation": 1,
+    "edits": [
+      {
+        "path": "f0172",
+        "data": "v0-0"
+      },
+     
+# M0: приемка и оставшаяся работа
+
+Состояние на 2026-12-05. **M0 не завершен; G0 остается NO-GO.**
+Основание — [исходный RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+§15.8 (ворота приемки) и §16 (границы этапов), с явными
+[изменениями владельца](../docs/architecture/RFC-001.md).
+
+M0 — исследование с минимальными одноразовыми PoC, проверкой гипотез и
+выбором компонентов. Production-реализация SourceFs и evaluator относится
+к M1/M2. Наличие ограничений у экспериментального кода само по себе не
+означает, что их все нужно устранить до конца M0. Но непроверенный
+обязательный критерий нельзя заменить успешным соседним экспериментом.
+
+Все P00–P16 имеют первоначальный диагностический результат на Windows и
+WSL. Это не 17 закрытых критериев приемки. Последующие эксперименты
+проверили реальные Rust/Starlark/SQLite пути, сравнение с Bazel,
+учет памяти, процессы и восстановление, CAS/AC и снимки исходников.
+Ни один пакет ниже не объявлен полностью пройденным.
+
+## Ворота
+
+| Пакет | Текущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | [s3 ingress/edits](capture/REPORT.md), [n3 paged namespace](namespace/REPORT.md): фактически сохранённые10k/1M/10M entries, bounded iterative pages, same-root oracle, seek/replay,42 qualification records и1591 timing samples/host;1000 snapshots,8/16 readers, faults/quota, matched durable controls. | Flat scale evidence есть; depth1024 latency miss требует решения по representation/collapse. Полный parent/traversal/BUILD/overlay контракт, source provenance/cooperating ingress и capability matrix остаются открытыми. Два равных live scan могут принять несуществовавшее целое дерево. CAS edits не являются автоматическим capture workspace; native Mac/ARM отложены. G1 не pass. |
+| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](composition/REPORT.md) теперь проверена: canonical256-bit IDs/bindings/edges, один каталог и metadata arena,35 групп correctness на хост, exact bypass и100k unrelated. Окончательный disk format, квалификация новой схемы до100M, scheduler admission/fairness и менее расточительный reserve ещё открыты. Owner-complete ByteBudget, полный cold/device/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
+| G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная 

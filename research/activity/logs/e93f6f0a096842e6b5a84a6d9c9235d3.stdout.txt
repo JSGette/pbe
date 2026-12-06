@@ -1,0 +1,61 @@
+#[path="namespace.rs"]mod namespace;
+pub fn namespace_run(c:&Value)->Result<Value>{
+ let began=Instant::now();let dir=Path::new(c["path"].as_str().context("path required")?);let action=c["action"].as_str().unwrap_or("inspect");
+ if action=="init"{ensure!(!dir.exists(),"fresh directory required");let q=n(c,"quota",1<<30);ensure!((32<<20..=4u64<<30).contains(&q)&&q%(1<<20)==0,"invalid namespace quota");fs::create_dir(dir)?;let _writer=lock(dir)?;let mut f=OpenOptions::new().write(true).create_new(true).open(dir.join("quota.json"))?;f.write_all(serde_json::to_string(&json!({"version":"namespace/1","quota":q,"metadata_reserve":storage::metadata_reserve(q)}))?.as_bytes())?;f.sync_all()?;let s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;s.cas_schema()?;return s.quota_inventory(q);}
+ let policy:Value=serde_json::from_slice(&fs::read(dir.join("quota.json"))?)?;let q=policy["quota"].as_u64().context("quota")?;ensure!((policy["version"]=="namespace/1"||(policy["version"]=="composition/1"&&q<=1<<30))&&policy["metadata_reserve"]==storage::metadata_reserve(q)&&(32<<20..=4u64<<30).contains(&q)&&q%(1<<20)==0,"invalid policy");
+ let reader=matches!(action,"head"|"lookup"|"range"|"scan"|"hold");let _writer=if reader{None}else{Some(lock(dir)?)};let mut s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;let recovery=if reader{Value::Null}else{s.quota_recover(q)?};let open_ns=began.elapsed().as_nanos()as u64;
+ let result=match action{
+ "seed"|"edit"|"rebuild"=>{
+  let head=c["head"].as_str();let expected=n(c,"generation",0);if let Some(name)=head{ensure!(namespace::head_read(&mut s,name)?.as_ref().map_or(0,|(_,g)|*g)==expected,"stale namespace generation");}
+  let mut tx=namespace::Tx::new(&mut s,q);let mut root;
+  if action=="edit"{let snapshot=unhex(c["snapshot"].as_str().context("snapshot")?)?;if let Some(name)=head{ensure!(namespace::head_read(tx.s,name)?.context("head missing")?.0==snapshot,"stale namespace snapshot");}root=tx.root(&snapshot)?;
+   let edits=c["edits"].as_array().context("edits")?;ensure!(!edits.is_empty()&&edits.len()<=10000,"edit bound");for e in edits{let path=e["path"].as_str().context("edit path")?;let entry=if e["delete"]==true{None}else{Some(namespace_entry(&mut tx,e)?)};root=tx.edit(&root,path,entry)?;}
+  }else if let Some(entries)=c["entries"].as_array(){ensure!(entries.len()<=10000,"entries bound");let mut es=Vec::new();for e in entries{es.push(namespace_entry(&mut tx,e)?);}es.sort_by_key(|e|e.path.to_ascii_lowercase());root=tx.build(es.len(),&|i|es[i].clone())?;
+  }else if let Some(depth)=c["depth"].as_u64(){ensure!((1..=1024).contains(&depth),"depth bound");let blob=tx.blob(b"7\n".to_vec())?;let es:Vec<_>=(1..=depth as usize).map(|i|namespace::Entry{path:vec!["d";i].join("/"),kind:if i==depth as usize{0}else{1},executable:false,blob:if i==depth as usize{Some(blob.clone())}else{None}}).collect();root=tx.build(es.len(),&|i|es[i].clone())?;
+  }else{let count=n(c,"count",10000);ensure!((1..=10000000).contains(&count),"count bound");let blob=tx.blob(b"7\n".to_vec())?;let mut overrides=BTreeMap::new();if let Some(es)=c["edits"].as_array(){ensure!(es.len()<=10000,"override bound");for e in es{ensure!(e["delete"]!=true,"generated rebuild deletion unsupported");let e=namespace_entry(&mut tx,e)?;overrides.insert(e.path.clone(),e);}}root=tx.build(count as usize,&|i|{let path=format!("f{i:08}");overrides.get(&path).cloned().unwrap_or(namespace::Entry{path,kind:0,executable:false,blob:Some(blob.clone())})})?;}
+  tx.publish(root,head.map(|name|(name,expected)))?
+ },
+ "head"=>{let (snapshot,generation)=namespace::head_read(&mut s,c["head"].as_str().context("head")?)?.context("head missing")?;json!({"snapshot":hex(&snapshot),"generation":generation})},
+ "lookup"|"range"|"scan"|"hold"=>{let snapshot=unhex(c["snapshot"].as_str().context("snapshot")?)?;let mut tx=namespace::Tx::new(&mut s,q);let root=tx.root(&snapshot)?;
+  let value=if action=="lookup"{let path=c["key"].as_str().context("key")?;json!({"entry":tx.lookup(&root,path)?.map(|e|e.value())})}else if action=="hold"{let loc=tx.s.backend.get(0,&root)?.context("page location")?;let r=load(tx.s,&root,"ns-page")?;emit(&json!({"ready":true,"root":hex(&root),"location":hex(&loc)}))?;loop{let mut line=String::new();if io::stdin().read_line(&mut line)?==0{break}match line.trim(){"read"=>{let held=Record::decode(&tx.s.read_location(&loc)?)?;ensure!(held.id()==r.id(),"held page changed");emit(&json!({"root":hex(&root)}))?},"release"=>break,_=>bail!("reader command")}}json!({"held":hex(&root)})}else{let limit=if action=="scan"{u64::MAX}e
+pub fn identity(kind: &str, data: &[u8], refs: &[String]) -> String {
+    let mut h=Sha256::new();h.update(b"PBE/native-slice/record/v1\0");
+    h.update((kind.len() as u64).to_le_bytes());h.update(kind.as_bytes());
+    h.update((data.len() as u64).to_le_bytes());h.update(data);
+    h.update((refs.len() as u64).to_le_bytes());
+    for r in refs { h.update(r.as_bytes()); }
+    hex(&h.finalize())
+}
+pub fn fault(name: &str) {
+    if std::env::var("PBE_SLICE_FAILPOINT").ok().as_deref()==Some(name) {
+        std::process::exit(if name=="after_commit" {71} else {70});
+    }
+}
+
+pub struct Store { pub db: Connection, pub reads: Cell<u64>, locks: PathBuf }
+pub struct Lease { pub root: String, token: String, file: File }
+#[derive(Default, Debug, Serialize, Deserialize)]
+pub struct Access { pub reads: BTreeMap<String,u64>, pub writes: BTreeMap<String,u64>, pub denied: u64 }
+#[derive(Serialize)]
+pub struct Lookup { pub lookup_ns: u128, pub integrity_ns: u128, pub sql_access: Access }
+
+impl Store {
+import sys,json,shutil,importlib.util
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+spec=importlib.util.spec_from_file_location('capture_common',HERE.parent/'capture/common.py')
+capture=importlib.util.module_from_spec(spec);spec.loader.exec_module(capture)
+save,sha,ident,binding=capture.save,capture.sha,capture.ident,capture.binding
+class Campaign(capture.Campaign):
+    def __init__(self,*args):
+        super().__init__(*args);self.monitor=False
+        dest=self.out/'namespace-harness';dest.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,dest/p.name)
+        p=self.out/'provenance.json';v=json.loads(p.read_text());v['namespace_sources']={f.name:sha(f) for f in dest.iterdir()};save(p,v)
+    def ns(self,path,action='inspect',**kw):
+        v=self.call(path,action,op='namespace',**kw)
+        return v.get('result',v) if kw.get('expect',0)==0 else v
+
+AGENTS []
+skills reread: lean-build and investigate-first; prior turn already applied, no delegation

@@ -1,0 +1,52 @@
+"""Render complete paired-study tables from audited host summaries."""
+import json
+from pathlib import Path
+HERE=Path(__file__).parent
+hosts={h:json.loads((HERE/(h+'-summary.json')).read_text()) for h in ['windows','wsl']}
+summary=dict(study='same-format-namespace-optimization',hosts=hosts,m0='incomplete')
+(HERE/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8',newline='\n')
+lines=['# Пакетные правки CAS namespace: n3 → n4 → n5','',
+'Исследование завершено на Windows и WSL; M0/G1 остаются открытыми. Сравнение сохраняет формат namespace/radix-v1 и точные CAS-ID. Все 480 парных замеров, 206 qualification case records и исходные native receipts сохранены.','',
+'n4 группирует операции по ключу, сохраняет их порядок внутри ключа и строит окончательные изменённые страницы за один обход. Консервативная нижняя граница числа и размера оставшихся записей позволяет пропускать заведомо невозможное схлопывание ветвей. n5 дополнительно заменяет промежуточные heap-строки при вычислении Record.id потоковым SHA256 и стековым hex-буфером. Поток байтов хеша не изменён.','',
+'## Условия и границы','',
+'База — опубликованный n3 из предыдущего [исследования](../namespace/REPORT.md). Здесь заново измерены все три бинарника: O3, fat LTO, один codegen unit, target-cpu=native; MSVC /O2 /Ob3 /arch:AVX2 либо GCC -O3 -march=native -mtune=native. SQLite WAL/FULL, cache8MiB, temp_store MEMORY/spill off, quota4GiB, pending128 records/1MiB сохранены. Windows NTFS на E:; WSL ext4 в VHDX на E:. Хосты делят CPU/SSD и запускались последовательно.','',
+'На хост: пять блоков × три версии × (три масштаба × четыре размера пакета + четыре глубины) = 240 edit samples. Каждый замер получает отдельную копию одного проверенного quiescent n3 seed; copy/fsync вне таймера. Публикация head выполняется с generation1→2. Порядок версий вращается по блокам. Пакеты меняют равномерно распределённые k ключей и используют четыре повторяемых payload; это не нагрузка из 10k уникальных больших файлов. В случае scale10k/k10k меняется всё небольшое дерево: grouped edit строит каждую итоговую страницу один раз, поэтому особенно большой коэффициент этого случая не переносится на whole-build performance. Деревья содержат фактические 10k/1M/10M semantic entries, а не столько host-файлов.','',
+'OS cache прогрет копированием; процесс новый. Это не device-cold тест. В каждой ячейке n=5; p95 по nearest rank равен максимуму, доверительный интервал не заявляется. Native время, process wall/CPU, OS RSS и Rust allocation telemetry сохранены отдельно. Process wall включает запуск и ACK observer; CPU Windows имеет грубую дискретность. Rust peak не включает SQLite и накладные расходы аллокатора.','',
+'Предел pending1MiB не является пределом всей памяти. Grouped edit удерживает входные операции и рабочие структуры; gather для возможного collapse ограничен числом128+D записей, где D — число ключей с финальным удалением, но не единым бюджетом байтов всего процесса. Полный owner-complete ByteBudget остаётся отдельной задачей.','',
+'## Все группы времени','',
+'Значения — медиана / p95, мс. Ускорение — отношение медиан n3/n5. Порог25мс относится к одной небольшой правке, а не пакету10k.','']
+for host,value in hosts.items():
+    lines += [f'### {host}','', '| Дерево / глубина | k | n3, мс | n4, мс | n5, мс | n3/n5 |', '|---|---:|---:|---:|---:|---:|']
+    index={(g['version'],g['group'],g['count'],g['k']):g for g in value['groups']}
+    for group,n,k in sorted({(g['group'],g['count'],g['k']) for g in value['groups']}):
+        gg=[index[v,group,n,k] for v in ['n3','n4','n5']];m=[g['metrics']['native_ms'] for g in gg]
+        cells=' | '.join(f"{x['median']:.3f} / {x['p95']:.3f}" for x in m)
+        lines.append(f"| {group} {n:,} | {k:,} | {cells} | {m[0]['median']/m[2]['median']:.2f}× |")
+    lines += ['', '### Память и работа: '+host,'', '| Сценарий | Версия | RSS max, МиБ | Rust peak max, КиБ | page() | pack read, байт | Новых records | Рост pack, байт |','|---|---|---:|---:|---:|---:|---:|---:|']
+    for group,n,k in [('depth',1024,1),('scale',10000,10000),('scale',1000000,10000),('scale',10000000,10000),('scale',10000000,1)]:
+        for v in ['n3','n4','n5']:
+            m=index[v,group,n,k]['metrics'];lines.append(f"| {group} {n:,}, k{k:,} | {v} | {m['rss_mib']['max']:.3f} | {m['rust_peak_bytes']['max']/1024:.1f} | {m['page_reads']['median']:.0f} | {m['pack_read_bytes']['median']:.0f} | {m['record_growth']['median']:.0f} | {m['pack_growth']['median']:.0f} |")
+    lines += ['']
+lines += ['page() — счётчик алгоритмических обращений Tx.page, включая pending hits; он не равен физическим чтениям. Он исключает загрузку snapshot и duplicate checks в put. pack_read_bytes — реальные байты прочитанных CAS-records на данном native пути, также не device I/O. Полные allocation/CPU/stack/flush/ID-call counters и все значения находятся в summary.json.','',
+'## Сохранённый CAS после одного пакета10k','',
+'Полный независимый аудит всех records, locators, hashes, refs, edges и bindings выполнен для девяти final-block каталогов на хост. Reachability учитывает оба удерживаемых snapshot: исходный и новый.','',
+'| Хост | Размер | Версия | Все records | Недостижимые | pack / live | files / live |','|---|---:|---|---:|---:|---:|---:|']
+for host,value in hosts.items():
+    for c in sorted(value['catalogues'],key=lambda x:(x['count'],x['version'])):
+        lines.append(f"| {host} | {c['count']:,} | {c['version']} | {c['records']:,} | {c['unreachable_records']:,} | {c['pack_to_reachable']:.3f} | {c['owned_to_reachable']:.3f} |")
+lines += ['', 'Это отношение к уникальным encoded CAS bytes, достижимым от удерживаемых roots; files включает SQLite/служебные файлы по логическим длинам. Оно не измеряет физические блоки тома/VHDX, журнал ФС или device write amplification. Аудит подтвердил отсутствие промежуточных недостижимых namespace pages у n4/n5 в этой нагрузке; общая гарантия отсутствия мусора не заявляется: blobs от перезаписанных внутри запроса значений и аварийные промежуточные публикации могут оставаться unbound до GC.','',
+'## Корректность и воспроизводимость','',
+'На каждом хосте n4 прошёл51 case record/176 native calls, n5 —52/178. Включены все42 проверки n3: независимый canonical map/codec oracle, порядок правок и revert, case aliases, typed entries, leaf/ref границы, seek/ordinal, quota rejection/retry, поколения, повреждения, crash publication,8/16 старых читателей с GC/relocation, point-action/local-AC integration. Добавлены плотные mixed edits, delete/readd с изменением регистра, повторные операции и их ошибки, deep delete/readd, три bulk fault point на100k entries.','',
+'n5 проверяет585 сочетаний вида записи, длины данных и числа refs по прежней Rust-реализации, encode/decode и независимому Python-хешу. Все итоговые roots в80 paired cases совпадают между n3/n4/n5 и хостами. Все исходные деревья и девять final scale trees на хост прочитаны целиком независимым streaming oracle. Проверки отдельно от измерений. Аудит архивов выполнил37769 проверок и сверил по1568 native command receipts на хост, включая50 ожидаемых ненулевых завершений. Полные manifests, raw receipts и archive/source/statistics audit включены в evidence.','',
+'Неудачный служебный обход документации задел существующий недоступный путь Bazel; ошибка сохранена в общем журнале и не затрагивала native кампанию. Никакие медленные выборки не исключены и не заменены.','',
+'## Решение для RFC','']
+for host,value in hosts.items():
+    ix={(g['version'],g['group'],g['count'],g['k']):g['metrics'] for g in value['groups']}
+    d0=ix['n3','depth',1024,1];d4=ix['n4','depth',1024,1];d5=ix['n5','depth',1024,1];b0=ix['n3','scale',10000000,10000];b5=ix['n5','scale',10000000,10000]
+    lines.append(f"- {host}: depth1024 median {d0['native_ms']['median']:.3f}→{d5['native_ms']['median']:.3f}мс ({d0['native_ms']['median']/d5['native_ms']['median']:.2f}×), p95 {d5['native_ms']['p95']:.3f}мс; n4→n5 {d4['native_ms']['median']/d5['native_ms']['median']:.2f}×. Bulk10k в10M median {b0['native_ms']['median']/1000:.3f}→{b5['native_ms']['median']/1000:.3f}с, RSS max {b0['rss_mib']['max']:.3f}→{b5['rss_mib']['max']:.3f}МиБ.")
+lines += ['', 'Принять grouped edit и совместимый identity fast path как следующий экспериментальный baseline. Группировка убирает повторные обходы и промежуточные корни; за это платим памятью для всех входных операций. Ускорение ID уменьшает выделения памяти при сохранении CAS-ID; меньшие изменения времени n4→n5 оцениваются отдельно и не объявляются универсальным выигрышем для каждой группы. Небольшие процентные различия коротких операций не трактуются как статистически доказанный выигрыш. В таблицах сохранены регрессии и выбросы; для bulk-прогонов виден разброс между блоками. Температура/частоты CPU и состояние SSD отдельно не стабилизировались. Ни один медленный повтор не исключён. Существенный отрицательный результат: Windows scale10M/k100 у n5 p95=941,832мс против288,028мс у n3; WSL depth1024 у n5 p95=166,814мс против135,796мс у n4. Причина этих выбросов не установлена; вывод о tail-latency SLA из пяти повторов не делается.','',
+'Глубина1024 всё ещё не проходит25мс. Сохраняются1009 затронутых страниц,1011 staged records и примерно2,18MB encoded data: алгоритмическая оптимизация не убирает зависимость от длинной цепочки абсолютных префиксов. Формат n3 не фиксируется как production. Следующий ограниченный эксперимент — относительные префиксы/другая укладка глубокого дерева с семантическим oracle; сравнение будет явно versioned, поскольку byte IDs могут измениться.','',
+'Это не закрывает полный SourceFs, parent/traversal/BUILD/overlay/capability контракт, coherent live ingress или G1/M0. CAS/local AC включены по умолчанию, output-base аналога нет. Старое сравнение с Bazel здесь не переизмерялось: эта кампания исследует внутренние namespace edits, а не end-to-end build. Native Mac/ARM остаются согласованным отложенным пакетом. Полный ≥24h production soak не заявляется.','',
+'[Протокол](PROTOCOL.md) · [Воспроизведение](REPLAY.md) · [Все данные](summary.json) · [Аудит](audit-result.json) · [Windows manifest](evidence/windows-manifest.json) · [WSL manifest](evidence/wsl-manifest.json) · [Журнал действий](../activity/actions.jsonl) · [M0 gates](../M0-GATES.md)','']
+(HERE/'REPORT.md').write_text('\n'.join(lines),encoding='utf-8',newline='\n')
+print(json.dumps(dict(report=str(HERE/'REPORT.md'),samples=sum(v['samples'] for v in hosts.values()))))

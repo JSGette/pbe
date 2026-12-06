@@ -1,0 +1,109 @@
+diff --git a/README.md b/README.md
+index 5eb2df0..658580e 100644
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,8 @@ Architecture and research proposals are developed on dedicated branches before i
+ 
+ ## M0 research branch — 2026-12-05
+ 
+-- [Adapted RFC v0.26, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
++- [Adapted RFC v0.27, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
++- [Grouped namespace edits and compatible CAS identity: paired performance, memory and garbage (Russian)](research/namespace-opt/REPORT.md), [replay](research/namespace-opt/REPLAY.md)
+ - [Canonical paged namespace to10M entries: sparse edits, seek, retention and deep-path limits (Russian)](research/namespace/REPORT.md), [replay](research/namespace/REPLAY.md)
+ - [Batched source ingress and atomic CAS edits: coherence limits, paired tuning and memory costs (Russian)](research/capture/REPORT.md), [replay](research/capture/REPLAY.md)
+ - [Sealed source snapshots and real actions in shared CAS: correctness, local AC and capture costs (Russian)](research/execution/REPORT.md), [replay](research/execution/REPLAY.md)
+diff --git a/docs/architecture/RFC-001.md b/docs/architecture/RFC-001.md
+index a27e984..56c4793 100644
+--- a/docs/architecture/RFC-001.md
++++ b/docs/architecture/RFC-001.md
+@@ -1,8 +1,12 @@
+-# RFC-001 v0.26: PBE research plan with SkyWalker transfer
++# RFC-001 v0.27: PBE research plan with SkyWalker transfer
+ 
+ Status: research specification; no G0 approval or production implementation claim.
+ 
+-Latest follow-up: [canonical paged namespace to10M entries](../../research/namespace/REPORT.md).
++Latest follow-up: [same-format grouped namespace edits and compatible identity](../../research/namespace-opt/REPORT.md).
++Section32 records paired timings, memory and catalogue reachability; depth1024
++still misses25ms. No full G1/M0 approval.
++
++Previous follow-up: [canonical paged namespace to10M entries](../../research/namespace/REPORT.md).
+ Section31 records scale, matched durable controls, retained snapshots and the
+ deep-path latency limitation; full G1 remains open.
+ 
+@@ -1318,3 +1322,35 @@ roots and compares logical and allocated-file bytes to unique reachable CAS byte
+ its extent scope excludes global filesystem metadata/journal and host VHDX blocks.
+ Native Mac/ARM validation remains explicitly deferred. The full G0 and original
+ S14/section15.5 interpretations are unchanged.
++
++## 32. Same-format batch edits and compatible record identity (v0.27)
++
++The [n4/n5 study](../../research/namespace-opt/REPORT.md) compares fresh clones
++of identical quiescent n3 seeds. Windows/WSL each retain240 edit samples over
++five rotating-order blocks,103 qualification case records,585 identity vectors,
++full persisted-entry audits and nine complete catalogue/reachability audits.
++All final snapshot IDs match across versions and hosts. O3/fat-LTO/native CPU,
++SQLite WAL/FULL,8MiB cache,128-record/1MiB pending bound and quotas stay fixed.
++
++Adopt grouped edits and the byte-compatible identity fast path as the next
++experimental baseline. Grouped traversal avoids repeated collapse scans and
++intermediate per-key namespace roots; it increases batch working memory.
++Streaming the same SHA256 identity bytes avoids heap hex formatting without
++invalidating existing CAS/AC identities. Full source and negative/error cases
++remain available in evidence, together with process/Rust/SQLite metric scopes.
++
++windows depth1024 p95 115.994ms; wsl depth1024 p95 166.814ms. The original25ms single-small-edit
++criterion is not met at depth1024. The path still modifies1009 pages and stages
++1011 records/~2.18MB. Do not freeze this absolute-prefix representation as the
++production format. Next evaluate relative prefixes or a different deep-tree
++layout using a versioned semantic oracle; do not silently compare changed IDs
++as byte-equivalent. Same-format optimization is complete; full G1 is open.
++
++The zero intermediate-page garbage result applies to this distinct-key bulk
++workload. Overwritten input blobs and failed intermediate batches can still
++leave unbound records until GC. Catalogue ratios measure logical files against
++unique reachable encoded records, not physical filesystem/VHDX amplification.
++No device-cold, end-to-end Bazel speedup, complete SourceFs, coherent live ingress
++or long-lived production-soak claim follows from these namespace timings.
++CAS/local AC remain enabled by default with no output-base analogue. Native
++Mac/ARM validation and all remaining G0/S14 interpretations are unchanged.
+diff --git a/research/M0-GATES.md b/research/M0-GATES.md
+index e80fdd3..020f5aa 100644
+--- a/research/M0-GATES.md
++++ b/research/M0-GATES.md
+@@ -21,7 +21,7 @@ WSL. Это не 17 закрытых критериев приемки. Посл
+ 
+ | Пакет | Текущие доказательства | Что нужно для закрытия |
+ |---|---|---|
+-| G1 / P01–P02 | [s3 ingress/edits](capture/REPORT.md), [n3 paged namespace](namespace/REPORT.md): фактически сохранённые10k/1M/10M entries, bounded iterative pages, same-root oracle, seek/replay,42 qualification records и1591 timing samples/host;1000 snapshots,8/16 readers, faults/quota, matched durable controls. | Flat scale evidence есть; depth1024 latency miss требует решения по representation/collapse. Полный parent/traversal/BUILD/overlay контракт, source provenance/cooperating ingress и capability matrix остаются открытыми. Два равных live scan могут принять несуществовавшее целое дерево. CAS edits не являются автоматическим capture workspace; native Mac/ARM отложены. G1 не pass. |
++| G1 / P01–P02 | [s3 ingress/edits](capture/REPORT.md), [n3 paged namespace](namespace/REPORT.md): фактически сохранённые10k/1M/10M entries, bounded iterative pages, same-root oracle, seek/replay,42 qualification records и1591 timing samples/host;1000 snapshots,8/16 readers, faults/quota, matched durable controls. | [n4/n5 paired study](namespace-opt/REPORT.md): ещё240 samples и103 qualification records/host; группировка и совместимый ID уменьшают время и промежуточный мусор, но увеличивают batch RSS. Depth1024 всё ещё не проходит25мс; далее relative-prefix/deep-tree layout. Полный parent/traversal/BUILD/overlay контракт, source provenance/cooperating ingress и capability matrix остаются открытыми. Два равных live scan могут принять несуществовавшее целое дерево. CAS edits не являются автоматическим capture workspace; native Mac/ARM отложены. G1 не pass. |
+ | G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](composition/REPORT.md) теперь проверена: canonical256-bit IDs/bindings/edges, один каталог и metadata arena,35 групп correctness на хост, exact bypass и100k unrelated. Окончательный disk format, квалификация новой схемы до100M, scheduler admission/fairness и менее расточительный reserve ещё открыты. Owner-complete ByteBudget, полный cold/device/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
+ | G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
+ | G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы. [e3](execution/REPORT.md): snapshot → trusted child → atomic action AC → fresh consumer в общем CAS/arena; dependency causality, cancel/error/timeout, crash/retry, runtime identity, corruption и held-reader/GC | Общий phase-free interpreter и доказательство discovery/execution overlap; claims/errors/effects, независимые producers/cancel и fairness на требуемом масштабе; применимые execution/REAPI и recovery cases. Finite coordinator и встроенный bootstrap tool не доказывают произвольный compiler backend. Учитывать измененную владельцем модель артефактов. |
+@@ -37,7 +37,7 @@ WSL. Это не 17 закрытых критериев приемки. Посл
+    порога после измерений.
+ 2. Продолжить G1/G4 на [проверенной конечной композиции](execution/REPORT.md)
+    source snapshot → action → CAS/AC → fresh consumer. [Пакетный ingress и явные
+-   CAS edits](capture/REPORT.md) и [paged scale](namespace/REPORT.md) проверены; далее deep-path representation, полный SourceFs,
++   CAS edits](capture/REPORT.md) и [paged scale](namespace/REPORT.md) и [same-format optimization](namespace-opt/REPORT.md) проверены; далее deep-path representation, полный SourceFs,
+    надёжный source ingress и полная capability matrix, discovery/execution
+    overlap, claims/errors/effects и независимая отмена в требуемом объёме.
+ 3. Завершить решения G5/G6 и явное решение G3. У каждого применимого пункта
+@@ -74,3 +74,5 @@ native кандидаты с O3/LTO, включая исправления reloc
+ календарном остатке в 24 часа была чрезмерным толкованием RFC, а не изменением
+ владельца. Исходная условность S14 восстановлена; production stability без
+ завершённого ≥24h soak не заявляется.
++
++> Новый этап: [пакетные CAS-правки и совместимый fast identity](namespace-opt/REPORT.md), RFC v0.27. Все480 парных замеров и206 qualification case records сохранены. windows depth1024 p95 115.994ms; wsl depth1024 p95 166.814ms. G1/M0 остаются открытыми.
+diff --git a/research/REPORT.md b/research/REPORT.md
+index 38404ed..9efece2 100644
+--- a/research/REPORT.md
++++ b/research/REPORT.md
+@@ -1,4 +1,6 @@
+-> Новый этап: [страничный CAS namespace до10M записей](namespace/REPORT.md), RFC v0.26. На хост:42 qualification records,1591 samples, полный аудит записей и CAS-графа; matched durable controls и1000 старых snapshots. Плоское дерево проверено, глубина1024 даёт отрицательный latency result. Полный G1/M0 остаётся открытым.
++> Новый этап: [пакетные правки CAS namespace и совместимый identity fast path](namespace-opt/REPORT.md), RFC v0.27. Windows/WSL: по240 fresh-clone paired samples,103 qualification case records, одинаковые итоговые CAS-ID и полный аудит каталогов. Выигрыш времени сопровождается ростом batch RSS; глубина1024 всё ещё не проходит25мс. Полный G1/M0 остаётся открытым.
++
++> Предыдущий этап: [страничный CAS namespace до10M записей](namespace/REPORT.md), RFC v0.26. На хост:42 qualification records,1591 samples, полный аудит записей и CAS-графа; matched durable controls и1000 старых snapshots. Плоское дерево проверено, глубина1024 даёт отрицательный latency result. Полный G1/M0 остаётся открытым.
+ 
+ > Предыдущий этап: [пакетный импорт и атомарные правки дерева CAS](capture/REPORT.md), RFC v0.25. Пакеты с лимитом байт, indexed put, generation-fenced EditBatch и старые roots проверены на Windows/WSL. По735 timing samples,35 positive source records +1 подтверждённое ограничение live ingress,34 action и34 numeric regression records. Импорт1024:98,7/58,6мс; одна явная правка:4,0/6,2мс. Два совпавших scan не доказывают атомарность: сохранён воспроизводимый контрпример. Аудит96324 проверок; M0 остаётся открытым.
+ 

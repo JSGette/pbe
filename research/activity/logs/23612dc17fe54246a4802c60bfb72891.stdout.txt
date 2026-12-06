@@ -1,0 +1,108 @@
+# P01 namespace replay
+
+Run from the repository root at this published commit. Keep all generated data
+on a non-C: SSD. Windows reference root: `E:/pbe-m0-20261205/g2suite`; WSL ext4
+root: `/var/tmp/pbe-m0-20261205/g2suite` on its E:-backed VHDX. Choose fresh output
+names/roots; source and build directories are create-only.
+
+The immutable n3 source is included in each evidence archive under
+`build-n3/source`. Extract the archive to a new SSD evidence directory and build
+that exact source with `research/g2suite/build.py --root ROOT --version n3
+--source EVIDENCE/build-n3/source`. Reconstructing from the previous s3 source via
+`prepare.py --root ROOT --version n3` is an alternative; it requires
+`ROOT/build-s3/source`. Do not replace historical n1/n2 sources with current n3.
+
+Use the same pinned Cargo.lock/Rust1.94.0 and toolchain described in the build
+receipts; build.py selects O3/fat LTO/native CPU and the platform C flags. Native
+CPU binaries must be rebuilt for another machine. Dependencies must be present
+in the offline Cargo cache; psutil is needed by the Python ACK observer.
+
+Run serially, never alongside another benchmark, build, evidence copy or hash:
+
+```text
+python research/namespace/qualify.py --root ROOT --version n3 --host HOST --name namespace-HOST-n3-qualification
+python research/namespace/benchmark.py --root ROOT --version n3 --host HOST --name namespace-HOST-n3-benchmark
+python research/namespace/matched.py --root ROOT --version n3 --host HOST --name namespace-HOST-n3-matched
+python research/namespace/isolated.py --root ROOT --version n3 --host HOST --name namespace-HOST-n3-isolated
+python research/namespace/catalog_audit.py --root ROOT --host HOST
+python research/namespace/ns_summary.py --root ROOT --host HOST
+```
+
+HOST is `windows` or `wsl`. The two hosts share hardware; complete Windows timing
+before WSL timing. Every native invocation/config/exit/ACK peak is recorded in
+commands.jsonl and rows.json. Large JSON requests use a retained control file.
+Expected failures exit2; intentional crash points exit86. Never discard an
+unsuccessful candidate or rerun only slow samples. n1 compile failure and n2
+first4GiB seed failure are intentionally archived.
+
+Qualification uses its independent small-map/codec oracle. benchmark/matched
+stream through every persisted entry for their full audits; catalogue audit
+checks every locator/identity/reference/edge/binding and live reachable union.
+These audits run outside timing. A Windows repeated verifier was accelerated by
+caching small-map path symbols; this changes verification cost, not native code.
+
+The n3 primary benchmark has1441 timing samples, then50 supplementary matched/deep
+samples, plus100 isolated retention samples (initial+99 edits,100 bound roots).
+The isolated case also measures allocated file extents and reads every old root.
+Full-rebuild-1 is the original warm-existing control. Matched-edit and
+matched-rebuild start with equal separately initialized CAS states, alternate
+order and compare identical resulting roots/catalogue/pack sizes. n5 p95=max.
+See PROTOCOL.md for the chronology of this supplementary control.
+
+After both hosts finish, `collect.py --root ROOT --host HOST` packages
+source/build/harness/control/receipt data; DB/packs and binaries remain on SSD
+and are reconstructed by replay. Collection targets are create-only; preserve
+the shipped archives separately before collecting a new run. `combine.py`
+combines host summary/audit data directly from the archives, without local CAS
+paths; use `--output NEW_FILE` for a new summary or `--check` to verify the shipp
+ения
+
+1. Закрывать G2 отдельными доказательствами P04, P03, P05. Сначала использовать
+   существующие native пути и минимальные синтетические probes. Отрицательные
+   результаты влияют на решение по архитектуре, а не скрываются оптимизацией
+   порога после измерений.
+2. Продолжить G1/G4 на [проверенной конечной композиции](execution/REPORT.md)
+   source snapshot → action → CAS/AC → fresh consumer. [Пакетный ingress и явные
+   CAS edits](capture/REPORT.md) и [paged scale](namespace/REPORT.md) проверены; далее deep-path representation, полный SourceFs,
+   надёжный source ingress и полная capability matrix, discovery/execution
+   overlap, claims/errors/effects и независимая отмена в требуемом объёме.
+3. Завершить решения G5/G6 и явное решение G3. У каждого применимого пункта
+   S01–S20 должны быть receipt и вывод; у неприменимого — обоснование.
+4. Зафиксировать состав композиции и протокол S14: 1k/10k последовательных
+   edits/builds, периодические большие сборки/GC и наблюдение за накоплением
+   ресурсов. Исходный S14 оговаривает ≥24h soak условием «if resource allowed»;
+   объём M0-прогона и ограничения ресурсов фиксируются в evidence/review.
+   Минимум 24h обязателен перед заявлением long-lived production stability
+   (§15.5). Короткий smoke или только запуск процесса не доказывают сутки.
+5. Свести отчет, проверить воспроизводимость и пройти G0 review. Mac/ARM остаются
+   отдельным согласованным отложенным пакетом; локальная приемка не заменяет
+   полный четырехплатформенный G0 исходного RFC.
+
+## Ограничения интерпретации
+
+CAS и локальный AC включены по умолчанию. Постоянного output base и дерева
+артефактов нет. Старое сравнение материализации с Bazel — исторический
+эксперимент с указанными границами, не текущая оценка CAS-only execution.
+Снимки исходников в CAS задают направление модели, но полный повторный scan
+не является доказательством быстрого incremental seal.
+
+Смена диска в раннем P04 исследовании — отдельное условие эксперимента:
+Windows NTFS и WSL ext4 находятся на NVMe E:. Результаты не следует
+приписывать изменениям алгоритма относительно прежних прогонов на C:.
+В том P04 исследовании проверяемый native бинарник уже был собран с O3/LTO
+и не менялся. Последующая P03–P05 кампания использует отдельно версионированные
+native кандидаты с O3/LTO, включая исправления relocation и cancellation;
+старые timings не приписываются новой версии.
+
+Из этой ведомости нельзя честно получить процент готовности или точный ETA:
+обязательные пакеты различаются по объему, некоторые гипотезы могут дать
+отрицательный результат. Прежняя формулировка о безусловном минимальном
+календарном остатке в 24 часа была чрезмерным толкованием RFC, а не изменением
+владельца. Исходная условность S14 восстановлена; production stability без
+завершённого ≥24h soak не заявляется.
+
+> Новый этап: [страничный CAS namespace до10M записей](namespace/REPORT.md), RFC v0.26. На хост:42 qualification records,1591 samples, полный аудит записей и CAS-графа; matched durable controls и1000 старых snapshots. Плоское дерево проверено, глубина1024 даёт отрицательный latency result. Полный G1/M0 остаётся открытым.
+
+> Предыдущий этап: [пакетный импорт и атомарные правки дерева CAS](capture/REPORT.md), RFC v0.25. Пакеты с лимитом байт, indexed put, generation-fenced EditBatch и старые roots проверены на Windows/WSL. По735 timing samples,35 positive source records +1 подтверждённое ограничение live ingress,34 action и34 numeric regression records. Импорт1024:98,7/58,6мс; одна явная правка:4,0/6,2мс. Два совпавших scan не доказывают атомарность: сохранён воспроизводимый контрпример. Аудит96324 проверок; M0 остаётся открытым.
+
+> Предыдущий этап: [снимки исходников и реальные действия в общем CAS](execution/REPORT.md), RFC v0.24. Конечный путь source snapshot → процессы → CAS/AC → fresh consumer проверен на Windows/WSL без output tree. На хост: 34 case records (Windows: 31 сценарий и 3 явных ограничения), 34 группы регрессии, 160 benchmark samples. Исправлен дефект проверки action-definition при AC hit; отрицательный контроль сохранён. Полный capture дорогой: 1024 файла — 1,29 с

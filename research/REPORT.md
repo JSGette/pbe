@@ -1,4 +1,6 @@
-> Новый этап: [страничный CAS namespace до10M записей](namespace/REPORT.md), RFC v0.26. На хост:42 qualification records,1591 samples, полный аудит записей и CAS-графа; matched durable controls и1000 старых snapshots. Плоское дерево проверено, глубина1024 даёт отрицательный latency result. Полный G1/M0 остаётся открытым.
+> Новый этап: [пакетные правки CAS namespace и совместимый identity fast path](namespace-opt/REPORT.md), RFC v0.27. Windows/WSL: по240 fresh-clone paired samples,103 qualification case records, одинаковые итоговые CAS-ID и полный аудит каталогов. Выигрыш времени сопровождается ростом batch RSS; глубина1024 всё ещё не проходит25мс. Полный G1/M0 остаётся открытым.
+
+> Предыдущий этап: [страничный CAS namespace до10M записей](namespace/REPORT.md), RFC v0.26. На хост:42 qualification records,1591 samples, полный аудит записей и CAS-графа; matched durable controls и1000 старых snapshots. Плоское дерево проверено, глубина1024 даёт отрицательный latency result. Полный G1/M0 остаётся открытым.
 
 > Предыдущий этап: [пакетный импорт и атомарные правки дерева CAS](capture/REPORT.md), RFC v0.25. Пакеты с лимитом байт, indexed put, generation-fenced EditBatch и старые roots проверены на Windows/WSL. По735 timing samples,35 positive source records +1 подтверждённое ограничение live ingress,34 action и34 numeric regression records. Импорт1024:98,7/58,6мс; одна явная правка:4,0/6,2мс. Два совпавших scan не доказывают атомарность: сохранён воспроизводимый контрпример. Аудит96324 проверок; M0 остаётся открытым.
 
