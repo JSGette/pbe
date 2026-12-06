@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace-layout\qualify.py", line 11, in <module>
+    scope={'__name__':'__main__','__file__':str(base)};exec(compile(source,str(base),'exec'),scope)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace\qualify.py", line 12, in <module>
+    widequota=init('namespace-quota-4g',4<<30);wq=c.ns(widequota,'seed',count=10000);assert audit(widequota,wq['snapshot'],lambda i:entry(f'f{i:08}'))['entries']==10000;note('namespace-4g-admission')
+                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "layoutmodel-n8a", line 93, in audit
+  File "layoutmodel-n8a", line 55, in tree
+AssertionError

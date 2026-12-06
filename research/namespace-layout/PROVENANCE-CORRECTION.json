@@ -1,0 +1,9 @@
+{
+  "scope": "Windows and WSL namespace-layout-source-n8b.json",
+  "field": "leaf_cap",
+  "recorded": 128,
+  "correct": 2048,
+  "reason": "Receipt expression recognized n8a only after n8b alias was added. Native source generation already selected 2048 for n8b.",
+  "proof": "Archived build-n8b/source/src/namespace.rs declares const LEAF:usize=2048 and ns-page-fc2048; independent n8b codec/canonical qualification passed on both hosts.",
+  "policy": "Original receipt retained unchanged; source hashes and binary identity unaffected. Generator corrected for future replays."
+}

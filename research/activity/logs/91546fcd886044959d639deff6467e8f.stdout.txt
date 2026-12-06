@@ -1,0 +1,109 @@
+import argparse,json,sys,struct,hashlib,sqlite3
+from pathlib import Path
+from layoutcommon import Campaign,save,ident
+import nscommon
+from layoutmodel import model
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--host',required=True);p.add_argument('--name',required=True);a=p.parse_args()
+oracle=model(a.version);sys.modules['nsmodel']=oracle;nscommon.Campaign=Campaign
+base=Path(__file__).parent.parent/'namespace/qualify.py';source=base.read_text()
+source=source.replace("fault='namespace_after_batch',count=100000,", "fault='namespace_after_batch',count=1000000,")
+source=source.replace("expect=2,count=1000000,head='main'", "expect=2,count=10000000,head='main'")
+scope={'__name__':'__main__','__file__':str(base)};exec(compile(source,str(base),'exec'),scope)
+c=scope['c'];note=scope['note'];init=scope['init'];verify=scope['verify'];cases=scope['cases'];entry=oracle.entry;audit=oracle.audit
+(c.out/'complete.json').rename(c.out/'base-complete.json');(c.out/'adapted-base-qualification.py').write_text(source,encoding='utf-8',newline='\n')
+save(c.out/'adaptations.json',dict(reason='Compressed pages must still cross actual flush/quota boundary; same adaptation for all three candidates',intermediate_fault_count=1000000,quota_rejection_count=10000000))
+for count in [127,128,129,2047,2048,2049]:
+    raw=[dict(path=f'X{i:05}',data=str(i%4)) for i in range(count)];s=c.ns(store:=init('count-'+str(count)),'seed',entries=raw);verify(store,s,[entry(**e) for e in raw]);note('front-code-count',count=count)
+for count in [64,65]:
+    raw=[dict(path=('ABC' if i%2 else 'abc')+f'{i:04}',data=str(i)) for i in range(count)];s=c.ns(store:=init('refs-'+str(count)),'seed',entries=raw);verify(store,s,[entry(**e) for e in raw]);note('unique-ref-boundary',count=count)
+raw=[dict(path=('q'*127+'/')*31+'r'*124+f'{i:04}',data='long') for i in range(129)];store=init('long');s=c.ns(store,'seed',entries=raw);verify(store,s,[entry(**e) for e in raw]);c.ns(store,'edit',expect=2,snapshot=s['snapshot'],edits=[dict(path=raw[0]['path']+'x',data='bad')]);note('4096-byte-path-and-reject4097')
+for unique in [False,True]:
+    store=init('ladder-'+str(unique));s=c.ns(store,'seed',ladder=True,depth=1024,unique=unique,head='main');es=[]
+    for i in range(1,1024):
+        path='/'.join(['d']*i);es.extend([entry(path,kind=1),entry(path+'/f',f'ladder-{i if unique else i%4}')])
+    verify(store,s,es);key='/'.join(['d']*1023)+'/f';t=c.ns(store,'edit',snapshot=s['snapshot'],head='main',generation=1,edits=[dict(path=key,data='changed')]);es=[entry(key,'changed') if e['path']==key else e for e in es];verify(store,t,es)
+import argparse,json,statistics
+from collections import defaultdict
+from pathlib import Path
+from optcommon import save
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+base=Path(a.root);out=base/f'namespace-opt-{a.host}-comparison';complete=json.loads((out/'complete.json').read_text());assert complete['samples']==240
+assert json.loads((out/'catalog-complete.json').read_text())['catalogues']==9
+samples=json.loads((out/'samples.json').read_text());rows={v:json.loads((base/f'namespace-opt-{a.host}-{v}-benchmark/rows.json').read_text()) for v in ['n3','n4','n5']}
+groups=defaultdict(list)
+for s in samples:groups[s['version'],s['group'],s['count'],s['k']].append(s)
+result=[]
+for (v,g,n,k),ss in sorted(groups.items()):
+    assert len(ss)==5 and {s['block'] for s in ss}==set(range(5))
+    rr=[rows[v][s['row']] for s in ss];assert all(r['value']['result']['result']==s['result'] for s,r in zip(ss,rr))
+    values=dict(native_ms=[s['native_ns']/1e6 for s in ss],rss_mib=[s['rss']/(1<<20) for s in ss],process_wall_ms=[r['process_wall_ns']/1e6 for r in rr],process_cpu_ms=[r['os_process_cpu_ns']/1e6 for r in rr],rust_peak_bytes=[r['value']['allocation']['rust_peak_bytes'] for r in rr],rust_total_allocated=[r['value']['allocation']['rust_total_allocated'] for r in rr],pack_read_bytes=[r['value']['result']['pack_read_bytes'] for r in rr],record_id_calls=[r['value']['record_id_calls'] for r in rr],record_growth=[s['after']['records']-s['before']['records'] for s in ss],pack_growth=[s['after']['pack_bytes']-s['before']['pack_bytes'] for s in ss],file_growth=[s['after']['total']-s['before']['total'] for s in ss])
+    for metric in ss[0]['result']['stats']:values[metric]=[s['result']['stats'][metric] for s in ss]
+    result.append(dict(version=v,group=g,count=n,k=k,samples=5,metrics={key:dict(min=min(vs),median=statistics.median(vs),p95=max(vs),max=max(vs),values=vs) for key,vs in values.items()},snapshot=ss[0]['result']['snapshot']))
+qual={v:json.loads((base/f'namespace-opt-{a.host}-{v}-qualification/complete.json').read_text()) for v in ['n4','n5']}
+value=dict(host=a.host,status='pass',samples=len(samples),qualification=qual,groups=result,catalogues=json.loads((out/'catalog-audit.json').read_text()),seeds=json.loads((out/'seeds.json').read_text()),binary_hashes={v:json.loads((base/f'build-{v}/build.json').read_text())['binary']['sha256'] for v in ['n3','n4','n5']})
+save(out/'summary.json',value);save(Path(__file__).parent/(a.host+'-summary.json'),value)
+print(json.dumps(dict(host=a.host,groups=len(result),samples=len(samples),qualification=qual)))
+"""Independent readback of committed evidence, command receipts and aggregates."""
+import hashlib,json,statistics,zipfile
+from pathlib import Path
+HERE=Path(__file__).parent;checks=0;results={};roots={}
+def require(value):
+    global checks
+    assert value;checks+=1
+def parse(z,path):return json.loads(z.read(path))
+for host in ['windows','wsl']:
+    manifest=json.loads((HERE/'evidence'/f'{host}-manifest.json').read_text());archive=HERE/'evidence'/manifest['archive']
+    require(archive.stat().st_size==manifest['archive_bytes']);require(hashlib.sha256(archive.read_bytes()).hexdigest()==manifest['archive_sha256'])
+    with zipfile.ZipFile(archive) as z:
+        require(set(z.namelist())==set(manifest['files']));starts={};finishes={}
+        for path,metadata in manifest['files'].items():
+            data=z.read(path);require(len(data)==metadata['bytes']);require(hashlib.sha256(data).hexdigest()==metadata['sha256'])
+            if path.endswith('/commands.jsonl'):
+                for line in data.splitlines():
+                    r=json.loads(line)
+                    if r['kind']=='start':require(r['id'] not in starts);starts[r['id']]=r
+                    if r['kind']=='finish':
+                        require(r['id'] in starts and r['id'] not in finishes);require(r['argv']==starts[r['id']]['argv']);require(r['exit_code'] in [0,2,86]);finishes[r['id']]=r
+            if path.startswith('build-') and path.endswith('/build.json'):
+                b=json.loads(data);prefix=path.rsplit('/',1)[0]
+                for name,digest in b['sources'].items():require(hashlib.sha256(z.read(prefix+'/source/'+name)).hexdigest()==digest)
+                require(b['binary']['sha256']==manifest['binary_hashes'][prefix.removeprefix('build-')])
+            if path.endswith('/provenance.json'):
+                p=json.loads(data);prefix=path.rsplit('/',1)[0]
+                for key,directory in [('sources','harness'),('namespace_sources','namespace-harness'),('optimization_sources','optimization-harness')]:
+                    for name,digest in p.get(key,{}).items():require(hashlib.sha256(z.read(prefix+'/'+directory+'/'+name)).hexdigest()==digest)
+        require(starts.keys()==finishes.keys())
+        for path in z.namelist():
+            if not path.endswith('/rows.json'):continue
+            for r in parse(z,path):
+                f=finishes[r['id']];require(f['exit_code']==r['exit_code']);require(f['stdout']==r['stdout']);require(f['process_wall_ns']==r['process_wall_ns']);require(f['os_peak_rss_bytes_at_completion']==r['os_peak_rss_bytes_at_completion'])
+                if r['exit_code']==0:require(json.loads(f['stdout'])==r['value'])
+        prefix=f'namespace-opt-{host}-comparison';samples=parse(z,prefix+'/samples.json');done=parse(z,prefix+'/complete.json');require(done['status']=='pass' and done['samples']==len(samples)==240)
+        summary=json.loads((HERE/(host+'-summary.json')).read_text());require(summary==parse(z,prefix+'/summary.json'))
+        rows={v:parse(z,f'namespace-opt-{host}-{v}-benchmark/rows.json') for v in ['n3','n4','n5']};roots[host]={}
+        for s in samples:
+            r=rows[s['version']][s['row']];require(r['exit_code']==0);require(s['native_ns']==r['value']['native_ns']);require(s['rss']==r['os_peak_rss_bytes_at_completion']>0);require(s['result']==r['value']['result']['result']);require(s['result']['stats']['pending_bytes_peak']<=1<<20)
+            require(s['before']==summary['seeds'][f"{s['group']}-{s['count']}"]['inventory']);require(r['config']['generation']==1 and r['config']['head']=='main')
+            key=(s['group'],s['count'],s['k'],s['block']);roots[host].setdefault(key,[]).append(s['result']['snapshot'])
+        require(len(roots[host])==80 and all(len(v)==3 and len(set(v))==1 for v in roots[host].values()))
+        for g in summary['groups']:
+            ss=[s for s in samples if (s['version'],s['group'],s['count'],s['k'])==(g['version'],g['group'],g['count'],g['k'])];require(len(ss)==5 and {s['block'] for s in ss}==set(range(5)));rr=[rows[g['version']][s['row']] for s in ss]
+            values=dict(native_ms=[s['native_ns']/1e6 for s in ss],rss_mib=[s['rss']/(1<<20) for s in ss],process_wall_ms=[r['process_wall_ns']/1e6 for r in rr],process_cpu_ms=[r['os_process_cpu_ns']/1e6 for r in rr],rust_peak_bytes=[r['value']['allocation']['rust_peak_bytes'] for r in rr],rust_total_allocated=[r['value']['allocation']['rust_total_allocated'] for r in rr],pack_read_bytes=[r['value']['result']['pack_read_bytes'] for r in rr],record_id_calls=[r['value']['record_id_calls'] for r in rr],record_growth=[s['after']['records']-s['before']['records'] for s in ss],pack_growth=[s['after']['pack_bytes']-s['before']['pack_bytes'] for s in ss],file_growth=[s['after']['total']-s['before']['total'] for s in ss])
+            for name in ss[0]['result']['stats']:values[name]=[s['result']['stats'][name] for s in ss]
+            require(g['metrics']=={k:dict(min=min(v),median=statistics.median(v),p95=max(v),max=max(v),values=v) for k,v in values.items()})
+        require(len(summary['groups'])==48)
+        for v,calls,cases in [('n4',176,51),('n5',178,52)]:
+            require(parse(z,f'namespace-opt-{host}-{v}-qualification/complete.json')==dict(status='pass',cases=cases,calls=calls))
+        cc=parse(z,prefix+'/checks.json');require(sum(r['check']=='seed-full-audit' for r in cc)==7);require(sum(r['check']=='final-full-audit' for r in cc)==9)
+        catalog=parse(z,prefix+'/catalog-audit.json');require(catalog==summary['catalogues']);require(len(catalog)==9)
+        for r in catalog:require(r['records']-r['reachable_records']==r['unreachable_records']==sum(r['unreachable_kinds'].values()))
+        results[host]=dict(files=len(manifest['files']),native_command_receipts=len(finishes),expected_nonzero=sum(r['exit_code']!=0 for r in finishes.values()),samples=240,qualification_cases=103)
+require(roots['windows']==roots['wsl'])
+result=dict(status='pass',checks=checks,hosts=results,cross_variant_and_host_roots='equal',scope='archive/source/harness hashes, native command pairing, raw timing/ACK/sample bindings, all aggregate statistics, full-entry/catalogue audit receipts; physical DB audits executed before collection')
+(HERE/'audit-result.json').write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n');print(json.dumps(result))
+
+Name         Free          Used
+----         ----          ----
+E    311500775424 1688880238592
+
+

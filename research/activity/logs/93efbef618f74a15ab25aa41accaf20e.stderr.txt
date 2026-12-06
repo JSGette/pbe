@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace-layout\qualify.py", line 19, in <module>
+    raw=[dict(path=('q'*240+'/')*16+'r'*236+f'{i:04}',data='long') for i in range(129)];store=init('long');s=c.ns(store,'seed',entries=raw);verify(store,s,[entry(**e) for e in raw]);c.ns(store,'edit',expect=2,snapshot=s['snapshot'],edits=[dict(path=raw[0]['path']+'x',data='bad')]);note('4096-byte-path-and-reject4097')
+                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace\nscommon.py", line 15, in ns
+    v=self.call(path,action,op='namespace',**kw)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\capture\common.py", line 73, in call
+    try:row=self.runner.call(request,expect=expect,env={'PBE_FAULT':fault} if fault else None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\runner.py", line 13, in call
+    row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\measure.py", line 70, in call
+    assert code==expect,(argv,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: (['E:\\pbe-m0-20261205\\g2suite\\build-n6a\\pbe-g2-suite.exe', '{"config_file":"E:\\\\pbe-m0-20261205\\\\g2suite\\\\namespace-layout-windows-n6a-qualification\\\\control-000162.json"}', '--ack'], 2, '')

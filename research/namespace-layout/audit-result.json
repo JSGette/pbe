@@ -1,0 +1,25 @@
+{
+  "status": "pass",
+  "checks": 48794,
+  "hosts": {
+    "windows": {
+      "files": 2489,
+      "native_command_receipts": 2072,
+      "nonzero_receipts": 122,
+      "samples": 240,
+      "qualification_cases": 174,
+      "full_tree_audits": 63
+    },
+    "wsl": {
+      "files": 1926,
+      "native_command_receipts": 1767,
+      "nonzero_receipts": 81,
+      "samples": 240,
+      "qualification_cases": 174,
+      "full_tree_audits": 63
+    }
+  },
+  "cross_host_same_format_roots": "equal",
+  "cross_format_semantic_digests": "equal",
+  "scope": "archive/source/harness hashes, native receipts, sample bindings, all aggregates, qualification and physical full-entry audit receipts; no production gate claim"
+}

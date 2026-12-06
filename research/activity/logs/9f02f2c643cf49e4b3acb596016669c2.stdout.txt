@@ -1,0 +1,12 @@
+pub fn range(&mut self,root:&[u8],start:&str,offset:u64,limit:u64,include:bool)->Result<Value>{
+  let target=if start.is_empty(){vec![]}else{path_valid(start)?;symbols(start)};let mut stack=vec![root.to_vec()];let mut skipped=0;let mut count=0;let mut entries=Vec::new();let mut digest=Sha256::new();let mut first=Value::Null;let mut last=Value::Null;
+  while let Some(id)=stack.pop(){self.stats.stack_peak=self.stats.stack_peak.max(stack.len()+1);match self.page(&id)?{
+   Page::Leaf(es)=>for e in es{if e.key()<target{continue}if skipped<offset{skipped+=1;continue}let bytes=serde_json::to_vec(&e.value())?;digest.update((bytes.len()as u64).to_le_bytes());digest.update(bytes);if count==0{first=e.value()}last=e.value();if include{ensure!(entries.len()<1024,"range response bound");entries.push(e.value());}count+=1;if count==limit{return Ok(json!({"count":count,"skipped":skipped,"first":first,"last":last,"digest":hex(&digest.finalize()),"entries":entries}));}},
+   Page::Branch(prefix,cs)=>for(slot,child)in cs.into_iter().rev(){let mut bound=prefix.clone();bound.push(slot);let smaller=bound.iter().zip(&target).find(|(a,b)|a!=b).is_some_and(|(a,b)|a<b);if !smaller{stack.push(child.id)}}
+  }}Ok(json!({"count":count,"skipped":skipped,"first":first,"last":last,"digest":hex(&digest.finalize()),"entries":entries}))
+ }
+}
+fn head_keys(name:&str)->Result<(Vec<u8>,Vec<u8>)>{ensure!(!name.is_empty()&&name.len()<=128,"head name");let id=record("namespace-head",name.as_bytes().to_vec(),vec![]).id();let key=binding(&id,"//:namespace-head")?;let mut generation=vec![b'H'];generation.extend(id);Ok((key,generation))}
+pub fn head_read(s:&mut Store,name:&str)->Result<Option<(Vec<u8>,u64)>>{let(k,g)=head_keys(name)?;let value=s.backend.get(3,&k)?;let generation=s.backend.get(3,&g)?;match(value,generation){(None,None)=>Ok(None),(Some(v),Some(g))=>{ensure!(v.len()==33&&v[0]==1&&g.len()==8,"Corrupt: namespace head");Ok(Some((v[1..].to_vec(),u64::from_le_bytes(g.try_into().unwrap()))))},_=>bail!("Corrupt: incomplete head")}}
+pub fn resolve_blob(s:&mut Store,snapshot:&[u8],path:&str)->Result<Record>{let mut tx=Tx::new(s,0);let root=tx.root(snapshot)?;let e=tx.lookup(&root,path)?.context("Unavailable: namespace path")?;ensure!(e.kind==0,"namespace point source must be file");load(tx.s,&e.blob.unwrap(),"blob")}
+

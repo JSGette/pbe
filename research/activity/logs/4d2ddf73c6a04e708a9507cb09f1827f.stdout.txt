@@ -1,0 +1,20 @@
+ research/activity/actions.jsonl | 201 ++++++++++++++++++++++++++++++++++++++++
+ research/g2suite/build.py       |   4 +
+ 2 files changed, 205 insertions(+)
+diff --git a/research/g2suite/build.py b/research/g2suite/build.py
+index e6f1298..113abee 100644
+--- a/research/g2suite/build.py
++++ b/research/g2suite/build.py
+@@ -9,6 +9,10 @@ if not a.source:
+     reference=project/'src/reference';reference.mkdir(exist_ok=True)
+     shutil.copy2(ROOT/'research/native/src/slice/store.rs',reference/'store.rs')
+ env=dict(os.environ)
++# copy2 preserves mtimes; a shared Cargo target can otherwise reuse another
++# manifest's newer binary for the same package name. Force source revalidation.
++for source_file in project.rglob('*'):
++    if source_file.is_file():os.utime(source_file,None)
+ if os.name=='nt':assert base.drive.upper()=='E:';env['CARGO_HOME']=str(base/'cargo')
+ env.update(CARGO_TARGET_DIR=str(base/'target'),LIBCLANG_PATH=str(base/'tooling/clang/native'),RUSTFLAGS='-C target-cpu=native',
+            CFLAGS='/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native',
+ M research/activity/actions.jsonl
+ M research/g2suite/build.py

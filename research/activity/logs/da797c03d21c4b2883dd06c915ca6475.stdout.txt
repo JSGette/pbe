@@ -1,0 +1,53 @@
+s_peak":self.pending_peak,"stack_peak":self.stack_peak})}}
+pub struct Tx<'a>{pub s:&'a mut Store,pub q:u64,pending:BTreeMap<Vec<u8>,Record>,bytes:usize,pub stats:Stats}
+impl<'a> Tx<'a>{
+ pub fn new(s:&'a mut Store,q:u64)->Self{Self{s,q,pending:BTreeMap::new(),bytes:0,stats:Stats::default()}}
+ pub fn flush(&mut self)->Result<()>{if !self.pending.is_empty(){let rows:Vec<_>=self.pending.values().cloned().collect();put(self.s,&rows,&[],self.q)?;self.pending.clear();self.bytes=0;self.stats.flushes+=1;storage::fault("namespace_after_batch");}Ok(())}
+ pub fn stage(&mut self,r:Record)->Result<Vec<u8>>{let id=r.id();if self.pending.contains_key(&id){return Ok(id)}let bytes=r.encode()?.len();if self.pending.len()>=128||self.bytes+bytes>1<<20{self.flush()?;}self.stats.staged+=1;self.stats.encoded+=bytes as u64;self.bytes+=bytes;self.stats.pending_peak=self.stats.pending_peak.max(self.bytes);self.pending.insert(id.clone(),r);Ok(id)}
+ fn page(&mut self,id:&[u8])->Result<Page>{self.stats.reads+=1;let r=if let Some(r)=self.pending.get(id){r.clone()}else{load(self.s,id,"ns-page")?};decode(&r)}
+ pub fn blob(&mut self,data:Vec<u8>)->Result<Vec<u8>>{ensure!(data.len()<=65536,"blob bound");self.stage(record("blob",data,vec![]))}
+ pub fn root(&mut self,snapshot:&[u8])->Result<Vec<u8>>{let r=load(self.s,snapshot,"snapshot")?;ensure!(r.data==b"namespace/radix-v1"&&r.refs.len()==1,"invalid namespace snapshot");Ok(r.refs[0].clone())}
+ pub fn publish(&mut self,root:Vec<u8>,head:Option<(&str,u64)>)->Result<Value>{
+  let r=record("snapshot",b"namespace/radix-v1".to_vec(),vec![root.clone()]);let snapshot=self.stage(r)?;let mut changes=Vec::new();let mut generation=Value::Null;
+  if let Some((name,expected))=head{let (key,gkey)=head_keys(name)?;let actual=head_read(self.s,name)?;ensure!(actual.as_ref().map_or(0,|(_,g)|*g)==expected,"stale namespace generation");let next=expected.checked_add(1).context("generation overflow")?;changes.push((3,key,Some(bound(&snapshot))));changes.push((3,gkey,Some(next.to_le_bytes().to_vec())));generation=json!(next);}
+  storage::fault("namespace_before_head");let rows:Vec<_>=self.pending.values().cloned().collect();put_extra(self.s,&rows,&[(binding(&snapshot,"//:namespace")?,bound(&snapshot))],&changes,self.q)?;self.pending.clear();self.bytes=0;storage::fault("namespace_after_head");Ok(json!({"snapshot":hex(&snapshot),"root":hex(&root),"generation":generation,"stats":self.stats.value()}))
+ }
+ pub fn build(&mut self,n:usize,get:&dyn Fn(usize)->Entry)->Result<Vec<u8>>{
+  enum Work{Build(usize,usize),Join(Vec<u8>,Vec<(u8,u64)>)}
+  let mut work=vec![Work::Build(0,n)];let mut done:Vec<Link>=Vec::new();
+  while let Some(w)=work.pop(){self.stats.stack_peak=self.stats.stack_peak.max(work.len()+done.len()+1);match w{
+   Work::Build(lo,hi)=>{if hi-lo<=LEAF{let entries:Vec<_>=(lo..hi).map(get).collect();if let Some(r)=leaf(&entries)?{done.push(Link{id:self.stage(r)?,count:(hi-lo)as u64});continue;}}
+    ensure!(hi>lo+1,"entry cannot fit page");let a=get(lo).key();let b=get(hi-1).key();let common=a.iter().zip(&b).take_while(|(a,b)|a==b).count();ensure!(common<a.len().min(b.len()),"duplicate key");let prefix=a[..common].to_vec();let mut ranges=Vec::new();let mut start=lo;
+    while start<hi{let slot=get(start).key()[common];let(mut l,mut r)=(start+1,hi);while l<r{let m=l+(r-l)/2;if get(m).key()[common]==slot{l=m+1}else{r=m}}ranges.push((slot,start,l));start=l;}
+    work.push(Work::Join(prefix,ranges.iter().map(|(slot,l,r)|(*slot,(r-l)as u64)).collect()));for(_,l,r)in ranges.into_iter().rev(){work.push(Work::Build(l,r));}
+   },Work::Join(prefix,slots)=>{ensure!(done.len()>=slots.len(),"builder stack");let links=done.split_off(done.len()-slots.len());let children:Vec<_>=slots.iter().zip(links).map(|((slot,count),link)|{assert_eq!(*count,link.count);(*slot,link)}).collect();let count=children.iter().map(|(_,l)|l.count).sum();done.push(Link{id:self.stage(branch(&prefix,&children)?)?,count});}
+  }}ensure!(done.len()==1,"builder result");Ok(done.pop().unwrap().id)
+ }
+ fn collect_small(&mut self,children:&[(u8,Link)])->Result<Vec<Entry>>{let mut stack:Vec<_>=children.iter().rev().map(|(_,l)|l.id.clone()).collect();let mut out=Vec::new();while let Some(id)=stack.pop(){match self.page(&id)?{Page::Leaf(es)=>out.extend(es),Page::Branch(_,cs)=>stack.extend(cs.into_iter().rev().map(|(_,l)|l.id))}ensure!(out.len()<=LEAF,"collapse count mismatch");}Ok(out)}
+ fn collapse(&mut self,prefix:Vec<u8>,children:Vec<(u8,Link)>)->Result<Option<Link>>{
+  if children.is_empty(){return Ok(None)}if children.len()==1{return Ok(Some(children[0].1.clone()))}let count:u64=children.iter().map(|(_,l)|l.count).sum();
+  if count<=LEAF as u64{let es=self.collect_small(&children)?;ensure!(es.len()as u64==count,"Corrupt: subtree count");if let Some(r)=leaf(&es)?{return Ok(Some(Link{id:self.stage(r)?,count}))}}
+  Ok(Some(Link{id:self.stage(branch(&prefix,&children)?)?,count}))
+ }
+ pub fn edit(&mut self,root:&[u8],path:&str,replacement:Option<Entry>)->Result<Vec<u8>>{
+  path_valid(path)?;if let Some(e)=&replacement{e.validate()?;ensure!(e.path==path,"replacement path");}let key=symbols(path);let mut id=root.to_vec();let mut stack:Vec<(Vec<u8>,Vec<(u8,Link)>,u8)>=Vec::new();let mut result;
+  loop{self.stats.stack_peak=self.stats.stack_peak.max(stack.len()+1);match self.page(&id)?{
+   Page::Leaf(mut es)=>{match es.binary_search_by(|e|e.key().cmp(&key)){Ok(i)=>{ensure!(es[i].path==path,"case-fold collision");if let Some(e)=replacement.clone(){es[i]=e}else{es.remove(i);}},Err(i)=>{if let Some(e)=replacement.clone(){es.insert(i,e)}else{bail!("missing delete")}}}result=if es.is_empty(){None}else{Some(Link{id:self.build(es.len(),&|i|es[i].clone())?,count:es.len()as u64})};break;},
+   Page::Branch(prefix,children)=>{let common=prefix.iter().zip(&key).take_while(|(a,b)|a==b).count();if common<prefix.len(){let e=replacement.clone().context("missing delete")?;let oldslot=prefix[common];let newslot=key[common];let newid=self.build(1,&|_|e.clone())?;let old=Link{id:id.clone(),count:children.iter().map(|(_,l)|l.count).sum()};let mut cs=vec![(oldslot,old),(newslot,Link{id:newid,count:1})];cs.sort_by_key(|(slot,_)|*slot);result=self.collapse(prefix[..common].to_vec(),cs)?;break;}
+    let slot=*key.get(prefix.len()).context("Corrupt: prefix")?;if let Some((_,child))=children.iter().find(|(s,_)|*s==slot){id=child.id.clone();stack.push((prefix,children,slot));}else{let e=replacement.clone().context("missing delete")?;result=Some(Link{id:self.build(1,&|_|e.clone())?,count:1});stack.push((prefix,children,slot));break;}
+   }
+  }}
+  while let Some((prefix,mut children,slot))=stack.pop(){children.retain(|(s,_)|*s!=slot);if let Some(link)=result{children.push((slot,link));children.sort_by_key(|(s,_)|*s);}result=self.collapse(prefix,children)?;}
+  if let Some(link)=result{Ok(link.id)}else{self.stage(leaf(&[])?.unwrap())}
+ }
+ pub fn lookup(&mut self,root:&[u8],path:&str)->Result<Option<Entry>>{path_valid(path)?;let key=symbols(path);let mut id=root.to_vec();loop{match self.page(&id)?{Page::Leaf(es)=>return Ok(es.into_iter().find(|e|e.path==path
+import argparse,hashlib,json,shutil
+from pathlib import Path
+HERE=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--fast-identity',action='store_true');a=p.parse_args();base=Path(a.root);dest=base/('namespace-opt-source-'+a.version);shutil.copytree(base/'build-n3/source',dest)
+def edit(name,old,new):
+    p=dest/name;s=p.read_text();assert s.count(old)==1,(name,old);p.write_text(s.replace(old,new),encoding='utf-8',newline='\n')
+shutil.copy2(HERE/'namespace_batch.rs',dest/'src/namespace_batch.rs')
+p=dest/'src/namespace.rs';p.write_text(p.read_text()+'\ninclude!("namespace_batch.rs");\n',encoding='utf-8',newline='\n')
+old='for e in edits{let path=e["path"].as_str().context("edit path")?;let entry=if e["delete"]==true{None}else{Some(namespace_entry(&mut tx,e)?)};root=tx.edit(&root,path,entry)?;}'
+new='if c["sequential_edits"]==true{'+old+'}else{let mut changes=Vec::new();for e in edits{let pa

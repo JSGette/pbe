@@ -1,4 +1,6 @@
-> Новый этап: [пакетные правки CAS namespace и совместимый identity fast path](namespace-opt/REPORT.md), RFC v0.27. Windows/WSL: по240 fresh-clone paired samples,103 qualification case records, одинаковые итоговые CAS-ID и полный аудит каталогов. Выигрыш времени сопровождается ростом batch RSS; глубина1024 всё ещё не проходит25мс. Полный G1/M0 остаётся открытым.
+> Новый этап: [форматы namespace и хвосты задержек](namespace-layout/REPORT.md), RFC v0.28. Завершены480 замеров,348 qualification cases и126 полных аудитов Windows/WSL. Новый формат помогает общим данным, но unique-content deep-tree остаётся отрицательным контролем. Полный G1/M0 открыт.
+
+> Предыдущий этап: [пакетные правки CAS namespace и совместимый identity fast path](namespace-opt/REPORT.md), RFC v0.27. Windows/WSL: по240 fresh-clone paired samples,103 qualification case records, одинаковые итоговые CAS-ID и полный аудит каталогов. Выигрыш времени сопровождается ростом batch RSS; глубина1024 всё ещё не проходит25мс. Полный G1/M0 остаётся открытым.
 
 > Предыдущий этап: [страничный CAS namespace до10M записей](namespace/REPORT.md), RFC v0.26. На хост:42 qualification records,1591 samples, полный аудит записей и CAS-графа; matched durable controls и1000 старых snapshots. Плоское дерево проверено, глубина1024 даёт отрицательный latency result. Полный G1/M0 остаётся открытым.
 

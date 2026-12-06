@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace-layout\qualify.py", line 11, in <module>
+    scope={'__name__':'__main__','__file__':str(base)};exec(compile(source,str(base),'exec'),scope)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace\qualify.py", line 68, in <module>
+    s=c.ns(path,'seed',entries=[dict(path='plan.json',data=json.dumps(plan,sort_keys=True,separators=(',',':'))),dict(path='input',data='7\n')]);ctx=c.call(path,'seal',snapshot=s['snapshot'])['result']['context'];built=c.call(path,'build',context=ctx)['result'];exact=c.call(path,'exact',context=ctx)['result'];assert exact['roots']==built['roots'] and not exact['scheduler_entered']
+                                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\capture\common.py", line 73, in call
+    try:row=self.runner.call(request,expect=expect,env={'PBE_FAULT':fault} if fault else None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\runner.py", line 13, in call
+    row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\measure.py", line 70, in call
+    assert code==expect,(argv,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: (['E:\\pbe-m0-20261205\\g2suite\\build-n7\\pbe-g2-suite.exe', '{"op":"execution","action":"seal","path":"E:\\\\pbe-m0-20261205\\\\g2suite\\\\namespace-layout-windows-n7-qualification-v2\\\\actions","snapshot":"4fb65aed97631d5799464a365924e7f1897b00b48d57692c3b467910a52b364d","reference_put":false}', '--ack'], 2, '')

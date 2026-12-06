@@ -1,0 +1,78 @@
+# Форматы CAS namespace и хвосты задержек: полный отчёт
+
+Завершён ограниченный эксперимент Windows/WSL: **480 замеров,348 итоговых qualification case records,126 полных аудитов деревьев**. Все финальные проверки корректности прошли. Сжатие путей и крупные листья помогают деревьям с общими данными, но не закрывают общий случай глубокой иерархии с уникальными файлами. **G1/M0 остаются открытыми**; порог25мс не изменён.
+
+## Ключевые результаты
+
+- **windows**: depth1024 median 59.922→52.646мс, RSS max 14.590→10.762МиБ. Unique ladder median 155.645→744.368мс, RSS 17.875→19.586МиБ. Сравнение n6a→n8b; все5 samples/группу сохранены.
+- **windows,10M/k100**: median 114.421→96.281мс; исходный CAS 190.656→83.136МиБ. Однако encoded bytes staged 288884→916637: более крупные листья увеличивают объём перекодирования. Это не физическая write amplification устройства.
+- **windows, хвосты**: худший инструментированный sample 247.950мс, CPU 93.750мс; суммарные интервалы index_commit 82.716мс, checkpoint 100.680мс, pack_sync 1.252мс, close 21.586мс. Это локализация конкретного нового sample, не объяснение исходного941.832мс выброса.
+- **wsl**: depth1024 median 72.113→38.608мс, RSS max 20.000→16.250МиБ. Unique ladder median 158.311→600.486мс, RSS 23.000→23.254МиБ. Сравнение n6a→n8b; все5 samples/группу сохранены.
+- **wsl,10M/k100**: median 77.601→78.751мс; исходный CAS 190.656→83.136МиБ. Однако encoded bytes staged 288884→916637: более крупные листья увеличивают объём перекодирования. Это не физическая write amplification устройства.
+- **wsl, хвосты**: худший инструментированный sample 250.634мс, CPU 71.825мс; суммарные интервалы index_commit 106.323мс, checkpoint 89.840мс, pack_sync 7.328мс, close 4.833мс. Это локализация конкретного нового sample, не объяснение исходного941.832мс выброса.
+
+Дополнительно проверены12 направленных отказов чтения несовместимых snapshot (6/хост). Первый Windows probe ошибочно искал текст ошибки вstderr, тогда как native правильно вернул structured JSON error вstdout; исправлен только проверяющий harness, исходная попытка сохранена.
+
+`quota_checkpoint` выполняет `PRAGMA wal_checkpoint(TRUNCATE)` перед каждым CAS publish. В10M/k100 четыре публикации вызывают четыре checkpoint и четыре commit. Измеренные длительности указывают на повторное сохранение SQLite как отдельное направление оптимизации: проверить ограниченный по квоте WAL и менее частый checkpoint, сохранив FULL durability, atomic head, recovery и admission. Такой вариант здесь не реализован и не объявлен проверенным.
+
+Исходная точка — [n4/n5](../namespace-opt/REPORT.md), коммит `76484ea28179c77ec7d366fef4a94bb80af18c5c977255e2eb0fc24e6dca7eb3`. Полный протокол: [PROTOCOL](PROTOCOL.md); воспроизведение: [REPLAY](REPLAY.md); [журнал действий](../activity/actions.jsonl). Все большие CAS/сборки размещены на E: NTFS и ext4 WSL в VHDX на E:. Хосты используют одну машину и измерены последовательно.
+
+## Что реализовано
+
+| Вариант | Изменение | Совместимость |
+|---|---|---|
+| n5 | Предыдущий совместимый baseline без новых таймеров | radix-v1 |
+| n6a | n5 + 12 групп таймеров + генератор directory/file ladder | Те же CAS-ID, что n5 |
+| n7a | Front coding полных путей в листьях; упаковка символов абсолютного префикса ветви в4 бита; до128 entries | Новый домен radix-fc-v1/128, ns-page-fc128 |
+| n8b | Тот же codec, лист до2048 entries | Новый домен radix-fc-v1/2048, ns-page-fc2048 |
+
+Сохраняются32КиБ payload/64 прямые ссылки,128 records/1МиБ pending,квота4ГиБ,SQLite WAL/FULL и фактический cache8МиБ. Идентификаторы новых форматов сравниваются внутри формата; между форматами проверяется одинаковый семантический поток. Миграция старого формата не реализована: неподходящая версия snapshot явно отвергается. CAS и локальный AC остаются включёнными по умолчанию, output base не добавлен.
+
+Rust1.94.0: opt-level3, fat LTO, codegen-units1, panic abort, incremental off, target-cpu=native. C/C++: Windows /O2 /Ob3 /arch:AVX2; WSL -O3 -march=native -mtune=native. Точные исходники, Cargo.lock, версии, окружение и SHA бинарников находятся в архивах.
+
+## Метод и границы измерения
+
+На каждом хосте180 layout samples: три варианта × пять блоков ×12 сценариев. Flat10k/1M/10M сk1/100; directory depth1/16/128/1024; directory/file ladder depth1024 с4 общими или1023 уникальными blobs. Порядок вариантов циклически меняется. Ещё60 samples:30 попарных n5/n6a изменений10M/k100, порядок чередуется.
+
+Каждый edit начинается со свежей fsync-копии проверенного seed. Копирование, хеширование, lookup/head проверки и полные аудиты вне native timer. Проверены старые и новые значения, generation2, повторяемые canonical roots. Полностью прочитаны27 seeds и36 final-block деревьев/хост; независимая Python-модель проверяет записи, canonical codec, CAS hashes, counts/order и blobs, native scan подтверждает одинаковые semantic digests. Фоновых сборок/других кампаний во время замеров нет; медленные samples не удалялись.
+
+В таблицах median/p95 — миллисекунды native edit; p95 пяти samples равен максимуму, это не надёжная оценка редких хвостов. Для30 samples используется nearest-rank p95. RSS — OS peak процесса к ACK; Rust peak — только учтённые Rust allocations. Pending1МиБ не является полной ByteBudget. Логические file lengths/encoded bytes не доказывают физическую запись SSD/VHDX и не включают журнал ФС. Это namespace microbenchmarks, не end-to-end ускорение Bazel; предыдущий [Bazel comparison](../bazel-comparison/REPORT.md) остаётся отдельным экспериментом.
+
+## Все результаты layout
+
+### windows
+
+| Сценарий / entries или depth / k | Вариант | median мс | p95=max мс | RSS max МиБ | Rust peak max КиБ | reads | staged | encoded КиБ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| depth/1/1 | n6a | 3.524 | 3.806 | 7.961 | 32.3 | 1 | 3 | 0.2 |
+| depth/1/1 | n7a | 3.308 | 3.683 | 7.996 | 32.3 | 1 | 3 | 0.2 |
+| depth/1/1 | n8b | 3.422 | 3.865 | 7.988 | 32.3 | 1 | 3 | 0.2 |
+| depth/16/1 | n6a | 3.430 | 3.541 | 7.953 | 32.3 | 1 | 3 | 0.5 |
+| depth/16/1 | n7a | 3.345 | 3.928 | 7.988 | 32.3 | 1 | 3 | 0.3 |
+| depth/16/1 | n8b | 3.440 | 3.704 | 7.988 | 32.3 | 1 | 3 | 0.3 |
+| depth/128/1 | n6a | 4.390 | 8.997 | 8.141 | 128.2 | 1 | 3 | 16.8 |
+| depth/128/1 | n7a | 4.053 | 4.451 | 8.027 | 58.8 | 1 | 3 | 1.3 |
+| depth/128/1 | n8b | 4.256 | 4.568 | 8.027 | 58.8 | 1 | 3 | 1.3 |
+| depth/1024/1 | n6a | 59.922 | 63.274 | 14.590 | 5415.9 | 1009 | 1011 | 2124.8 |
+| depth/1024/1 | n7a | 60.266 | 80.282 | 12.234 | 3420.9 | 897 | 899 | 888.5 |
+| depth/1024/1 | n8b | 52.646 | 53.087 | 10.762 | 2213.1 | 1 | 3 | 9.2 |
+| ladder-shared/1024/1 | n6a | 151.089 | 167.779 | 17.910 | 7790.1 | 2031 | 2033 | 4277.6 |
+| ladder-shared/1024/1 | n7a | 145.049 | 145.831 | 16.312 | 6484.6 | 1919 | 1921 | 2018.6 |
+| ladder-shared/1024/1 | n8b | 100.672 | 110.755 | 13.742 | 4488.9 | 1 | 3 | 17.3 |
+| ladder-unique/1024/1 | n6a | 155.645 | 210.840 | 17.875 | 7792.8 | 2031 | 2033 | 4277.7 |
+| ladder-unique/1024/1 | n7a | 172.104 | 195.805 | 16.641 | 6515.8 | 1919 | 1921 | 2020.5 |
+| ladder-unique/1024/1 | n8b 
+The current quota path performs wal_checkpoint(TRUNCATE) before every CAS
+publish: the10M/k100 edit has four checkpoints and four commits. Their observed
+durations justify a separate bounded-WAL/checkpoint-cadence experiment, with
+FULL durability, quota/admission, atomic heads and recovery preserved. This
+study does not implement or qualify that optimization.
+
+Qualification exposed and retained an invalid long-component fixture, a missed
+action snapshot discriminator, and a shared Cargo-target stale artifact.
+The build harness now refreshes copied source mtimes; n8b exactly reproduces
+n8a source content but has the correctly compiled codec. All final binaries
+pass independent format/canonical oracles before timing. SourceFs completeness,
+coherent live ingress, owner-complete ByteBudget, native Mac/ARM, G0/S14 and all
+remaining M0 gates remain open. No output-base analogue is introduced.
+

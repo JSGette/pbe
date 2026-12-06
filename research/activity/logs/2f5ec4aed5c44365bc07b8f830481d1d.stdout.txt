@@ -1,0 +1,13 @@
+arena.rs na");Ok(())
+ }
+ pub fn quota_checkpoint(&self)->Result<()> {
+  let Backend::Sql(db)=&self.backend else{bail!("SQLite required")};
+  let(busy,log,done):(i64,i64,i64)=db.query_row("PRAGMA wal_checkpoint(TRUNCATE)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+  ensure!(busy==0&&log<=0&&done<=0,"Backpressure: checkpoint busy");Ok(())
+ }
+ pub fn quota_inventory(&self,total:u64)->Result<Value>{
+  let(mut packs,mut metadata,mut count)=(0u64,0u64,0);let mut files=BTreeMap::new();
+  for item in fs::read_dir(&self.dir)?{let e=item?;ensure!(e.file_type()?.is_file(),"unexpected non-regular quota entry");
+   let name=e.file_name().to_string_lossy().to_string();let bytes=e.metadata()?.len();
+   if name.starts_with("pack-")&&name.ends_with(".dat"){packs=packs.checked_add(bytes).context("pack sum overflow")?;count+=1;}
+   else{ensure!(matches!(name.as_str(),"index.db"|"index.db-wal"|"index.db-shm"|"index.db-journal"|"gc.lock"|"writer.lock"|"quota.json"),"unexpected quota 

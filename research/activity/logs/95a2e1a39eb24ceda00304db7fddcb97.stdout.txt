@@ -1,0 +1,215 @@
+# Namespace layout and latency attribution protocol
+
+Parent76484ea; previous n5 evidence retained. Windows/WSL on E:-backed storage,
+serial host campaigns, O3/fat LTO/native CPU, WAL/FULL,8MiB SQLite cache,
+4GiB quota,128 records/1MiB pending unchanged. No production/G1 claim.
+
+Observed Windows10M/k100 tail:941.832ms native,78.125ms CPU,2.219ms open;
+normal107.556â€“209.581ms,62.5â€“78.125ms CPU. Exact algorithm counters,
+allocations and OS read/write counts/bytes match. This supports off-CPU delay,
+not an established SSD/scheduler/antivirus cause. First add phase telemetry:
+put prepare/lookup/total; quota/admission/checkpoint; pack write/fsync;
+index apply/commit; namespace work/publication; Store close. Timings overlap
+where nested; never sum inclusive scopes. Preserve every sample/outlier.
+
+n6 = n5 plus phase telemetry and generated ladder fixture; original CAS IDs.
+n7 = n6 plus front-coded leaf paths and packed4-bit absolute branch prefixes,
+128-entry leaf cap. n8 = n7 with2048-entry cap. Both new codecs retain32KiB
+payload/64 direct refs limits; distinct snapshot/page domain names. No silent
+read/migration of old snapshots. The grouped-collapse byte lower bound must
+be re-derived for compressed paths (at least7 bytes/entry plus page header).
+
+Hypothesis: compression reduces bytes; higher leaf cap allows compression to
+reduce deep-chain page count. Counterexample probe: directory/file ladder,
+shared4 versus unique blobs, depth1024 including file component.64-ref bound
+may still force pathological chains. Do not select solely on all-directory
+depth1024 or shared-blob wide seeds. No ref-indirection/tree rewrite in this
+slice; a failure is a reportable representation decision.
+
+Qualification before final timing: inherited namespace correctness, independent
+canonical codec/root oracle, front-code prefix/case/path-length boundaries,
+127/128/129 and2047/2048/2049 counts,64/65 unique refs, mixed edits,
+deep/ladder delete/revert, range and old/new snapshots, corruption, stale heads,
+quota rejection/retry,8/16 readers, crashes and action/local-AC integration.
+Adapt only fixture sizes where compression would prevent reaching the declared
+fault/admission boundary; preserve both old checks and the adaptation reason.
+
+Tail attribution: n5 versus n6,30 fresh-clone10M/k100 edits each, rotating
+order; same bytes/seed, compare exact roots/counters and profiler overhead.
+No fsync disable, host tuning, or slow-sample deletion. Distinguish reproduced
+phase attribution from the original uninstrumented spike, which cannot be
+retroactively attributed to a syscall.
+
+Layout benchmark: n6/n7/n8,5 rotating-order blocks; each on a fresh quiescent
+copy of its own format-specific seed. Flat10k/1M/10M with k1/100; directory
+depth1/16/128/1024; ladder depth1024 shared4/unique blobs.180 edit samples/host.
+Copy/fsync and all independent audits outside timing; no concurrent build/copy
+campaign/hash.30+30 tail samples produce240 total edit samples/host.
+Every case validates old/new point values and head generation; canonical IDs
+are checked within a format, semantic stream digests across formats. Fully
+audit every seed and final-block final tree; report persisted bytes/records,
+peak RSS/Rust allocation, page accesses/pack reads and phase timings.
+
+Keep5-sample p95=max clearly distinguished from30-sample nearest-rank p95.
+Original25ms single-small-edit gate unchanged. Stop after all candidates and
+negative controls are tested, archives verified, full report/RFC/ledger and
+source pushed to the existing PoC branch with publication readback. Full
+SourceFs, all M0 gates, native Mac/ARM and long-lived soak remain separate.
+
+Pre-measurement build receipt: initial Windows n6 failed (module before crate
+inner attribute; missing storage-module Instant qualification). Retain failed
+source/build logs. Fixed telemetry candidate is n6a; protocol references to
+n6 mean this same-format candidate. No timings were collected for failed n6.
+
+Qualification retained failures: the first4096-byte test used240-byte path
+components, violating the inherited128-byte component policy; corrected to
+31Ã—127-byte components plus128-byte final name. No native change for this.
+n7 passed namespace checks but action seal rejected its snapshot: forest's
+format dispatch still named radix-v1. Final n7a/n8a fix this dispatch only;
+n7/n8 source/build evidence is retained. Final candidates: n6a/n7a/n8a.
+import argparse,hashlib,json,shutil
+from pathlib import Path
+HERE=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True,choices=['n6a','n7a','n8a']);a=p.parse_args();base=Path(a.root);dest=base/('namespace-layout-source-'+a.version);shutil.copytree(base/'build-n5/source',dest)
+def edit(name,old,new):
+    p=dest/'src'/name;s=p.read_text();assert s.count(old)==1,(name,old);p.write_text(s.replace(old,new),encoding='utf-8',newline='\n')
+shutil.copy2(HERE/'phase_trace.rs',dest/'src/phase_trace.rs')
+edit('main.rs','#![allow(dead_code)]','#![allow(dead_code)]\nmod phase_trace;')
+edit('indexed_put.rs',' let prepared=',' let _put_clock=crate::phase_trace::Scope::new(0);let phase_clock=Instant::now();\n let prepared=')
+edit('indexed_put.rs',' let mut indices=',' crate::phase_trace::add(1,phase_clock);let phase_clock=Instant::now();\n let mut indices=')
+edit('indexed_put.rs',' s.cas_publish(&rows,&extra,q)',' crate::phase_trace::add(2,phase_clock);s.cas_publish(&rows,&extra,q)')
+edit('cas_store.rs','  ensure!(!self.quota_pending()?,','  let phase_clock=Instant::now();ensure!(!self.quota_pending()?,')
+edit('cas_store.rs','self.quota_admit(total,bytes,false)?;self.quota_checkpoint()?;','self.quota_admit(total,bytes,false)?;crate::phase_trace::add(3,phase_clock);let phase_clock=Instant::now();self.quota_checkpoint()?;crate::phase_trace::add(4,phase_clock);')
+edit('storage.rs','self.pack.write_all(&packed)?;fault("after_pack_write");self.pack.sync_all()?;fault("after_pack_sync");changes.extend_from_slice(extra);self.backend.apply(&changes)?;', 'let phase_clock=Instant::now();self.pack.write_all(&packed)?;crate::phase_trace::add(5,phase_clock);fault("after_pack_write");let phase_clock=Instant::now();self.pack.sync_all()?;crate::phase_trace::add(6,phase_clock);fault("after_pack_sync");changes.extend_from_slice(extra);let phase_clock=Instant::now();self.backend.apply(&changes)?;crate::phase_trace::add(7,phase_clock);')
+edit('storage.rs','fault("before_index_commit");tx.commit()?;','fault("before_index_commit");let phase_clock=Instant::now();tx.commit()?;crate::phase_trace::add(8,phase_clock);')
+edit('namespace_api.rs','let mut root;','let mut root;let work_clock=Instant::now();')
+edit('namespace_api.rs','  tx.publish(root,head.map(|name|(name,expected)))?','  crate::phase_trace::add(9,work_clock);let publish_clock=Instant::now();let published=tx.publish(root,head.map(|name|(name,expected)))?;crate::phase_trace::add(10,publish_clock);published')
+old=' Ok(json!({"result":result,"inventory":s.quota_inventory(q)?,"recovery":recovery,"open_ns":open_ns,"pack_read_bytes":s.pack_read_bytes,"memory":s.backend.memory()?}))'
+new=' let mut output=json!({"result":result,"inventory":s.quota_inventory(q)?,"recovery":recovery,"open_ns":open_ns,"pack_read_bytes":s.pack_read_bytes,"memory":s.backend.memory()?});let close_clock=Instant::now();drop(s);crate::phase_trace::add(11,close_clock);output["phase_trace"]=crate::phase_trace::value();Ok(output)'
+edit('namespace_api.rs',old,new)
+old='  }else if let Some(depth)=c["depth"].as_u64()'
+new='''  }else if c["ladder"]==true{let depth=n(c,"depth",1024)as usize;ensure!((2..=1024).contains(&depth),"ladder depth");let mut es=Vec::new();for i in 1..depth{let path=vec!["d";i].join("/");es.push(namespace::Entry{path:path.clone(),kind:1,executable:false,blob:None});let data=format!("ladder-{}",if c["unique"]==true{i}else{i%4});let blob=tx.blob(data.into_bytes())?;es.push(namespace::Entry{path:format!("{path}/f"),kind:0,executable:false,blob:Some(blob)});}es.sort_by_key(|e|e.path.to_ascii_lowercase());root=tx.build(es.len(),&|i|es[i].clone())?;
+  }else if let Some(depth)=c["depth"].as_u64()'''
+edit('namespace_api.rs',old,new)
+if a.version!='n6a':
+    cap=128 if a.version=='n7a' else 2048;kind=f'ns-page-fc{cap}';snap=f'namespace/radix-fc-v1/{cap}'
+    p=dest/'src/namespace.rs';s=p.read_text();start=s.index('fn leaf(');end=s.index('#[derive(Default)]pub struct Stats',start)
+    s=s[:start]+(HERE/'fc_codec.rs').read_text()+'\n'+s[end:];s=s.replace('const LEAF:usize=128;',f'const LEAF:usize={cap};\nconst PAGE_KIND:&str="{kind}";').replace('"ns-page"',f'"{kind}"').replace('namespace/radix-v1',snap);p.write_text(s,encoding='utf-8',newline='\n')
+    edit('namespace_api.rs','load(tx.s,&root,"ns-page")',f'load(tx.s,&root,"{kind}")')
+    edit('forest.rs','root.data==b"namespace/radix-v1"',f'root.data==b"{snap}"')
+import sys,json,shutil,importlib.util
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+spec=importlib.util.spec_from_file_location('capture_common',HERE.parent/'capture/common.py')
+capture=importlib.util.module_from_spec(spec);spec.loader.exec_module(capture)
+save,sha,ident,binding=capture.save,capture.sha,capture.ident,capture.binding
+class Campaign(capture.Campaign):
+    def __init__(self,*args):
+        super().__init__(*args);self.monitor=False
+        dest=self.out/'namespace-harness';dest.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,dest/p.name)
+        p=self.out/'provenance.json';v=json.loads(p.read_text());v['namespace_sources']={f.name:sha(f) for f in dest.iterdir()};save(p,v)
+    def ns(self,path,action='inspect',**kw):
+        v=self.call(path,action,op='namespace',**kw)
+        return v.get('result',v) if kw.get('expect',0)==0 else v
+"""Independent codec/root oracle and streaming audit of every persisted entry."""
+import hashlib,sqlite3,struct
+from nscommon import ident
+def symbols(path):
+    return bytes(x for b in path.lower().encode('ascii') for x in (1+(b>>4),1+(b&15)))+b'\0'
+def entry(path,data='7\n',kind=0,executable=False):
+    return dict(path=path,kind=kind,executable=executable,blob=None if kind==1 else ident('blob',data.encode()).hex())
+def leaf(es):
+    refs=sorted({bytes.fromhex(e['blob']) for e in es if e['blob']})
+    if len(es)>128 or len(refs)>64:return None
+    data=b'\0'+struct.pack('<H',len(es))
+    for e in es:
+        p=e['path'].encode();data+=struct.pack('<H',len(p))+p+bytes((e['kind'],int(e['executable']),255 if e['blob'] is None else refs.index(bytes.fromhex(e['blob']))))
+    return None if len(data)>32768 else (data,refs)
+def canonical(entries):
+    keys={e['path']:symbols(e['path']) for e in entries}
+    es=sorted(entries,key=lambda e:keys[e['path']]);assert len({keys[e['path']] for e in es})==len(es)
+    work=[('build',es)];done=[]
+    while work:
+        task=work.pop()
+        if task[0]=='build':
+            group=task[1];r=leaf(group)
+            if r is not None:done.append(ident('ns-page',*r));continue
+            a,b=keys[group[0]['path']],keys[group[-1]['path']];n=next(i for i,(x,y) in enumerate(zip(a,b)) if x!=y);prefix=a[:n]
+            groups=[]
+            for e in group:
+                slot=keys[e['path']][n]
+                if not groups or groups[-1][0]!=slot:groups.append((slot,[]))
+                groups[-1][1].append(e)
+            work.append(('join',prefix,[(s,len(g)) for s,g in groups]));work.extend(('build',g) for _,g in reversed(groups))
+        else:
+            _,prefix,slots=task;refs=done[-len(slots):];del done[-len(slots):]
+            data=b'\1'+struct.pack('<H',len(prefix))+prefix+bytes([len(slots)])+b''.join(bytes([s])+struct.pack('<Q',n) for s,n in slots)
+            done.append(ident('ns-page',data,refs))
+    assert len(done)==1;return dict(root=done[0].hex(),snapshot=ident('snapshot',b'namespace/radix-v1',done).hex())
+import argparse,hashlib,json,zipfile
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args();base=Path(a.root);out=Path(__file__).parent/'evidence';out.mkdir(exist_ok=True);target=out/(a.host+'.zip');assert not target.exists();files=[];binaries={}
+for path in sorted(base.iterdir()):
+    if path.name.startswith('namespace-opt-') or path.name in ['build-n3','build-n4','build-n5']:
+        if path.is_file() and path.suffix=='.json':files.append(path)
+        elif path.is_dir():files.extend(p for p in path.rglob('*') if p.is_file() and p.suffix in ['.json','.jsonl','.py','.rs','.md','.toml','.lock','.txt'] and 'target' not in p.parts)
+for version in ['n3','n4','n5']:
+    build=json.loads((base/f'build-{version}/build.json').read_text());binary=build['binary'];actual=hashlib.sha256(Path(binary['path']).read_bytes()).hexdigest();assert actual==binary['sha256'];binaries[version]=actual
+manifest={}
+with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+    for path in sorted(files):
+        name=path.relative_to(base).as_posix();data=path.read_bytes();assert name not in manifest;manifest[name]=dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest());info=zipfile.ZipInfo(name,date_time=(2026,12,6,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
+record=dict(host=a.host,archive=target.name,archive_bytes=target.stat().st_size,archive_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),files=manifest,binary_hashes=binaries,scope='n3/n4/n5 source/builds; both candidate qualifications; 240 fresh-clone paired samples; full seed/final-entry/catalogue audits; exact controls and ACK receipts. Packs/SQLite/binaries stay on SSD and are reproducible, not embedded.')
+(out/(a.host+'-manifest.json')).write_text(json.dumps(record,indent=2),encoding='utf-8',newline='\n');print(json.dumps({k:v for k,v in record.items() if k!='files'}));print('files',len(manifest))
+# Same-format namespace optimization replay
+
+Use a fresh SSD root, Python with psutil, Rust1.94.0 and the pinned offline Cargo
+dependencies/toolchain in the build receipts. Windows used E: NTFS; WSL ext4
+resides in an E:-backed VHDX. Both hosts share hardware; execute them serially.
+
+The evidence archives contain exact build-n3/n4/n5/source trees. Build those
+sources with `research/g2suite/build.py --root ROOT --version VERSION --source
+EXTRACTED/build-VERSION/source`. This selects O3/fat LTO/one codegen unit/native
+CPU and platform C optimization flags. Native-CPU binaries require rebuilding
+on another CPU. To reconstruct n4/n5 from n3 instead, use:
+
+```text
+python research/namespace-opt/prepare.py --root ROOT --version n4
+python research/namespace-opt/prepare.py --root ROOT --version n5 --fast-identity
+```
+
+Then build each generated `ROOT/namespace-opt-source-VERSION`. Source/build
+and campaign directories are create-only. Preserve original evidence rather
+than replacing it with a replay. Run each command to completion in this order:
+
+```text
+python research/namespace-opt/qualify.py --root ROOT --version n4 --host HOST --name namespace-opt-HOST-n4-qualification
+python research/namespace-opt/qualify.py --root ROOT --version n5 --host HOST --name namespace-opt-HOST-n5-qualification
+python research/namespace-opt/benchmark.py --root ROOT --host HOST
+python research/namespace-opt/catalog.py --root ROOT --host HOST
+python research/namespace-opt/summarize.py --root ROOT --host HOST
+python research/namespace-opt/collect.py --root ROOT --host HOST
+```
+
+HOST is windows or wsl. Do not run builds, copying, hashing, another campaign
+or audits alongside native timings. The benchmark makes n3 seeds once, verifies
+every entry, hashes the quiescent seed, then makes and fsyncs a separate clone
+outside each edit timer. It retains all 240 samples, including slow ones, and
+rotates variant order in five blocks. No sample reruns or exclusions.
+Each sample publishes generation2 and verifies old/new snapshots. After timing,
+it fully scans the nine final-block bulk trees. catalog.py then reads all their
+records and validates locators, identities, edges, bindings and reachability.
+
+Expected rejection/crash exits2/86 remain in native receipts. Each invocation,
+config/control file, stdout, ACK OS peak, process CPU/wall and file inventory is
+retained. DB/packs/binaries stay on SSD; the archive carries the exact source,
+build/harness/control/receipt data needed to reproduce them. No device-cold or
+host physical-volume amplification claim. File-length growth excludes global
+filesystem journal, compression, allocation granularity and VHDX blocks.
+
+After both hosts: `python research/namespace-opt/audit.py` verifies archive,
+source and harness hashes; command pairing; timing/RSS bindings; every aggregate;
+and equal roots across variants/hosts. It is also usable offline against shipped
+archives. `python research/namespace-opt/write_report.py` renders the report and

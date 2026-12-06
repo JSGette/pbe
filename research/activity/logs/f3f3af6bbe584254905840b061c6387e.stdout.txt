@@ -1,0 +1,20 @@
+syntax valid 12
+xt()+'\n'+s[end:];s=s.replace('const LEAF:usize=128;',f'const LEAF:usize={cap};\nconst PAGE_KIND:&str="{kind}";').replace('"ns-page"',f'"{kind}"').replace('namespace/radix-v1',snap);p.write_text(s,encoding='utf-8',newline='\n')
+    edit('namespace_api.rs','load(tx.s,&root,"ns-page")',f'load(tx.s,&root,"{kind}")')
+    edit('forest.rs','root.data==b"namespace/radix-v1"',f'root.data==b"{snap}"')
+    edit('namespace_batch.rs','3+survivors*(5+(prefix.len()/2)as u64)','3+survivors*7')
+for name in ['storage.rs','cas_store.rs']:
+    p=dest/'src'/name;s=p.read_text();p.write_text(s.replace('phase_clock=Instant::now()','phase_clock=std::time::Instant::now()'),encoding='utf-8',newline='\n')
+receipt=dict(parent='build-n5/source',version=a.version,trace=True,leaf_cap=128 if a.version!='n8a' else 2048,front_coded=a.version!='n6a',sources={p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()})
+(base/('namespace-layout-source-'+a.version+'.json')).write_text(json.dumps(receipt,indent=2),encoding='utf-8',newline='\n');print(json.dumps(dict(source=str(dest),files=len(receipt['sources']))))
+
+import argparse,json,random,subprocess,sqlite3
+from pathlib import Path
+from nscommon import Campaign,save,capture
+from nsmodel import canonical,entry,audit
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--host',required=True);p.add_argument('--name',required=True);a=p.parse_args()
+c=Campaign(a.root,a.version,a.name,a.host);cases=[]
+def note(name,**kw):cases.append(dict(case=name,status='pass',**kw));save(c.out/'qualification.json',cases);print(json.dumps(cases[-1]),flush=True)
+def init(name,q=128<<20):path=c.out/name;c.ns(path,'init',quota=q);return path
+def verify(path,v,es):
+    want=canonical(es);assert v['snapshot']==want['snapshot'] and v['root']==want['root

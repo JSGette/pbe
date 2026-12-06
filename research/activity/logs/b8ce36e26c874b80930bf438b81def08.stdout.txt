@@ -1,0 +1,4 @@
+pub fn root(&mut self,snapshot:&[u8])->Result<Vec<u8>>{let r=load(self.s,snapshot,"snapshot")?;ensure!(r.data==b"namespace/radix-fc-v1/2048"&&r.refs.len()==1,"invalid namespace snapshot");Ok(r.refs[0].clone())}
+ pub fn publish(&mut self,root:Vec<u8>,head:Option<(&str,u64)>)->Result<Value>{
+  let r=record("snapshot",b"namespace/radix-fc-v1/2048".to_vec(),vec![root.clone()]);let snapshot=self.stage(r)?;let mut changes=Vec::new();let mut generation=Value::Null;
+  if let Some((name,expected))=head{let (key,gkey)=head_keys(name)?;let actual=head_read(self.s,name)?;ensure!(actual.as_ref().map_or(0,|(_,g)|*g)==expected,"stale namespace generation");let next=expected.checked_add(1).context("generati

@@ -1,0 +1,67 @@
+pub fn range(&mut self,root:&[u8],start:&str,offset:u64,limit:u64,include:bool)->Result<Value>{
+  let target=if start.is_empty(){vec![]}else{path_valid(start)?;symbols(start)};let mut stack=vec![root.to_vec()];let mut skipped=0;let mut count=0;let mut entries=Vec::new();let mut digest=Sha256::new();let mut first=Value::Null;let mut last=Value::Null;
+  while let Some(id)=stack.pop(){self.stats.stack_peak=self.stats.stack_peak.max(stack.len()+1);match self.page(&id)?{
+   Page::Leaf(es)=>for e in es{if e.key()<target{continue}if skipped<offset{skipped+=1;continue}let bytes=serde_json::to_vec(&e.value())?;digest.update((bytes.len()as u64).to_le_bytes());digest.update(bytes);if count==0{first=e.value()}last=e.value();if include{ensure!(entries.len()<1024,"range response bound");entries.push(e.value());}count+=1;if count==limit{return Ok(json!({"count":count,"skipped":skipped,"first":first,"last":last,"digest":hex(&digest.finalize()),"entries":entries}));}},
+   Page::Branch(prefix,cs)=>for(slot,child)in cs.into_iter().rev(){let mut bound=prefix.clone();bound.push(slot);let smaller=bound.iter().zip(&target).find(|(a,b)|a!=b).is_some_and(|(a,b)|a<b);if !smaller{stack.push(child.id)}}
+  }}Ok(json!({"count":count,"skipped":skipped,"first":first,"last":last,"digest":hex(&digest.finalize()),"entries":entries}))
+ }
+}
+fn head_keys(name:&str)->Result<(Vec<u8>,Vec<u8>)>{ensure!(!name.is_empty()&&name.len()<=128,"head name");let id=record("namespace-head",name.as_bytes().to_vec(),vec![]).id();let key=binding(&id,"//:namespace-head")?;let mut generation=vec![b'H'];generation.extend(id);Ok((key,generation))}
+pub fn head_read(s:&mut Store,name:&str)->Result<Option<(Vec<u8>,u64)>>{let(k,g)=head_keys(name)?;let value=s.backend.get(3,&k)?;let generation=s.backend.get(3,&g)?;match(value,generation){(None,None)=>Ok(None),(Some(v),Some(g))=>{ensure!(v.len()==33&&v[0]==1&&g.len()==8,"Corrupt: namespace head");Ok(Some((v[1..].to_vec(),u64::from_le_bytes(g.try_into().unwrap()))))},_=>bail!("Corrupt: incomplete head")}}
+pub fn resolve_blob(s:&mut Store,snapshot:&[u8],path:&str)->Result<Record>{let mut tx=Tx::new(s,0);let root=tx.root(snapshot)?;let e=tx.lookup(&root,path)?.context("Unavailable: namespace path")?;ensure!(e.kind==0,"namespace point source must be file");load(tx.s,&e.blob.unwrap(),"blob")}
+
+include!("namespace_batch.rs");
+
+import hashlib,json,os,shutil,sqlite3,subprocess,sys,threading,time,psutil
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'g2suite'))
+from runner import Runner,OriginalRunner
+MiB=1<<20
+def save(path,data):Path(path).write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def ident(kind,data,refs=()):
+    k=kind.encode();h=hashlib.sha256(b'PBE/native-slice/record/v1\0')
+    h.update(len(k).to_bytes(8,'little')+k+len(data).to_bytes(8,'little')+data+len(refs).to_bytes(8,'little'))
+    for r in refs:h.update(r.hex().encode())
+    return h.digest()
+def binding(ctx,label='//:result'):
+    b=label.encode();return b'B'+bytes.fromhex(ctx)+len(b).to_bytes(2,'big')+b
+def oracle(shape,n,base=7):
+    blob=ident('blob',f'{base}\n'.encode());plan=ident('plan',json.dumps(dict(count=n,shape=shape),separators=(',',':'),sort_keys=True).encode(),[blob]);ctx=ident('context',b'composition/v1',[plan])
+    value={'chain':base+n-1,'fanout':n*base+n*(n+1)//2,'hot':(base+1)*n,'branch':17 if base%2==0 else 23,'failure':-1}[shape]
+    root=ident('target',value.to_bytes(8,'little',signed=True),[ctx])
+    return dict(source=blob.hex(),plan=plan.hex(),context=ctx.hex(),root=root.hex(),value=value)
+def inventory(path):
+    files={}
+    if path.exists():
+        for p in path.iterdir():
+            try:files[p.name]=p.stat().st_size
+            except FileNotFoundError:pass
+    return dict(files=files,total=sum(files.values()))
+def verify_catalog(path):
+    db=sqlite3.connect(path/'index.db');assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
+    rows=db.execute('SELECT k,v FROM cas_records ORDER BY k').fetchall();keys={k for k,_ in rows};edges=[]
+    for key,loc in rows:
+        assert len(key)==32 and len(loc)==48
+        gen=int.from_bytes(loc[:4],'little');off=int.from_bytes(loc[4:12],'little');length=int.from_bytes(loc[12:16],'little')
+        with (path/f'pack-{gen:08}.dat').open('rb') as f:f.seek(off);v=f.read(length)
+        assert hashlib.sha256(v).digest()==loc[16:] and v[:4]==b'PBC1'
+        k=v[4];d=int.from_bytes(v[5:13],'little');r=int.from_bytes(v[13:17],'little');assert len(v)==17+k+d+32*r
+        kind=v[17:17+k].decode();data=v[17+k:17+k+d];refs=[v[x:x+32] for x in range(17+k+d,len(v),32)]
+        assert ident(kind,data,refs)==key and all(x in keys for x in refs)
+        edges.extend((key+i.to_bytes(8,'big'),child) for i,child in enumerate(refs))
+    assert sorted(edges)==db.execute('SELECT k,v FROM cas_edges ORDER BY k').fetchall()
+    bindings=db.execute("SELECT k,v FROM cas_bindings WHERE substr(k,1,1)=x'42'").fetchall()
+    assert all(len(v)==33 and v[1:] in keys for _,v in bindings)
+    db.close();return dict(records=len(rows),edges=len(edges),bindings=len(bindings))
+class Campaign:
+    def __init__(self,base,version,name,host):
+        self.base=Path(base);self.out=self.base/name;self.out.mkdir(exist_ok=False)
+        self.binary=self.base/f'build-{version}'/('pbe-g2-suite.exe' if os.name=='nt' else 'pbe-g2-suite');self.runner=Runner(self.binary,self.out);self.rows=[];self.monitor=True
+        harness=self.out/'harness';harness.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,harness/p.name)
+        save(self.out/'provenance.json',dict(host=host,version=version,binary_sha256=sha(self.binary),sources={p.name:sha(p) for p in harness.iterdir()}))
+    def call(self,path,action='inspect',expect=0,fault=None,op='execution',**kw):
+        config=dict(op=o
