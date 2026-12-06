@@ -1,0 +1,1760 @@
+{
+  "hosts": {
+    "windows": {
+      "process_receipts": 816,
+      "interactive_processes": 83,
+      "concurrent_processes": 32,
+      "proof_cases": 19,
+      "supplemental_cases": 1,
+      "proof_calls": 217,
+      "boundary_calls": 13,
+      "bench_calls": 340,
+      "boundary": {
+        "status": "pass",
+        "host": "windows",
+        "binary_sha256": "a212c551faa0c16a5157789a3decd00876c8e96f195234b022b61f52c8204931",
+        "at_limit": {
+          "files": {
+            "gc.lock": 0,
+            "index.db": 20480,
+            "index.db-shm": 32768,
+            "index.db-wal": 4152,
+            "pack-00000000.dat": 4194304,
+            "pack-00000001.dat": 2097152,
+            "pack-00000002.dat": 2097152,
+            "quota.json": 57,
+            "writer.lock": 0
+          },
+          "total": 8446065,
+          "packs": 8388608
+        },
+        "rejected_after": {
+          "files": {
+            "gc.lock": 0,
+            "index.db": 20480,
+            "index.db-shm": 32768,
+            "index.db-wal": 4152,
+            "pack-00000000.dat": 4194304,
+            "pack-00000001.dat": 2097152,
+            "pack-00000002.dat": 2097152,
+            "quota.json": 57,
+            "writer.lock": 0
+          },
+          "total": 8446065,
+          "packs": 8388608
+        },
+        "reclaimed": {
+          "pinned": false,
+          "reclaimed_bytes": 6291456,
+          "removed": 2,
+          "scanned": 2
+        },
+        "catalog": [
+          {
+            "id": 2,
+            "generation": 2,
+            "offset": 0,
+            "bytes": 1048576,
+            "sha256": "08f4e243536f22760de9e69b70c52ffa183c22b69942e2e7e1ac450a1337b1e7"
+          },
+          {
+            "id": 3,
+            "generation": 2,
+            "offset": 1048576,
+            "bytes": 1048576,
+            "sha256": "a7cdaa6ef9fb3f7d4cead1327afc6556d8c1a4c76a44e725680cb015e58f6b5b"
+          },
+          {
+            "id": 999,
+            "generation": 2,
+            "offset": 2097152,
+            "bytes": 1048576,
+            "sha256": "3cc94755f90c05ddcf700433e93264eb92dcf91cb9965fae599daecb24db4211"
+          }
+        ],
+        "calls": 13
+      },
+      "metrics": [
+        {
+          "quota_mib": 16,
+          "category": "cancel-reservation",
+          "roundtrip_ms": {
+            "n": 5,
+            "p50": 2.2007,
+            "p95": 2.2623,
+            "max": 2.2623
+          }
+        },
+        {
+          "quota_mib": 16,
+          "category": "gc-deferred",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.6558,
+            "p95": 0.7037,
+            "max": 0.7037
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 6.7266,
+            "p95": 7.6908,
+            "max": 7.6908
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 7.54296875
+        },
+        {
+          "quota_mib": 16,
+          "category": "gc-reclaim",
+          "native_ms": {
+            "n": 5,
+            "p50": 1.6639,
+            "p95": 1.7451,
+            "max": 1.7451
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 6.8419,
+            "p95": 7.3042,
+            "max": 7.3042
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 7.54296875
+        },
+        {
+          "quota_mib": 16,
+          "category": "put-1mib",
+          "native_ms": {
+            "n": 20,
+            "p50": 4.8872,
+            "p95": 5.337,
+            "max": 9.5401
+          },
+          "process_ms": {
+            "n": 20,
+            "p50": 11.70575,
+            "p95": 12.4913,
+            "max": 16.0465
+          },
+          "cpu_ms": {
+            "n": 20,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 9.65625
+        },
+        {
+          "quota_mib": 16,
+          "category": "read-1mib",
+          "native_ms": {
+            "n": 5,
+            "p50": 2.3485,
+            "p95": 2.3526,
+            "max": 2.3526
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 8.518,
+            "p95": 9.1659,
+            "max": 9.1659
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          },
+          "peak_rss_mib": 9.51953125
+        },
+        {
+          "quota_mib": 16,
+          "category": "reject-quota",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.6855,
+            "p95": 0.7404,
+            "max": 0.7404
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 6.4831,
+            "p95": 7.9422,
+            "max": 7.9422
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 7.53515625
+        },
+        {
+          "quota_mib": 16,
+          "category": "relocate-half",
+          "native_ms": {
+            "n": 5,
+            "p50": 7.5889,
+            "p95": 7.9381,
+            "max": 7.9381
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 14.2372,
+            "p95": 14.3572,
+            "max": 14.3572
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 15.625,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 11.703125
+        },
+        {
+          "quota_mib": 32,
+          "category": "cancel-reservation",
+          "roundtrip_ms": {
+            "n": 5,
+            "p50": 2.1463,
+            "p95": 2.4332,
+            "max": 2.4332
+          }
+        },
+        {
+          "quota_mib": 32,
+          "category": "gc-deferred",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.64,
+            "p95": 0.6733,
+            "max": 0.6733
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 6.8989,
+            "p95": 7.3182,
+            "max": 7.3182
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 7.54296875
+        },
+        {
+          "quota_mib": 32,
+          "category": "gc-reclaim",
+          "native_ms": {
+            "n": 5,
+            "p50": 2.2065,
+            "p95": 2.2425,
+            "max": 2.2425
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 7.5422,
+            "p95": 7.724,
+            "max": 7.724
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 15.625,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 7.5390625
+        },
+        {
+          "quota_mib": 32,
+          "category": "put-1mib",
+          "native_ms": {
+            "n": 60,
+            "p50": 4.9087,
+            "p95": 5.4482,
+            "max": 6.5656
+          },
+          "process_ms": {
+            "n": 60,
+            "p50": 11.70995,
+            "p95": 12.6648,
+            "max": 13.7713
+          },
+          "cpu_ms": {
+            "n": 60,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 9.66015625
+        },
+        {
+          "quota_mib": 32,
+          "category": "read-1mib",
+          "native_ms": {
+            "n": 5,
+            "p50": 2.303,
+            "p95": 2.3686,
+            "max": 2.3686
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 8.4708,
+            "p95": 8.6674,
+            "max": 8.6674
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 9.5
+        },
+        {
+          "quota_mib": 32,
+          "category": "reject-quota",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.6901,
+            "p95": 0.7511,
+            "max": 0.7511
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 6.5172,
+            "p95": 7.2243,
+            "max": 7.2243
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          },
+          "peak_rss_mib": 7.54296875
+        },
+        {
+          "quota_mib": 32,
+          "category": "relocate-half",
+          "native_ms": {
+            "n": 5,
+            "p50": 17.1842,
+            "p95": 17.4966,
+            "max": 17.4966
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 23.3834,
+            "p95": 24.1695,
+            "max": 24.1695
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 15.625,
+            "p95": 31.25,
+            "max": 31.25
+          },
+          "peak_rss_mib": 11.703125
+        },
+        {
+          "quota_mib": 64,
+          "category": "cancel-reservation",
+          "roundtrip_ms": {
+            "n": 5,
+            "p50": 2.138,
+            "p95": 2.2199,
+            "max": 2.2199
+          }
+        },
+        {
+          "quota_mib": 64,
+          "category": "gc-deferred",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.6489,
+            "p95": 0.6642,
+            "max": 0.6642
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 6.9132,
+            "p95": 7.1782,
+            "max": 7.1782
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 7.53515625
+        },
+        {
+          "quota_mib": 64,
+          "category": "gc-reclaim",
+          "native_ms": {
+            "n": 5,
+            "p50": 3.2134,
+            "p95": 3.3472,
+            "max": 3.3472
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 8.5351,
+            "p95": 8.7219,
+            "max": 8.7219
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 15.625,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 7.5390625
+        },
+        {
+          "quota_mib": 64,
+          "category": "put-1mib",
+          "native_ms": {
+            "n": 140,
+            "p50": 4.9394,
+            "p95": 5.5082,
+            "max": 6.2137
+          },
+          "process_ms": {
+            "n": 140,
+            "p50": 11.7699,
+            "p95": 12.9088,
+            "max": 19.1603
+          },
+          "cpu_ms": {
+            "n": 140,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 62.5
+          },
+          "peak_rss_mib": 9.65625
+        },
+        {
+          "quota_mib": 64,
+          "category": "read-1mib",
+          "native_ms": {
+            "n": 5,
+            "p50": 2.3,
+            "p95": 2.3932,
+            "max": 2.3932
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 8.2786,
+            "p95": 10.8882,
+            "max": 10.8882
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 0.0,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 9.50390625
+        },
+        {
+          "quota_mib": 64,
+          "category": "reject-quota",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.717,
+            "p95": 0.8144,
+            "max": 0.8144
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 6.6202,
+            "p95": 6.823,
+            "max": 6.823
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 15.625,
+            "p95": 15.625,
+            "max": 15.625
+          },
+          "peak_rss_mib": 7.54296875
+        },
+        {
+          "quota_mib": 64,
+          "category": "relocate-half",
+          "native_ms": {
+            "n": 5,
+            "p50": 34.1699,
+            "p95": 34.6108,
+            "max": 34.6108
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 40.9667,
+            "p95": 41.4731,
+            "max": 41.4731
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 31.25,
+            "p95": 78.125,
+            "max": 78.125
+          },
+          "peak_rss_mib": 11.72265625
+        }
+      ],
+      "retention": [
+        {
+          "case": "two-readers-bounded-retention",
+          "quota_mib": 16,
+          "old_pack_bytes": 4194304,
+          "retained_migration": {
+            "charged_bytes": 14680064,
+            "files": {
+              "gc.lock": 0,
+              "index.db": 20480,
+              "index.db-shm": 32768,
+              "index.db-wal": 4152,
+              "pack-00000000.dat": 4194304,
+              "pack-00000001.dat": 2097152,
+              "quota.json": 57,
+              "writer.lock": 0
+            },
+            "metadata_bytes": 57457,
+            "owned_file_bytes": 6348913,
+            "pack_bytes": 6291456,
+            "quota": 16777216
+          },
+          "gc": {
+            "pinned": false,
+            "reclaimed_bytes": 4194304,
+            "removed": 1,
+            "scanned": 2
+          },
+          "catalog": [
+            {
+              "id": 2,
+              "generation": 1,
+              "offset": 0,
+              "bytes": 1048576,
+              "sha256": "08f4e243536f22760de9e69b70c52ffa183c22b69942e2e7e1ac450a1337b1e7"
+            },
+            {
+              "id": 3,
+              "generation": 1,
+              "offset": 1048576,
+              "bytes": 1048576,
+              "sha256": "a7cdaa6ef9fb3f7d4cead1327afc6556d8c1a4c76a44e725680cb015e58f6b5b"
+            },
+            {
+              "id": 999,
+              "generation": 1,
+              "offset": 2097152,
+              "bytes": 1048576,
+              "sha256": "3cc94755f90c05ddcf700433e93264eb92dcf91cb9965fae599daecb24db4211"
+            }
+          ]
+        },
+        {
+          "case": "two-readers-bounded-retention",
+          "quota_mib": 32,
+          "old_pack_bytes": 12582912,
+          "retained_migration": {
+            "charged_bytes": 27262976,
+            "files": {
+              "gc.lock": 0,
+              "index.db": 20480,
+              "index.db-shm": 32768,
+              "index.db-wal": 4152,
+              "pack-00000000.dat": 12582912,
+              "pack-00000001.dat": 6291456,
+              "quota.json": 57,
+              "writer.lock": 0
+            },
+            "metadata_bytes": 57457,
+            "owned_file_bytes": 18931825,
+            "pack_bytes": 18874368,
+            "quota": 33554432
+          },
+          "gc": {
+            "pinned": false,
+            "reclaimed_bytes": 12582912,
+            "removed": 1,
+            "scanned": 6
+          },
+          "catalog": [
+            {
+              "id": 6,
+              "generation": 1,
+              "offset": 0,
+              "bytes": 1048576,
+              "sha256": "e8270c2fdb2f1f92119595e668d9a8e994ead79ce36843580bc82dffec99f557"
+            },
+            {
+              "id": 7,
+              "generation": 1,
+              "offset": 1048576,
+              "bytes": 1048576,
+              "sha256": "f102e64c08568490cfa1dbb1e1e3319395930214acd2919f4c5c29bf6745d5f2"
+            },
+            {
+              "id": 8,
+              "generation": 1,
+              "offset": 2097152,
+              "bytes": 1048576,
+              "sha256": "8d39fd0ff5a5ddfbaad13e375298e4192e79a3be5fd3fdb48fd5e2c7872dcee7"
+            },
+            {
+              "id": 9,
+              "generation": 1,
+              "offset": 3145728,
+              "bytes": 1048576,
+              "sha256": "19d40dac0cedce858f91f3984c25074042f31d07f48f4fcb4b072589bbf292b3"
+            },
+            {
+              "id": 10,
+              "generation": 1,
+              "offset": 4194304,
+              "bytes": 1048576,
+              "sha256": "3a292612c9b226c4da62de3c372a756843b5645c929b09744bdf4db4133a215c"
+            },
+            {
+              "id": 11,
+              "generation": 1,
+              "offset": 5242880,
+              "bytes": 1048576,
+              "sha256": "94421612e18f1a80fe2287e1a3e4bb7fbb5e9e8470ad8959dbea53c3b843b622"
+            },
+            {
+              "id": 999,
+              "generation": 1,
+              "offset": 6291456,
+              "bytes": 1048576,
+              "sha256": "3cc94755f90c05ddcf700433e93264eb92dcf91cb9965fae599daecb24db4211"
+            }
+          ]
+        },
+        {
+          "case": "two-readers-bounded-retention",
+          "quota_mib": 64,
+          "old_pack_bytes": 29360128,
+          "retained_migration": {
+            "charged_bytes": 52428800,
+            "files": {
+              "gc.lock": 0,
+              "index.db": 20480,
+              "index.db-shm": 32768,
+              "index.db-wal": 4152,
+              "pack-00000000.dat": 29360128,
+              "pack-00000001.dat": 14680064,
+              "quota.json": 57,
+              "writer.lock": 0
+            },
+            "metadata_bytes": 57457,
+            "owned_file_bytes": 44097649,
+            "pack_bytes": 44040192,
+            "quota": 67108864
+          },
+          "gc": {
+            "pinned": false,
+            "reclaimed_bytes": 29360128,
+            "removed": 1,
+            "scanned": 14
+          },
+          "catalog": [
+            {
+              "id": 14,
+              "generation": 1,
+              "offset": 0,
+              "bytes": 1048576,
+              "sha256": "3c66f9896cab8186185898b50d334197f52bc39e0b30b5e59008efed6d8d6341"
+            },
+            {
+              "id": 15,
+              "generation": 1,
+              "offset": 1048576,
+              "bytes": 1048576,
+              "sha256": "1b5c06d29e4cbee7da6c235b87e51d70957fd5dcfdb8fe0368317d3e923fb08f"
+            },
+            {
+              "id": 16,
+              "generation": 1,
+              "offset": 2097152,
+              "bytes": 1048576,
+              "sha256": "35d5d3adc3026d7a5a49ef3ba10d0f08c938bc53561dd4924d3df0f82a70ba80"
+            },
+            {
+              "id": 17,
+              "generation": 1,
+              "offset": 3145728,
+              "bytes": 1048576,
+              "sha256": "d5bf182c589ba24ddeaac868adca074f524c4a04cfa118c6607cbf56b97fe9a3"
+            },
+            {
+              "id": 18,
+              "generation": 1,
+              "offset": 4194304,
+              "bytes": 1048576,
+              "sha256": "a6581b0aaaf4002cdd279ce09e5fabcfe0f8fbe86f422a39ac8550746850e0ba"
+            },
+            {
+              "id": 19,
+              "generation": 1,
+              "offset": 5242880,
+              "bytes": 1048576,
+              "sha256": "19af153e5f85ab133ebbf74a1f46a36af7729d2777414178a69b71d88325923c"
+            },
+            {
+              "id": 20,
+              "generation": 1,
+              "offset": 6291456,
+              "bytes": 1048576,
+              "sha256": "2808ffcbd91bf5ff9c94e453a078fdb001e8664c5e2ab3bde6c7a6f06d478456"
+            },
+            {
+              "id": 21,
+              "generation": 1,
+              "offset": 7340032,
+              "bytes": 1048576,
+              "sha256": "afb5aa11a6604ced5cd73dce6a19b1e6048f3b44045aa0675eb80e0147c67b80"
+            },
+            {
+              "id": 22,
+              "generation": 1,
+              "offset": 8388608,
+              "bytes": 1048576,
+              "sha256": "89963300a0c8dc387abc397ee420568f3524eb2180e228b6367e63fa16e04caf"
+            },
+            {
+              "id": 23,
+              "generation": 1,
+              "offset": 9437184,
+              "bytes": 1048576,
+              "sha256": "a6bc6122b0d2ecf54503157fe39441a97d2f3515a7c9638982d5383da90a2aab"
+            },
+            {
+              "id": 24,
+              "generation": 1,
+              "offset": 10485760,
+              "bytes": 1048576,
+              "sha256": "0e49afc0b3cce9e5af63af1d039d82277b515e1f55496c3ed78a7c205ec0dfae"
+            },
+            {
+              "id": 25,
+              "generation": 1,
+              "offset": 11534336,
+              "bytes": 1048576,
+              "sha256": "9a36f4f143f240b2fcbea8f577aa3ec221fc462794560d68bcd1becdfb8c89bc"
+            },
+            {
+              "id": 26,
+              "generation": 1,
+              "offset": 12582912,
+              "bytes": 1048576,
+              "sha256": "c8eb326cb4f2648812369ab503c61f7eb8ff28838466a07ac3a70bd6bca9449d"
+            },
+            {
+              "id": 27,
+              "generation": 1,
+              "offset": 13631488,
+              "bytes": 1048576,
+              "sha256": "1844b23d1bc10228cedd39987cf535d5a001eff6be4ab5ecf20f60221c1f69e9"
+            },
+            {
+              "id": 999,
+              "generation": 1,
+              "offset": 14680064,
+              "bytes": 1048576,
+              "sha256": "3cc94755f90c05ddcf700433e93264eb92dcf91cb9965fae599daecb24db4211"
+            }
+          ]
+        }
+      ],
+      "primary_sampled_peaks": {
+        "16": 8450185,
+        "32": 18931825,
+        "64": 44097649
+      },
+      "checkpoint_reject_ms": 8.6838,
+      "metadata": {
+        "case": "metadata-arena-full",
+        "result": {
+          "inserted": 7040,
+          "stopped": "database or disk is full: Error code 13: database or disk is full"
+        },
+        "index_result": {
+          "inserted": 0,
+          "stopped": "database or disk is full: Error code 13: database or disk is full"
+        },
+        "inventory": {
+          "charged_bytes": 9441280,
+          "files": {
+            "gc.lock": 0,
+            "index.db": 2097152,
+            "index.db-shm": 32768,
+            "index.db-wal": 0,
+            "pack-00000000.dat": 1052672,
+            "quota.json": 57,
+            "writer.lock": 0
+          },
+          "metadata_bytes": 2129977,
+          "owned_file_bytes": 3182649,
+          "pack_bytes": 1052672,
+          "quota": 33554432
+        },
+        "catalog": [
+          {
+            "id": 0,
+            "generation": 0,
+            "offset": 0,
+            "bytes": 1048576,
+            "sha256": "7fb39d1c33ae9360656a88dfce88e6512169d17438fa5ea0f76cb2c21c9a81c0"
+          }
+        ]
+      },
+      "negative_control": {
+        "files": {
+          "gc.lock": 0,
+          "index.db": 20480,
+          "pack-00000000.dat": 8388608,
+          "pack-00000001.dat": 8388608,
+          "pack-00000002.dat": 8388608,
+          "pack-00000003.dat": 8388608
+        },
+        "total": 33574912,
+        "packs": 33554432
+      },
+      "utc_backsteps": []
+    },
+    "wsl": {
+      "process_receipts": 880,
+      "interactive_processes": 95,
+      "concurrent_processes": 32,
+      "proof_cases": 19,
+      "supplemental_cases": 1,
+      "proof_calls": 217,
+      "boundary_calls": 13,
+      "bench_calls": 340,
+      "boundary": {
+        "status": "pass",
+        "host": "wsl",
+        "binary_sha256": "e4d28781cf63515a9b77b6cb125244243bd974b633dd82778b2c82ab77e62ecb",
+        "at_limit": {
+          "files": {
+            "pack-00000001.dat": 2097152,
+            "writer.lock": 0,
+            "index.db-shm": 32768,
+            "quota.json": 57,
+            "gc.lock": 0,
+            "index.db": 20480,
+            "pack-00000002.dat": 2097152,
+            "index.db-wal": 4152,
+            "pack-00000000.dat": 4194304
+          },
+          "total": 8446065,
+          "packs": 8388608
+        },
+        "rejected_after": {
+          "files": {
+            "pack-00000001.dat": 2097152,
+            "writer.lock": 0,
+            "index.db-shm": 32768,
+            "quota.json": 57,
+            "gc.lock": 0,
+            "index.db": 20480,
+            "pack-00000002.dat": 2097152,
+            "index.db-wal": 4152,
+            "pack-00000000.dat": 4194304
+          },
+          "total": 8446065,
+          "packs": 8388608
+        },
+        "reclaimed": {
+          "pinned": false,
+          "reclaimed_bytes": 6291456,
+          "removed": 2,
+          "scanned": 2
+        },
+        "catalog": [
+          {
+            "id": 2,
+            "generation": 2,
+            "offset": 0,
+            "bytes": 1048576,
+            "sha256": "08f4e243536f22760de9e69b70c52ffa183c22b69942e2e7e1ac450a1337b1e7"
+          },
+          {
+            "id": 3,
+            "generation": 2,
+            "offset": 1048576,
+            "bytes": 1048576,
+            "sha256": "a7cdaa6ef9fb3f7d4cead1327afc6556d8c1a4c76a44e725680cb015e58f6b5b"
+          },
+          {
+            "id": 999,
+            "generation": 2,
+            "offset": 2097152,
+            "bytes": 1048576,
+            "sha256": "3cc94755f90c05ddcf700433e93264eb92dcf91cb9965fae599daecb24db4211"
+          }
+        ],
+        "calls": 13
+      },
+      "metrics": [
+        {
+          "quota_mib": 16,
+          "category": "cancel-reservation",
+          "roundtrip_ms": {
+            "n": 5,
+            "p50": 3.407716,
+            "p95": 3.903236,
+            "max": 3.903236
+          }
+        },
+        {
+          "quota_mib": 16,
+          "category": "gc-deferred",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.587011,
+            "p95": 0.606965,
+            "max": 0.606965
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 2.975678,
+            "p95": 3.188823,
+            "max": 3.188823
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 1.568,
+            "p95": 1.736999,
+            "max": 1.736999
+          },
+          "peak_rss_mib": 13.5
+        },
+        {
+          "quota_mib": 16,
+          "category": "gc-reclaim",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.793242,
+            "p95": 0.823345,
+            "max": 0.823345
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 3.346177,
+            "p95": 3.39327,
+            "max": 3.39327
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 2.134999,
+            "p95": 2.213999,
+            "max": 2.213999
+          },
+          "peak_rss_mib": 13.5
+        },
+        {
+          "quota_mib": 16,
+          "category": "put-1mib",
+          "native_ms": {
+            "n": 20,
+            "p50": 7.3384085,
+            "p95": 8.025418,
+            "max": 8.427074
+          },
+          "process_ms": {
+            "n": 20,
+            "p50": 9.857158,
+            "p95": 10.559864,
+            "max": 11.030576
+          },
+          "cpu_ms": {
+            "n": 20,
+            "p50": 4.0695,
+            "p95": 4.612,
+            "max": 5.429
+          },
+          "peak_rss_mib": 15.5
+        },
+        {
+          "quota_mib": 16,
+          "category": "read-1mib",
+          "native_ms": {
+            "n": 5,
+            "p50": 2.220142,
+            "p95": 2.231522,
+            "max": 2.231522
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 4.627646,
+            "p95": 4.725367,
+            "max": 4.725367
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 3.332,
+            "p95": 3.423,
+            "max": 3.423
+          },
+          "peak_rss_mib": 15.5
+        },
+        {
+          "quota_mib": 16,
+          "category": "reject-quota",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.623822,
+            "p95": 0.663555,
+            "max": 0.663555
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 3.143318,
+            "p95": 3.320709,
+            "max": 3.320709
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 1.682999,
+            "p95": 1.723,
+            "max": 1.723
+          },
+          "peak_rss_mib": 13.5
+        },
+        {
+          "quota_mib": 16,
+          "category": "relocate-half",
+          "native_ms": {
+            "n": 5,
+            "p50": 16.535223,
+            "p95": 18.866923,
+            "max": 18.866923
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 19.030148,
+            "p95": 21.297105,
+            "max": 21.297105
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 5.495,
+            "p95": 7.261999,
+            "max": 7.261999
+          },
+          "peak_rss_mib": 17.5
+        },
+        {
+          "quota_mib": 32,
+          "category": "cancel-reservation",
+          "roundtrip_ms": {
+            "n": 5,
+            "p50": 3.386479,
+            "p95": 3.637405,
+            "max": 3.637405
+          }
+        },
+        {
+          "quota_mib": 32,
+          "category": "gc-deferred",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.586337,
+            "p95": 0.646769,
+            "max": 0.646769
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 3.128282,
+            "p95": 3.181518,
+            "max": 3.181518
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 1.659999,
+            "p95": 1.975999,
+            "max": 1.975999
+          },
+          "peak_rss_mib": 13.25
+        },
+        {
+          "quota_mib": 32,
+          "category": "gc-reclaim",
+          "native_ms": {
+            "n": 5,
+            "p50": 1.284596,
+            "p95": 1.330127,
+            "max": 1.330127
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 3.783216,
+            "p95": 3.881134,
+            "max": 3.881134
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 2.600999,
+            "p95": 2.676999,
+            "max": 2.676999
+          },
+          "peak_rss_mib": 13.5
+        },
+        {
+          "quota_mib": 32,
+          "category": "put-1mib",
+          "native_ms": {
+            "n": 60,
+            "p50": 7.4621475,
+            "p95": 8.244613,
+            "max": 8.750936
+          },
+          "process_ms": {
+            "n": 60,
+            "p50": 10.02243,
+            "p95": 10.903654,
+            "max": 11.381708
+          },
+          "cpu_ms": {
+            "n": 60,
+            "p50": 4.1714995,
+            "p95": 4.805,
+            "max": 5.717
+          },
+          "peak_rss_mib": 15.5
+        },
+        {
+          "quota_mib": 32,
+          "category": "read-1mib",
+          "native_ms": {
+            "n": 5,
+            "p50": 2.26202,
+            "p95": 2.379433,
+            "max": 2.379433
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 4.743291,
+            "p95": 4.941821,
+            "max": 4.941821
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 3.458999,
+            "p95": 3.665,
+            "max": 3.665
+          },
+          "peak_rss_mib": 15.5
+        },
+        {
+          "quota_mib": 32,
+          "category": "reject-quota",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.62594,
+            "p95": 0.67643,
+            "max": 0.67643
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 3.349692,
+            "p95": 3.477848,
+            "max": 3.477848
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 1.856,
+            "p95": 2.058,
+            "max": 2.058
+          },
+          "peak_rss_mib": 13.5
+        },
+        {
+          "quota_mib": 32,
+          "category": "relocate-half",
+          "native_ms": {
+            "n": 5,
+            "p50": 35.804052,
+            "p95": 36.403787,
+            "max": 36.403787
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 38.267691,
+            "p95": 38.971055,
+            "max": 38.971055
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 14.812999,
+            "p95": 15.330999,
+            "max": 15.330999
+          },
+          "peak_rss_mib": 18.35546875
+        },
+        {
+          "quota_mib": 64,
+          "category": "cancel-reservation",
+          "roundtrip_ms": {
+            "n": 5,
+            "p50": 3.244851,
+            "p95": 3.262828,
+            "max": 3.262828
+          }
+        },
+        {
+          "quota_mib": 64,
+          "category": "gc-deferred",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.588603,
+            "p95": 0.6333,
+            "max": 0.6333
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 3.185101,
+            "p95": 3.232449,
+            "max": 3.232449
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 1.755,
+            "p95": 1.79,
+            "max": 1.79
+          },
+          "peak_rss_mib": 13.5
+        },
+        {
+          "quota_mib": 64,
+          "category": "gc-reclaim",
+          "native_ms": {
+            "n": 5,
+            "p50": 2.339442,
+            "p95": 2.488876,
+            "max": 2.488876
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 4.947892,
+            "p95": 5.246356,
+            "max": 5.246356
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 3.684999,
+            "p95": 4.031,
+            "max": 4.031
+          },
+          "peak_rss_mib": 13.5
+        },
+        {
+          "quota_mib": 64,
+          "category": "put-1mib",
+          "native_ms": {
+            "n": 140,
+            "p50": 7.4502375,
+            "p95": 8.413011,
+            "max": 12.764224
+          },
+          "process_ms": {
+            "n": 140,
+            "p50": 9.994371,
+            "p95": 10.971407,
+            "max": 15.361364
+          },
+          "cpu_ms": {
+            "n": 140,
+            "p50": 4.148499,
+            "p95": 4.727999,
+            "max": 4.963999
+          },
+          "peak_rss_mib": 15.5
+        },
+        {
+          "quota_mib": 64,
+          "category": "read-1mib",
+          "native_ms": {
+            "n": 5,
+            "p50": 2.264505,
+            "p95": 2.36271,
+            "max": 2.36271
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 4.791703,
+            "p95": 4.927756,
+            "max": 4.927756
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 3.36,
+            "p95": 3.782999,
+            "max": 3.782999
+          },
+          "peak_rss_mib": 15.5
+        },
+        {
+          "quota_mib": 64,
+          "category": "reject-quota",
+          "native_ms": {
+            "n": 5,
+            "p50": 0.616692,
+            "p95": 0.654065,
+            "max": 0.654065
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 3.404799,
+            "p95": 3.549843,
+            "max": 3.549843
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 2.019999,
+            "p95": 2.136,
+            "max": 2.136
+          },
+          "peak_rss_mib": 13.25
+        },
+        {
+          "quota_mib": 64,
+          "category": "relocate-half",
+          "native_ms": {
+            "n": 5,
+            "p50": 66.155565,
+            "p95": 67.090628,
+            "max": 67.090628
+          },
+          "process_ms": {
+            "n": 5,
+            "p50": 68.746148,
+            "p95": 69.609404,
+            "max": 69.609404
+          },
+          "cpu_ms": {
+            "n": 5,
+            "p50": 27.495999,
+            "p95": 28.487,
+            "max": 28.487
+          },
+          "peak_rss_mib": 18.35546875
+        }
+      ],
+      "retention": [
+        {
+          "case": "two-readers-bounded-retention",
+          "quota_mib": 16,
+          "old_pack_bytes": 4194304,
+          "retained_migration": {
+            "charged_bytes": 14680064,
+            "files": {
+              "gc.lock": 0,
+              "index.db": 20480,
+              "index.db-shm": 32768,
+              "index.db-wal": 4152,
+              "pack-00000000.dat": 4194304,
+              "pack-00000001.dat": 2097152,
+              "quota.json": 57,
+              "writer.lock": 0
+            },
+            "metadata_bytes": 57457,
+            "owned_file_bytes": 6348913,
+            "pack_bytes": 6291456,
+            "quota": 16777216
+          },
+          "gc": {
+            "pinned": false,
+            "reclaimed_bytes": 4194304,
+            "removed": 1,
+            "scanned": 2
+          },
+          "catalog": [
+            {
+              "id": 2,
+              "generation": 1,
+              "offset": 0,
+              "bytes": 1048576,
+              "sha256": "08f4e243536f22760de9e69b70c52ffa183c22b69942e2e7e1ac450a1337b1e7"
+            },
+            {
+              "id": 3,
+              "generation": 1,
+              "offset": 1048576,
+              "bytes": 1048576,
+              "sha256": "a7cdaa6ef9fb3f7d4cead1327afc6556d8c1a4c76a44e725680cb015e58f6b5b"
+            },
+            {
+              "id": 999,
+              "generation": 1,
+              "offset": 2097152,
+              "bytes": 1048576,
+              "sha256": "3cc94755f90c05ddcf700433e93264eb92dcf91cb9965fae599daecb24db4211"
+            }
+          ]
+        },
+        {
+          "case": "two-readers-bounded-retention",
+          "quota_mib": 32,
+          "old_pack_bytes": 12582912,
+          "retained_migration": {
+            "charged_bytes": 27262976,
+            "files": {
+              "gc.lock": 0,
+              "index.db": 20480,
+              "index.db-shm": 32768,
+              "index.db-wal": 4152,
+              "pack-00000000.dat": 12582912,
+              "pack-00000001.dat": 6291456,
+              "quota.json": 57,
+              "writer.lock": 0
+            },
+            "metadata_bytes": 57457,
+            "owned_file_bytes": 18931825,
+            "pack_bytes": 18874368,
+            "quota": 33554432
+          },
+          "gc": {
+            "pinned": false,
+            "reclaimed_bytes": 12582912,
+            "removed": 1,
+            "scanned": 6
+          },
+          "catalog": [
+            {
+              "id": 6,
+              "generation": 1,
+              "offset": 0,
+              "bytes": 1048576,
+              "sha256": "e8270c2fdb2f1f92119595e668d9a8e994ead79ce36843580bc82dffec99f557"
+            },
+            {
+              "id": 7,
+              "generation": 1,
+              "offset": 1048576,
+              "bytes": 1048576,
+              "sha256": "f102e64c08568490cfa1dbb1e1e3319395930214acd2919f4c5c29bf6745d5f2"
+            },
+            {
+              "id": 8,
+              "generation": 1,
+              "offset": 2097152,
+              "bytes": 1048576,
+              "sha256": "8d39fd0ff5a5ddfbaad13e375298e4192e79a3be5fd3fdb48fd5e2c7872dcee7"
+            },
+            {
+              "id": 9,
+              "generation": 1,
+              "offset": 3145728,
+              "bytes": 1048576,
+              "sha256": "19d40dac0cedce858f91f3984c25074042f31d07f48f4fcb4b072589bbf292b3"
+            },
+            {
+              "id": 10,
+              "generation": 1,
+              "offset": 4194304,
+              "bytes": 1048576,
+              "sha256": "3a292612c9b226c4da62de3c372a756843b5645c929b09744bdf4db4133a215c"
+            },
+            {
+              "id": 11,
+              "generation": 1,
+              "offset": 5242880,
+              "bytes": 1048576,
+              "sha256": "94421612e18f1a80fe2287e1a3e4bb7fbb5e9e8470ad8959dbea53c3b843b622"
+            },
+            {
+              "id": 999,
+              "generation": 1,
+              "offset": 6291456,
+              "bytes": 1048576,
+              "sha256": "3cc94755f90c05ddcf700433e93264eb92dcf91cb9965fae599daecb24db4211"
+            }
+          ]
+        },
+        {
+          "case": "two-readers-bounded-retention",
+          "quota_mib": 64,
+          "old_pack_bytes": 29360128,
+          "retained_migration": {
+            "charged_bytes": 52428800,
+            "files": {
+              "gc.lock": 0,
+              "index.db": 20480,
+              "index.db-shm": 32768,
+              "index.db-wal": 4152,
+              "pack-00000000.dat": 29360128,
+              "pack-00000001.dat": 14680064,
+              "quota.json": 57,
+              "writer.lock": 0
+            },
+            "metadata_bytes": 57457,
+            "owned_file_bytes": 44097649,
+            "pack_bytes": 44040192,
+            "quota": 67108864
+          },
+          "gc": {
+            "pinned": false,
+            "reclaimed_bytes": 29360128,
+            "removed": 1,
+            "scanned": 14
+          },
+          "catalog": [
+            {
+              "id": 14,
+              "generation": 1,
+              "offset": 0,
+              "bytes": 1048576,
+              "sha256": "3c66f9896cab8186185898b50d334197f52bc39e0b30b5e59008efed6d8d6341"
+            },
+            {
+              "id": 15,
+              "generation": 1,
+              "offset": 1048576,
+              "bytes": 1048576,
+              "sha256": "1b5c06d29e4cbee7da6c235b87e51d70957fd5dcfdb8fe0368317d3e923fb08f"
+            },
+            {
+              "id": 16,
+              "generation": 1,
+              "offset": 2097152,
+              "bytes": 1048576,
+              "sha256": "35d5d3adc3026d7a5a49ef3ba10d0f08c938bc53561dd4924d3df0f82a70ba80"
+            },
+            {
+              "id": 17,
+              "generation": 1,
+              "offset": 3145728,
+              "bytes": 1048576,
+              "sha256": "d5bf182c589ba24ddeaac868adca074f524c4a04cfa118c6607cbf56b97fe9a3"
+            },
+            {
+              "id": 18,
+              "generation": 1,
+              "offset": 4194304,
+              "bytes": 1048576,
+              "sha256": "a6581b0aaaf4002cdd279ce09e5fabcfe0f8fbe86f422a39ac8550746850e0ba"
+            },
+            {
+              "id": 19,
+              "generation": 1,
+              "offset": 5242880,
+              "bytes": 1048576,
+              "sha256": "19af153e5f85ab133ebbf74a1f46a36af7729d2777414178a69b71d88325923c"
+            },
+            {
+              "id": 20,
+              "generation": 1,
+              "offset": 6291456,
+              "bytes": 1048576,
+              "sha256": "2808ffcbd91bf5ff9c94e453a078fdb001e8664c5e2ab3bde6c7a6f06d478456"
+            },
+            {
+              "id": 21,
+              "generation": 1,
+              "offset": 7340032,
+              "bytes": 1048576,
+              "sha256": "afb5aa11a6604ced5cd73dce6a19b1e6048f3b44045aa0675eb80e0147c67b80"
+            },
+            {
+              "id": 22,
+              "generation": 1,
+              "offset": 8388608,
+              "bytes": 1048576,
+              "sha256": "89963300a0c8dc387abc397ee420568f3524eb2180e228b6367e63fa16e04caf"
+            },
+            {
+              "id": 23,
+              "generation": 1,
+              "offset": 9437184,
+              "bytes": 1048576,
+              "sha256": "a6bc6122b0d2ecf54503157fe39441a97d2f3515a7c9638982d5383da90a2aab"
+            },
+            {
+              "id": 24,
+              "generation": 1,
+              "offset": 10485760,
+              "bytes": 1048576,
+              "sha256": "0e49afc0b3cce9e5af63af1d039d82277b515e1f55496c3ed78a7c205ec0dfae"
+            },
+            {
+              "id": 25,
+              "generation": 1,
+              "offset": 11534336,
+              "bytes": 1048576,
+              "sha256": "9a36f4f143f240b2fcbea8f577aa3ec221fc462794560d68bcd1becdfb8c89bc"
+            },
+            {
+              "id": 26,
+              "generation": 1,
+              "offset": 12582912,
+              "bytes": 1048576,
+              "sha256": "c8eb326cb4f2648812369ab503c61f7eb8ff28838466a07ac3a70bd6bca9449d"
+            },
+            {
+              "id": 27,
+              "generation": 1,
+              "offset": 13631488,
+              "bytes": 1048576,
+              "sha256": "1844b23d1bc10228cedd39987cf535d5a001eff6be4ab5ecf20f60221c1f69e9"
+            },
+            {
+              "id": 999,
+              "generation": 1,
+              "offset": 14680064,
+              "bytes": 1048576,
+              "sha256": "3cc94755f90c05ddcf700433e93264eb92dcf91cb9965fae599daecb24db4211"
+            }
+          ]
+        }
+      ],
+      "primary_sampled_peaks": {
+        "16": 8450185,
+        "32": 18935945,
+        "64": 44101769
+      },
+      "checkpoint_reject_ms": 4.307096,
+      "metadata": {
+        "case": "metadata-arena-full",
+        "result": {
+          "inserted": 7040,
+          "stopped": "database or disk is full: Error code 13: database or disk is full"
+        },
+        "index_result": {
+          "inserted": 0,
+          "stopped": "database or disk is full: Error code 13: database or disk is full"
+        },
+        "inventory": {
+          "charged_bytes": 9441280,
+          "files": {
+            "gc.lock": 0,
+            "index.db": 2097152,
+            "index.db-shm": 32768,
+            "index.db-wal": 0,
+            "pack-00000000.dat": 1052672,
+            "quota.json": 57,
+            "writer.lock": 0
+          },
+          "metadata_bytes": 2129977,
+          "owned_file_bytes": 3182649,
+          "pack_bytes": 1052672,
+          "quota": 33554432
+        },
+        "catalog": [
+          {
+            "id": 0,
+            "generation": 0,
+            "offset": 0,
+            "bytes": 1048576,
+            "sha256": "7fb39d1c33ae9360656a88dfce88e6512169d17438fa5ea0f76cb2c21c9a81c0"
+          }
+        ]
+      },
+      "negative_control": {
+        "files": {
+          "pack-00000001.dat": 8388608,
+          "pack-00000003.dat": 8388608,
+          "gc.lock": 0,
+          "index.db": 20480,
+          "pack-00000002.dat": 8388608,
+          "pack-00000000.dat": 8388608
+        },
+        "total": 33574912,
+        "packs": 33554432
+      },
+      "utc_backsteps": []
+    }
+  },
+  "scope": "bounded pack adapter; logical file lengths, not physical volume quota; G2/M0 incomplete",
+  "serial_envelopes": [
+    {
+      "action": "quota-bench-windows",
+      "argv": [
+        "C:\\Users\\jgett\\Documents\\Codex\\2026-12-05\\https-github-com-jsgette-pbe-https\\work\\bench-venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "research/quota/bench.py",
+        "--root",
+        "E:/pbe-m0-20261205/g2suite",
+        "--version",
+        "q4",
+        "--name",
+        "quota-bench-v1",
+        "--host",
+        "windows",
+        "--proof",
+        "quota-proof-v3"
+      ],
+      "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+      "id": "6e8645a31b484639968d4a2cbf46ee6e",
+      "kind": "command_finished",
+      "started_at_utc": "2026-12-06T05:36:29.163184+00:00",
+      "stderr": "research/activity/logs/6e8645a31b484639968d4a2cbf46ee6e.stderr.txt",
+      "stdout": "research/activity/logs/6e8645a31b484639968d4a2cbf46ee6e.stdout.txt",
+      "timeout_seconds": 1200,
+      "exit_code": 0,
+      "finished_at_utc": "2026-12-06T05:36:38.024878+00:00",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a97ae707e6bf103b495d544bc2db2bf81565877cbd3480530e9eabd05fa18379",
+      "timed_out": false,
+      "wall_seconds": 8.856561399999919
+    },
+    {
+      "action": "quota-bench-wsl",
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "/var/tmp/pbe-m0-20261205/venv/bin/python",
+        "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/quota/bench.py",
+        "--root",
+        "/var/tmp/pbe-m0-20261205/g2suite",
+        "--version",
+        "q4",
+        "--name",
+        "quota-bench-v1",
+        "--host",
+        "wsl",
+        "--proof",
+        "quota-proof-v3"
+      ],
+      "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe",
+      "id": "c34a06550e47421e8cebd9e07e8826cf",
+      "kind": "command_finished",
+      "started_at_utc": "2026-12-06T05:36:44.168408+00:00",
+      "stderr": "research/activity/logs/c34a06550e47421e8cebd9e07e8826cf.stderr.txt",
+      "stdout": "research/activity/logs/c34a06550e47421e8cebd9e07e8826cf.stdout.txt",
+      "timeout_seconds": 1200,
+      "exit_code": 0,
+      "finished_at_utc": "2026-12-06T05:36:53.233642+00:00",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "227319cb93d04cfd52932e52911bdf915f462a71b1fbe307f873de6290cabe3b",
+      "timed_out": false,
+      "wall_seconds": 9.060591999999815
+    }
+  ],
+  "audit_checks": 40879
+}

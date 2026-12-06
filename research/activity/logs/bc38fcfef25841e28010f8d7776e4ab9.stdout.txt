@@ -1,0 +1,68 @@
+ README.md                       |   3 +-
+ docs/architecture/RFC-001.md    |  53 ++++++++++++++++++-
+ research/M0-GATES.md            |   2 +-
+ research/REPORT.md              |   4 +-
+ research/activity/actions.jsonl | 114 ++++++++++++++++++++++++++++++++++++++++
+ research/g2suite/ACCEPTANCE.md  |   7 +++
+ 6 files changed, 178 insertions(+), 5 deletions(-)
+    plan={'utc':now(),'branch':BRANCH,'commands':commands,'external_receipt':str(receipt),
+        'policy':'authorized non-force PoC push; external Git receipts avoid self-reference'}
+    plan_path.write_text(json.dumps(plan,indent=2),encoding='utf-8',newline='\n')
+    append({'kind':'publication_plan_written','sha256':sha(plan_path)})
+for argv in commands[:4]: command(argv)
+head=command(commands[4]); remote=command(commands[5]); status=command(commands[6])
+assert head==remote.split()[0] and not status
+base='https://github.com/JSGette/pbe/blob/'+head+'/'
+for source_name,dest_name in [('research/quota/REPORT.md','pbe-quota-report.md'),('research/quota/REPLAY.md','pbe-quota-replay.md'),('research/M0-GATES.md','pbe-m0-gates-v022.md')]:
+    source=ROOT/source_name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(('http:','https:','#')): return match.group(0)
+        return ']('+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+')'
+    dest=out/dest_name
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    append({'kind':'deliverable_written','path':str(dest),'sha256':sha(dest)})
+result={'utc':now(),'commit':head,'remote_head':remote.split()[0],'worktree':'clean',
+    'branch_url':'https://github.com/JSGette/pbe/tree/'+BRANCH,
+    'report_url':base+'research/quota/REPORT.md','rfc_url':base+'docs/architecture/RFC-001.md',
+    'journal_url':base+'research/activity/actions.jsonl','bounded_retention_study':'complete','g2':'incomplete','m0':'incomplete',
+    'receipt_sha256':sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(result))
+# Квоты pack-backed CAS: admission, удержание и восстановление
+
+Продолжение [P04 reader lifetime](../readpath/REPORT.md), RFC v0.22.
+Windows x86_64 и Linux x86_64 в WSL, SSD E:, Rust O3/fat LTO/native CPU.
+Mac/ARM отложены владельцем. Все команды и исправления есть в
+[журнале](../activity/actions.jsonl).
+
+## Результат и решение
+
+Реализован и проверен отдельный SQLite/pack-кандидат с общим учётом pack-файлов,
+резервом метаданных и места для relocation, сериализацией писателей и
+восстановлением неподтверждённого хвоста. **19 групп correctness + одна точная
+граница на каждом хосте прошли**. Основные серии: 230 ACK-вызовов correctness
+и 340 benchmark-вызовов на хост, плюс отдельные интерактивные процессы,
+конкурирующие писатели и legacy control. Пять последовательных timing-блоков
+на каждый размер квоты.
+
+Общий лимит остановил рост данных при живых читателях. После close/death
+последнего читателя GC освободил старые packs, запись продолжилась. Отмена
+резерва и смерть его владельца не оставили занятую квоту. Прерванное relocation
+продолжилось без повторного копирования уже опубликованных записей.
+
+Это завершение данного ограниченного эксперимента, **не полный G2/M0 pass**.
+Кандидат резервирует значительную долю пространства, использует маленькую
+метадатную арену и не реализует окончательный shared CAS/AC/scheduler.
+
+## Что ограничивает квота
+
+Q — сумма логических длин принадлежащих кешу обычных файлов с зарезервированной
+ёмкостью метаданных. Она не включает физическую аллокацию кластеров, inode/MFT,
+журнал ФС, VHDX, свободное место всего тома или NAND write amplification.
+Это не обещание защиты от внешнего процесса, заполнившего диск.
+
+| Q, MiB | Metadata reserve M | Normal pack ceiling P=(Q−M)/2 | Maintenance pack ceiling 2P |
+|---|---|---|---|
+| 16 | 8 | 4 | 8 |
+| 32 | 8 | 12 | 24 |
+| 64 | 8 | 28 | 56 |

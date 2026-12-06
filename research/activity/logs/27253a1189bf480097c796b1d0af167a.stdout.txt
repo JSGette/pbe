@@ -1,0 +1,74 @@
+"""Freeze every attempt and measured source; omit generated databases/toolchains."""
+import argparse,hashlib,json,zipfile
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+base=Path(a.root);out=Path(__file__).parent/'evidence';out.mkdir(exist_ok=True);target=out/(a.host+'.zip');assert not target.exists()
+files=[]
+for path in sorted(base.iterdir()):
+    if path.name.startswith(('readpath-','build-rp')):
+        if path.is_file() and path.suffix=='.json':files.append(path)
+        elif path.is_dir():files.extend(p for p in path.rglob('*') if p.is_file() and p.suffix in ['.json','.jsonl','.py','.rs','.md','.toml','.lock','.txt'] and 'target' not in p.parts)
+files.append(base/'build-v9/build.json');manifest={}
+with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+    for path in sorted(files):
+        name=path.relative_to(base).as_posix();data=path.read_bytes();assert name not in manifest
+        manifest[name]=dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest());info=zipfile.ZipInfo(name,date_time=(2026,12,6,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
+record=dict(host=a.host,archive=target.name,archive_bytes=target.stat().st_size,archive_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),files=manifest,
+            scope='all readpath attempts/protocols/native commands and rp1/rp2/rp3 source snapshots; excludes DB/pack/executable/toolchain/cache files')
+(out/(a.host+'-manifest.json')).write_text(json.dumps(record,indent=2),encoding='utf-8',newline='\n')
+print(json.dumps({k:v for k,v in record.items() if k!='files'}));print('files',len(manifest))
+"""Independent stdlib audit: immutable bytes, raw receipts, identities and summaries."""
+import functools,gzip,hashlib,json,math,statistics,zipfile
+from pathlib import Path
+HERE=Path(__file__).parent;REPO=HERE.parents[1];checks=0
+def check(condition,detail='check failed'):
+    global checks
+    checks+=1
+    if not condition:raise AssertionError(detail)
+def sha(b):return hashlib.sha256(b).hexdigest()
+def canonical(v):return json.dumps(v,sort_keys=True,separators=(',',':')).encode()
+def identity(kind,data,refs):
+    kind=kind.encode();return sha(b'PBE/native-slice/record/v1\0'+len(kind).to_bytes(8,'little')+kind+len(data).to_bytes(8,'little')+data+len(refs).to_bytes(8,'little')+b''.join(x.encode() for x in refs))
+@functools.lru_cache(maxsize=64)
+def chunk(i):
+    cycle=bytes((37*i+j)%251 for j in range(251));n=2**20-16
+    return i.to_bytes(8,'little')+bytes(8)+(cycle*((n+250)//251))[:n]
+@functools.lru_cache(maxsize=16)
+def selected_digest(indices):
+    h=hashlib.sha256()
+    for i in indices:h.update(chunk(i))
+    return h.hexdigest()
+def q(values,p):return sorted(values)[math.ceil(len(values)*p)-1]
+def latency(samples):
+    acq=[v['lookup']['lookup_ns']/1e6 for v in samples];total=[v['wall_ns']/1e6 for v in samples]
+    return dict(n=len(samples),acquire_p50_ms=statistics.median(acq),acquire_p95_ms=q(acq,.95),acquire_p99_ms=q(acq,.99),acquire_max_ms=max(acq),total_p50_ms=statistics.median(total),total_p95_ms=q(total,.95),release_p50_ms=statistics.median(v['release_ns']/1e6 for v in samples))
+report={'hosts':{},'scope':'P04 layout/local-lifetime experiment; not full G2 qualification'}
+for host in ['windows','wsl']:
+    m=json.loads((HERE/'evidence'/f'{host}-manifest.json').read_text(encoding='utf-8'));archive=HERE/'evidence'/m['archive'];check(sha(archive.read_bytes())==m['archive_sha256'])
+    with zipfile.ZipFile(archive) as z:
+        check(set(z.namelist())==set(m['files']));files={name:z.read(name) for name in z.namelist()}
+    for name,value in files.items():check(sha(value)==m['files'][name]['sha256'] and len(value)==m['files'][name]['bytes'],name)
+    def read(name):return json.loads(files[name])
+    for version in ['rp1','rp2','rp3']:
+        b=read(f'build-{version}/build.json');check(b['status']=='pass')
+        for path,digest in b['sources'].items():check(sha(files[f'build-{version}/source/{path}'])==digest,path)
+        check(b['sources']['src/reference/store.rs']=='a434f8ed2787cfbb6ab4611c60a67c90ffef2f9b052a5538376697f24f079ecc')
+    check(files['build-rp3/source/src/read_epoch.rs']==(HERE/'read_epoch.rs').read_bytes())
+    raw_roots={};finish={};io={};configs={};processes=0;native_samples=0;utc_backsteps=[]
+    for name,data in files.items():
+        if not name.endswith('/native/commands.jsonl'):continue
+        active={};previous=None
+        for row in map(json.loads,data.splitlines()):
+            if previous and row.get('utc','')<previous:utc_backsteps.append(dict(journal=name,utc=row['utc'],previous=previous))
+            previous=row.get('utc',previous)
+            kind=row['kind']
+            if kind=='start':check(not active,(name,'overlapping measured commands'));active[row['id']]=row
+            elif kind=='finish':
+                check(row['id'] in active);start=active.pop(row['id']);check(start['argv']==row['argv'])
+                check(row['id'] not in finish);finish[row['id']]=row;config=json.loads(row['argv'][1]);configs[row['id']]=config;processes+=1
+                value=json.loads(row['stdout']);check((row['exit_code']==0)==(value['status']=='pass'))
+                if value['status']!='pass':continue
+                if config.get('op')=='p04' and config.get('action')=='seed':
+                    ids=[identity('blob',chunk(i),[]) for i in range(config['count'])]
+                    payload=canonical(dict(type='chunks-v1',chunks=ids,chunk_bytes=2**20));root=identity('target',payload,ids)
+                    check(value['result']['root']==root and value['result']['chunks']==ids);raw_roots[root]=sha(payload)

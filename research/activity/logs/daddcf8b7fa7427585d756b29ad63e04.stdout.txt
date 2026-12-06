@@ -1,0 +1,88 @@
+research/g2suite/native/src\evaluator.rs:12: fn open(path:&Path,ram:bool,budget:u64,quantum:u64)->Result<Self>{
+research/g2suite/native/src\evaluator.rs:13:  ensure!(budget>=64&&quantum>0&&quantum<=4096,"invalid evaluator profile");
+research/g2suite/native/src\evaluator.rs:25:   ",if ram{"MEMORY"}else{"WAL"},budget*1024/4))?;
+research/g2suite/native/src\evaluator.rs:26:  Ok(Self{db,events:0,executed:0,notifications:0,created:0,max_ready:0,max_waits:0,waits:0,ready:0,quantum,no_demand:false,epoch_cancel:false,fenced:false,pool:None,inflight:0,io_completed:0,io_errors:0,atomic_limit:budget*(1<<20)/8})
+research/g2suite/native/src\evaluator.rs:123: let mut e=Eval::open(Path::new(c["path"].as_str().unwrap()),c["ram"].as_bool().unwrap_or(false),c["budget_mib"].as_u64().unwrap_or(512),c["quantum"].as_u64().unwrap_or(1024))?;
+research/g2suite/native/src\workloads.rs:16: let mode=string(c,"op","read");let budget=number(c,"budget_mib",256)<<20;let count=number(c,"count",1000);let start=number(c,"start",0);let version=number(c,"version",0);
+research/g2suite/native/src\workloads.rs:18:  let mut old=std::fs::File::open(dir.join("pack-00000000.dat"))?;let mut expected=[0u8;32];old.read_exact(&mut expected)?;println!("{}",json!({"event":"pin-held"}));std::io::stdout().flush()?;let mut command=String::new();std::io::stdin().read_line(&mut command)?;
+research/g2suite/native/src\workloads.rs:19:  use std::io::{Seek,SeekFrom};old.seek(SeekFrom::Start(0))?;let mut actual=[0u8;32];old.read_exact(&mut actual)?;ensure!(actual==expected,"relocation changed pinned bytes");return Ok(json!({"pinned_bytes_unchanged":true}));
+research/g2suite/native/src\workloads.rs:21: let open=Instant::now();let mut store=Store::open(string(c,"backend","sqlite"),Path::new(string(c,"path","")),budget,number(c,"quota",u64::MAX))?;let open_ns=open.elapsed().as_nanos()as u64;
+research/g2suite/native/src\workloads.rs:48:  "relocate"=>result=store.relocate()?,
+research/g2suite/native/src\storage.rs:1://! Disposable common P03 adapter. Atomic DB batches reference synced pack bytes.
+research/g2suite/native/src\storage.rs:13:pub struct Store { pub backend:Backend,pub dir:PathBuf,pack:File,lifetime:File,pub generation:u32,pub pack_bytes:u64,pub pack_read_bytes:u64,pub logical_bytes:u64,pub commits:u64,pub quota:u64,pub budget:u64 }
+research/g2suite/native/src\storage.rs:18: pub fn open(kind:&str,path:&Path,budget:u64)->Result<Self>{
+research/g2suite/native/src\storage.rs:19:  ensure!(budget>=32<<20,"profile below 32 MiB");let cache=(budget/2) as usize;
+research/g2suite/native/src\storage.rs:24:   "rocks"=>{let cache=Cache::new_lru_cache(cache);let manager=WriteBufferManager::new_write_buffer_manager_with_cache((budget/4) as usize,true,cache.clone());
+research/g2suite/native/src\storage.rs:26:    opt.set_max_open_files(64);opt.set_max_background_jobs(2);opt.set_max_total_wal_size(budget/8);opt.set_write_buffer_size((budget/16) as usize);opt.set_max_write_buffer_number(2);opt.set_write_buffer_manager(&manager);
+research/g2suite/native/src\storage.rs:59:  Self::Ram(m)=>json!({"entries":m.len(),"scope":"RAM oracle; no budget claim"})})}
+research/g2suite/native/src\storage.rs:62: pub fn open(kind:&str,dir:&Path,budget:u64,quota:u64)->Result<Self>{
+research/g2suite/native/src\storage.rs:64:  let backend=Backend::open(kind,dir,budget)?;
+research/g2suite/native/src\storage.rs:65:  let generation=backend.get(3,b"active-pack")?.map(|v|u32::from_le_bytes(v.try_into().unwrap())).unwrap_or(0);
+research/g2suite/native/src\storage.rs:66:  let pack=OpenOptions::new().create(true).append(true).read(true).open(dir.join(format!("pack-{generation:08}.dat")))?;
+research/g2suite/native/src\storage.rs:67:  pack.sync_all()?;let pack_bytes=pack.metadata()?.len();Ok(Self{backend,dir:dir.into(),pack,lifetime,generation,pack_bytes,pack_read_bytes:0,logical_bytes:0,commits:0,quota,budget})
+research/g2suite/native/src\storage.rs:71:  let bytes:u64=rows.iter().map(|(_,v)|v.len()as u64).sum();ensure!(bytes<=self.budget/8,"ResourceExhausted: atomic batch exceeds budget window");
+research/g2suite/native/src\storage.rs:72:  ensure!(self.pack_bytes.checked_add(bytes).is_some_and(|n|n<=self.quota),"ResourceExhausted: pack quota");
+research/g2suite/native/src\storage.rs:73:  let mut changes=Vec::with_capacity(rows.len()+extra.len());let mut packed=Vec::with_capacity(bytes as usize);
+research/g2suite/native/src\storage.rs:75:   location.extend(self.generation.to_le_bytes());location.extend(self.pack_bytes.to_le_bytes());location.extend((v.len()as u32).to_le_bytes());location.extend(digest);
+research/g2suite/native/src\storage.rs:76:   packed.extend_from_slice(v);self.pack_bytes+=v.len()as u64;self.logical_bytes+=k.len()as u64+v.len()as u64;changes.push((0,k.clone(),Some(location)));
+research/g2suite/native/src\storage.rs:77:  }self.pack.write_all(&packed)?;fault("after_pack_write");self.pack.sync_all()?;fault("after_pack_sync");changes.extend_from_slice(extra);self.backend.apply(&changes)?;self.commits+=1;Ok(())
+research/g2suite/native/src\storage.rs:82:  let file=if generation==self.generation{&self.pack}else{other=File::open(self.dir.join(format!("pack-{generation:08}.dat"))).context("Unavailable: pack")?;&other};
+research/g2suite/native/src\storage.rs:83:  ensure!(off.checked_add(len as u64).is_some_and(|end|end<=file.metadata().map(|m|m.len()).unwrap_or(0)),"Corrupt: pack bounds");
+research/g2suite/native/src\storage.rs:87:   ensure!(n>0,"Unavailable: short pack read");done+=n;
+research/g2suite/native/src\storage.rs:88:  }self.pack_read_bytes+=len as u64;
+research/g2suite/native/src\storage.rs:89:  ensure!(&Sha256::digest(&value)[..]==&loc[16..],"Corrupt: pack checksum");Ok(value)
+research/g2suite/native/src\storage.rs:92: pub fn stats(&self)->Result<Value>{Ok(json!({"memory":self.backend.memory()?,"pack_written_bytes":self.pack_bytes,"pack_read_bytes":self.pack_read_bytes,"logical_canonical_bytes":self.logical_bytes,"commits":self.commits,"generation":self.generation}))}
+research/g2suite/native/src\storage.rs:98:   let mut removed=0;let mut reclaimed=0;for entry in fs::read_dir(&self.dir)?{let entry=entry?;let name=entry.file_name().to_string_lossy().to_string();if let Some(g)=name.strip_prefix("pack-").and_then(|s|s.strip_suffix(".dat")).and_then(|s|s.parse::<u32>().ok()){if !used.contains(&g){reclaimed+=entry.metadata()?.len();fs::remove_file(entry.path())?;removed+=1;}}}
+research/g2suite/native/src\storage.rs:102: // Single-writer relocation preserves old packs. Reclamation requires a separate
+research/g2suite/native/src\storage.rs:104: pub fn relocate(&mut self)->Result<Value>{
+research/g2suite/native/src\storage.rs:105:  let old=self.generation;self.generation+=1;while self.dir.join(format!("pack-{:08}.dat",self.generation)).exists(){self.generation+=1;}
+research/g2suite/native/src\storage.rs:106:  self.pack=OpenOptions::new().create_new(true).append(true).read(true).open(self.dir.join(format!("pack-{:08}.dat",self.generation)))?;self.pack_bytes=0;
+research/g2suite/native/src\storage.rs:107:  let mut cursor=Vec::new();let mut count=0;let window=self.budget/16;let mut peak_batch_bytes=0;
+research/g2suite/native/src\storage.rs:109:   for(k,loc)in &entries{ensure!(loc.len()==48,"Corrupt: locator size");let size=u32::from_le_bytes(loc[12..16].try_into()?)as u64;ensure!(size<=1<<20&&size<=window,"ResourceExhausted: relocation record exceeds byte window");
+research/g2suite/native/src\storage.rs:110:    if bytes+size>window{self.publish(&rows,&[])?;count+=rows.len();rows.clear();bytes=0;fault("during_relocation");}
+research/g2suite/native/src\storage.rs:112:   }if !rows.is_empty(){self.publish(&rows,&[])?;count+=rows.len();fault("during_relocation");}cursor=entries.last().unwrap().0.clone();cursor.push(0);
+research/g2suite/native/src\storage.rs:114:  self.backend.apply(&[(3,b"active-pack".to_vec(),Some(self.generation.to_le_bytes().to_vec()))])?;
+research/g2suite/native/src\storage.rs:115:  Ok(json!({"moved":count,"old_generation":old,"generation":self.generation,"old_pack_retained":true,"peak_batch_bytes":peak_batch_bytes,"batch_window_bytes":window}))
+"""Create a new source snapshot; leave measured v9 and original Store unchanged."""
+import argparse,hashlib,json,shutil
+from pathlib import Path
+HERE=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--name',default='v1');a=p.parse_args();base=Path(a.root)
+dest=base/('readpath-source-'+a.name);shutil.copytree(base/'build-v9/source',dest)
+main=dest/'src/main.rs';text=main.read_text(encoding='utf-8')
+text='mod read_epoch;\n'+text
+old='Some("p04")=>p04::run(&config),';assert text.count(old)==1
+text=text.replace(old,old+'Some("readpath")=>read_epoch::run(&config),')
+main.write_text(text,encoding='utf-8',newline='\n');shutil.copy2(HERE/'read_epoch.rs',dest/'src/read_epoch.rs')
+receipt={'sources':{p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()},
+         'parent':'build-v9/source','change':'new readpath module and dispatch only; original Store unchanged'}
+(base/('readpath-source-'+a.name+'.json')).write_text(json.dumps(receipt,indent=2),encoding='utf-8',newline='\n')
+print(json.dumps({'source':str(dest),'files':len(receipt['sources'])}))
+"""Immutable source snapshots and optimized dual-backend candidate builds."""
+import argparse,hashlib,json,os,shutil,subprocess,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--source',help='exact archived source directory for historical candidate replay');a=p.parse_args()
+base=Path(a.root).resolve();out=base/f'build-{a.version}';out.mkdir(parents=True,exist_ok=False)
+project=out/'source';shutil.copytree(Path(a.source) if a.source else ROOT/'research/g2suite/native',project)
+if not a.source:
+    reference=project/'src/reference';reference.mkdir(exist_ok=True)
+    shutil.copy2(ROOT/'research/native/src/slice/store.rs',reference/'store.rs')
+env=dict(os.environ)
+if os.name=='nt':assert base.drive.upper()=='E:';env['CARGO_HOME']=str(base/'cargo')
+env.update(CARGO_TARGET_DIR=str(base/'target'),LIBCLANG_PATH=str(base/'tooling/clang/native'),RUSTFLAGS='-C target-cpu=native',
+           CFLAGS='/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native',
+           CXXFLAGS='/O2 /Ob3 /arch:AVX2' if os.name=='nt' else '-O3 -march=native -mtune=native',CARGO_BUILD_JOBS='4')
+if os.name!='nt':env['BINDGEN_EXTRA_CLANG_ARGS']='-isystem /usr/lib/gcc/x86_64-linux-gnu/13/include'
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+data={'status':'running','sources':{p.relative_to(project).as_posix():sha(p) for p in project.rglob('*') if p.is_file()},
+      'environment':{k:env.get(k) for k in ['CARGO_HOME','CARGO_TARGET_DIR','LIBCLANG_PATH','RUSTFLAGS','CFLAGS','CXXFLAGS','CARGO_BUILD_JOBS','BINDGEN_EXTRA_CLANG_ARGS']},'commands':[]}
+for name,argv in [('version',['rustc','--version','--verbose']),('build',['cargo','build','--offline','--locked','--profile','perf','--manifest-path',str(project/'Cargo.toml')])]:
+    t=time.monotonic();r=subprocess.run(argv,env=env,capture_output=True)
+    row={'argv':argv,'exit_code':r.returncode,'seconds':time.monotonic()-t}
+    for stream in ['stdout','stderr']:
+        dest=out/(name+'.'+stream+'.txt');dest.write_bytes(getattr(r,stream));row[stream+'_sha256']=sha(dest)
+    data['commands'].append(row);(out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8');print(json.dumps(row),flush=True)
+    if r.returncode:print(r.stderr.decode('utf-8','replace')[-7000:]);r.check_returncode()
+binary=base/'target/perf'/('pbe-g2-suite.exe' if os.name=='nt' else 'pbe-g2-suite');dest=out/binary.name;shutil.copy2(binary,dest)
+data['binary']={'path':str(dest),'sha256':sha(dest)};data['status']='pass';(out/'build.json').write_text(json.dumps(data,indent=2),encoding='utf-8');print(json.dumps(data['binary']))

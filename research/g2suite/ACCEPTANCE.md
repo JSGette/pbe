@@ -2,6 +2,13 @@
 
 Это ведомость исследовательской кампании, а не утверждение о прохождении G2.
 
+Следующий follow-up: [bounded pack retention / quota](../quota/REPORT.md), RFC v0.22.
+Общий logical-file budget, maintenance reserve, writer admission и resumable
+relocation проверены при Q16/32/64MiB на Windows/WSL, включая 19+1 групп,
+SQLite FULL и process faults. Это отдельный небольшой SQLite/pack adapter;
+финальная CAS/AC/scheduler композиция, масштабируемая metadata arena,
+физическая квота тома и power-loss по-прежнему не квалифицированы.
+
 Последующее исследование от 2026-12-06: [P04 layout и локальный reader guard](../readpath/REPORT.md).
 Отдельный короткий epoch-кандидат улучшил standalone latency и позволил checkpoint
 при живом consumer, но задерживает весь GC. Это не переоценка старых timings и

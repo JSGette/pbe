@@ -1,0 +1,26 @@
+=Get-Content : The term '=Get-Content' is not recognized as the name of a cmdlet, function, script file, or operable 
+program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:1 char:1
++ =Get-Content -Raw -Encoding utf8 research/quota/summary.json | Conver ...
++ ~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (=Get-Content:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+.hosts.windows.metrics : The term '.hosts.windows.metrics' is not recognized as the name of a cmdlet, function, script 
+file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct 
+and try again.
+At line:1 char:82
++ ... quota/summary.json | ConvertFrom-Json; .hosts.windows.metrics | Where ...
++                                            ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (.hosts.windows.metrics:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+.hosts.wsl.metrics : The term '.hosts.wsl.metrics' is not recognized as the name of a cmdlet, function, script file, 
+or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and 
+try again.
+At line:1 char:164
++ ... uota_mib -eq 32 | ConvertTo-Json -Depth 5; .hosts.wsl.metrics | Where ...
++                                                ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (.hosts.wsl.metrics:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 

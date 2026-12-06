@@ -1,0 +1,125 @@
+"""Black-box native command receipts with OS accounting and explicit observer cost."""
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import threading
+import time
+import uuid
+import psutil
+
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+class Runner:
+    def __init__(self,exe,out):
+        self.exe=str(Path(exe).resolve());self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
+    def log(self,record):
+        record={"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),**record}
+        with (self.out/"commands.jsonl").open("a",encoding="utf-8") as f:
+            f.write(json.dumps(record,ensure_ascii=False)+"\n");f.flush();os.fsync(f.fileno())
+    def line(self,p,timeout=60):
+        q=queue.Queue();threading.Thread(target=lambda:q.put(p.stdout.readline()),daemon=True).start()
+        try:return q.get(timeout=timeout)
+        except queue.Empty:p.kill();p.wait();raise TimeoutError("native response deadline")
+    def call(self,command,*,expect=0,env=None):
+        ident=uuid.uuid4().hex;argv=[self.exe,*map(str,command),"--ack"]
+        self.log({"kind":"start","id":ident,"argv":argv,"environment_override":env or {}})
+        if os.name!="nt":
+            import resource
+            old=resource.getrusage(resource.RUSAGE_CHILDREN)
+        start=time.perf_counter_ns();observer=time.process_time_ns()
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={**os.environ,**(env or {})})
+        # Drain stderr while waiting for the stdout/ACK protocol. A large error
+        # receipt can fill a Windows pipe before the child closes stdout.
+        error_chunks=[]
+        error_reader=threading.Thread(target=lambda:error_chunks.append(p.stderr.read()),daemon=True)
+        error_reader.start()
+        peak=None;line=self.line(p);ready=time.perf_counter_ns()
+        if line:
+            process=psutil.Process(p.pid)
+            if os.name=="nt":peak=process.memory_info().peak_wset
+            else:
+                status=Path(f"/proc/{p.pid}/status").read_text()
+                peak=int(next(x.split()[1] for x in status.splitlines() if x.startswith("VmHWM:")))*1024
+            p.stdin.write(b"\n");p.stdin.flush()
+        handed=time.perf_counter_ns();p.stdin.close();code=p.wait(timeout=60)
+        remaining=p.stdout.read();error_reader.join(timeout=10)
+        assert not error_reader.is_alive(),"stderr drain deadline"
+        stderr=b"".join(error_chunks).decode("utf-8",errors="replace")
+        wall=time.perf_counter_ns()-start;observer_cpu=time.process_time_ns()-observer
+        if os.name=="nt":
+            from ctypes.wintypes import FILETIME
+            creation,exit_time,kernel,user=FILETIME(),FILETIME(),FILETIME(),FILETIME()
+            fn=ctypes.WinDLL("kernel32",use_last_error=True).GetProcessTimes
+            fn.argtypes=[ctypes.c_void_p]+[ctypes.POINTER(FILETIME)]*4;fn.restype=ctypes.c_int
+            ok=fn(int(p._handle),ctypes.byref(creation),ctypes.byref(exit_time),ctypes.byref(kernel),ctypes.byref(user))
+            if not ok:raise ctypes.WinError(ctypes.get_last_error())
+            cpu=((kernel.dwHighDateTime<<32)+kernel.dwLowDateTime+(user.dwHighDateTime<<32)+user.dwLowDateTime)*100
+        else:
+            new=resource.getrusage(resource.RUSAGE_CHILDREN)
+            cpu=int(((new.ru_utime-old.ru_utime)+(new.ru_stime-old.ru_stime))*1e9)
+        row={"kind":"finish","id":ident,"argv":argv,"exit_code":code,"process_wall_ns":wall,
+             "observable_completion_ns":ready-start,"observer_handshake_ns":handed-ready,"observer_cpu_ns":observer_cpu,
+             "os_process_cpu_ns":cpu,"os_peak_rss_bytes_at_completion":peak,
+             "stdout":(line+remaining).decode("utf-8",errors="replace"),"stderr":stderr}
+        self.log(row)
+        assert code==expect,(argv,code,stderr)
+        row["value"]=json.loads(line) if code==0 else None
+        return row
+    def hold(self,db,context,label):
+        argv=[self.exe,"consume","--db",str(db),"--context",context,"--label",label,"--hold"]
+        ident=uuid.uuid4().hex;self.log({"kind":"hold_start","id":ident,"argv":argv})
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        line=self.line(p);assert line,(p.wait(),p.stderr.read())
+        receipt=json.loads(line);assert receipt["event"]=="lease_held"
+        self.log({"kind":"held","id":ident,"pid":p.pid,"receipt":receipt})
+        return p,ident
+    def finish_hold(self,held,kill=False):
+        p,ident=held
+        if kill:p.kill()
+        else:p.stdin.write(b"\n");p.stdin.flush()
+        p.stdin.close();p.wait(timeout=60);stdout=p.stdout.read().decode();stderr=p.stderr.read().decode(errors="replace")
+        self.log({"kind":"hold_finished","id":ident,"killed":kill,"exit_code":p.returncode,"stdout":stdout,"stderr":stderr})
+        if not kill:assert p.returncode==0,stderr
+        return json.loads(stdout) if stdout else None
+
+def fixture(source,dest):
+    import shutil
+    shutil.copytree(source,dest)
+    return dest
+
+def quarantine(workspace,root,log):
+    root=Path(root).resolve();workspace=Path(workspace).resolve();target=workspace.with_name(workspace.name+"-quarantined")
+    assert workspace.is_relative_to(root) and target.resolve().is_relative_to(root) and not target.exists()
+    log({"kind":"quarantine_source","source":str(workspace),"destination":str(target)})
+    workspace.rename(target)
+    assert not workspace.exists()
+    return target
+use anyhow::{bail,ensure,Result};
+use serde_json::{json,Value};
+use std::{path::Path,time::Instant};
+use crate::storage::{key,payload,Store};
+fn number(c:&Value,k:&str,d:u64)->u64{c[k].as_u64().unwrap_or(d)}
+fn string<'a>(c:&'a Value,k:&str,d:&'a str)->&'a str{c[k].as_str().unwrap_or(d)}
+fn quantiles(mut ns:Vec<u64>)->Value{ns.sort_unstable();if ns.is_empty(){return json!({});}let n=ns.len();json!({"n":n,"p50_ns":ns[(n-1)/2],"p95_ns":ns[((n as f64*0.95).ceil()as usize).saturating_sub(1)],"p99_ns":ns[((n as f64*0.99).ceil()as usize).saturating_sub(1)],"max_ns":ns[n-1]})}
+fn size(id:u64,mode:&str)->usize{if mode=="mixed"{match id%100{0=>65536,1..=9=>1024,10..=29=>128,_=>32}}else{mode.parse().unwrap_or(32)}}
+fn uniform(rng:&mut u64)->f64{*rng=rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);((*rng>>11)as f64+0.5)/((1u64<<53)as f64)}
+// Rejection sample discrete k^-s using integrated power-law bins as proposal.
+fn zipf(rng:&mut u64,n:u64,s:f64)->u64{if n<=1{return 0;}let power=1.0-s;let top=((n+1)as f64).powf(power);let first=(2.0f64.powf(power)-1.0)/power;
+ loop{let x=(1.0+uniform(rng)*(top-1.0)).powf(1.0/power);let k=(x.floor()as u64).clamp(1,n);let kf=k as f64;let mass=((kf+1.0).powf(power)-kf.powf(power))/power;
+  if uniform(rng)<=kf.powf(-s)*first/mass{return k-1;}}
+}
+pub fn run(c:&Value)->Result<Value>{
+ let mode=string(c,"op","read");let budget=number(c,"budget_mib",256)<<20;let count=number(c,"count",1000);let start=number(c,"start",0);let version=number(c,"version",0);
+ if mode=="pin-file"{use std::{fs::OpenOptions,io::{Read,Write}};let dir=Path::new(string(c,"path",""));let pin=OpenOptions::new().read(true).write(true).open(dir.join("gc.lock"))?;fs2::FileExt::lock_shared(&pin)?;
+  let mut old=std::fs::File::open(dir.join("pack-00000000.dat"))?;let mut expected=[0u8;32];old.read_exact(&mut expected)?;println!("{}",json!({"event":"pin-held"}));std::io::stdout().flush()?;let mut command=String::new();std::io::stdin().read_line(&mut command)?;
+  use std::io::{Seek,SeekFrom};old.seek(SeekFrom::Start(0))?;let mut actual=[0u8;32];old.read_exact(&mut actual)?;ensure!(actual==expected,"relocation changed pinned bytes");return Ok(json!({"pinned_bytes_unchanged":true}));
+ }
+ let open=Instant::now();let mut store=Store::open(string(c,"backend","sqlite"),Path::new(string(c,"path","")),budget,number(c,"quota",u64::MAX))?;let open_ns=open.elapsed().as_nanos()as u64;
+ let wall=Instant::now();let mut samples=Vec::new();let mut verified=0u64;let mut result=json!({});
+ match mode{
+  "ingest"=>{let batch=number(c,"batch",1024);ensure!(batch>0&&batch<=4096,"invalid batch");let profile=string(c,"sizes","32");let mut i=start;

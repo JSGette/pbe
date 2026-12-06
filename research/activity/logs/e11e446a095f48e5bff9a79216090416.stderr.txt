@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/quota/proof.py", line 59, in <module>
+    failed=c.call(path,'put',id=100+i,expect=2);assert 'full' in failed['value']['error'].lower()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/quota/common.py", line 49, in call
+    try:row=self.runner.call(config,expect=expect,env={'PBE_FAULT':fault} if fault else None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/g2suite/runner.py", line 13, in call
+    row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/jgett/.codex/worktrees/pbe-m0-20261205/pbe/research/slice/measure.py", line 70, in call
+    assert code==expect,(argv,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: (['/var/tmp/pbe-m0-20261205/g2suite/build-q2/pbe-g2-suite', '{"op":"quota","action":"put","path":"/var/tmp/pbe-m0-20261205/g2suite/quota-proof-v1/metadata-arena","id":100}', '--ack'], 0, '')
