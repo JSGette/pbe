@@ -1,0 +1,18 @@
+{"argv": ["rustc", "--version", "--verbose"], "exit_code": 0, "seconds": 0.06199999999989814, "stdout_sha256": "e8b20add2bc8286eed0085fbff1207c7d4bed09b98c2dae58cff89dff7d43a99", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"argv": ["cargo", "build", "--offline", "--locked", "--profile", "perf", "--manifest-path", "E:\\pbe-m0-20261205\\g2suite\\build-c1\\source\\Cargo.toml"], "exit_code": 101, "seconds": 0.46899999999914144, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "a9513ace0d56594aa2582b570a2cf2008f68c644ee2374ce7948727fa1997d94"}
+   Compiling pbe-g2-suite v0.1.0 (E:\pbe-m0-20261205\g2suite\build-c1\source)
+error[E0596]: cannot borrow `*db` as mutable, as it is behind a `&` reference
+  --> src\composition.rs:47:2
+   |
+47 |  db.authorizer(Some(move|ctx:AuthContext<'_>|{let mut seen=observed.lock().unwrap();let deny=match ctx.action{
+   |  ^^ `db` is a `&` reference, so it cannot be borrowed as mutable
+
+error[E0596]: cannot borrow `*db` as mutable, as it is behind a `&` reference
+  --> src\composition.rs:56:55
+   |
+56 |  let Backend::Sql(db)=&s.backend else{unreachable!()};db.authorizer(None::<fn(AuthContext<'_>)->Authorization>)?;
+   |                                                       ^^ `db` is a `&` reference, so it cannot be borrowed as mutable
+
+For more information about this error, try `rustc --explain E0596`.
+error: could not compile `pbe-g2-suite` (bin "pbe-g2-suite") due to 2 previous errors
+

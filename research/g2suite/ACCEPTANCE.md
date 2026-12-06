@@ -2,6 +2,13 @@
 
 Это ведомость исследовательской кампании, а не утверждение о прохождении G2.
 
+Новый follow-up: [общая CAS/AC/evaluator композиция](../composition/REPORT.md), RFC v0.23.
+Canonical256-bit IDs, bindings, ordered edges и evaluator разделяют один каталог
+и metadata arena; exact-hit bypass доказан authorizer. По35 групп correctness
+и5 serial benchmark-блоков на Windows/WSL. Это закрывает минимальный стык
+прежних отдельных прототипов, но не100M qualification новой схемы, fairness,
+owner-complete ByteBudget, production execution или численные G2 thresholds.
+
 Следующий follow-up: [bounded pack retention / quota](../quota/REPORT.md), RFC v0.22.
 Общий logical-file budget, maintenance reserve, writer admission и resumable
 relocation проверены при Q16/32/64MiB на Windows/WSL, включая 19+1 групп,

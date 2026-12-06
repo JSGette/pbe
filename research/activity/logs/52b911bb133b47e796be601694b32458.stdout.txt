@@ -1,0 +1,136 @@
+3:use rusqlite::{params,Connection,OptionalExtension};
+10:pub struct Eval {db:Connection,events:u64,executed:u64,notifications:u64,created:u64,max_ready:i64,max_waits:i64,waits:i64,ready:i64,quantum:u64,no_demand:bool,epoch_cancel:bool,fenced:bool,pool:Option<crate::async_workers::Pool>,inflight:u64,io_completed:u64,io_errors:u64,atomic_limit:u64}
+11:impl Eval{
+14:  let db=if ram{Connection::open_in_memory()?}else{Connection::open(path)?};
+16:   CREATE TABLE nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER);
+17:   CREATE TABLE tickets(id INTEGER PRIMARY KEY,state INTEGER,pc INTEGER,acc INTEGER,pending INTEGER,refs INTEGER,gen INTEGER);
+18:   CREATE TABLE ready(seq INTEGER PRIMARY KEY AUTOINCREMENT,id INTEGER UNIQUE);
+19:   CREATE TABLE waits(child INTEGER,parent INTEGER,slot INTEGER,gen INTEGER,PRIMARY KEY(child,parent,slot)) WITHOUT ROWID;
+21:   CREATE TABLE roots(request INTEGER PRIMARY KEY,node INTEGER,active INTEGER);
+22:   CREATE TABLE deferred(id INTEGER PRIMARY KEY,threshold INTEGER);
+23:   CREATE TABLE epoch(id INTEGER PRIMARY KEY,active INTEGER,gen INTEGER);
+121:pub fn run(c:&Value)->Result<Value>{
+157:pub fn reap(c:&Value)->Result<Value>{let mut db=Connection::open(c["path"].as_str().unwrap())?;db.execute_batch("PRAGMA synchronous=FULL;PRAGMA cache_size=-16384;PRAGMA mmap_size=0")?;
+163:pub fn inspect(c:&Value)->Result<Value>{let db=Connection::open(c["path"].as_str().unwrap())?;let(active,generation):(i64,i64)=db.query_row("SELECT active,gen FROM epoch WHERE id=1",[],|r|Ok((r.get(0)?,r.get(1)?)))?;
+167:pub fn seed_inventory(c:&Value)->Result<Value>{
+168: let path=Path::new(c["path"].as_str().unwrap());let mut db=Connection::open(path)?;db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA cache_size=-32768;PRAGMA mmap_size=0;CREATE TABLE IF NOT EXISTS nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER)")?;
+use anyhow::{bail, ensure, Context, Result};
+use fs2::FileExt;
+use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::cell::Cell;
+use std::collections::BTreeMap;
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+fn hex(data:&[u8])->String {const DIGITS:&[u8]=b"0123456789abcdef";let mut s=String::with_capacity(data.len()*2);for b in data {s.push(DIGITS[(b>>4) as usize] as char);s.push(DIGITS[(b&15) as usize] as char);}s}
+pub fn hash(data: &[u8]) -> String { hex(&Sha256::digest(data)) }
+fn remove_released_lock(path: &Path) -> Result<()> {
+    match fs::remove_file(path) { Ok(())=>Ok(()), Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(()), Err(e)=>Err(e.into()) }
+}
+pub fn identity(kind: &str, data: &[u8], refs: &[String]) -> String {
+    let mut h=Sha256::new();h.update(b"PBE/native-slice/record/v1\0");
+    h.update((kind.len() as u64).to_le_bytes());h.update(kind.as_bytes());
+    h.update((data.len() as u64).to_le_bytes());h.update(data);
+    h.update((refs.len() as u64).to_le_bytes());
+    for r in refs { h.update(r.as_bytes()); }
+    hex(&h.finalize())
+}
+pub fn fault(name: &str) {
+    if std::env::var("PBE_SLICE_FAILPOINT").ok().as_deref()==Some(name) {
+        std::process::exit(if name=="after_commit" {71} else {70});
+    }
+}
+
+pub struct Store { pub db: Connection, pub reads: Cell<u64>, locks: PathBuf }
+pub struct Lease { pub root: String, token: String, file: File }
+#[derive(Default, Debug, Serialize, Deserialize)]
+pub struct Access { pub reads: BTreeMap<String,u64>, pub writes: BTreeMap<String,u64>, pub denied: u64 }
+#[derive(Serialize)]
+pub struct Lookup { pub lookup_ns: u128, pub integrity_ns: u128, pub sql_access: Access }
+
+impl Store {
+    pub fn open(path: &Path) -> Result<Self> {
+        if let Some(parent)=path.parent() { fs::create_dir_all(parent)?; }
+        let locks=path.with_extension("leases");fs::create_dir_all(&locks)?;
+        ensure!(!fs::symlink_metadata(&locks)?.file_type().is_symlink(),"symlink lease directory");
+        let db=Connection::open(path)?;db.busy_timeout(Duration::from_secs(10))?;
+        db.execute_batch("PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA foreign_keys=ON;PRAGMA mmap_size=0;PRAGMA cache_size=-8192;
+            CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,data BLOB NOT NULL,refs BLOB NOT NULL) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS edges(parent TEXT NOT NULL REFERENCES records(id),ordinal INTEGER NOT NULL,child TEXT NOT NULL REFERENCES records(id),PRIMARY KEY(parent,ordinal)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS edges_child ON edges(child);
+            CREATE TABLE IF NOT EXISTS bindings(context TEXT NOT NULL,label TEXT NOT NULL,root TEXT NOT NULL REFERENCES records(id),admitted INTEGER NOT NULL,PRIMARY KEY(context,label)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS bindings_root ON bindings(root);
+            CREATE TABLE IF NOT EXISTS leases(token TEXT PRIMARY KEY,root TEXT NOT NULL REFERENCES records(id)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS leases_root ON leases(root);")?;
+        Ok(Self{db,locks,reads:Cell::new(0)})
+    }
+    pub fn transaction<T>(&self, f: impl FnOnce()->Result<T>) -> Result<T> {
+        self.db.execute_batch("BEGIN IMMEDIATE")?;
+        match f() {
+            Ok(value)=> { if let Err(e)=self.db.execute_batch("COMMIT") {let _=self.db.execute_batch("ROLLBACK");return Err(e.into());} Ok(value) },
+            Err(error)=> {let _=self.db.execute_batch("ROLLBACK");Err(error)}
+        }
+    }
+    pub fn put(&self, kind: &str, data: &[u8], refs: &[String]) -> Result<String> {
+        ensure!(!self.db.is_autocommit(),"publication requires transaction");
+        let id=identity(kind,data,refs);let encoded=serde_json::to_vec(refs)?;
+        let old: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[&id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        if let Some(old)=old {ensure!(old==(kind.to_owned(),data.to_vec(),encoded),"immutable record collision");return Ok(id);}
+        self.db.execute("INSERT INTO records VALUES (?,?,?,?)",params![id,kind,data,encoded])?;
+        if kind=="target" {fault("after_record");}
+        for (i,r) in refs.iter().enumerate() {self.db.execute("INSERT INTO edges VALUES (?,?,?)",params![id,i64::try_from(i)?,r])?;}
+        if kind=="target" {fault("after_edges");}
+        Ok(id)
+    }
+    pub fn json<T: Serialize>(&self, kind:&str, data:&T, refs:&[String])->Result<String> { self.put(kind,&serde_json::to_vec(data)?,refs) }
+    pub fn get(&self, id: &str, expected: &str)->Result<Vec<u8>> {
+        self.reads.set(self.reads.get()+1);
+        let row: Option<(String,Vec<u8>,Vec<u8>)>=self.db.query_row("SELECT kind,data,refs FROM records WHERE id=?",[id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional()?;
+        let (kind,data,refs)=row.context("missing immutable record")?;
+        let refs:Vec<String>=serde_json::from_slice(&refs)?;
+        ensure!(kind==expected && identity(&kind,&data,&refs)==id,"record integrity/type mismatch");Ok(data)
+    }
+    pub fn decode<T: for<'a> Deserialize<'a>>(&self,id:&str,kind:&str)->Result<T> {Ok(serde_json::from_slice(&self.get(id,kind)?)?)}
+    pub fn bind(&self, context:&str,label:&str,root:&str)->Result<()> {
+// Included in storage's module to reuse its private pack/lifetime ownership.
+pub const META_RESERVE:u64=8<<20;
+const END:&[u8]=b"quota-end";
+const MOVING:&[u8]=b"quota-relocation";
+
+impl Store {
+ pub fn quota_configure(&self)->Result<()> {
+  let Backend::Sql(db)=&self.backend else{bail!("quota candidate requires SQLite")};
+  db.execute_batch("PRAGMA cache_spill=OFF; PRAGMA wal_autocheckpoint=0; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-8192; PRAGMA busy_timeout=0;")?;
+  let mode:String=db.query_row("PRAGMA journal_mode",[],|r|r.get(0))?;ensure!(mode=="wal","quota requires WAL");
+  let spill:i64=db.query_row("PRAGMA cache_spill",[],|r|r.get(0))?;ensure!(spill==0,"spill must be disabled");
+  let page:i64=db.query_row("PRAGMA page_size",[],|r|r.get(0))?;ensure!(page==4096,"unexpected SQLite page size");
+  let max:i64=db.query_row("PRAGMA max_page_count=512",[],|r|r.get(0))?;ensure!(max==512,"index already exceeds quota arena");Ok(())
+ }
+ pub fn quota_checkpoint(&self)->Result<()> {
+  let Backend::Sql(db)=&self.backend else{bail!("SQLite required")};
+  let(busy,log,done):(i64,i64,i64)=db.query_row("PRAGMA wal_checkpoint(TRUNCATE)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+  ensure!(busy==0&&log<=0&&done<=0,"Backpressure: checkpoint busy");Ok(())
+ }
+ pub fn quota_inventory(&self,total:u64)->Result<Value>{
+  let(mut packs,mut metadata,mut count)=(0u64,0u64,0);let mut files=BTreeMap::new();
+  for item in fs::read_dir(&self.dir)?{let e=item?;ensure!(e.file_type()?.is_file(),"unexpected non-regular quota entry");
+   let name=e.file_name().to_string_lossy().to_string();let bytes=e.metadata()?.len();
+   if name.starts_with("pack-")&&name.ends_with(".dat"){packs=packs.checked_add(bytes).context("pack sum overflow")?;count+=1;}
+   else{ensure!(matches!(name.as_str(),"index.db"|"index.db-wal"|"index.db-shm"|"index.db-journal"|"gc.lock"|"writer.lock"|"quota.json"),"unexpected quota entry");metadata=metadata.checked_add(bytes).context("metadata sum overflow")?;}
+   files.insert(name,bytes);
+  }
+  ensure!(count<=256,"Backpressure: pack count limit");ensure!(metadata<=META_RESERVE,"metadata envelope exceeded");
+  ensure!(packs.checked_add(META_RESERVE).is_some_and(|v|v<=total),"quota envelope exceeded");
+  Ok(json!({"pack_bytes":packs,"metadata_bytes":metadata,"owned_file_bytes":packs+metadata,"charged_bytes":packs+META_RESERVE,"quota":total,"files":files}))
+ }
+ pub fn quota_pending(&self)->Result<bool>{Ok(self.backend.get(3,MOVING)?.is_some())}
+ pub fn quota_admit(&self,total:u64,bytes:u64,maintenance:bool)->Result<Value>{
+  ensure!(total>=16<<20&&total<=1<<30&&total%(1<<20)==0,"invalid quota");
+  let info=self.quota_inventory(total)?;let cap=if maintenance{total-META_RESERVE}else{(total-META_RESERVE)/2};

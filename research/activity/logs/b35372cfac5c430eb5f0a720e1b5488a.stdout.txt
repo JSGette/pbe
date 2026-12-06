@@ -1,0 +1,45 @@
+{"argv": ["rustc", "--version", "--verbose"], "exit_code": 0, "seconds": 0.0965215310000005, "stdout_sha256": "b75985398e5509a90a7d5d68f8ec6690675f703c5cfa11893b04fc9c3fceca69", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"argv": ["cargo", "build", "--offline", "--locked", "--profile", "perf", "--manifest-path", "/var/tmp/pbe-m0-20261205/g2suite/build-c2/source/Cargo.toml"], "exit_code": 101, "seconds": 0.933416934000002, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "88e29556ece0807e170e5038cfa3651c01abfcd530ff03f9b6a0a9384bafee6a"}
+add4]::ErrorGuaranteed>>
+  20:     0x7042e8cf8f3c - <rustc_errors[45351c624685c6c4]::DiagCtxtInner>::emit_diagnostic
+  21:     0x7042e8cf8ded - <rustc_errors[45351c624685c6c4]::DiagCtxtHandle>::emit_diagnostic
+  22:     0x7042e8cf8cab - <() as rustc_errors[45351c624685c6c4]::diagnostic::EmissionGuarantee>::emit_producing_guarantee
+  23:     0x7042e876bd00 - rustc_middle[f9db403ed88df217]::lint::lint_level::lint_level_impl
+  24:     0x7042e8771bc3 - <rustc_passes[ae81e2ef7691f27d]::dead::DeadVisitor>::lint_at_single_level
+  25:     0x7042e7e1d4c1 - <rustc_passes[ae81e2ef7691f27d]::dead::DeadVisitor>::warn_multiple
+  26:     0x7042e7e1ce11 - rustc_passes[ae81e2ef7691f27d]::dead::check_mod_deathness
+  27:     0x7042e7e1bd63 - rustc_query_impl[d9e05d596e7fb2e4]::plumbing::__rust_begin_short_backtrace::<rustc_query_impl[d9e05d596e7fb2e4]::query_impl::check_mod_deathness::dynamic_query::{closure#2}::{closure#0}, rustc_middle[f9db403ed88df217]::query::erase::Erased<[u8; 0usize]>>
+  28:     0x7042e87279eb - rustc_query_system[5bf9c757c7651d1c]::query::plumbing::try_execute_query::<rustc_query_impl[d9e05d596e7fb2e4]::DynamicConfig<rustc_query_system[5bf9c757c7651d1c]::query::caches::DefaultCache<rustc_span[56e001752d96add4]::def_id::LocalModDefId, rustc_middle[f9db403ed88df217]::query::erase::Erased<[u8; 0usize]>>, false, false, false>, rustc_query_impl[d9e05d596e7fb2e4]::plumbing::QueryCtxt, false>
+  29:     0x7042e872728f - rustc_query_impl[d9e05d596e7fb2e4]::query_impl::check_mod_deathness::get_query_non_incr::__rust_end_short_backtrace
+  30:     0x7042e8729575 - rustc_interface[c6a26c9f392246cf]::passes::analysis
+  31:     0x7042e8728cf5 - rustc_query_impl[d9e05d596e7fb2e4]::plumbing::__rust_begin_short_backtrace::<rustc_query_impl[d9e05d596e7fb2e4]::query_impl::analysis::dynamic_query::{closure#2}::{closure#0}, rustc_middle[f9db403ed88df217]::query::erase::Erased<[u8; 0usize]>>
+  32:     0x7042e89ff963 - rustc_query_system[5bf9c757c7651d1c]::query::plumbing::try_execute_query::<rustc_query_impl[d9e05d596e7fb2e4]::DynamicConfig<rustc_query_system[5bf9c757c7651d1c]::query::caches::SingleCache<rustc_middle[f9db403ed88df217]::query::erase::Erased<[u8; 0usize]>>, false, false, false>, rustc_query_impl[d9e05d596e7fb2e4]::plumbing::QueryCtxt, false>
+  33:     0x7042e89ff74e - rustc_query_impl[d9e05d596e7fb2e4]::query_impl::analysis::get_query_non_incr::__rust_end_short_backtrace
+  34:     0x7042e8b90111 - <rustc_interface[c6a26c9f392246cf]::passes::create_and_enter_global_ctxt<core[32850a7867c2faaf]::option::Option<rustc_interface[c6a26c9f392246cf]::queries::Linker>, rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}::{closure#2}>::{closure#2} as core[32850a7867c2faaf]::ops::function::FnOnce<(&rustc_session[eab982bd009dcc5a]::session::Session, rustc_middle[f9db403ed88df217]::ty::context::CurrentGcx, alloc[7a43974b6697a11c]::sync::Arc<rustc_data_structures[721127a3047d6cb5]::jobserver::Proxy>, &std[765ed69a96918746]::sync::once_lock::OnceLock<rustc_middle[f9db403ed88df217]::ty::context::GlobalCtxt>, &rustc_data_structures[721127a3047d6cb5]::sync::worker_local::WorkerLocal<rustc_middle[f9db403ed88df217]::arena::Arena>, &rustc_data_structures[721127a3047d6cb5]::sync::worker_local::WorkerLocal<rustc_hir[41466cadac454391]::Arena>, rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}::{closure#2})>>::call_once::{shim:vtable#0}
+  35:     0x7042e89810b4 - rustc_interface[c6a26c9f392246cf]::interface::run_compiler::<(), rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}>::{closure#1}
+  36:     0x7042e8929b7a - std[765ed69a96918746]::sys::backtrace::__rust_begin_short_backtrace::<rustc_interface[c6a26c9f392246cf]::util::run_in_thread_with_globals<rustc_interface[c6a26c9f392246cf]::util::run_in_thread_pool_with_globals<rustc_interface[c6a26c9f392246cf]::interface::run_compiler<(), rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}>::{closure#1}, ()>::{closure#0}, ()>::{closure#0}::{closure#0}, ()>
+  37:     0x7042e892993e - <std[765ed69a96918746]::thread::lifecycle::spawn_unchecked<rustc_interface[c6a26c9f392246cf]::util::run_in_thread_with_globals<rustc_interface[c6a26c9f392246cf]::util::run_in_thread_pool_with_globals<rustc_interface[c6a26c9f392246cf]::interface::run_compiler<(), rustc_driver_impl[252c3262fddb99f]::run_compiler::{closure#0}>::{closure#1}, ()>::{closure#0}, ()>::{closure#0}::{closure#0}, ()>::{closure#1} as core[32850a7867c2faaf]::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+  38:     0x7042e892b702 - std::sys::thread::unix::Thread::new::thread_start::h982f9ea829d1b5fb
+  39:     0x7042e229cb64 - <unknown>
+  40:     0x7042e2329e8c - <unknown>
+  41:                0x0 - <unknown>
+
+error: the compiler unexpectedly panicked. this is a bug.
+
+note: we would appreciate a bug report: https://github.com/rust-lang/rust/issues/new?labels=C-bug%2C+I-ICE%2C+T-compiler&template=ice.md
+
+note: rustc 1.94.0 (4a4ef493e 2026-03-02) running on x86_64-unknown-linux-gnu
+
+note: compiler flags: --crate-type bin -C opt-level=3 -C panic=abort -C lto=fat -C codegen-units=1 -C strip=debuginfo -C target-cpu=native
+
+note: some of the compiler flags provided by cargo are hidden
+
+query stack during panic:
+#0 [check_mod_deathness] checking deathness of variables in module `storage`
+#1 [analysis] running analysis passes on crate `pbe_g2_suite`
+end of query stack
+error: could not compile `pbe-g2-suite` (bin "pbe-g2-suite")
+
+Caused by:
+  process didn't exit successfully: `/var/tmp/pbe-m0-20261205/rustup/toolchains/1.94.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name pbe_g2_suite --edition=2024 src/main.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type bin --emit=dep-info,link -C opt-level=3 -C panic=abort -C lto=fat -C codegen-units=1 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=93ae9bc7bef5c378 -C extra-filename=-cd6c155c1a024a78 --out-dir /var/tmp/pbe-m0-20261205/g2suite/target/perf/deps -C strip=debuginfo -L dependency=/var/tmp/pbe-m0-20261205/g2suite/target/perf/deps --extern anyhow=/var/tmp/pbe-m0-20261205/g2suite/target/perf/deps/libanyhow-319bcc4aa2e3b1b6.rlib --extern fs2=/var/tmp/pbe-m0-20261205/g2suite/target/perf/deps/libfs2-e422f0eb9b32f37c.rlib --extern rocksdb=/var/tmp/pbe-m0-20261205/g2suite/target/perf/deps/librocksdb-c293b413ef27f6ac.rlib --extern rusqlite=/var/tmp/pbe-m0-20261205/g2suite/target/perf/deps/librusqlite-0092311ccde7e604.rlib --extern serde=/var/tmp/pbe-m0-20261205/g2suite/target/perf/deps/libserde-a6637989a9fcc587.rlib --extern serde_json=/var/tmp/pbe-m0-20261205/g2suite/target/perf/deps/libserde_json-54c7bac072dca82f.rlib --extern sha2=/var/tmp/pbe-m0-20261205/g2suite/target/perf/deps/libsha2-fa86e3ba902a0b03.rlib -C target-cpu=native -L native=/var/tmp/pbe-m0-20261205/g2suite/target/perf/build/librocksdb-sys-f232b87d658b4a41/out -L native=/var/tmp/pbe-m0-20261205/g2suite/target/perf/build/libsqlite3-sys-22e54322dfc57c4f/out` (exit status: 101)
+

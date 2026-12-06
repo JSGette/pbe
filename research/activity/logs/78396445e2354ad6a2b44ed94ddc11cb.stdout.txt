@@ -1,0 +1,79 @@
+ }
+ pub fn quota_publish(&mut self,rows:&[Row],total:u64,maintenance:bool)->Result<Value>{
+  let bytes=rows.iter().try_fold(0u64,|sum,(_,v)|sum.checked_add(v.len()as u64).context("batch overflow"))?;
+  self.quota_admit(total,bytes,maintenance)?;self.quota_checkpoint()?;
+  let end=self.pack_bytes.checked_add(bytes).context("end overflow")?;
+  self.publish(rows,&[(3,END.to_vec(),Some(end.to_le_bytes().to_vec()))])?;
+  self.quota_inventory(total)
+ }
+ pub fn quota_delete(&mut self,first:u64,count:u64,total:u64)->Result<Value>{
+  ensure!(!self.quota_pending()?,"Backpressure: relocation pending");ensure!(count<=4096,"delete batch cap");self.quota_checkpoint()?;
+  let rows:Vec<Change>=(first..first.checked_add(count).context("range overflow")?).map(|i|(0,key(i),None)).collect();
+  self.backend.apply(&rows)?;self.quota_inventory(total)
+ }
+ pub fn quota_relocate(&mut self,total:u64,steps:u64)->Result<Value>{
+  ensure!(steps>0,"steps must be positive");let mut snapshots=Vec::new();
+  if !self.quota_pending()?{
+   let mut cursor=Vec::new();let mut live=0u64;
+   loop{let rows=self.backend.range(0,&cursor,128)?;if rows.is_empty(){break;}
+    for(_,loc)in &rows{ensure!(loc.len()==48,"corrupt locator");live=live.checked_add(u32::from_le_bytes(loc[12..16].try_into()?)as u64).context("live overflow")?;}
+    cursor=rows.last().unwrap().0.clone();cursor.push(0);
+   }
+   self.quota_admit(total,live,true)?;self.quota_checkpoint()?;
+   let mut generation=self.generation.checked_add(1).context("generation overflow")?;
+   while self.dir.join(format!("pack-{generation:08}.dat")).exists(){generation=generation.checked_add(1).context("generation overflow")?;}
+   let file=OpenOptions::new().create_new(true).append(true).read(true).open(self.dir.join(format!("pack-{generation:08}.dat")))?;file.sync_all()?;
+   self.backend.apply(&[(3,b"active-pack".to_vec(),Some(generation.to_le_bytes().to_vec())),(3,MOVING.to_vec(),Some(generation.to_le_bytes().to_vec())),(3,END.to_vec(),Some(0u64.to_le_bytes().to_vec()))])?;
+   self.pack=file;self.generation=generation;self.pack_bytes=0;fault("quota_after_relocation_start");
+  }
+  let(mut cursor,mut moved,mut batches)=(Vec::new(),0u64,0u64);let window=self.budget/16;
+  loop{let entries=self.backend.range(0,&cursor,128)?;if entries.is_empty(){break;}
+   let mut rows=Vec::new();let mut bytes=0;
+   for(k,loc)in &entries{
+    ensure!(loc.len()==48,"corrupt locator");if u32::from_le_bytes(loc[..4].try_into()?)==self.generation{continue;}
+    let size=u32::from_le_bytes(loc[12..16].try_into()?)as u64;ensure!(size<=1<<20&&size<=window,"record exceeds relocation window");
+    if bytes+size>window{snapshots.push(self.quota_publish(&rows,total,true)?);moved+=rows.len()as u64;batches+=1;fault("quota_during_relocation");
+     if batches>=steps{return Ok(json!({"complete":false,"moved":moved,"batches":batches,"snapshots":snapshots}));}rows.clear();bytes=0;
+    }
+    // Admission precedes payload allocation, and counts all obsolete packs.
+    self.quota_admit(total,bytes+size,true)?;rows.push((k.clone(),self.read_location(loc)?));bytes+=size;
+   }
+   if !rows.is_empty(){snapshots.push(self.quota_publish(&rows,total,true)?);moved+=rows.len()as u64;batches+=1;fault("quota_during_relocation");
+    if batches>=steps{return Ok(json!({"complete":false,"moved":moved,"batches":batches,"snapshots":snapshots}));}}
+   cursor=entries.last().unwrap().0.clone();cursor.push(0);
+  }
+  self.quota_checkpoint()?;self.backend.apply(&[(3,MOVING.to_vec(),None)])?;snapshots.push(self.quota_inventory(total)?);
+  Ok(json!({"complete":true,"moved":moved,"batches":batches,"snapshots":snapshots}))
+ }
+}
+28:    def call(self,command,*,expect=0,env=None):
+65:        row={"kind":"finish","id":ident,"argv":argv,"exit_code":code,"process_wall_ns":wall,
+67:             "os_process_cpu_ns":cpu,"os_peak_rss_bytes_at_completion":peak,
+# G2 minimal CAS / evaluator composition
+
+Freeze before implementation and timing. Reuse v9 pack/evaluator and q4 quota
+contracts; old measured sources stay immutable. This is a research slice, not
+full G2, G1/G4, a filesystem watcher, a production scheduler or a 24h soak.
+
+One SQLite catalog owns 32-byte canonical CAS IDs, pack locators, ordered edges,
+exact (ContextId,label) bindings, and original disk evaluator tables. Pack data
+uses the original canonical identity function; context -> plan -> source bytes
+are immutable records. Seal reads an input file once. Build on a miss reads CAS
+records only; exact hit reads only binding and root, with an authorizer denying
+source/edge/evaluator table access. Local AC is enabled by construction.
+
+Reuse original evaluator state machine for chain/fanout/branch/failure/shared
+requests and cancellation. A small bridge supplies sealed input, clears stale
+pure attempt state and transfers the same SQLite connection. Checkpoint each
+committed quantum. No external action or exactly-once effect claim. A crashed
+pure attempt can be recomputed; no partial result binding may become visible.
+
+Quota Q includes dynamic metadata reserve M=Q/4 (minimum Q32MiB), SQLite arena
+M/4, normal packs (Q-M)/2 and maintenance packs Q-M. All live/stale evaluator
+rows share that arena; all mutators share writer admission. Reuse committed-end
+recovery and resumable relocation. This accounts logical owned-file lengths,
+not filesystem allocation/volume space, and is not owner-complete ByteBudget.
+
+CAS GC uses a bounded disk worklist and an exclusive reader gate. Keep roots
+from both admitted and revoked bindings; preserve parent->child closure.
+Unbinding may remove ownership but cannot invalidate already admitted readers.

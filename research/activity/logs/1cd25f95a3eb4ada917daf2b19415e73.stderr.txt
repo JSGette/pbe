@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\composition\proof.py", line 17, in <module>
+    path=fresh(f'{shape}-{requests}');o=seal(path,shape,300);v=c.call(path,'build',context=o['context'],requests=requests)['result'];assert v['published']==(shape!='failure')
+                                        ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\composition\proof.py", line 10, in seal
+    assert all(v[k]==expected[k] for k in ('context','plan','source'));return expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

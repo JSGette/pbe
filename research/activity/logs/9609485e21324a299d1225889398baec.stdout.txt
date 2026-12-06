@@ -1,0 +1,75 @@
+ fn finish_io(&mut self,message:crate::async_workers::Completion)->Result<()> {self.inflight-=1;self.io_completed+=1;match message.result{Ok(value)=>{self.complete_at(message.id,value,message.generation)?;let executed=self.executed;self.complete_at(message.id,value,message.generation)?;ensure!(executed==self.executed,"duplicate completion executed twice");},Err(_)=>{self.io_errors+=1;let changed=self.db.prepare_cached("UPDATE tickets SET state=3 WHERE id=? AND gen=? AND state<2 AND (SELECT active FROM epoch WHERE id=1)=1 AND (SELECT gen FROM epoch WHERE id=1)=?")?.execute(params![message.id,message.generation,message.generation])?;if changed>0{self.queue(message.id)?;}}}Ok(())}
+ fn evaluate(&mut self,cancel_at:u64,cancel_all:bool,requests:i64,config:&Value)->Result<Value>{
+  let start=Instant::now();let mut cycles=0;let mut cancelled=false;let mut cancellation_ns=None;let mut cancel_time=None;let mut created_at_cancel=None;let mut executed_at_cancel=None;
+  let tiny_at=config["tiny_at"].as_u64();let reserved=config["scheduler"].as_str()==Some("reserved");let mut tiny_started=None;let mut tiny_latencies=[None;10];
+  loop{self.db.execute_batch("BEGIN IMMEDIATE")?;let mut events=0;
+   while let Some(message)=self.pool.as_ref().and_then(|pool|pool.poll()){self.finish_io(message)?;}
+   while events<self.quantum{if !cancelled&&cancel_at>0&&self.events>=cancel_at{cancel_time=Some(Instant::now());for request in 0..if cancel_all{requests}else{1}{self.cancel(request)?;}cancelled=true;created_at_cancel=Some(self.created);executed_at_cancel=Some(self.executed);}
+    if self.fenced{break;}
+    if tiny_started.is_none()&&tiny_at.is_some_and(|at|self.events>=at){tiny_started=Some(Instant::now());for i in 0..10{self.root(1000+i,-1-i)?;}}
+    let node:Option<i64>=if reserved{let small=self.events%8==0;let predicate=if small{"id<0"}else{"id>=0"};
+     self.db.prepare_cached(&format!("DELETE FROM ready WHERE seq=COALESCE((SELECT min(seq) FROM ready WHERE {predicate}),(SELECT min(seq) FROM ready)) RETURNING id"))?.query_row([],|r|r.get(0)).optional()?
+    }else{self.db.prepare_cached("DELETE FROM ready WHERE seq=(SELECT min(seq) FROM ready) RETURNING id")?.query_row([],|r|r.get(0)).optional()?};
+    match node{Some(id)=>{self.ready-=1;self.step(id)?;self.events+=1;events+=1;},None=>break}
+   }self.db.execute_batch("COMMIT")?;
+   if let Some(t)=tiny_started{for i in 0..10{if tiny_latencies[i].is_none()&&self.ticket(-1-i as i64)?.state==2{tiny_latencies[i]=Some(t.elapsed().as_nanos()as u64);}}}
+   if self.fenced{if let Some(pool)=&self.pool{pool.stop();}cancellation_ns=cancel_time.map(|t|t.elapsed().as_nanos()as u64);break;}
+   if events==0&&self.inflight>0{if let Some(message)=self.pool.as_ref().and_then(|pool|pool.wait()){self.db.execute_batch("BEGIN IMMEDIATE")?;self.finish_io(message)?;self.db.execute_batch("COMMIT")?;}continue;}
+   if events==0{let pending:i64=self.db.query_row("SELECT count(*) FROM tickets WHERE state<2 AND refs>0",[],|r|r.get(0))?;
+    if pending>0{let deferred:i64=self.db.query_row("SELECT count(*) FROM deferred",[],|r|r.get(0))?;ensure!(deferred==0,"unsatisfied external I/O barrier (not a cycle)");
+     self.db.execute_batch("BEGIN IMMEDIATE")?;self.db.execute("UPDATE tickets SET state=3 WHERE state<2",[])?;self.db.execute("INSERT OR IGNORE INTO ready(id) SELECT id FROM tickets WHERE state=3",[])?;self.ready=self.db.query_row("SELECT count(*) FROM ready",[],|r|r.get(0))?;self.db.execute_batch("COMMIT")?;cycles+=1;continue;}
+    if let Some(t)=cancel_time{cancellation_ns=Some(t.elapsed().as_nanos()as u64);}break;
+   }
+  }
+  let roots:Vec<Value>=self.db.prepare("SELECT r.request,r.active,t.state,t.acc FROM roots r JOIN tickets t ON t.id=r.node ORDER BY r.request")?.query_map([],|r|Ok(json!({"request":r.get::<_,i64>(0)?,"active":r.get::<_,i64>(1)?,"state":r.get::<_,i64>(2)?,"value":r.get::<_,i64>(3)?})))?.collect::<rusqlite::Result<_>>()?;
+  let stored_waiting:i64=self.db.query_row("SELECT count(*) FROM waits",[],|r|r.get(0))?;let waiting=if self.fenced{0}else{stored_waiting};
+  ensure!(waiting==0,"terminal evaluation retained wait edges");
+  let mut late_rejected=false;let mut late_generation=None;if self.fenced{let pending:Option<i64>=self.db.query_row("SELECT id FROM tickets WHERE state<2 LIMIT 1",[],|r|r.get(0)).optional()?;
+   let id=match pending{Some(id)=>id,None=>self.db.query_row("SELECT node FROM roots ORDER BY request LIMIT 1",[],|r|r.get(0))?};let before=self.ticket(id)?;late_generation=Some(before.generation);let executions=self.executed;self.complete_at(id,1234567,1)?;late_rejected=self.ticket(id)?.acc==before.acc&&self.executed==executions;ensure!(late_rejected,"late completion bypassed epoch fence");}
+  Ok(json!({"wall_ns":start.elapsed().as_nanos()as u64,"events":self.events,"executed":self.executed,"tickets":self.created,"notifications":self.notifications,"max_ready_rows":self.max_ready,"max_wait_rows":self.max_waits,"cycles":cycles,"cancelled":cancelled,"cancellation_ns":cancellation_ns,"admitted_after_cancel":created_at_cancel.map(|n|self.created-n),"executed_after_cancel":executed_at_cancel.map(|n|self.executed-n),"remaining_waits":waiting,"stored_wait_rows":stored_waiting,"epoch_fenced":self.fenced,"late_completion_rejected":late_rejected,"late_probe_ticket_generation":late_generation,"roots":roots,"tiny_latencies_ns":tiny_latencies,"scheduler":if reserved{"reserved-1-in-8"}else{"fifo"},"io_completed":self.io_completed,"io_errors":self.io_errors,"worker_peak_active":self.pool.as_ref().map(|pool|pool.peak.load(std::sync::atomic::Ordering::Relaxed)),"worker_completed":self.pool.as_ref().map(|pool|pool.completed.load(std::sync::atomic::Ordering::Relaxed)),"sqlite_peak":unsafe{rusqlite::ffi::sqlite3_memory_highwater(0)}}))
+ }
+}
+pub fn run(c:&Value)->Result<Value>{
+ let n=c["count"].as_i64().unwrap_or(1000);let shape=c["shape"].as_str().unwrap_or("chain");let requests=c["requests"].as_i64().unwrap_or(1);ensure!(n>0&&requests>0&&requests<=64,"invalid graph dimensions");
+ }
+ pub fn quota_relocate(&mut self,total:u64,steps:u64)->Result<Value>{
+  ensure!(steps>0,"steps must be positive");let mut snapshots=Vec::new();
+  if !self.quota_pending()?{
+   let mut cursor=Vec::new();let mut live=0u64;
+   loop{let rows=self.backend.range(0,&cursor,128)?;if rows.is_empty(){break;}
+    for(_,loc)in &rows{ensure!(loc.len()==48,"corrupt locator");live=live.checked_add(u32::from_le_bytes(loc[12..16].try_into()?)as u64).context("live overflow")?;}
+    cursor=rows.last().unwrap().0.clone();cursor.push(0);
+   }
+   self.quota_admit(total,live,true)?;self.quota_checkpoint()?;
+   let mut generation=self.generation.checked_add(1).context("generation overflow")?;
+   while self.dir.join(format!("pack-{generation:08}.dat")).exists(){generation=generation.checked_add(1).context("generation overflow")?;}
+   let file=OpenOptions::new().create_new(true).append(true).read(true).open(self.dir.join(format!("pack-{generation:08}.dat")))?;file.sync_all()?;
+   self.backend.apply(&[(3,b"active-pack".to_vec(),Some(generation.to_le_bytes().to_vec())),(3,MOVING.to_vec(),Some(generation.to_le_bytes().to_vec())),(3,END.to_vec(),Some(0u64.to_le_bytes().to_vec()))])?;
+   self.pack=file;self.generation=generation;self.pack_bytes=0;fault("quota_after_relocation_start");
+  }
+  let(mut cursor,mut moved,mut batches)=(Vec::new(),0u64,0u64);let window=self.budget/16;
+  loop{let entries=self.backend.range(0,&cursor,128)?;if entries.is_empty(){break;}
+   let mut rows=Vec::new();let mut bytes=0;
+   for(k,loc)in &entries{
+    ensure!(loc.len()==48,"corrupt locator");if u32::from_le_bytes(loc[..4].try_into()?)==self.generation{continue;}
+    let size=u32::from_le_bytes(loc[12..16].try_into()?)as u64;ensure!(size<=1<<20&&size<=window,"record exceeds relocation window");
+    if bytes+size>window{snapshots.push(self.quota_publish(&rows,total,true)?);moved+=rows.len()as u64;batches+=1;fault("quota_during_relocation");
+     if batches>=steps{return Ok(json!({"complete":false,"moved":moved,"batches":batches,"snapshots":snapshots}));}rows.clear();bytes=0;
+    }
+    // Admission precedes payload allocation, and counts all obsolete packs.
+    self.quota_admit(total,bytes+size,true)?;rows.push((k.clone(),self.read_location(loc)?));bytes+=size;
+   }
+   if !rows.is_empty(){snapshots.push(self.quota_publish(&rows,total,true)?);moved+=rows.len()as u64;batches+=1;fault("quota_during_relocation");
+    if batches>=steps{return Ok(json!({"complete":false,"moved":moved,"batches":batches,"snapshots":snapshots}));}}
+   cursor=entries.last().unwrap().0.clone();cursor.push(0);
+  }
+  self.quota_checkpoint()?;self.backend.apply(&[(3,MOVING.to_vec(),None)])?;snapshots.push(self.quota_inventory(total)?);
+  Ok(json!({"complete":true,"moved":moved,"batches":batches,"snapshots":snapshots}))
+ }
+}
+
+Name         Free
+----         ----
+E    349862727680
+
+

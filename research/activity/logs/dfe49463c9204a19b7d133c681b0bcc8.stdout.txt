@@ -1,0 +1,550 @@
+{
+  "windows": {
+    "proof": {
+      "status": "pass",
+      "cases": 34,
+      "calls": 181,
+      "max_observed_file_bytes": 14028514
+    },
+    "boundary": {
+      "status": "pass",
+      "accepted_seals": 191,
+      "before": {
+        "files": {
+          "gc.lock": 0,
+          "index.db": 172032,
+          "pack-00000000.dat": 12550037,
+          "quota.json": 71,
+          "writer.lock": 0
+        },
+        "total": 12722140
+      },
+      "after": {
+        "files": {
+          "gc.lock": 0,
+          "index.db": 172032,
+          "pack-00000001.dat": 236,
+          "quota.json": 71,
+          "writer.lock": 0
+        },
+        "total": 172339
+      },
+      "calls": 390,
+      "catalog": {
+        "records": 4,
+        "edges": 3,
+        "bindings": 2
+      }
+    },
+    "bench": {
+      "status": "pass",
+      "host": "windows",
+      "fixtures": {
+        "u0-n1000-q128": {
+          "exact": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "median": 1312950.0,
+                "p95": 1412300,
+                "max": 1541500
+              },
+              "process_wall_ns": {
+                "median": 6536150.0,
+                "p95": 6985500,
+                "max": 7617700
+              },
+              "rss": {
+                "median": 7925760.0,
+                "p95": 7933952,
+                "max": 7942144
+              },
+              "open_ns": {
+                "median": 997650.0,
+                "p95": 1088300,
+                "max": 1215700
+              },
+              "lookup_ns": {
+                "median": 52500.0,
+                "p95": 62500,
+                "max": 70900
+              }
+            }
+          },
+          "miss": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "median": 43710900,
+                "p95": 45865900,
+                "max": 45865900
+              },
+              "process_wall_ns": {
+                "median": 50176000,
+                "p95": 51961900,
+                "max": 51961900
+              },
+              "rss": {
+                "median": 8540160,
+                "p95": 8544256,
+                "max": 8544256
+              },
+              "open_ns": {
+                "median": 1009600,
+                "p95": 1210600,
+                "max": 1210600
+              }
+            }
+          }
+        },
+        "u0-n10000-q128": {
+          "exact": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "median": 1264950.0,
+                "p95": 1366400,
+                "max": 1445300
+              },
+              "process_wall_ns": {
+                "median": 6549100.0,
+                "p95": 6986900,
+                "max": 7949000
+              },
+              "rss": {
+                "median": 7925760.0,
+                "p95": 7933952,
+                "max": 7942144
+              },
+              "open_ns": {
+                "median": 959450.0,
+                "p95": 1047700,
+                "max": 1113800
+              },
+              "lookup_ns": {
+                "median": 50450.0,
+                "p95": 61700,
+                "max": 63800
+              }
+            }
+          },
+          "miss": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "median": 335950300,
+                "p95": 368174400,
+                "max": 368174400
+              },
+              "process_wall_ns": {
+                "median": 342047300,
+                "p95": 374108200,
+                "max": 374108200
+              },
+              "rss": {
+                "median": 9109504,
+                "p95": 9134080,
+                "max": 9134080
+              },
+              "open_ns": {
+                "median": 986700,
+                "p95": 1014300,
+                "max": 1014300
+              }
+            }
+          }
+        },
+        "u100000-n1000-q512": {
+          "exact": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "median": 1282450.0,
+                "p95": 1389400,
+                "max": 1439200
+              },
+              "process_wall_ns": {
+                "median": 6492050.0,
+                "p95": 7188300,
+                "max": 7589300
+              },
+              "rss": {
+                "median": 7921664.0,
+                "p95": 7933952,
+                "max": 7938048
+              },
+              "open_ns": {
+                "median": 965950.0,
+                "p95": 1050200,
+                "max": 1115200
+              },
+              "lookup_ns": {
+                "median": 57800.0,
+                "p95": 67700,
+                "max": 86500
+              }
+            }
+          },
+          "miss": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "median": 42353300,
+                "p95": 42987000,
+                "max": 42987000
+              },
+              "process_wall_ns": {
+                "median": 47738300,
+                "p95": 49145500,
+                "max": 49145500
+              },
+              "rss": {
+                "median": 8589312,
+                "p95": 8589312,
+                "max": 8589312
+              },
+              "open_ns": {
+                "median": 989800,
+                "p95": 1076300,
+                "max": 1076300
+              }
+            }
+          }
+        },
+        "u100000-n10000-q512": {
+          "exact": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "median": 1289900.0,
+                "p95": 1410300,
+                "max": 1458200
+              },
+              "process_wall_ns": {
+                "median": 6637250.0,
+                "p95": 7212200,
+                "max": 7866400
+              },
+              "rss": {
+                "median": 7921664.0,
+                "p95": 7933952,
+                "max": 7950336
+              },
+              "open_ns": {
+                "median": 975250.0,
+                "p95": 1081600,
+                "max": 1125100
+              },
+              "lookup_ns": {
+                "median": 57600.0,
+                "p95": 70200,
+                "max": 81300
+              }
+            }
+          },
+          "miss": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "median": 335311500,
+                "p95": 350051000,
+                "max": 350051000
+              },
+              "process_wall_ns": {
+                "median": 341402700,
+                "p95": 356012500,
+                "max": 356012500
+              },
+              "rss": {
+                "median": 9117696,
+                "p95": 9121792,
+                "max": 9121792
+              },
+              "open_ns": {
+                "median": 1009200,
+                "p95": 1071300,
+                "max": 1071300
+              }
+            }
+          }
+        }
+      },
+      "calls": 454,
+      "timing_scope": "fresh process, cache uncontrolled; native includes open/close; process includes ACK observer; no Bazel ratio"
+    }
+  },
+  "wsl": {
+    "proof": {
+      "status": "pass",
+      "cases": 34,
+      "calls": 181,
+      "max_observed_file_bytes": 14028514
+    },
+    "boundary": {
+      "status": "pass",
+      "accepted_seals": 191,
+      "before": {
+        "files": {
+          "writer.lock": 0,
+          "quota.json": 71,
+          "gc.lock": 0,
+          "index.db": 172032,
+          "pack-00000000.dat": 12550037
+        },
+        "total": 12722140
+      },
+      "after": {
+        "files": {
+          "pack-00000001.dat": 236,
+          "writer.lock": 0,
+          "quota.json": 71,
+          "gc.lock": 0,
+          "index.db": 172032
+        },
+        "total": 172339
+      },
+      "calls": 390,
+      "catalog": {
+        "records": 4,
+        "edges": 3,
+        "bindings": 2
+      }
+    },
+    "bench": {
+      "status": "pass",
+      "host": "wsl",
+      "fixtures": {
+        "u0-n1000-q128": {
+          "exact": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "median": 741248.5,
+                "p95": 854625,
+                "max": 926398
+              },
+              "process_wall_ns": {
+                "median": 3317750.0,
+                "p95": 3560687,
+                "max": 3835735
+              },
+              "rss": {
+                "median": 14155776.0,
+                "p95": 14155776,
+                "max": 14155776
+              },
+              "open_ns": {
+                "median": 635541.0,
+                "p95": 739374,
+                "max": 790088
+              },
+              "lookup_ns": {
+                "median": 25612.5,
+                "p95": 28670,
+                "max": 44470
+              }
+            }
+          },
+          "miss": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "median": 124978391,
+                "p95": 129446210,
+                "max": 129446210
+              },
+              "process_wall_ns": {
+                "median": 127682434,
+                "p95": 132005429,
+                "max": 132005429
+              },
+              "rss": {
+                "median": 14155776,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "open_ns": {
+                "median": 663937,
+                "p95": 741922,
+                "max": 741922
+              }
+            }
+          }
+        },
+        "u0-n10000-q128": {
+          "exact": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "median": 717191.5,
+                "p95": 850965,
+                "max": 1083570
+              },
+              "process_wall_ns": {
+                "median": 3310149.5,
+                "p95": 3707773,
+                "max": 4031620
+              },
+              "rss": {
+                "median": 14155776.0,
+                "p95": 14155776,
+                "max": 14155776
+              },
+              "open_ns": {
+                "median": 610101.5,
+                "p95": 728937,
+                "max": 977091
+              },
+              "lookup_ns": {
+                "median": 26595.5,
+                "p95": 30579,
+                "max": 54020
+              }
+            }
+          },
+          "miss": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "median": 930876389,
+                "p95": 936356446,
+                "max": 936356446
+              },
+              "process_wall_ns": {
+                "median": 933696392,
+                "p95": 939097821,
+                "max": 939097821
+              },
+              "rss": {
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "open_ns": {
+                "median": 602274,
+                "p95": 699601,
+                "max": 699601
+              }
+            }
+          }
+        },
+        "u100000-n1000-q512": {
+          "exact": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "median": 715700.5,
+                "p95": 850438,
+                "max": 901253
+              },
+              "process_wall_ns": {
+                "median": 3295992.0,
+                "p95": 3571857,
+                "max": 3802650
+              },
+              "rss": {
+                "median": 14155776.0,
+                "p95": 14155776,
+                "max": 14155776
+              },
+              "open_ns": {
+                "median": 610958.5,
+                "p95": 738884,
+                "max": 795912
+              },
+              "lookup_ns": {
+                "median": 28581.5,
+                "p95": 31264,
+                "max": 37423
+              }
+            }
+          },
+          "miss": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "median": 123155140,
+                "p95": 125096325,
+                "max": 125096325
+              },
+              "process_wall_ns": {
+                "median": 125614925,
+                "p95": 127808242,
+                "max": 127808242
+              },
+              "rss": {
+                "median": 14155776,
+                "p95": 14417920,
+                "max": 14417920
+              },
+              "open_ns": {
+                "median": 613917,
+                "p95": 674003,
+                "max": 674003
+              }
+            }
+          }
+        },
+        "u100000-n10000-q512": {
+          "exact": {
+            "n": 100,
+            "metrics": {
+              "native_ns": {
+                "median": 755245.5,
+                "p95": 913221,
+                "max": 945577
+              },
+              "process_wall_ns": {
+                "median": 3348617.0,
+                "p95": 3883329,
+                "max": 4084964
+              },
+              "rss": {
+                "median": 14155776.0,
+                "p95": 14155776,
+                "max": 14155776
+              },
+              "open_ns": {
+                "median": 642640.0,
+                "p95": 782050,
+                "max": 816313
+              },
+              "lookup_ns": {
+                "median": 28554.5,
+                "p95": 56505,
+                "max": 67141
+              }
+            }
+          },
+          "miss": {
+            "n": 5,
+            "metrics": {
+              "native_ns": {
+                "median": 940053202,
+                "p95": 998752342,
+                "max": 998752342
+              },
+              "process_wall_ns": {
+                "median": 942618459,
+                "p95": 1001777612,
+                "max": 1001777612
+              },
+              "rss": {
+                "median": 14680064,
+                "p95": 14942208,
+                "max": 14942208
+              },
+              "open_ns": {
+                "median": 611426,
+                "p95": 718635,
+                "max": 718635
+              }
+            }
+          }
+        }
+      },
+      "calls": 454,
+      "timing_scope": "fresh process, cache uncontrolled; native includes open/close; process includes ACK observer; no Bazel ratio"
+    }
+  }
+}

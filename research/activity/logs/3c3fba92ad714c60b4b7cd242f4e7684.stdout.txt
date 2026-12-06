@@ -1,0 +1,256 @@
+{
+  "status": "pass",
+  "host": "windows",
+  "fixtures": {
+    "u0-n1000-q128": {
+      "exact": {
+        "n": 100,
+        "metrics": {
+          "native_ns": {
+            "median": 1312950.0,
+            "p95": 1412300,
+            "max": 1541500
+          },
+          "process_wall_ns": {
+            "median": 6536150.0,
+            "p95": 6985500,
+            "max": 7617700
+          },
+          "rss": {
+            "median": 7925760.0,
+            "p95": 7933952,
+            "max": 7942144
+          },
+          "open_ns": {
+            "median": 997650.0,
+            "p95": 1088300,
+            "max": 1215700
+          },
+          "lookup_ns": {
+            "median": 52500.0,
+            "p95": 62500,
+            "max": 70900
+          }
+        }
+      },
+      "miss": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 43710900,
+            "p95": 45865900,
+            "max": 45865900
+          },
+          "process_wall_ns": {
+            "median": 50176000,
+            "p95": 51961900,
+            "max": 51961900
+          },
+          "rss": {
+            "median": 8540160,
+            "p95": 8544256,
+            "max": 8544256
+          },
+          "open_ns": {
+            "median": 1009600,
+            "p95": 1210600,
+            "max": 1210600
+          }
+        }
+      }
+    },
+    "u0-n10000-q128": {
+      "exact": {
+        "n": 100,
+        "metrics": {
+          "native_ns": {
+            "median": 1264950.0,
+            "p95": 1366400,
+            "max": 1445300
+          },
+          "process_wall_ns": {
+            "median": 6549100.0,
+            "p95": 6986900,
+            "max": 7949000
+          },
+          "rss": {
+            "median": 7925760.0,
+            "p95": 7933952,
+            "max": 7942144
+          },
+          "open_ns": {
+            "median": 959450.0,
+            "p95": 1047700,
+            "max": 1113800
+          },
+          "lookup_ns": {
+            "median": 50450.0,
+            "p95": 61700,
+            "max": 63800
+          }
+        }
+      },
+      "miss": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 335950300,
+            "p95": 368174400,
+            "max": 368174400
+          },
+          "process_wall_ns": {
+            "median": 342047300,
+            "p95": 374108200,
+            "max": 374108200
+          },
+          "rss": {
+            "median": 9109504,
+            "p95": 9134080,
+            "max": 9134080
+          },
+          "open_ns": {
+            "median": 986700,
+            "p95": 1014300,
+            "max": 1014300
+          }
+        }
+      }
+    },
+    "u100000-n1000-q512": {
+      "exact": {
+        "n": 100,
+        "metrics": {
+          "native_ns": {
+            "median": 1282450.0,
+            "p95": 1389400,
+            "max": 1439200
+          },
+          "process_wall_ns": {
+            "median": 6492050.0,
+            "p95": 7188300,
+            "max": 7589300
+          },
+          "rss": {
+            "median": 7921664.0,
+            "p95": 7933952,
+            "max": 7938048
+          },
+          "open_ns": {
+            "median": 965950.0,
+            "p95": 1050200,
+            "max": 1115200
+          },
+          "lookup_ns": {
+            "median": 57800.0,
+            "p95": 67700,
+            "max": 86500
+          }
+        }
+      },
+      "miss": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 42353300,
+            "p95": 42987000,
+            "max": 42987000
+          },
+          "process_wall_ns": {
+            "median": 47738300,
+            "p95": 49145500,
+            "max": 49145500
+          },
+          "rss": {
+            "median": 8589312,
+            "p95": 8589312,
+            "max": 8589312
+          },
+          "open_ns": {
+            "median": 989800,
+            "p95": 1076300,
+            "max": 1076300
+          }
+        }
+      }
+    },
+    "u100000-n10000-q512": {
+      "exact": {
+        "n": 100,
+        "metrics": {
+          "native_ns": {
+            "median": 1289900.0,
+            "p95": 1410300,
+            "max": 1458200
+          },
+          "process_wall_ns": {
+            "median": 6637250.0,
+            "p95": 7212200,
+            "max": 7866400
+          },
+          "rss": {
+            "median": 7921664.0,
+            "p95": 7933952,
+            "max": 7950336
+          },
+          "open_ns": {
+            "median": 975250.0,
+            "p95": 1081600,
+            "max": 1125100
+          },
+          "lookup_ns": {
+            "median": 57600.0,
+            "p95": 70200,
+            "max": 81300
+          }
+        }
+      },
+      "miss": {
+        "n": 5,
+        "metrics": {
+          "native_ns": {
+            "median": 335311500,
+            "p95": 350051000,
+            "max": 350051000
+          },
+          "process_wall_ns": {
+            "median": 341402700,
+            "p95": 356012500,
+            "max": 356012500
+          },
+          "rss": {
+            "median": 9117696,
+            "p95": 9121792,
+            "max": 9121792
+          },
+          "open_ns": {
+            "median": 1009200,
+            "p95": 1071300,
+            "max": 1071300
+          }
+        }
+      }
+    }
+  },
+  "calls": 454,
+  "timing_scope": "fresh process, cache uncontrolled; native includes open/close; process includes ACK observer; no Bazel ratio"
+}
+# P03–P05: ведомость доказательств и решений
+
+Это ведомость исследовательской кампании, а не утверждение о прохождении G2.
+
+Следующий follow-up: [bounded pack retention / quota](../quota/REPORT.md), RFC v0.22.
+Общий logical-file budget, maintenance reserve, writer admission и resumable
+relocation проверены при Q16/32/64MiB на Windows/WSL, включая 19+1 групп,
+SQLite FULL и process faults. Это отдельный небольшой SQLite/pack adapter;
+финальная CAS/AC/scheduler композиция, масштабируемая metadata arena,
+физическая квота тома и power-loss по-прежнему не квалифицированы.
+
+Последующее исследование от 2026-12-06: [P04 layout и локальный reader guard](../readpath/REPORT.md).
+Отдельный короткий epoch-кандидат улучшил standalone latency и позволил checkpoint
+при живом consumer, но задерживает весь GC. Это не переоценка старых timings и
+не полный P04/G2 pass; quota/backpressure и pack-backed интеграция остаются открытыми.
+Успешное завершение процесса означает совпадение с его оракулом. Численные
+пороги, полнота архитектуры и платформенная квалификация проверяются отдельно.
+Нормативные требования: [v0.4](../../docs/architecture/sources/RFC-001-v0.4.txt),
+разделы P03–P05; изменения владельца сохранены в [RFC](../../docs/architecture/RFC-001.md).
+Все значения, включая неудачные варианты, приве

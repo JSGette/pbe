@@ -1,0 +1,70 @@
+//! Minimal typed, nonrecursive disk-state interpreter. No graph-sized Rust map.
+use anyhow::{bail,ensure,Result};
+use rusqlite::{params,Connection,OptionalExtension};
+use serde_json::{json,Value};
+use std::{path::Path,time::Instant};
+
+const CONST:i64=0;const MAP:i64=1;const JOIN:i64=2;const BRANCH:i64=3;const STREAM:i64=4;const FAIL:i64=5;const WAIT:i64=6;
+// state: 0 runnable, 1 waiting, 2 done, 3 error, 4 cancelled, 5 delivering.
+struct Ticket {state:i64,pc:i64,acc:i64,pending:i64,refs:i64,generation:i64}
+pub struct Eval {db:Connection,events:u64,executed:u64,notifications:u64,created:u64,max_ready:i64,max_waits:i64,waits:i64,ready:i64,quantum:u64,no_demand:bool,epoch_cancel:bool,fenced:bool,pool:Option<crate::async_workers::Pool>,inflight:u64,io_completed:u64,io_errors:u64,atomic_limit:u64}
+impl Eval{
+ fn open(path:&Path,ram:bool,budget:u64,quantum:u64)->Result<Self>{
+  ensure!(budget>=64&&quantum>0&&quantum<=4096,"invalid evaluator profile");
+  let db=if ram{Connection::open_in_memory()?}else{Connection::open(path)?};
+  db.execute_batch(&format!("PRAGMA journal_mode={};PRAGMA synchronous=FULL;PRAGMA mmap_size=0;PRAGMA cache_size=-{};PRAGMA temp_store=FILE;
+   CREATE TABLE nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER);
+   CREATE TABLE tickets(id INTEGER PRIMARY KEY,state INTEGER,pc INTEGER,acc INTEGER,pending INTEGER,refs INTEGER,gen INTEGER);
+pub fn run(c:&Value)->Result<Value>{
+ let n=c["count"].as_i64().unwrap_or(1000);let shape=c["shape"].as_str().unwrap_or("chain");let requests=c["requests"].as_i64().unwrap_or(1);ensure!(n>0&&requests>0&&requests<=64,"invalid graph dimensions");
+ let mut e=Eval::open(Path::new(c["path"].as_str().unwrap()),c["ram"].as_bool().unwrap_or(false),c["budget_mib"].as_u64().unwrap_or(512),c["quantum"].as_u64().unwrap_or(1024))?;
+ e.epoch_cancel=c["cancel_mode"].as_str()==Some("epoch");
+ let preparation=Instant::now();e.db.execute_batch("BEGIN IMMEDIATE")?;
+ let mut root=0;let expected;
+ if let Some(graph)=c["graph"].as_str(){ensure!(shape=="chain"&&(n==1000||n==10000),"sparse inventory supports fixed 1k/10k chain");
+  e.db.execute("ATTACH DATABASE ? AS graph",[graph])?;e.db.execute_batch("CREATE TEMP VIEW nodes AS SELECT * FROM graph.nodes")?;root=10000-n;expected=n;
+ }else if let Some(nodes)=c["nodes"].as_array(){let mut add=e.db.prepare_cached("INSERT INTO nodes VALUES (?,?,?,?,?)")?;
+  for node in nodes{let v=node.as_array().ok_or_else(||anyhow::anyhow!("bad node"))?;ensure!(v.len()==5,"node arity");add.execute(params![v[0].as_i64().unwrap(),v[1].as_i64().unwrap(),v[2].as_i64().unwrap(),v[3].as_i64().unwrap(),v[4].as_i64().unwrap()])?;}
+  expected=c["expected"].as_i64().unwrap();
+ }else{let mut add=e.db.prepare_cached("INSERT INTO nodes VALUES (?,?,?,?,?)")?;
+  match shape{
+   "chain"=>{for i in 0..n{if i==n-1{add.execute(params![i,CONST,1,0,0])?;}else{add.execute(params![i,MAP,i+1,1,0])?;}}expected=n;},
+   "fanin"|"fanout"|"stream"=>{add.execute(params![0,if shape=="stream"{STREAM}else{JOIN},1,0,n])?;for i in 1..=n{add.execute(params![i,CONST,i,0,0])?;}expected=n*(n+1)/2;},
+   "hot"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,MAP,n+1,1,0])?;}add.execute(params![n+1,WAIT,1,0,n])?;expected=2*n;},
+   "cycle"=>{for i in 0..n{add.execute(params![i,MAP,(i+1)%n,1,0])?;}expected=-1;},
+   "branch"=>{add.execute(params![0,BRANCH,1,2,3])?;add.execute(params![1,CONST,n%2,0,0])?;add.execute(params![2,CONST,17,0,0])?;add.execute(params![3,CONST,23,0,0])?;expected=if n%2==0{17}else{23};},
+   "failure"=>{add.execute(params![0,JOIN,1,0,2])?;add.execute(params![1,FAIL,0,0,0])?;add.execute(params![2,CONST,1,0,0])?;expected=-1;},
+   "missing"=>{add.execute(params![0,MAP,1,0,0])?;expected=-1;},
+   "bipartite"=>{let width=c["width"].as_i64().unwrap_or(1000);ensure!(width>0,"invalid width");add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,JOIN,n+1,0,width])?;}for i in 1..=width{add.execute(params![n+i,CONST,i,0,0])?;}expected=n*width*(width+1)/2;},
+   "diamonds"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{let branch=n+1+2*(i-1);let leaf=3*n+i;add.execute(params![i,JOIN,branch,0,2])?;add.execute(params![branch,MAP,leaf,1,0])?;add.execute(params![branch+1,MAP,leaf,2,0])?;add.execute(params![leaf,CONST,1,0,0])?;}expected=5*n;},
+   "io"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,7,0,0,0])?;}expected=if c["expect_io_error"].as_bool().unwrap_or(false){-1}else{n};},
+   "hot-io"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,MAP,n+1,1,0])?;}add.execute(params![n+1,7,0,0,0])?;expected=2*n;},
+   "atomic"=>{add.execute(params![0,8,0,0,n])?;expected=17*n;},
+   _=>bail!("unknown graph shape {shape}")
+  }
+ }
+ if let Some(path)=c["io_path"].as_str(){let workers=c["workers"].as_u64().unwrap_or(1)as usize;ensure!([1,4,8,16].contains(&workers),"invalid worker count");e.pool=Some(crate::async_workers::Pool::new(workers,Path::new(path).to_owned(),c["io_delay_ms"].as_u64().unwrap_or(2),c["cpu_iterations"].as_u64().unwrap_or(0)));}
+ if c["tiny_at"].is_u64(){for i in 0..10{e.db.execute("INSERT INTO nodes VALUES (?,0,17,0,0)",[-1-i])?;}}
+ if !c["tiny_only"].as_bool().unwrap_or(false){for request in 0..requests{e.root(request,root)?;}}e.db.execute_batch("COMMIT")?;let prepare_ns=preparation.elapsed().as_nanos()as u64;
+ let mut result=e.evaluate(c["cancel_at"].as_u64().unwrap_or(0),c["cancel_all"].as_bool().unwrap_or(false),requests,c)?;
+ for root in result["roots"].as_array().unwrap(){if root["active"]==1{let expected=if root["request"].as_i64().unwrap()>=1000{17}else{expected};if expected>=0{ensure!(root["state"]==2&&root["value"]==expected,"closed-form oracle mismatch: {root}, expected {expected}");}else{ensure!(root["state"]==3,"error oracle mismatch");}}}
+ result["expected"]=json!(expected);result["prepare_ns"]=json!(prepare_ns);result["shape"]=json!(shape);Ok(result)
+}
+
+pub fn reap(c:&Value)->Result<Value>{let mut db=Connection::open(c["path"].as_str().unwrap())?;db.execute_batch("PRAGMA synchronous=FULL;PRAGMA cache_size=-16384;PRAGMA mmap_size=0")?;
+ let active:i64=db.query_row("SELECT active FROM epoch WHERE id=1",[],|r|r.get(0))?;ensure!(active==0,"cannot reap live epoch");let start=Instant::now();let tx=db.transaction()?;let mut removed=serde_json::Map::new();
+ for table in ["waits","ready","deferred","tickets"]{let n=tx.execute(&format!("DELETE FROM {table}"),[])?;removed.insert(table.into(),json!(n));}tx.commit()?;db.execute_batch("PRAGMA wal_checkpoint(TRUNCATE)")?;
+"""Extend an immutable v9 source snapshot without changing the prior controls."""
+import argparse,hashlib,json,shutil
+from pathlib import Path
+here=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);a=p.parse_args()
+base=Path(a.root);dest=base/('quota-source-'+a.version)
+shutil.copytree(base/'build-v9/source',dest)
+main=dest/'src/main.rs';text=main.read_text(encoding='utf-8');old='Some("p04")=>p04::run(&config),';assert text.count(old)==1
+main.write_text('mod quota;\n'+text.replace(old,old+'Some("quota")=>quota::run(&config),'),encoding='utf-8',newline='\n')
+storage=dest/'src/storage.rs';storage.write_text(storage.read_text(encoding='utf-8')+'\ninclude!("quota_storage.rs");\n',encoding='utf-8',newline='\n')
+for name in ['quota.rs','quota_storage.rs']:shutil.copy2(here/name,dest/'src'/name)
+receipt={'parent':'build-v9/source','sources':{p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()}}
+(base/('quota-source-'+a.version+'.json')).write_text(json.dumps(receipt,indent=2),encoding='utf-8',newline='\n')
+print(json.dumps({'source':str(dest),'files':len(receipt['sources'])}))

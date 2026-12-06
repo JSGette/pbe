@@ -1,0 +1,133 @@
+import hashlib,json,os,shutil,sqlite3,subprocess,sys,threading,time
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'g2suite'))
+from runner import Runner,OriginalRunner
+MiB=1<<20
+def save(path,data):Path(path).write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def payload(i,n=MiB):
+    tail=n-16;cycle=bytes((i*37+j)%251 for j in range(251))
+    return i.to_bytes(8,'little')+bytes(8)+(cycle*((tail+250)//251))[:tail]
+def digest(i,n=MiB):return hashlib.sha256(payload(i,n)).hexdigest()
+def inventory(path):
+    values={}
+    if path.exists():
+        for p in path.iterdir():
+            try:values[p.name]=p.stat().st_size
+            except FileNotFoundError:pass
+    return dict(files=values,total=sum(values.values()),packs=sum(v for k,v in values.items() if k.startswith('pack-')))
+def verify_catalog(path):
+    con=sqlite3.connect(path/'index.db');rows=con.execute('SELECT k,v FROM records ORDER BY k').fetchall()
+    assert con.execute('PRAGMA integrity_check').fetchone()==('ok',)
+    con.close();evidence=[]
+    for key,loc in rows:
+        i=int.from_bytes(key,'big');assert len(loc)==48
+        gen=int.from_bytes(loc[:4],'little');off=int.from_bytes(loc[4:12],'little');n=int.from_bytes(loc[12:16],'little')
+        with (path/f'pack-{gen:08}.dat').open('rb') as f:f.seek(off);data=f.read(n)
+        assert data==payload(i,n) and hashlib.sha256(data).digest()==loc[16:]
+        evidence.append(dict(id=i,generation=gen,offset=off,bytes=n,sha256=hashlib.sha256(data).hexdigest()))
+    return evidence
+class Campaign:
+    def __init__(self,base,version,name,host):
+        self.base=Path(base);self.out=self.base/name;self.out.mkdir(exist_ok=False)
+        self.binary=self.base/f'build-{version}'/('pbe-g2-suite.exe' if os.name=='nt' else 'pbe-g2-suite')
+        self.runner=Runner(self.binary,self.out);self.rows=[];self.host=host;self.monitor=True
+        source=self.out/'harness';source.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,source/p.name)
+        save(self.out/'provenance.json',dict(host=host,version=version,binary_sha256=sha(self.binary),sources={p.name:sha(p) for p in source.iterdir()}))
+    def call(self,path,action='inspect',expect=0,fault=None,**kw):
+        config=dict(op='quota',action=action,path=str(path),**kw);samples=[];stop=threading.Event()
+        def watch():
+            last=None
+            while not stop.is_set():
+                v=inventory(path)
+                if v!=last:samples.append(dict(monotonic_ns=time.perf_counter_ns(),**v));last=v
+                stop.wait(.001)
+        t=threading.Thread(target=watch)
+        if self.monitor:t.start()
+        try:row=self.runner.call(config,expect=expect,env={'PBE_FAULT':fault} if fault else None)
+        finally:
+            stop.set()
+            if self.monitor:t.join()
+        row['config']=config;row['fault']=fault;row['length_observations']=samples;row['after']=inventory(path)
+        self.rows.append(row);save(self.out/'rows.json',self.rows)
+        q=json.loads((path/'quota.json').read_text())['quota']
+        assert all(v['total']<=q for v in samples) and row['after']['total']<=q,(config,samples)
+        if expect==0:
+            value=row['value']['result']
+            if action=='put':assert value['result']['sha256']==digest(kw.get('id',0),kw.get('bytes',MiB))
+            if action=='read':assert value['result']['value']['sha256']==digest(kw.get('id',0),kw.get('bytes',MiB))
+            return value
+        if expect==2:assert row['value']['status']=='error'
+        return row
+class Interactive:
+    def __init__(self,c,path,action='hold',**kw):
+        self.c=c;self.config=dict(op='quota',action=action,path=str(path),**kw);self.argv=[str(c.binary),json.dumps(self.config,separators=(',',':'))]
+        c.runner.log(dict(kind='interactive_start',argv=self.argv));self.p=subprocess.Popen(self.argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        self.first=self.line();assert self.first['ready'],self.first
+    def line(self):
+        raw=OriginalRunner.line(self.c.runner,self.p,30);v=json.loads(raw);self.c.runner.log(dict(kind='interactive_stdout',pid=self.p.pid,value=v));return v
+    def send(self,s):
+        self.c.runner.log(dict(kind='interactive_stdin',pid=self.p.pid,text=s));self.p.stdin.write((s+'\n').encode());self.p.stdin.flush();return self.line()
+    def close(self,kill=False,command='release'):
+        t=time.perf_counter_ns();v=None
+        if self.p.poll() is None:
+            if kill:self.p.kill()
+            else:v=self.send(command)
+        self.p.wait(timeout=10);self.c.runner.log(dict(kind='interactive_finish',pid=self.p.pid,killed=kill,exit_code=self.p.returncode,stderr=self.p.stderr.read().decode(errors='replace')))
+        if not kill:assert self.p.returncode==0
+        return dict(value=v,elapsed_ns=time.perf_counter_ns()-t)
+"""Reuse ACK/OS observer, adding process I/O before ACK and a long job deadline."""
+import json,os,sys
+from pathlib import Path
+import psutil
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'slice'))
+from measure import Runner as OriginalRunner
+class Runner(OriginalRunner):
+    def line(self,p,timeout=3600):
+        value=super().line(p,timeout)
+        self.io=psutil.Process(p.pid).io_counters()._asdict() if value else None
+        return value
+    def call(self,config,**kwargs):
+        row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        row['os_io']=self.io
+        self.log({'kind':'io_observation','id':row['id'],'os_io':self.io,'scope':'process file I/O counters on Windows; /proc storage read/write bytes plus syscall chars on Linux; excludes filesystem journal/global device write amplification'})
+        if row['value'] is None and row['stdout'].strip():row['value']=json.loads(row['stdout'])
+        return row
+"""Real-process bounded retention, crash recovery and admission corpus."""
+import argparse,json,subprocess,time
+from common import *
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--name',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+c=Campaign(a.root,a.version,a.name,a.host);cases=[];holders=[]
+def case(name,**kw):cases.append(dict(case=name,**kw));save(c.out/'cases.json',cases)
+def fresh(name,q=32):
+    path=c.out/name;c.call(path,'init',quota=q*MiB);return path
+def hold(path,action='hold',**kw):
+    h=Interactive(c,path,action,**kw);holders.append(h);return h
+def read_held(h,i):assert h.send('read')['sha256']==digest(i)
+def catalog(path,ids):
+    rows=verify_catalog(path);assert [r['id'] for r in rows]==sorted(ids);return rows
+try:
+    for q in [16,32,64]:
+        path=fresh(f'held-{q}',q);n=(q-8)//2
+        for i in range(n):c.call(path,'put',id=i)
+        h1=hold(path,id=0);h2=hold(path,id=1)
+        for _ in range(3):
+            v=c.call(path,'put',id=999,expect=2);assert 'Backpressure: total pack capacity' in v['value']['error']
+        c.call(path,'delete',first=0,count=n//2)
+        moved=c.call(path,'relocate');assert moved['result']['complete'] and moved['result']['moved']==n//2
+        assert c.call(path,'gc')['result']['pinned'];read_held(h1,0);read_held(h2,1)
+        h1.close();assert c.call(path,'gc')['result']['pinned'];read_held(h2,1)
+        c.call(path,'put',id=999,expect=2);h2.close(kill=True)
+        gc=c.call(path,'gc');assert not gc['result']['pinned'] and gc['result']['reclaimed_bytes']==n*MiB
+        c.call(path,'put',id=999);rows=catalog(path,[*range(n//2,n),999])
+        case('two-readers-bounded-retention',quota_mib=q,old_pack_bytes=n*MiB,retained_migration=moved['inventory'],gc=gc['result'],catalog=rows)
+    for fault in ['quota_after_reserve','after_pack_write','after_pack_sync','before_index_commit','after_index_commit']:
+        path=fresh('fault-'+fault);c.call(path,'put',id=0);h=hold(path,id=0)
+        c.call(path,'put',id=1,fault=fault,expect=86)
+        before=inventory(path);recover=c.call(path);committed=fault=='after_index_commit'
+        expected_trim=MiB if fault in ['after_pack_write','after_pack_sync','before_index_commit'] else 0
+        assert recover['recovery']['trimmed_uncommitted_bytes']==expected_trim
+        read_held(h,0);h.close();rows=catalog(path,[0,1] if committed else [0])

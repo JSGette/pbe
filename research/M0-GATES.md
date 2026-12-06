@@ -22,7 +22,7 @@ WSL. Это не 17 закрытых критериев приемки. Посл
 | Пакет | Текущие доказательства | Что нужно для закрытия |
 |---|---|---|
 | G1 / P01–P02 | Модели immutable forest и SourceFs; [нативные CAS-снимки](trees/REPORT.md), чтение без workspace, статические ошибки/пути, две проверки изменения при захвате | Полная матрица sealed/live и capabilities, гонки/наблюдение за ФС, масштабы и стоимость захвата. Две одинаковые полные сканировки не доказывают атомарность/ABA. Нативные Mac/ARM отложены владельцем и не считаются pass. |
-| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. Новый guard и bounded pack adapter проверены отдельно, но окончательная256-bit CAS key/binding schema, масштабируемая metadata arena, единая CAS/AC/scheduler admission/fairness и менее расточительный reserve ещё не квалифицированы. Owner-complete ByteBudget, полный cold/device/power-loss scope и M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
+| G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](composition/REPORT.md) теперь проверена: canonical256-bit IDs/bindings/edges, один каталог и metadata arena,35 групп correctness на хост, exact bypass и100k unrelated. Окончательный disk format, квалификация новой схемы до100M, scheduler admission/fairness и менее расточительный reserve ещё открыты. Owner-complete ByteBudget, полный cold/device/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
 | G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
 | G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы | Интегрированное доказательство overlap, claims/errors/effects и независимых producer/cancel на требуемом масштабе; применимые execution/REAPI и recovery cases. Учитывать измененную владельцем модель артефактов. |
 | G5 / P09, P00, P10 | Реальный Starlark и finite filegroup; начальные OTLP/telemetry receipts; [Bazel comparison](bazel-comparison/REPORT.md) | Полный unsupported-API manifest/решение по dialect, lossless compatibility projection и заданные бюджеты/нагрузка инструментирования. Небольшой filegroup не доказывает произвольные Bazel rules. |
@@ -39,8 +39,12 @@ WSL. Это не 17 закрытых критериев приемки. Посл
    → CAS/AC → fresh consumer, с ошибками, отменой и гонками.
 3. Завершить решения G5/G6 и явное решение G3. У каждого применимого пункта
    S01–S20 должны быть receipt и вывод; у неприменимого — обоснование.
-4. Зафиксировать состав композиции и провести S14 (последовательные edits/builds
-   и 24 часа soak). Запущенный процесс или короткий smoke не закрывает 24 часа.
+4. Зафиксировать состав композиции и протокол S14: 1k/10k последовательных
+   edits/builds, периодические большие сборки/GC и наблюдение за накоплением
+   ресурсов. Исходный S14 оговаривает ≥24h soak условием «if resource allowed»;
+   объём M0-прогона и ограничения ресурсов фиксируются в evidence/review.
+   Минимум 24h обязателен перед заявлением long-lived production stability
+   (§15.5). Короткий smoke или только запуск процесса не доказывают сутки.
 5. Свести отчет, проверить воспроизводимость и пройти G0 review. Mac/ARM остаются
    отдельным согласованным отложенным пакетом; локальная приемка не заменяет
    полный четырехплатформенный G0 исходного RFC.
@@ -63,5 +67,7 @@ native кандидаты с O3/LTO, включая исправления reloc
 
 Из этой ведомости нельзя честно получить процент готовности или точный ETA:
 обязательные пакеты различаются по объему, некоторые гипотезы могут дать
-отрицательный результат. Минимальный календарный остаток включает полный
-24-часовой soak после фиксации подходящей композиции.
+отрицательный результат. Прежняя формулировка о безусловном минимальном
+календарном остатке в 24 часа была чрезмерным толкованием RFC, а не изменением
+владельца. Исходная условность S14 восстановлена; production stability без
+завершённого ≥24h soak не заявляется.

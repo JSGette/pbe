@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\composition\proof.py", line 17, in <module>
+    path=fresh(f'{shape}-{requests}');o=seal(path,shape,300);v=c.call(path,'build',context=o['context'],requests=requests)['result'];assert v['published']==(shape!='failure')
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\composition\common.py", line 62, in call
+    try:row=self.runner.call(config,expect=expect,env={'PBE_FAULT':fault} if fault else None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\g2suite\runner.py", line 13, in call
+    row=super().call([json.dumps(config,separators=(',',':'))],**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\slice\measure.py", line 70, in call
+    assert code==expect,(argv,code,stderr)
+           ^^^^^^^^^^^^
+AssertionError: (['E:\\pbe-m0-20261205\\g2suite\\build-c2\\pbe-g2-suite.exe', '{"op":"composition","action":"build","path":"E:\\\\pbe-m0-20261205\\\\g2suite\\\\composition-windows-proof-c2b\\\\hot-1","context":"61aabdf1c1bb1525305cd1755ac75b1ea5c8ef3a5282c76be91a907e5f89ee02","requests":1}', '--ack'], 2, '')

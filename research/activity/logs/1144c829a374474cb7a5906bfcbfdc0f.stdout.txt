@@ -1,0 +1,30 @@
+# RFC-001 v0.22: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+
+Latest follow-up: [bounded pack retention and resumable relocation](../../research/quota/REPORT.md).
+Section 27 adds quota scope, maintenance reserve and recovery requirements.
+
+Previous follow-up: [P04 physical layout and local reader lifetime](../../research/readpath/REPORT.md)
+(2026-12-06), including short-snapshot GC guards and measured retention costs.
+
+Version v0.20 adds the [native P03–P05 campaign](../../research/g2suite/REPORT.md),
+[per-requirement acceptance ledger](../../research/g2suite/ACCEPTANCE.md) and
+[ADR-002 storage review](../../research/g2suite/ADR-002.md). Section 25 records
+byte-bounded relocation, durable epoch cancellation and duplicate-safe worker
+completion requirements. Successful finite workloads do not close G2 or M0.
+Date: 2026-12-05. Baseline: RFC-001 v0.4 supplied by the repository owner.
+
+## 1. Document authority and scope
+
+This edition is the v0.4 specification plus the explicit amendments below. The
+[unaltered v0.4 PDF](sources/RFC-001-v0.4.pdf) remains normative for requirements,
+interfaces, numerical thresholds, P00-P16, S01-S20 and G0-G6 except where this
+document explicitly amends requirements, storage architecture, execution order or evidence handling. Its SHA-256 is
+`f249320524d1eca25e005436e183a0d1a25017c728319f3cb6d685fa61adfbd0`.
+The [page-indexed transcription](sources/RFC-001-v0.4.txt) is for search; consult
+the PDF for table columns and layout. There is no recovered v0.5 to silently
+substitute or reconstruct. Version v0.6 records the identifiable adaptation;
+v0.7 adds the native slice evidence in section 12; v0.8 adds explicit decoded
+accounting and compiler-profile evidence in section 13; v0.9 adds allocator
+observations and 5,000-source validation in section 14; v0.10 adds proje

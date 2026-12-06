@@ -1,0 +1,150 @@
+"""Black-box native command receipts with OS accounting and explicit observer cost."""
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import threading
+import time
+import uuid
+import psutil
+
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+class Runner:
+    def __init__(self,exe,out):
+        self.exe=str(Path(exe).resolve());self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
+    def log(self,record):
+        record={"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),**record}
+        with (self.out/"commands.jsonl").open("a",encoding="utf-8") as f:
+            f.write(json.dumps(record,ensure_ascii=False)+"\n");f.flush();os.fsync(f.fileno())
+    def line(self,p,timeout=60):
+        q=queue.Queue();threading.Thread(target=lambda:q.put(p.stdout.readline()),daemon=True).start()
+        try:return q.get(timeout=timeout)
+        except queue.Empty:p.kill();p.wait();raise TimeoutError("native response deadline")
+    def call(self,command,*,expect=0,env=None):
+        ident=uuid.uuid4().hex;argv=[self.exe,*map(str,command),"--ack"]
+        self.log({"kind":"start","id":ident,"argv":argv,"environment_override":env or {}})
+        if os.name!="nt":
+            import resource
+            old=resource.getrusage(resource.RUSAGE_CHILDREN)
+        start=time.perf_counter_ns();observer=time.process_time_ns()
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={**os.environ,**(env or {})})
+        # Drain stderr while waiting for the stdout/ACK protocol. A large error
+        # receipt can fill a Windows pipe before the child closes stdout.
+        error_chunks=[]
+        error_reader=threading.Thread(target=lambda:error_chunks.append(p.stderr.read()),daemon=True)
+        error_reader.start()
+        peak=None;line=self.line(p);ready=time.perf_counter_ns()
+        if line:
+            process=psutil.Process(p.pid)
+            if os.name=="nt":peak=process.memory_info().peak_wset
+            else:
+                status=Path(f"/proc/{p.pid}/status").read_text()
+                peak=int(next(x.split()[1] for x in status.splitlines() if x.startswith("VmHWM:")))*1024
+            p.stdin.write(b"\n");p.stdin.flush()
+        handed=time.perf_counter_ns();p.stdin.close();code=p.wait(timeout=60)
+        remaining=p.stdout.read();error_reader.join(timeout=10)
+        assert not error_reader.is_alive(),"stderr drain deadline"
+        stderr=b"".join(error_chunks).decode("utf-8",errors="replace")
+        wall=time.perf_counter_ns()-start;observer_cpu=time.process_time_ns()-observer
+        if os.name=="nt":
+            from ctypes.wintypes import FILETIME
+            creation,exit_time,kernel,user=FILETIME(),FILETIME(),FILETIME(),FILETIME()
+            fn=ctypes.WinDLL("kernel32",use_last_error=True).GetProcessTimes
+            fn.argtypes=[ctypes.c_void_p]+[ctypes.POINTER(FILETIME)]*4;fn.restype=ctypes.c_int
+            ok=fn(int(p._handle),ctypes.byref(creation),ctypes.byref(exit_time),ctypes.byref(kernel),ctypes.byref(user))
+            if not ok:raise ctypes.WinError(ctypes.get_last_error())
+            cpu=((kernel.dwHighDateTime<<32)+kernel.dwLowDateTime+(user.dwHighDateTime<<32)+user.dwLowDateTime)*100
+        else:
+            new=resource.getrusage(resource.RUSAGE_CHILDREN)
+            cpu=int(((new.ru_utime-old.ru_utime)+(new.ru_stime-old.ru_stime))*1e9)
+        row={"kind":"finish","id":ident,"argv":argv,"exit_code":code,"process_wall_ns":wall,
+             "observable_completion_ns":ready-start,"observer_handshake_ns":handed-ready,"observer_cpu_ns":observer_cpu,
+             "os_process_cpu_ns":cpu,"os_peak_rss_bytes_at_completion":peak,
+             "stdout":(line+remaining).decode("utf-8",errors="replace"),"stderr":stderr}
+        self.log(row)
+        assert code==expect,(argv,code,stderr)
+        row["value"]=json.loads(line) if code==0 else None
+        return row
+    def hold(self,db,context,label):
+        argv=[self.exe,"consume","--db",str(db),"--context",context,"--label",label,"--hold"]
+        ident=uuid.uuid4().hex;self.log({"kind":"hold_start","id":ident,"argv":argv})
+        p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        line=self.line(p);assert line,(p.wait(),p.stderr.read())
+        receipt=json.loads(line);assert receipt["event"]=="lease_held"
+        self.log({"kind":"held","id":ident,"pid":p.pid,"receipt":receipt})
+        return p,ident
+    def finish_hold(self,held,kill=False):
+        p,ident=held
+        if kill:p.kill()
+        else:p.stdin.write(b"\n");p.stdin.flush()
+        p.stdin.close();p.wait(timeout=60);stdout=p.stdout.read().decode();stderr=p.stderr.read().decode(errors="replace")
+        self.log({"kind":"hold_finished","id":ident,"killed":kill,"exit_code":p.returncode,"stdout":stdout,"stderr":stderr})
+        if not kill:assert p.returncode==0,stderr
+        return json.loads(stdout) if stdout else None
+
+def fixture(source,dest):
+    import shutil
+    shutil.copytree(source,dest)
+    return dest
+
+def quarantine(workspace,root,log):
+    root=Path(root).resolve();workspace=Path(workspace).resolve();target=workspace.with_name(workspace.name+"-quarantined")
+    assert workspace.is_relative_to(root) and target.resolve().is_relative_to(root) and not target.exists()
+    log({"kind":"quarantine_source","source":str(workspace),"destination":str(target)})
+    workspace.rename(target)
+    assert not workspace.exists()
+    return target
+
+ Данные и сборки на NVMe E:, WSL — ext4 VHDX на E:. Correctness серии могли идти одновременно; их времена не используются как benchmark. Timing серии шли последовательно: сначала Windows, затем WSL, по5 блоков с ротацией fixtures. Каждый exact — новый процесс и новый reader guard.100 samples/fixture; miss —5 samples/fixture. Кеш ОС не сбрасывался.
+
+Lookup включает binding/root/integrity, но не открытие store и захват reader guard. Native включает жизненный цикл store; process wall также включает запуск и ACK observer. p95 — nearest rank, не доверительный интервал. В таблице RSS — OS peak RSS at completion; платформенные определения могут различаться.
+
+| Хост | Unrelated / demand | Exact lookup p95, мс | Exact native p95, мс | Exact process p95, мс | Exact RSS p95, MiB | Miss native median, мс | Miss RSS max, MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| windows | 0 / 1000 | 0.0625 | 1.4123 | 6.9855 | 7.57 | 43.71 | 8.15 |
+| windows | 0 / 10000 | 0.0617 | 1.3664 | 6.9869 | 7.57 | 335.95 | 8.71 |
+| windows | 100000 / 1000 | 0.0677 | 1.3894 | 7.1883 | 7.57 | 42.35 | 8.19 |
+| windows | 100000 / 10000 | 0.0702 | 1.4103 | 7.2122 | 7.57 | 335.31 | 8.70 |
+| wsl | 0 / 1000 | 0.0287 | 0.8546 | 3.5607 | 13.50 | 124.98 | 13.75 |
+| wsl | 0 / 10000 | 0.0306 | 0.8510 | 3.7078 | 13.50 | 930.88 | 14.25 |
+| wsl | 100000 / 1000 | 0.0313 | 0.8504 | 3.5719 | 13.50 | 123.16 | 13.75 |
+| wsl | 100000 / 10000 | 0.0565 | 0.9132 | 3.8833 | 13.50 | 940.05 | 14.25 |
+
+Наблюдаемый вывод: увеличение demanded chain с1k до10k существенно увеличивает miss, но exact остаётся близким по стоимости в проверенном диапазоне. Это согласуется с SQL census и63-байтным чтением: кеш обходит evaluator и граф.100k посторонних записей не вызвали пропорционального роста exact RSS. Это ограниченное свидетельство, не асимптотическое доказательство. Открытие store и запуск процесса заметно дороже lookup; данные не показывают throughput долгоживущего сервера и не закрывают Windows≥100k full uniform reads/s.
+
+Miss здесь — подготовка/пересчёт синтетического чистого графа, включая очистку предыдущей попытки и частые durable checkpoints. Его стоимость нельзя выдавать за время реальной компиляции или сравнение с Bazel. Отдельного настроенного контроля без checkpoint на каждый quantum в этом этапе нет: поэтому причина разницы Windows/WSL не установлена. Старое [сравнение с Bazel](../bazel-comparison/REPORT.md) сохраняет собственную область применимости.
+
+## Границы и решения
+
+Принять для следующего PoC: canonical CAS envelope и atomic binding publication; exact bypass с запретом SQL-доступа к графу; общий SQLite arena для CAS/evaluator; retained-pack admission и resumable relocation. Сохранить reference backend и закрывать численные gates отдельными измерениями. Это исследовательская схема, не утверждённый окончательный disk format.
+
+Reserve намеренно расточителен: при Q512 metadata arena32MiB, хотя reserve128MiB. Shared quota пока сериализует mutators; tenant fairness и разделяемый owner-complete RAM ByteBudget отсутствуют. Reader gate удерживает весь GC. Состояние evaluator — одна чистая попытка, отсутствуют внешние actions/effects и независимые scheduler writers. Нет filesystem watcher, ABA-proof seal, многофайлового source tree или произвольного Starlark.100M schema qualification не наследует
+# M0: приемка и оставшаяся работа
+
+Состояние на 2026-12-05. **M0 не завершен; G0 остается NO-GO.**
+Основание — [исходный RFC v0.4](../docs/architecture/sources/RFC-001-v0.4.pdf),
+§15.8 (ворота приемки) и §16 (границы этапов), с явными
+[изменениями владельца](../docs/architecture/RFC-001.md).
+
+M0 — исследование с минимальными одноразовыми PoC, проверкой гипотез и
+выбором компонентов. Production-реализация SourceFs и evaluator относится
+к M1/M2. Наличие ограничений у экспериментального кода само по себе не
+означает, что их все нужно устранить до конца M0. Но непроверенный
+обязательный критерий нельзя заменить успешным соседним экспериментом.
+
+Все P00–P16 имеют первоначальный диагностический результат на Windows и
+WSL. Это не 17 закрытых критериев приемки. Последующие эксперименты
+проверили реальные Rust/Starlark/SQLite пути, сравнение с Bazel,
+учет памяти, процессы и восстановление, CAS/AC и снимки исходников.
+Ни один пакет ниже не объявлен полностью пройденным.
+
+## Ворота
+
+| Пакет | Текущие доказательства | Что нужно для закрытия |
+|---|---|---|
+| G1 / P01–P02 | Модели immutable fores

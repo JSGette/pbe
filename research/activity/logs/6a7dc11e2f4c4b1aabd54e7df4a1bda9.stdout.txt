@@ -1,0 +1,112 @@
+//! Minimal typed, nonrecursive disk-state interpreter. No graph-sized Rust map.
+use anyhow::{bail,ensure,Result};
+use rusqlite::{params,Connection,OptionalExtension};
+use serde_json::{json,Value};
+use std::{path::Path,time::Instant};
+
+const CONST:i64=0;const MAP:i64=1;const JOIN:i64=2;const BRANCH:i64=3;const STREAM:i64=4;const FAIL:i64=5;const WAIT:i64=6;
+// state: 0 runnable, 1 waiting, 2 done, 3 error, 4 cancelled, 5 delivering.
+struct Ticket {state:i64,pc:i64,acc:i64,pending:i64,refs:i64,generation:i64}
+pub struct Eval {db:Connection,events:u64,executed:u64,notifications:u64,created:u64,max_ready:i64,max_waits:i64,waits:i64,ready:i64,quantum:u64,no_demand:bool,epoch_cancel:bool,fenced:bool,pool:Option<crate::async_workers::Pool>,inflight:u64,io_completed:u64,io_errors:u64,atomic_limit:u64}
+impl Eval{
+ fn open(path:&Path,ram:bool,budget:u64,quantum:u64)->Result<Self>{
+  ensure!(budget>=64&&quantum>0&&quantum<=4096,"invalid evaluator profile");
+  let db=if ram{Connection::open_in_memory()?}else{Connection::open(path)?};
+  db.execute_batch(&format!("PRAGMA journal_mode={};PRAGMA synchronous=FULL;PRAGMA mmap_size=0;PRAGMA cache_size=-{};PRAGMA temp_store=FILE;
+   CREATE TABLE nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER);
+   CREATE TABLE tickets(id INTEGER PRIMARY KEY,state INTEGER,pc INTEGER,acc INTEGER,pending INTEGER,refs INTEGER,gen INTEGER);
+   CREATE TABLE ready(seq INTEGER PRIMARY KEY AUTOINCREMENT,id INTEGER UNIQUE);
+   CREATE TABLE waits(child INTEGER,parent INTEGER,slot INTEGER,gen INTEGER,PRIMARY KEY(child,parent,slot)) WITHOUT ROWID;
+   CREATE INDEX waits_parent ON waits(parent,child,slot);
+   CREATE TABLE roots(request INTEGER PRIMARY KEY,node INTEGER,active INTEGER);
+   CREATE TABLE deferred(id INTEGER PRIMARY KEY,threshold INTEGER);
+   CREATE TABLE epoch(id INTEGER PRIMARY KEY,active INTEGER,gen INTEGER);
+   INSERT INTO epoch VALUES (1,1,1);
+   ",if ram{"MEMORY"}else{"WAL"},budget*1024/4))?;
+  Ok(Self{db,events:0,executed:0,notifications:0,created:0,max_ready:0,max_waits:0,waits:0,ready:0,quantum,no_demand:false,epoch_cancel:false,fenced:false,pool:None,inflight:0,io_completed:0,io_errors:0,atomic_limit:budget*(1<<20)/8})
+ }
+ fn queue(&mut self,id:i64)->Result<()>{let n=self.db.prepare_cached("INSERT OR IGNORE INTO ready(id) VALUES (?)")?.execute([id])?;self.ready+=n as i64;self.max_ready=self.max_ready.max(self.ready);Ok(())}
+ fn ticket(&self,id:i64)->Result<Ticket>{self.db.prepare_cached("SELECT state,pc,acc,pending,refs,gen FROM tickets WHERE id=?")?.query_row([id],|r|Ok(Ticket{state:r.get(0)?,pc:r.get(1)?,acc:r.get(2)?,pending:r.get(3)?,refs:r.get(4)?,generation:r.get(5)?})).map_err(Into::into)}
+ fn attach(&mut self,id:i64)->Result<()> {
+  let added=self.db.prepare_cached("INSERT OR IGNORE INTO tickets VALUES (?,0,0,0,0,0,1)")?.execute([id])?;
+  if added>0{self.created+=1;self.queue(id)?;}
+  self.db.prepare_cached("UPDATE tickets SET refs=refs+1 WHERE id=?")?.execute([id])?;
+  Ok(())
+ }
+ fn root(&mut self,request:i64,node:i64)->Result<()>{self.attach(node)?;self.db.prepare_cached("INSERT INTO roots VALUES (?,?,1)")?.execute(params![request,node])?;Ok(())}
+ fn wait(&mut self,parent:i64,child:i64,slot:i64)->Result<()> {
+  let parent_gen=self.ticket(parent)?.generation;self.attach(child)?;let t=self.ticket(child)?;
+  if t.state==2{self.db.prepare_cached("UPDATE tickets SET acc=acc+?,pc=pc+1 WHERE id=?")?.execute(params![t.acc,parent])?;self.db.prepare_cached("UPDATE tickets SET refs=refs-1 WHERE id=?")?.execute([child])?;self.queue(parent)?;}
+  else if t.state==3||t.state==4{self.fail(parent)?;self.db.prepare_cached("UPDATE tickets SET refs=refs-1 WHERE id=?")?.execute([child])?;}
+// Included in storage's module to reuse its private pack/lifetime ownership.
+pub const META_RESERVE:u64=8<<20;
+const END:&[u8]=b"quota-end";
+const MOVING:&[u8]=b"quota-relocation";
+
+impl Store {
+ pub fn quota_configure(&self)->Result<()> {
+  let Backend::Sql(db)=&self.backend else{bail!("quota candidate requires SQLite")};
+  db.execute_batch("PRAGMA cache_spill=OFF; PRAGMA wal_autocheckpoint=0; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-8192; PRAGMA busy_timeout=0;")?;
+  let mode:String=db.query_row("PRAGMA journal_mode",[],|r|r.get(0))?;ensure!(mode=="wal","quota requires WAL");
+  let spill:i64=db.query_row("PRAGMA cache_spill",[],|r|r.get(0))?;ensure!(spill==0,"spill must be disabled");
+  let page:i64=db.query_row("PRAGMA page_size",[],|r|r.get(0))?;ensure!(page==4096,"unexpected SQLite page size");
+  let max:i64=db.query_row("PRAGMA max_page_count=512",[],|r|r.get(0))?;ensure!(max==512,"index already exceeds quota arena");Ok(())
+ }
+ pub fn quota_checkpoint(&self)->Result<()> {
+  let Backend::Sql(db)=&self.backend else{bail!("SQLite required")};
+  let(busy,log,done):(i64,i64,i64)=db.query_row("PRAGMA wal_checkpoint(TRUNCATE)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+  ensure!(busy==0&&log<=0&&done<=0,"Backpressure: checkpoint busy");Ok(())
+ }
+ pub fn quota_inventory(&self,total:u64)->Result<Value>{
+  let(mut packs,mut metadata,mut count)=(0u64,0u64,0);let mut files=BTreeMap::new();
+  for item in fs::read_dir(&self.dir)?{let e=item?;ensure!(e.file_type()?.is_file(),"unexpected non-regular quota entry");
+   let name=e.file_name().to_string_lossy().to_string();let bytes=e.metadata()?.len();
+   if name.starts_with("pack-")&&name.ends_with(".dat"){packs=packs.checked_add(bytes).context("pack sum overflow")?;count+=1;}
+   else{ensure!(matches!(name.as_str(),"index.db"|"index.db-wal"|"index.db-shm"|"index.db-journal"|"gc.lock"|"writer.lock"|"quota.json"),"unexpected quota entry");metadata=metadata.checked_add(bytes).context("metadata sum overflow")?;}
+   files.insert(name,bytes);
+  }
+  ensure!(count<=256,"Backpressure: pack count limit");ensure!(metadata<=META_RESERVE,"metadata envelope exceeded");
+  ensure!(packs.checked_add(META_RESERVE).is_some_and(|v|v<=total),"quota envelope exceeded");
+  Ok(json!({"pack_bytes":packs,"metadata_bytes":metadata,"owned_file_bytes":packs+metadata,"charged_bytes":packs+META_RESERVE,"quota":total,"files":files}))
+ }
+ pub fn quota_pending(&self)->Result<bool>{Ok(self.backend.get(3,MOVING)?.is_some())}
+ pub fn quota_admit(&self,total:u64,bytes:u64,maintenance:bool)->Result<Value>{
+  ensure!(total>=16<<20&&total<=1<<30&&total%(1<<20)==0,"invalid quota");
+  let info=self.quota_inventory(total)?;let cap=if maintenance{total-META_RESERVE}else{(total-META_RESERVE)/2};
+  ensure!(info["pack_bytes"].as_u64().unwrap().checked_add(bytes).is_some_and(|n|n<=cap),"Backpressure: total pack capacity");Ok(info)
+ }
+ pub fn quota_recover(&mut self,total:u64)->Result<Value>{
+  let end=self.backend.get(3,END)?.map(|v|->Result<u64>{Ok(u64::from_le_bytes(v.try_into().map_err(|_|anyhow::anyhow!("bad quota watermark"))?))}).transpose()?.unwrap_or(0);
+  let before=self.pack.metadata()?.len();ensure!(before>=end,"Corrupt: committed pack truncated");
+  if before>end{
+   // Windows append-only handles cannot SetEndOfFile. The writer lock owns
+   // recovery; a separate write handle trims only never-committed tail bytes.
+   let recovery=OpenOptions::new().write(true).open(self.dir.join(format!("pack-{:08}.dat",self.generation)))?;
+   recovery.set_len(end)?;recovery.sync_all()?;
+  }self.pack_bytes=end;
+  if let Some(g)=self.backend.get(3,MOVING)?{ensure!(g==self.generation.to_le_bytes(),"inconsistent relocation marker");}
+  let inventory=self.quota_inventory(total)?;Ok(json!({"trimmed_uncommitted_bytes":before-end,"inventory":inventory}))
+[package]
+name = "pbe-g2-suite"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.105"
+serde_json = "=1.0.154"
+serde = { version = "=1.0.229", features = ["derive"] }
+sha2 = "=0.11.3"
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "hooks", "cache"] }
+fs2 = "=0.4.3"
+rocksdb = { version = "=0.25.0", default-features = false, features = ["bindgen-runtime"] }
+
+[profile.perf]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+incremental = false
+debug = false
+strip = "debuginfo"
+panic = "abort"

@@ -4,7 +4,8 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
-- [Adapted RFC v0.22, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Adapted RFC v0.23, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
+- [Shared CAS / local AC / evaluator composition: correctness, quotas and exact-hit benchmarks (Russian)](research/composition/REPORT.md), [replay](research/composition/REPLAY.md)
 - [Bounded pack retention: quota, resumable relocation, crash recovery and measured costs (Russian)](research/quota/REPORT.md), [replay](research/quota/REPLAY.md)
 - [P04 read path: physical layout, local reader guard, WAL/GC tradeoff (Russian)](research/readpath/REPORT.md), [replay](research/readpath/REPLAY.md)
 - [P03–P05 native storage/evaluator campaign, negative results and decisions (Russian)](research/g2suite/REPORT.md)

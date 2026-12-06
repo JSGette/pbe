@@ -1,0 +1,88 @@
+use anyhow::{bail, ensure, Context, Result};
+use fs2::FileExt;
+use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::cell::Cell;
+use std::collections::BTreeMap;
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+fn hex(data:&[u8])->String {const DIGITS:&[u8]=b"0123456789abcdef";let mut s=String::with_capacity(data.len()*2);for b in data {s.push(DIGITS[(b>>4) as usize] as char);s.push(DIGITS[(b&15) as usize] as char);}s}
+pub fn hash(data: &[u8]) -> String { hex(&Sha256::digest(data)) }
+fn remove_released_lock(path: &Path) -> Result<()> {
+    match fs::remove_file(path) { Ok(())=>Ok(()), Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(()), Err(e)=>Err(e.into()) }
+}
+pub fn identity(kind: &str, data: &[u8], refs: &[String]) -> String {
+    let mut h=Sha256::new();h.update(b"PBE/native-slice/record/v1\0");
+    h.update((kind.len() as u64).to_le_bytes());h.update(kind.as_bytes());
+    h.update((data.len() as u64).to_le_bytes());h.update(data);
+    h.update((refs.len() as u64).to_le_bytes());
+    for r in refs { h.update(r.as_bytes()); }
+    hex(&h.finalize())
+}
+pub fn fault(name: &str) {
+    if std::env::var("PBE_SLICE_FAILPOINT").ok().as_deref()==Some(name) {
+        std::process::exit(if name=="after_commit" {71} else {70});
+    }
+}
+      "status": "pass"
+    },
+    "os_io": {
+      "read_count": 16,
+      "write_count": 16,
+      "read_bytes": 41136,
+      "write_bytes": 34198,
+      "other_count": 109,
+      "other_bytes": 4190
+    },
+    "config": {
+      "op": "composition",
+      "action": "seal",
+      "path": "E:\\pbe-m0-20261205\\g2suite\\composition-windows-proof-c2\\chain-1",
+      "source": "E:\\pbe-m0-20261205\\g2suite\\composition-windows-proof-c2\\input.txt",
+      "shape": "chain",
+      "count": 300
+    },
+    "fault": null,
+    "length_observations": [
+      {
+        "monotonic_ns": 11134317639000,
+        "files": {
+          "gc.lock": 0,
+          "index.db": 32768,
+          "pack-00000000.dat": 0,
+          "quota.json": 73,
+          "writer.lock": 0
+        },
+        "total": 32841
+      },
+      {
+        "monotonic_ns": 11134326792500,
+        "files": {
+          "gc.lock": 0,
+          "index.db": 32768,
+          "pack-00000000.dat": 176,
+          "quota.json": 73,
+          "writer.lock": 0
+        },
+        "total": 33017
+      }
+    ],
+    "after": {
+      "files": {
+        "gc.lock": 0,
+        "index.db": 32768,
+        "pack-00000000.dat": 176,
+        "quota.json": 73,
+        "writer.lock": 0
+      },
+      "total": 33017
+    }
+  }
+]
