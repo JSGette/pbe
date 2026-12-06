@@ -1,4 +1,6 @@
-> Новый этап: [страницы blob-ссылок namespace](namespace-refs/REPORT.md), RFC v0.30. Завершены 1020 замеров, 464 qualification records и 132 полных аудита Windows/WSL. Устранена цепочка из-за 64 direct refs; сохранены отрицательные результаты чтения, полный учёт памяти и 25 мс gate. Полный G1/G2/M0 открыт.
+> Новый этап: [профилирование namespace и проверка имён без аллокаций](namespace-decode/REPORT.md), RFC v0.31. 680 замеров Windows/WSL, нативная проверка эквивалентности и тот же формат CAS. Полные G1/G2/M0 открыты.
+
+> Предыдущий этап: [страницы blob-ссылок namespace](namespace-refs/REPORT.md), RFC v0.30. Завершены 1020 замеров, 464 qualification records и 132 полных аудита Windows/WSL. Устранена цепочка из-за 64 direct refs; сохранены отрицательные результаты чтения, полный учёт памяти и 25 мс gate. Полный G1/G2/M0 открыт.
 
 > Предыдущий этап: [ограниченный WAL и частота checkpoint](checkpoint/REPORT.md), RFC v0.29. Завершены 530 замеров, 336 qualification records и 28 полных аудитов Windows/WSL. Сохранены формат/CAS-ID, FULL и atomic heads; измерены выигрыш времени и рост WAL. Глубокие каталоги и полный G1/G2/M0 остаются открытыми.
 

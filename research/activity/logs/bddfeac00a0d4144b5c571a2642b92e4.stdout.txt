@@ -1,0 +1,81 @@
+t: 255 matrix edits, 165 lookups, 90 tail
+edits. Clone/fsync, validation and audits lie outside native operation time.
+All 33 seeds and 33 final largest-k trees are fully audited per host, and
+native semantic digests agree across formats. Within each format canonical
+roots/counters agree across hosts. All outliers and raw receipts are retained.
+
+Five-observation p95 equals max; tail p95 is nearest rank over 30. Native time
+includes Store close; OS wall also includes launch. Trace scopes overlap.
+Fresh clones/processes do not mean a cold physical device. Logical file
+sizes do not measure device writes, filesystem journals or VHDX allocation.
+SourceFs completeness, coherent ingress, owner-complete ByteBudget, full
+composition and applicable stress/soak remain separate open M0 obligations.
+CAS-only artifacts and default local AC remain; no output-base is introduced.
+
+Measured windows n9a deep tail: median 103.495 ms, p95 107.318 ms; the 25 ms subset criterion is not met. This is not a full G1 pass.
+
+Measured wsl n9a deep tail: median 75.214 ms, p95 109.752 ms; the 25 ms subset criterion is not met. This is not a full G1 pass.
+
+## 36. Namespace decode and allocation-free source-name checks (v0.31)
+
+[Protocol](../../research/namespace-decode/PROTOCOL.md),
+[report](../../research/namespace-decode/REPORT.md),
+[replay](../../research/namespace-decode/REPLAY.md),
+[independent audit](../../research/namespace-decode/audit-result.json).
+
+Completed 40 pilot and 640 final edit/lookup samples on Windows/WSL,
+510 new qualification cases plus 170 reused immutable n9a control cases,
+42 full tree audits and 951581 native differential name checks per host.
+O3/fat LTO/native CPU and the E:-backed SSD remain mandatory for these results.
+Native Mac/ARM remains owner-deferred.
+
+n9p adds nested decode/ref/entry/canonical/path timing to n9a. Pilot path
+validation consumes about 89% of deep lookup native time on both hosts;
+its ratio to canonical decode is 93–94%. The path timer includes all calls,
+including the requested key; ratios are not exclusive phase partitions.
+The fixed candidate gate was met before optimization was implemented.
+
+n10a changes only source_validation.rs: reserved-name matching uses borrowed
+ASCII case-insensitive comparisons instead of an allocated uppercase String.
+All allowed-character, 128-byte component, dot, reserved-stem and path bounds
+remain unchanged. n10p adds the same instrumentation as n9p. The native
+differential probe extracts exact old/new built source functions; all 951581
+answers agree, old counted allocations are 626340 and new allocations zero.
+This finite corpus is supplemented by local comparison equivalence; it is
+not exhaustive over every possible 128-byte name.
+
+The complete n9a qualification suite passes for all three new binaries on
+both hosts: malformed pages/refs, boundaries, canonical edits/revert,
+head fencing, retained roots, GC/relocation, held readers, action/local-AC
+resolution and process-crash recovery. The optimizer preserves every native
+source file except the shared name validator. There is no format migration:
+same-format roots, CAS-ID, values, generation and algorithm counters agree
+across all variants and hosts. This does not promote n9a over the n6a common
+format reference; it qualifies a local implementation improvement.
+
+Performance authority is uninstrumented n9a vs n10a. The final matrix has
+five rotating blocks over deep shared/unique ladders, flat unique 10k and
+flat shared 1M with k=1/100/10000. Thirty alternating pairs per operation
+measure deepest unique-ladder edit and lookup tails. Profiled pairs expose
+remaining cost and timer overhead; nested phase times must not be summed.
+All observations are retained. The narrower matrix makes no new 10M claim.
+
+Rust allocation counts/bytes, live memory and OS RSS are distinct. Eliminating
+small transient allocations need not reduce peak RSS. Native time includes
+Store close; OS time includes process launch; clone/fsync and verification
+are outside native time. No power-loss or physical-device-cold claim is made.
+The 25 ms deep-edit gate and separate SourceFs/ingress, ByteBudget, composition
+and stress/soak obligations remain. CAS-only artifacts and default local AC
+remain, with no output-base. Next probe: avoid redundant validation of shared
+path prefixes while proving the same acceptance/rejection semantics.
+
+Measured windows n10a: edit median 37.907 ms / p95 39.368 ms; lookup median 16.639 ms / p95 17.296 ms. Deep-edit 25 ms criterion: not met; full G1 remains open.
+
+Measured wsl n10a: edit median 41.131 ms / p95 42.139 ms; lookup median 17.136 ms / p95 17.488 ms. Deep-edit 25 ms criterion: not met; full G1 remains open.
+
+commands=[['git','add','--','README.md','docs/architecture/RFC-001.md','research'],
+    ['git','-c','core.whitespace=trailing-space,space-before-tab,cr-at-eol','diff','--cached','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/namespace-decode','research/g2suite/ACCEPTANCE.md','research/g2suite/build.py'],
+    ['git','commit','-m','research: profile namespace decode and eliminate name-check allocations'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+

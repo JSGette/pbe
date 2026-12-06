@@ -1,0 +1,94 @@
+import hashlib,json,os,shutil,sqlite3,subprocess,sys,threading,time,psutil
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'g2suite'))
+from runner import Runner,OriginalRunner
+MiB=1<<20
+def save(path,data):Path(path).write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def ident(kind,data,refs=()):
+    k=kind.encode();h=hashlib.sha256(b'PBE/native-slice/record/v1\0')
+    h.update(len(k).to_bytes(8,'little')+k+len(data).to_bytes(8,'little')+data+len(refs).to_bytes(8,'little'))
+    for r in refs:h.update(r.hex().encode())
+    return h.digest()
+def binding(ctx,label='//:result'):
+    b=label.encode();return b'B'+bytes.fromhex(ctx)+len(b).to_bytes(2,'big')+b
+def oracle(shape,n,base=7):
+    blob=ident('blob',f'{base}\n'.encode());plan=ident('plan',json.dumps(dict(count=n,shape=shape),separators=(',',':'),sort_keys=True).encode(),[blob]);ctx=ident('context',b'composition/v1',[plan])
+    value={'chain':base+n-1,'fanout':n*base+n*(n+1)//2,'hot':(base+1)*n,'branch':17 if base%2==0 else 23,'failure':-1}[shape]
+    root=ident('target',value.to_bytes(8,'little',signed=True),[ctx])
+    return dict(source=blob.hex(),plan=plan.hex(),context=ctx.hex(),root=root.hex(),value=value)
+def inventory(path):
+    files={}
+    if path.exists():
+        for p in path.iterdir():
+            try:files[p.name]=p.stat().st_size
+            except FileNotFoundError:pass
+    return dict(files=files,total=sum(files.values()))
+def verify_catalog(path):
+    db=sqlite3.connect(path/'index.db');assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
+    rows=db.execute('SELECT k,v FROM cas_records ORDER BY k').fetchall();keys={k for k,_ in rows};edges=[]
+    for key,loc in rows:
+        assert len(key)==32 and len(loc)==48
+        gen=int.from_bytes(loc[:4],'little');off=int.from_bytes(loc[4:12],'little');length=int.from_bytes(loc[12:16],'little')
+        with (path/f'pack-{gen:08}.dat').open('rb') as f:f.seek(off);v=f.read(length)
+        assert hashlib.sha256(v).digest()==loc[16:] and v[:4]==b'PBC1'
+        k=v[4];d=int.from_bytes(v[5:13],'little');r=int.from_bytes(v[13:17],'little');assert len(v)==17+k+d+32*r
+        kind=v[17:17+k].decode();data=v[17+k:17+k+d];refs=[v[x:x+32] for x in range(17+k+d,len(v),32)]
+        assert ident(kind,data,refs)==key and all(x in keys for x in refs)
+        edges.extend((key+i.to_bytes(8,'big'),child) for i,child in enumerate(refs))
+    assert sorted(edges)==db.execute('SELECT k,v FROM cas_edges ORDER BY k').fetchall()
+    bindings=db.execute("SELECT k,v FROM cas_bindings WHERE substr(k,1,1)=x'42'").fetchall()
+    assert all(len(v)==33 and v[1:] in keys for _,v in bindings)
+    db.close();return dict(records=len(rows),edges=len(edges),bindings=len(bindings))
+class Campaign:
+    def __init__(self,base,version,name,host):
+        self.base=Path(base);self.out=self.base/name;self.out.mkdir(exist_ok=False)
+        self.binary=self.base/f'build-{version}'/('pbe-g2-suite.exe' if os.name=='nt' else 'pbe-g2-suite');self.runner=Runner(self.binary,self.out);self.rows=[];self.monitor=True
+        harness=self.out/'harness';harness.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,harness/p.name)
+        save(self.out/'provenance.json',dict(host=host,version=version,binary_sha256=sha(self.binary),sources={p.name:sha(p) for p in harness.iterdir()}))
+    def call(self,path,action='inspect',expect=0,fault=None,op='execution',**kw):
+        config=dict(op=op,action=action,path=str(path),**kw);config.setdefault('reference_put',getattr(self,'reference_put',False));samples=[];tree=[];stop=threading.Event()
+        def watch():
+            last=None
+            while not stop.is_set():
+                v=inventory(path)
+                processes=[]
+                for process in psutil.Process().children(recursive=True):
+                    try:processes.append(dict(pid=process.pid,rss=process.memory_info().rss))
+                    except (psutil.NoSuchProcess,psutil.AccessDenied):pass
+                if processes:tree.append(dict(monotonic_ns=time.perf_counter_ns(),rss=sum(p['rss'] for p in processes),processes=processes))
+                if v!=last:samples.append(dict(monotonic_ns=time.perf_counter_ns(),**v));last=v
+                stop.wait(.001)
+        t=threading.Thread(target=watch)
+        if self.monitor:t.start()
+        request=config
+        if len(json.dumps(config))>16000:
+            path_config=self.out/f'control-{len(self.ro
+{
+  "host": "windows",
+  "version": "n10a",
+  "binary_sha256": "870667c48852569a5ffd572fd9632745311097ea83445fd0c4d4cdbe99dd6e5e",
+  "sources": {
+    "audit.py": "0219e93578fb4ce048230b173fc28df9d94d27eda5a84aa454c2701587adfcde",
+    "bench.py": "86f25fcf7c52bedbe2bfb8b397956f0888f64c3d7e30bcf0b7c3f81783cd7215",
+    "bounds.py": "b1b014a642283799e9df344fc5b019f49fb9dc28b953cb12cf625b641f609bef",
+    "capture_summary.py": "60f285c9e535b950001110ebe30e99e60c5dc44a24de15521ba68137525389c7",
+    "collect.py": "524607c95f0e675120d3c8cfc2aaf987bfc2d86772f7a5399bb66363a32c418a",
+    "common.py": "2b61137290223fdb16e9c2efa43be76ed6f9cf3cee50ad0755f51edb3d6794b9",
+    "edits.rs": "bf4ff5036fc11a01fe114751be00756b572aeb2c93e79aeb0993542067a1125c",
+    "fixtures.py": "fdb3965343522a77e3d89d8abd82b8d31eaa67e322bc0251dfaaf0e60c49ea12",
+    "forest.rs": "5eddbecaa42d21bc08e64f5022dcf8b3de5980afb67161501af163c3fd41e4ae",
+    "indexed_put.rs": "e3a6e0d2609a3feddb3efac3cc967f745c01f824127a638fc89ce4ff2cb2f50b",
+    "model.py": "72e36fe4f72acd0b5182ada40dd76bbb3a91ab26b2d719e847602effd8b781fb",
+    "negative.py": "798279ec22964ad26e7c25bd117c98324943b9155794a46bafb5bed791f99d4f",
+    "paired.py": "671b02f4dacd7dbd2e5e8cd59df7c7cc06690d70776466595245d637914a9579",
+    "prepare.py": "95b59b49a47ecd55f944b0669571a04c78eb53a3926821673c7bd84189a52ce3",
+    "proof.py": "9a17951538664627d50e6269c4dfc1c1bcc2547c9c9db8c89d108eb21114745a",
+    "PROTOCOL.md": "c8bbe4f48cf87210595023961d1d37e1172c39c8fd664991ba5124d29644e4d8",
+    "publish.py": "74bc88c3bcbc54fcd31a228f3def939a4f313c553e4bd0d8d68b9e59ac99a476",
+    "qualify.py": "30f950ac6972bdc354aee3633ba0aec588f4565168e7ba2f553687a98a3ba182",
+    "REPLAY.md": "28187661d51b3842187e4f2079761eae5a2bfcd93fa0085edc2706e2eb7c3e70",
+    "REPORT.md": "e3

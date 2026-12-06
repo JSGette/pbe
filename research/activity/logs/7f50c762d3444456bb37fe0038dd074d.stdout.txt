@@ -1,0 +1,21 @@
+E:/pbe-m0-20261205/g2suite/build-n9a/source/src\source_validation.rs:1:pub fn name_valid(name:&str)->bool {
+E:/pbe-m0-20261205/g2suite/build-n9a/source/src\source_validation.rs:6:fn components(path:&str)->Result<Vec<&str>> {if path.is_empty(){return Ok(vec![]);}let parts:Vec<_>=path.split('/').collect();ensure!(parts.len()<=64 && parts.iter().all(|p|name_valid(p)),"unsafe/unsupported snapshot path");Ok(parts)}
+E:/pbe-m0-20261205/g2suite/build-n9a/source/src\edits.rs:38: let name=c["head"].as_str().context("head name")?;ensure!(name.len()<=32&&name_valid(name),"head name");
+E:/pbe-m0-20261205/g2suite/build-n9a/source/src\namespace.rs:14:pub fn path_valid(path:&str)->Result<()>{ensure!(!path.is_empty()&&path.len()<=4096&&path.split('/').count()<=1024,"path bound");for part in path.split('/'){ensure!(super::forest::name_valid(part),"invalid path component");}Ok(())}
+E:/pbe-m0-20261205/g2suite/build-n9a/source/src\forest.rs:33:  ensure!(name_valid(&name)&&folded.insert(name.to_ascii_lowercase()),"unsupported name or case collision");let path=child.path();let meta=fs::symlink_metadata(&path)?;ensure!(!metadata_link(&meta),"symlink/reparse rejected");
+E:/pbe-m0-20261205/g2suite/build-n9a/source/src\forest.rs:58: let mut previous=String::new();let mut folded=BTreeSet::new();let mut refs=Vec::new();for e in &entries{ensure!(name_valid(&e.name)&&e.name>previous&&folded.insert(e.name.to_ascii_lowercase())&&matches!(e.kind.as_str(),"file"|"directory")&&(e.kind=="file"||!e.executable),"invalid directory entry");previous=e.name.clone();refs.push(unhex(&e.id)?);}ensure!(refs==r.refs,"directory refs mismatch");Ok(entries)
+pub fn name_valid(name:&str)->bool {
+    if name.is_empty() || name.len()>128 || name=="." || name==".." || name.ends_with('.') || !name.bytes().all(|b|b.is_ascii_alphanumeric() || b"._-".contains(&b)) {return false;}
+    let stem=name.split('.').next().unwrap().to_ascii_uppercase();
+    !matches!(stem.as_str(),"CON"|"PRN"|"AUX"|"NUL") && !(stem.len()==4 && (stem.starts_with("COM") || stem.starts_with("LPT")) && matches!(stem.as_bytes()[3],b'1'..=b'9'))
+}
+fn components(path:&str)->Result<Vec<&str>> {if path.is_empty(){return Ok(vec![]);}let parts:Vec<_>=path.split('/').collect();ensure!(parts.len()<=64 && parts.iter().all(|p|name_valid(p)),"unsafe/unsupported snapshot path");Ok(parts)}
+fn canonical<T:Serialize>(value:&T)->Result<Vec<u8>> {Ok(serde_json::to_vec(&serde_json::to_value(value)?)?)}
+fn metadata_link(meta:&fs::Metadata)->bool {
+    #[cfg(windows)] {use std::os::windows::fs::MetadataExt;meta.file_attributes()&0x400!=0}
+    #[cfg(not(windows))] {meta.file_type().is_symlink()}
+}
+fn executable(meta:&fs::Metadata)->bool {
+    #[cfg(unix)] {use std::os::unix::fs::PermissionsExt;meta.permissions().mode()&0o111!=0}
+    #[cfg(not(unix))] {let _=meta;false}
+}
