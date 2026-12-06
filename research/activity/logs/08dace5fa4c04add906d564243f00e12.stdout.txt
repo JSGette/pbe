@@ -1,0 +1,219 @@
+Decision adopt-local-canonical-decoder
+[
+  {
+    "host": "windows",
+    "action": "edit",
+    "group": "flat-unique",
+    "latency_ratio": 0.9517893007863004,
+    "rss_ratio": 0.9991427346763824,
+    "variants": {
+      "n6a": {
+        "median": 4.689,
+        "p95": 5.0383,
+        "max_rss": 8.49609375,
+        "rust_total": 323337.5
+      },
+      "n11a": {
+        "median": 6.14905,
+        "p95": 6.8158,
+        "max_rss": 9.11328125,
+        "rust_total": 1682924.5
+      },
+      "n12a": {
+        "median": 5.852600000000001,
+        "p95": 6.1143,
+        "max_rss": 9.10546875,
+        "rust_total": 1416897.5
+      }
+    }
+  },
+  {
+    "host": "windows",
+    "action": "edit",
+    "group": "ladder-unique",
+    "latency_ratio": 0.9506045258549533,
+    "rss_ratio": 0.9701117318435755,
+    "variants": {
+      "n6a": {
+        "median": 148.16604999999998,
+        "p95": 151.3965,
+        "max_rss": 17.96484375,
+        "rust_total": 91377551.0
+      },
+      "n11a": {
+        "median": 15.144100000000002,
+        "p95": 15.5844,
+        "max_rss": 13.984375,
+        "rust_total": 17410044.5
+      },
+      "n12a": {
+        "median": 14.396049999999999,
+        "p95": 16.2947,
+        "max_rss": 13.56640625,
+        "rust_total": 12873330.5
+      }
+    }
+  },
+  {
+    "host": "windows",
+    "action": "lookup",
+    "group": "flat-unique",
+    "latency_ratio": 0.8875901032534579,
+    "rss_ratio": 0.973583093179635,
+    "variants": {
+      "n6a": {
+        "median": 1.4161000000000001,
+        "p95": 1.5172,
+        "max_rss": 7.73046875,
+        "rust_total": 69888.5
+      },
+      "n11a": {
+        "median": 2.0532000000000004,
+        "p95": 2.1759,
+        "max_rss": 8.1328125,
+        "rust_total": 554366.5
+      },
+      "n12a": {
+        "median": 1.8224,
+        "p95": 1.9171,
+        "max_rss": 7.91796875,
+        "rust_total": 288339.5
+      }
+    }
+  },
+  {
+    "host": "windows",
+    "action": "lookup",
+    "group": "ladder-unique",
+    "latency_ratio": 0.7950516919845739,
+    "rss_ratio": 0.9217916814788482,
+    "variants": {
+      "n6a": {
+        "median": 19.370150000000002,
+        "p95": 20.0121,
+        "max_rss": 8.81640625,
+        "rust_total": 26871752.5
+      },
+      "n11a": {
+        "median": 5.5230999999999995,
+        "p95": 5.7015,
+        "max_rss": 10.98828125,
+        "rust_total": 7062245.5
+      },
+      "n12a": {
+        "median": 4.39115,
+        "p95": 4.5231,
+        "max_rss": 10.12890625,
+        "rust_total": 2525531.5
+      }
+    }
+  },
+  {
+    "host": "wsl",
+    "action": "edit",
+    "group": "flat-unique",
+    "latency_ratio": 0.9944135421970894,
+    "rss_ratio": 1.0,
+    "variants": {
+      "n6a": {
+        "median": 6.544677999999999,
+        "p95": 7.451873,
+        "max_rss": 14.25,
+        "rust_total": 315440.5
+      },
+      "n11a": {
+        "median": 7.4626,
+        "p95": 7.773268,
+        "max_rss": 15.0,
+        "rust_total": 1674993.5
+      },
+      "n12a": {
+        "median": 7.4209105,
+        "p95": 8.17836,
+        "max_rss": 15.0,
+        "rust_total": 1408966.5
+      }
+    }
+  },
+  {
+    "host": "wsl",
+    "action": "edit",
+    "group": "ladder-unique",
+    "latency_ratio": 0.9880402214236771,
+    "rss_ratio": 0.9868421052631579,
+    "variants": {
+      "n6a": {
+        "median": 156.5195195,
+        "p95": 472.624254,
+        "max_rss": 23.0,
+        "rust_total": 91322408.0
+      },
+      "n11a": {
+        "median": 13.9861285,
+        "p95": 15.699426,
+        "max_rss": 19.0,
+        "rust_total": 17373407.5
+      },
+      "n12a": {
+        "median": 13.8188575,
+        "p95": 14.607841,
+        "max_rss": 18.75,
+        "rust_total": 12836693.5
+      }
+    }
+  },
+  {
+    "host": "wsl",
+    "action": "lookup",
+    "group": "flat-unique",
+    "latency_ratio": 0.8179840043241858,
+    "rss_ratio": 1.0,
+    "variants": {
+      "n6a": {
+        "median": 0.6795605,
+        "p95": 0.847288,
+        "max_rss": 14.0,
+        "rust_total": 63884.0
+      },
+      "n11a": {
+        "median": 1.154437,
+        "p95": 1.472336,
+        "max_rss": 14.25,
+        "rust_total": 548347.0
+      },
+      "n12a": {
+        "median": 0.944311,
+        "p95": 1.177085,
+        "max_rss": 14.25,
+        "rust_total": 282320.0
+      }
+    }
+  },
+  {
+    "host": "wsl",
+    "action": "lookup",
+    "group": "ladder-unique",
+    "latency_ratio": 0.7962707506633169,
+    "rss_ratio": 0.9696969696969697,
+    "variants": {
+      "n6a": {
+        "median": 9.976216,
+        "p95": 11.032203,
+        "max_rss": 14.75,
+        "rust_total": 26837061.0
+      },
+      "n11a": {
+        "median": 3.577476,
+        "p95": 4.197889,
+        "max_rss": 16.5,
+        "rust_total": 7027539.0
+      },
+      "n12a": {
+        "median": 2.8486395,
+        "p95": 3.156987,
+        "max_rss": 16.0,
+        "rust_total": 2490825.0
+      }
+    }
+  }
+]

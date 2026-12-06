@@ -1,0 +1,32 @@
+#[path="namespace.rs"]mod namespace;
+pub fn namespace_run(c:&Value)->Result<Value>{
+ let began=Instant::now();let dir=Path::new(c["path"].as_str().context("path required")?);let action=c["action"].as_str().unwrap_or("inspect");
+ if action=="init"{ensure!(!dir.exists(),"fresh directory required");let q=n(c,"quota",1<<30);ensure!((32<<20..=4u64<<30).contains(&q)&&q%(1<<20)==0,"invalid namespace quota");fs::create_dir(dir)?;let _writer=lock(dir)?;let mut f=OpenOptions::new().write(true).create_new(true).open(dir.join("quota.json"))?;f.write_all(serde_json::to_string(&json!({"version":"namespace/1","quota":q,"metadata_reserve":storage::metadata_reserve(q)}))?.as_bytes())?;f.sync_all()?;let s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;s.cas_schema()?;return s.quota_inventory(q);}
+ let policy:Value=serde_json::from_slice(&fs::read(dir.join("quota.json"))?)?;let q=policy["quota"].as_u64().context("quota")?;ensure!((policy["version"]=="namespace/1"||(policy["version"]=="composition/1"&&q<=1<<30))&&policy["metadata_reserve"]==storage::metadata_reserve(q)&&(32<<20..=4u64<<30).contains(&q)&&q%(1<<20)==0,"invalid policy");
+ let reader=matches!(action,"head"|"lookup"|"range"|"scan"|"hold");let _writer=if reader{None}else{Some(lock(dir)?)};let mut s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;let recovery=if reader{Value::Null}else{s.quota_recover(q)?};let open_ns=began.elapsed().as_nanos()as u64;
+ let result=match action{
+ "seed"|"edit"|"rebuild"=>{
+  let head=c["head"].as_str();let expected=n(c,"generation",0);if let Some(name)=head{ensure!(namespace::head_read(&mut s,name)?.as_ref().map_or(0,|(_,g)|*g)==expected,"stale namespace generation");}
+  let mut tx=namespace::Tx::new(&mut s,q);let mut root;let work_clock=Instant::now();
+  if action=="edit"{let snapshot=unhex(c["snapshot"].as_str().context("snapshot")?)?;if let Some(name)=head{ensure!(namespace::head_read(tx.s,name)?.context("head missing")?.0==snapshot,"stale namespace snapshot");}root=tx.root(&snapshot)?;
+   let edits=c["edits"].as_array().context("edits")?;ensure!(!edits.is_empty()&&edits.len()<=10000,"edit bound");if c["sequential_edits"]==true{for e in edits{let path=e["path"].as_str().context("edit path")?;let entry=if e["delete"]==true{None}else{Some(namespace_entry(&mut tx,e)?)};root=tx.edit(&root,path,entry)?;}}else{let mut changes=Vec::new();for e in edits{let
+import argparse,json,sys,struct,hashlib,sqlite3
+from pathlib import Path
+from layoutcommon import Campaign,save,ident
+import nscommon
+from layoutmodel import model
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--host',required=True);p.add_argument('--name',required=True);a=p.parse_args()
+oracle=model(a.version);sys.modules['nsmodel']=oracle;nscommon.Campaign=Campaign
+base=Path(__file__).parent.parent/'namespace/qualify.py';source=base.read_text()
+source=source.replace("fault='namespace_after_batch',count=100000,", "fault='namespace_after_batch',count=1000000,")
+source=source.replace("expect=2,count=1000000,head='main'", "expect=2,count=10000000,head='main'")
+scope={'__name__':'__main__','__file__':str(base)};exec(compile(source,str(base),'exec'),scope)
+c=scope['c'];note=scope['note'];init=scope['init'];verify=scope['verify'];cases=scope['cases'];entry=oracle.entry;audit=oracle.audit
+(c.out/'complete.json').rename(c.out/'base-complete.json');(c.out/'adapted-base-qualification.py').write_text(source,encoding='utf-8',newline='\n')
+save(c.out/'adaptations.json',dict(reason='Compressed pages must still cross actual flush/quota boundary; same adaptation for all three candidates',intermediate_fault_count=1000000,quota_rejection_count=10000000))
+for count in [127,128,129,2047,2048,2049]:
+    raw=[dict(path=f'X{i:05}',data=str(i%4)) for i in range(count)];s=c.ns(store:=init('count-'+str(count)),'seed',entries=raw);verify(store,s,[entry(**e) for e in raw]);note('front-code-count',count=count)
+for count in [64,65]:
+    raw=[dict(path=('ABC' if i%2 else 'abc')+f'{i:04}',data=str(i)) for i in range(count)];s=c.ns(store:=init('refs-'+str(count)),'seed',entries=raw);verify(store,s,[entry(**e) for e in raw])
+False
+[]

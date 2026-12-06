@@ -1,0 +1,8 @@
+sts[host].setdefault(key,set()).add(c['semantic_digest'])
+            if c['version']=='n11a' and c['group']=='ladder-unique' and c['count']==1024:require(c['entries']==2046 and c['pages']==1 and c['ref_pages']==16)
+        require(all(len(v)==1 for v in hostdigests[host].values()))
+        results[host]=dict(files=len(manifest['files']),native_command_receipts=len(finishes),held_readers=reader_finishes,nonzero_receipts=sum(r['exit_code']!=0 for r in finishes.values()),samples=400,reused_qualification_cases=157,full_tree_audits=44)
+if not a.host:require(hostroots['windows']==hostroots['wsl']);require(hostdigests['windows']==hostdigests['wsl']);require(sources['windows']==sources['wsl'])
+result=dict(status='pass',checks=checks,hosts=results,cross_host_same_format_roots_and_counters='not-run' if a.host else 'equal',cross_format_semantic_digests='equal',cross_host_source_bytes='not-run' if a.host else 'equal',scope='source/harness/archive hashes, native receipts, all sample bindings and aggregates, qualification, full-entry audit receipts and format rejection; no full M0 gate claim')
+(HERE/((a.host+'-' if a.host else '')+'audit-result.json')).write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n');print(json.dumps(result))
+

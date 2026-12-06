@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\namespace-lookup\probe.py", line 7, in <module>
+    t=time.perf_counter();r=subprocess.run(argv,capture_output=True,encoding='utf-8');save(out/'command.json',dict(argv=argv,exit_code=r.returncode,seconds=time.perf_counter()-t,stdout=r.stdout,stderr=r.stderr));r.check_returncode()
+                                                                                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jgett\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['E:\\pbe-m0-20261205\\g2suite\\build-n12q\\pbe-g2-suite.exe', '{"op": "namespace", "action": "codec-probe"}']' returned non-zero exit status 2.

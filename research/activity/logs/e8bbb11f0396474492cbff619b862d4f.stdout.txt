@@ -1,0 +1,30 @@
+fn symbols(path:&str)->Vec<u8>{let mut out=Vec::with_capacity(path.len()*2+1);for b in path.bytes(){let b=b.to_ascii_lowercase();out.extend([1+(b>>4),1+(b&15)]);}out.push(0);out}
+#[derive(Clone)]struct Link{id:Vec<u8>,count:u64}
+#[derive(Clone)]enum Page{Leaf(Vec<Entry>),Branch(Vec<u8>,Vec<(u8,Link)>)}
+// Included in namespace: direct leaves or bounded deterministic reference pages.
+const REF_KIND:&str="ns-refs64-v1";
+struct LeafRecords{page:Record,aux:Vec<Record>}
+fn leaf(entries:&[Entry])->Result<Option<LeafRecor
+  inject=scope['inject']
+    for mode in ['missing','wrong-kind','short-chunk','chunk-order','duplicate-ref','extra-chunk','unused-ref','bad-index','chunk-payload','small-indirect']:
+        path=init('refs-corrupt-'+mode);raw=raw_entries(65);s=c.ns(path,'seed',entries=raw);reader=oracle.Audit(path);kind,data,links=reader.read(bytes.fromhex(s['root']));chunks=[reader.read(key) for key in links];reader.close();assert data[0]==2
+        if mode=='missing':
+            db=sqlite3.connect(path/'index.db');db.execute('DELETE FROM cas_records WHERE k=?',(links[0],));db.commit();db.close();c.runner.log(dict(kind='intentional-missing-ref-chunk',path=str(path),key=links[0].hex()));snapshot=s['snapshot']
+        else:
+            rk,rd,rr=chunks[0]
+            if mode=='wrong-kind':links[0]=inject(path,'blob',b'wrong',[])
+            elif mode=='short-chunk':links[0]=inject(path,rk,rd,rr[:-1])
+            elif mode=='chunk-order':links[0]=inject(path,rk,rd,list(reversed(rr)))
+            elif mode=='duplicate-ref':links[1]=inject(path,rk,b'',[rr[-1]])
+            elif mode=='extra-chunk':links.append(links[0])
+            elif mode=='chunk-payload':links[0]=inject(path,rk,b'nonempty',rr)
+            elif mode=='small-indirect':data=data[:3]+struct.pack('<H',64)+data[5:]
+            elif mode=='bad-index':
+                _,length=struct.unpack('<HH',data[5:9]);offset=9+length+2;data=data[:offset]+struct.pack('<H',65534)+data[offset+2:]
+            elif mode=='unused-ref':
+                extra=inject(path,'blob',b'unused',[]);refs=sorted([*chunks[0][2],*chunks[1][2],extra]);links=[inject(path,rk,b'',refs[i:i+64]) for i in range(0,len(refs),64)];data=data[:3]+struct.pack('<H',66)+data[5:]
+            root=inject(path,kind,data,links);snapshot=inject(path,'snapshot',oracle.SNAPSHOT,[root]).hex()
+        c.ns(path,'lookup',expect=2,snapshot=snapshot,key=raw[0]['path']);note('reference-page-corruption-rejected',mode=mode)
+
+save(c.out/'complete.json',dict(status='pass',cases=len(cases),calls=len(c.rows)));print(json.dumps(dict(status='pass',cases=len(cases),calls=len(c.rows))))
+

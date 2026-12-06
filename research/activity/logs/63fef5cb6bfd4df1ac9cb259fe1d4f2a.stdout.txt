@@ -1,0 +1,112 @@
+research/namespace-refs\wsl-summary.json
+research/namespace-refs\write_report.py
+research/namespace-refs\windows-summary.json
+research/namespace-refs\windows-audit-result.json
+research/namespace-refs\update_docs.py
+research/namespace-refs\summary.json
+research/namespace-refs\summarize.py
+research/namespace-refs\REPORT.md
+research/namespace-refs\REPLAY.md
+research/namespace-refs\ref_codec.rs
+research/namespace-refs\refscommon.py
+research/namespace-refs\refmodel.py
+research/namespace-refs\qualify.py
+research/namespace-refs\publish.py
+research/namespace-refs\PROTOCOL.md
+research/namespace-refs\prepare.py
+research/namespace-decode\wsl-pilot-summary.json
+research/namespace-decode\wsl-final-summary.json
+research/namespace-decode\write_report.py
+research/namespace-decode\windows-pilot-summary.json
+research/namespace-decode\windows-final-summary.json
+research/namespace-decode\validator_probe.rs
+research/namespace-decode\validator.py
+research/namespace-decode\update_docs.py
+research/namespace-decode\summary.json
+research/namespace-decode\summarize.py
+research/namespace-decode\REPORT.md
+research/namespace-decode\REPLAY.md
+research/namespace-decode\qualify.py
+research/namespace-decode\publish.py
+research/namespace-decode\PROTOCOL.md
+research/namespace-decode\prepare.py
+research/namespace-decode\name_validator.rs
+research/namespace-prefix\wsl-tail-diagnostics.json
+research/namespace-prefix\wsl-final-summary.json
+research/namespace-prefix\write_report.py
+research/namespace-prefix\windows-tail-diagnostics.json
+research/namespace-prefix\windows-final-summary.json
+research/namespace-prefix\validator_probe.rs
+research/namespace-prefix\validator.py
+research/namespace-prefix\update_docs.py
+research/namespace-prefix\tail_diagnostics.py
+research/namespace-prefix\summary.json
+research/namespace-prefix\summarize.py
+research/namespace-prefix\REPORT.md
+research/namespace-prefix\REPLAY.md
+research/namespace-prefix\qualify.py
+research/namespace-prefix\publish.py
+research/namespace-prefix\PROTOCOL.md
+research/namespace-prefix\prepare.py
+research/namespace-prefix\prefixcommon.py
+research/namespace-prefix\path_prefix.rs
+research/g2suite\write_report.py
+research/g2suite\summary.json
+research/g2suite\scale.py
+research/g2suite\runner.py
+research/g2suite\revalidate.py
+research/g2suite\REPORT.md
+research/g2suite\REPLAY.md
+research/g2suite\publish.py
+research/g2suite\PLAN.md
+research/g2suite\p05_scale.py
+research/g2suite\p05_fairness.py
+research/g2suite\p05_epoch.py
+research/g2suite\p05_correctness.py
+research/g2suite\p05_cancel.py
+research/g2suite\p05_async.py
+research/g2suite\P05-SCALE-PROTOCOL.md
+research/g2suite\P05-RECHECK-PROTOCOL.md
+research/g2suite\P05-FAIRNESS-PROTOCOL.md
+research/g2suite\P05-DESIGN.md
+research/g2suite\P05-ASYNC-PROTOCOL.md
+research/g2suite\p04_scale.py
+research/g2suite\p04_correctness.py
+research/g2suite\P04-CHUNK-PROTOCOL.md
+research/g2suite\p03_tune.py
+research/g2suite\p03_lifetime.py
+research/g2suite\p03_io.py
+research/g2suite\p03_boundaries.py
+research/g2suite\P03-TUNING-PROTOCOL.md
+research/g2suite\P03-SCALE-PROTOCOL.md
+research/g2suite\P03-IO-PROTOCOL.md
+research/namespace-refs\evidence\wsl.zip
+research/namespace-refs\evidence\wsl-manifest.json
+research/namespace-refs\evidence\windows.zip
+research/namespace-refs\evidence\windows-manifest.json
+research/namespace-refs\collect.py
+research/namespace-refs\benchmark.py
+research/namespace-refs\audit.py
+research/namespace-refs\audit-result.json
+research/namespace-decode\benchmark.py
+research/names
+import argparse,hashlib,json,shutil
+from pathlib import Path
+HERE=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True,choices=['n11a','n11p']);a=p.parse_args()
+base=Path(a.root);parent='n10'+a.version[-1];dest=base/('namespace-prefix-source-'+a.version);shutil.copytree(base/('build-'+parent)/'source',dest)
+q=dest/'src/namespace.rs';s=q.read_text()
+def replace(old,new):
+ global s
+ assert s.count(old)==1,old;s=s.replace(old,new)
+replace('fn validate(&self)->Result<()>{path_valid(&self.path)?;ensure!', 'fn validate(&self)->Result<()>{path_valid(&self.path)?;self.validate_metadata()}\n fn validate_metadata(&self)->Result<()>{ensure!')
+helper=(HERE/'path_prefix.rs').read_text()
+if a.version.endswith('p'):helper=helper.replace('-> Result<()> {','-> Result<()> {let _clock=crate::phase_trace::Scope::new(17);')
+replace('fn symbols(path:&str)',helper+'\nfn symbols(path:&str)')
+replace('let mut last=None;let mut previous="";','let mut last=None;let mut previous="";let mut paths=PathPrefixValidator::default();')
+replace('for e in entries{e.validate()?;let key=e.key();','for e in entries{let common=previous.bytes().zip(e.path.bytes()).take_while(|(a,b)|a==b).count();paths.validate(&e.path,common)?;e.validate_metadata()?;let key=e.key();')
+replace('  let common=previous.bytes().zip(e.path.bytes()).take_while(|(a,b)|a==b).count();let suffix=', '  let suffix=')
+q.write_text(s,encoding='utf-8',newline='\n')
+receipt=dict(parent='build-'+parent+'/source',version=a.version,sources={p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()})
+(base/('namespace-prefix-source-'+a.version+'.json')).write_text(json.dumps(receipt,indent=2),encoding='utf-8',newline='\n');print(json.dumps(dict(source=str(dest),files=len(receipt['sources']))))
+

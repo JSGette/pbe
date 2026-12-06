@@ -1,0 +1,58 @@
+src/namespace.rs:42:const REF_KIND:&str="ns-refs64-v1";
+src/namespace.rs:47: let aux:Vec<_>=if indirect{blobs.chunks(64).map(|refs|record(REF_KIND,vec![],refs.to_vec())).collect()}else{vec![]};
+src/namespace.rs:48: let refs=if indirect{aux.iter().map(|r|r.id()).collect()}else{blobs.clone()};
+src/namespace.rs:57: if data.len()>PAYLOAD{return Ok(None)}Ok(Some(LeafRecords{page:record(PAGE_KIND,data,refs),aux}))
+src/namespace.rs:61: let mut data=vec![1];data.extend((prefix.len()as u16).to_le_bytes());for pair in prefix.chunks(2){data.push(((pair[0]-1)<<4)|pair.get(1).map_or(0,|s|s-1));}data.push(children.len()as u8);let mut refs=Vec::new();let mut last=None;
+src/namespace.rs:62: for(slot,link)in children{ensure!(*slot<=16&&last.is_none_or(|s|s<*slot)&&link.count>0,"invalid branch slot/count");last=Some(*slot);data.push(*slot);data.extend(link.count.to_le_bytes());refs.push(link.id.clone());}Ok(record(PAGE_KIND,data,refs))
+src/namespace.rs:65:fn decode(r:&Record,mut read_ref:impl FnMut(&[u8])->Result<Record>)->Result<Page>{
+src/namespace.rs:66: ensure!(r.kind==PAGE_KIND&&r.data.len()<=PAYLOAD&&r.refs.len()<=64,"Corrupt: page kind/bounds");let mut d=r.data.as_slice();let tag=take(&mut d,1)?[0];let n=u16::from_le_bytes(take(&mut d,2)?.try_into()?)as usize;
+src/namespace.rs:70:   let count=u16::from_le_bytes(take(&mut d,2)?.try_into()?)as usize;ensure!(count>64&&count<=n&&r.refs.len()==(count+63)/64,"Corrupt: reference count");let mut ids=Vec::with_capacity(count);
+src/namespace.rs:71:   for(i,id)in r.refs.iter().enumerate(){let chunk=read_ref(id)?;let expected=(count-i*64).min(64);ensure!(chunk.kind==REF_KIND&&chunk.data.is_empty()&&chunk.refs.len()==expected,"Corrupt: reference chunk shape");ids.extend(chunk.refs);}
+src/namespace.rs:73:  }else{r.refs.clone()};
+src/namespace.rs:79:  let canonical=leaf(&entries)?.context("Corrupt: leaf bounds")?;ensure!(canonical.page.data==r.data&&canonical.page.refs==r.refs,"Corrupt: noncanonical leaf");Page::Leaf(entries)
+src/namespace.rs:80: },1=>{let packed=take(&mut d,(n+1)/2)?;let mut prefix=Vec::new();for b in packed{prefix.extend([1+(b>>4),1+(b&15)]);}prefix.truncate(n);let arity=take(&mut d,1)?[0]as usize;ensure!(arity==r.refs.len(),"Corrupt: branch arity");let mut children=Vec::new();for id in &r.refs{let slot=take(&mut d,1)?[0];let count=u64::from_le_bytes(take(&mut d,8)?.try_into()?);children.push((slot,Link{id:id.clone(),count}));}let canonical=branch(&prefix,&children)?;ensure!(canonical.data==r.data,"Corrupt: noncanonical packed prefix");Page::Branch(prefix,children)},_=>bail!("Corrupt: page tag")};ensure!(d.is_empty(),"Corrupt: page trailing bytes");Ok(page)
+src/namespace.rs:90: fn page(&mut self,id:&[u8])->Result<Page>{self.stats.reads+=1;let r=if let Some(r)=self.pending.get(id){r.clone()}else{load(self.s,id,"ns-page-fc2048-r64")?};decode(&r,|id|{self.stats.ref_reads+=1;let r=if let Some(r)=self.pending.get(id){r.clone()}else{load(self.s,id,REF_KIND)?};Ok(r)})}
+src/namespace.rs:93: pub fn root(&mut self,snapshot:&[u8])->Result<Vec<u8>>{let r=load(self.s,snapshot,"snapshot")?;ensure!(r.data==b"namespace/radix-fc-v2/2048/refs64"&&r.refs.len()==1,"invalid namespace snapshot");Ok(r.refs[0].clone())}
+src/namespace.rs:95:  let r=record("snapshot",b"namespace/radix-fc-v2/2048/refs64".to_vec(),vec![root.clone()]);let snapshot=self.stage(r)?;let mut changes=Vec::new();let mut generation=Value::Null;
+src/namespace.rs:127: pub fn lookup(&mut self,root:&[u8],path:&str)->Result<Option<Entry>>{path_valid(path)?;let key=symbols(path);let mut id=root.to_vec();loop{match self.page(&id)?{Page::Leaf(es)=>return Ok(es.into_iter().find(|e|e.path==path)),Page::Branch(prefix,cs)=>{if !key.starts_with(&prefix){return Ok(None)}let slot=key[prefix.len()];if let Some((_,c))=cs.into_iter().find(|(s,_)|*s==slot){id=c.id}else{return Ok(None)}}}}}
+src/namespace.rs:138:pub fn resolve_blob(s:&mut Store,snapshot:&[u8],path:&str)->Result<Record>{let mut tx=Tx::new(s,0);let root=tx.root(snapshot)?;let e=tx.lookup(&root,path)?.context("Unavailable: namespace path")?;ensure!(e.kind==0,"namespace point source must be file");load(tx.s,&e.blob.unwrap(),"blob")}
+src/namespace_api.rs:6: let reader=matches!(action,"head"|"lookup"|"range"|"scan"|"hold");let _writer=if reader{None}else{Some(lock(dir)?)};let mut s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;let recovery=if reader{Value::Null}else{s.quota_recover(q)?};let open_ns=began.elapsed().as_nanos()as u64;
+src/namespace_api.rs:20: "lookup"|"range"|"scan"|"hold"=>{let snapshot=unhex(c["snapshot"].as_str().context("snapshot")?)?;let mut tx=namespace::Tx::new(&mut s,q);let root=tx.root(&snapshot)?;
+src/namespace_api.rs:21:  let value=if action=="lookup"{let path=c["key"].as_str().context("key")?;json!({"entry":tx.lookup(&root,path)?.map(|e|e.value())})}else if action=="hold"{let loc=tx.s.backend.get(0,&root)?.context("page location")?;let r=load(tx.s,&root,"ns-page-fc2048-r64")?;emit(&json!({"ready":true,"root":hex(&root),"location":hex(&loc)}))?;loop{let mut line=String::new();if io::stdin().read_line(&mut line)?==0{break}match line.trim(){"read"=>{let held=Record::decode(&tx.s.read_location(&loc)?)?;ensure!(held.id()==r.id(),"held page changed");emit(&json!({"root":hex(&root)}))?},"release"=>break,_=>bail!("reader command")}}json!({"held":hex(&root)})}else{let limit=if action=="scan"{u64::MAX}else{n(c,"limit",128)};ensure!(limit>0&&(action=="scan"||limit<=1024),"range limit");tx.range(&root,c["start"].as_str().unwrap_or(""),n(c,"offset",0),limit,action!="scan")?};json!({"value":value,"stats":tx.stats.value()})},
+src/forest.rs:10:fn size(r:&Record)->usize{17+r.kind.len()+r.data.len()+32*r.refs.len()}
+src/forest.rs:30: let mut entries=Vec::new();let mut refs=Vec::new();let mut folded=BTreeSet::new();
+src/forest.rs:39:  let kind=if meta.is_dir(){"directory"}else{"file"};entries.push(Entry{name,kind:kind.into(),id:hex(&r.id()),executable:meta.is_file()&&executable(&meta)});refs.push(r.id());
+src/forest.rs:41: let dir=record("directory",canonical(&entries)?,refs);if capture{batch.offer(s,&dir,q)?;}Ok(dir)
+src/forest.rs:55:fn entries(s:&mut Store,id:&[u8])->Result<Vec<Entry>>{let r=load(s,id,"directory")?;decode_entries(&r)}
+src/forest.rs:56:fn decode_entries(r:&Record)->Result<Vec<Entry>>{
+src/forest.rs:58: let mut previous=String::new();let mut folded=BTreeSet::new();let mut refs=Vec::new();for e in &entries{ensure!(name_valid(&e.name)&&e.name>previous&&folded.insert(e.name.to_ascii_lowercase())&&matches!(e.kind.as_str(),"file"|"directory")&&(e.kind=="file"||!e.executable),"invalid directory entry");previous=e.name.clone();refs.push(unhex(&e.id)?);}ensure!(refs==r.refs,"directory refs mismatch");Ok(entries)
+src/forest.rs:61: let root=load(s,snapshot,"snapshot")?;if root.data==b"namespace/radix-fc-v2/2048/refs64"{return super::namespace::resolve_blob(s,snapshot,path);}ensure!((root.data==V1||root.data==V2)&&root.refs.len()==1,"snapshot protocol");let parts=components(path)?;let mut id=root.refs[0].clone();let mut kind="directory";
+src/forest.rs:65:pub fn query(s:&mut Store,snapshot:&[u8],path:&str)->Result<Value>{let r=resolve(s,snapshot,path)?;Ok(json!({"id":hex(&r.id()),"kind":r.kind,"data":String::from_utf8_lossy(&r.data),"refs":r.refs.iter().map(|r|hex(r)).collect::<Vec<_>>()}))}
+
+import argparse,hashlib,json,shutil
+from pathlib import Path
+HERE=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True,choices=['n9p','n10a','n10p']);a=p.parse_args();base=Path(a.root);dest=base/('namespace-decode-source-'+a.version)
+shutil.copytree(base/'build-n9a/source',dest)
+if a.version.startswith('n10'):
+    q=dest/'src/source_validation.rs';s=q.read_text();i=s.index('fn components(');s=(HERE/'name_validator.rs').read_text()+'\n'+s[i:];q.write_text(s,encoding='utf-8',newline='\n')
+if a.version.endswith('p'):
+    q=dest/'src/namespace.rs';s=q.read_text()
+    def replace(old,new):
+        global s
+        assert s.count(old)==1,old;s=s.replace(old,new)
+    replace('pub fn path_valid(path:&str)->Result<()>{','pub fn path_valid(path:&str)->Result<()>{let _clock=crate::phase_trace::Scope::new(17);')
+    replace('fn leaf(entries:&[Entry])->Result<Option<LeafRecords>>{','fn leaf(entries:&[Entry])->Result<Option<LeafRecords>>{let _clock=crate::phase_trace::Scope::new(16);')
+    replace(' let mut blobs:Vec<_>=',' let refs_clock=Instant::now();let mut blobs:Vec<_>=')
+    replace(' let mut data=vec![if indirect',' crate::phase_trace::add(18,refs_clock);let entries_clock=Instant::now();let mut data=vec![if indirect')
+    replace(' if data.len()>PAYLOAD{return Ok(None)}Ok(Some(LeafRecords',' crate::phase_trace::add(19,entries_clock);if data.len()>PAYLOAD{return Ok(None)}Ok(Some(LeafRecords')
+    replace('fn decode(r:&Record,mut read_ref:impl FnMut(&[u8])->Result<Record>)->Result<Page>{','fn decode(r:&Record,mut read_ref:impl FnMut(&[u8])->Result<Record>)->Result<Page>{let _clock=crate::phase_trace::Scope::new(12);')
+    replace('  let blobs=if indirect{','  let refs_clock=Instant::now();let blobs=if indirect{')
+    replace('  let mut entries=Vec::new();let mut previous=Vec::new();','  crate::phase_trace::add(13,refs_clock);let entries_clock=Instant::now();let mut entries=Vec::new();let mut previous=Vec::new();')
+    replace('  let canonical=leaf(&entries)?.context("Corrupt: leaf bounds")?;','  crate::phase_trace::add(14,entries_clock);let canonical_clock=Instant::now();let canonical=leaf(&entries)?.context("Corrupt: leaf bounds")?;')
+    replace('"Corrupt: noncanonical leaf");Page::Leaf(entries)','"Corrupt: noncanonical leaf");crate::phase_trace::add(15,canonical_clock);Page::Leaf(entries)')
+    q.write_text(s,encoding='utf-8',newline='\n')
+    q=dest/'src/phase_trace.rs';s=q.read_text().replace('const N:usize=12;','const N:usize=20;').replace('"store_close"];','"store_close","decode_total","decode_refs","decode_entries","decode_canonical","leaf_total","path_validation","leaf_refs","leaf_entries"];');q.write_text(s,encoding='utf-8',newline='\n')
+receipt=dict(parent='build-n9a/source',version=a.version,optimized=a.version.startswith('n10'),profiled=a.version.endswith('p'),sources={p.relative_to(dest).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file()})
+(base/('namespace-decode-source-'+a.version+'.json')).write_text(json.dumps(receipt,indent=2),encoding='utf-8',newline='\n');print(json.dumps(dict(source=str(dest),files=len(receipt['sources']))))
+

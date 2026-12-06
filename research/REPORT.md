@@ -1,4 +1,6 @@
-> Новый этап: [широкое сравнение форматов namespace](namespace-format/REPORT.md), RFC v0.33. 800 замеров Windows/WSL до 10M записей и 88 полных аудитов. Решение: retain-n6a-default-n11a-qualified-candidate. Полные G1/G2/M0 открыты.
+> Новый этап: [проверка каноничности при декодировании namespace](namespace-lookup/REPORT.md), RFC v0.34. 1200 основных замеров Windows/WSL, 170 новых qualification cases и 60 полных аудитов. Решение: adopt-local-canonical-decoder. M0 открыт.
+
+> Предыдущий этап: [широкое сравнение форматов namespace](namespace-format/REPORT.md), RFC v0.33. 800 замеров Windows/WSL до 10M записей и 88 полных аудитов. Решение: retain-n6a-default-n11a-qualified-candidate. Полные G1/G2/M0 открыты.
 
 > Предыдущий этап: [проверка общих компонентов пути](namespace-prefix/REPORT.md), RFC v0.32. 640 замеров и полный набор correctness на Windows/WSL. windows: deep-edit p95 45.982 ms (<=25 ms: False); wsl: deep-edit p95 15.064 ms (<=25 ms: True). Полные G1/G2/M0 открыты.
 
