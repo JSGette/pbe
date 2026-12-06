@@ -1,0 +1,45 @@
+der']!=r['writer'] and r['exit_code']==2 and r['error']=='invalid namespace snapshot' for r in probes['checks']))
+        for v,cases,calls in [('n6a',72,267),('n8b',75,276),('n9a',85,306)]:
+            pq=f'namespace-refs-{host}-{v}-qualification';require(parse(z,pq+'/complete.json')==dict(status='pass',cases=cases,calls=calls));qq=parse(z,pq+'/qualification.json');require(len(qq)==cases and all(q['status']=='pass' for q in qq))
+            require(sum(q['case']=='indirect-crash-publication' for q in qq)==6);require(any(q['case']=='indirect-source-action-and-old-AC' for q in qq));require(any(q['case']=='indirect-to-direct-live-old-root-gc-relocation' for q in qq))
+            if v=='n9a':require(sum(q['case']=='reference-page-corruption-rejected' for q in qq)==10)
+        cc=parse(z,prefix+'/checks.json');require(cc==summary['checks']);require(sum(c['check']=='seed-full-audit' for c in cc)==33);require(sum(c['check']=='final-full-audit' for c in cc)==33);hostdigests[host]={}
+        for c in cc:
+            if 'semantic_digest' not in c:continue
+            key=tuple(c[k] for k in ['check','group','count','k']);hostdigests[host].setdefault(key,set()).add(c['semantic_digest'])
+            if c['version']=='n9a' and c['group']=='ladder-unique' and c['count']==1024:require(c['entries']==2046 and c['pages']==1 and c['ref_pages']==16)
+        require(all(len(v)==1 for v in hostdigests[host].values()))
+        results[host]=dict(files=len(manifest['files']),native_command_receipts=len(finishes),held_readers=reader_finishes,nonzero_receipts=sum(r['exit_code']!=0 for r in finishes.values()),samples=510,qualification_cases=232,full_tree_audits=66)
+if not a.host:require(hostroots['windows']==hostroots['wsl']);require(hostdigests['windows']==hostdigests['wsl']);require(sources['windows']==sources['wsl'])
+result=dict(status='pass',checks=checks,hosts=results,cross_host_same_format_roots_and_counters='not-run' if a.host else 'equal',cross_format_semantic_digests='equal',cross_host_source_bytes='not-run' if a.host else 'equal',scope='source/harness/archive hashes, native receipts, all sample bindings and aggregates, qualification, full-entry audit receipts and format rejection; no full M0 gate claim')
+(HERE/((a.host+'-' if a.host else '')+'audit-result.json')).write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n');print(json.dumps(result))
+
+mples.append(s);save(out/'samples.json',samples);assert roots.setdefault((action,v,group,n,k),result)==result
+    if action=='lookup':assert before==after
+    else:
+        for e in {e['path']:e for e in [edits[0],edits[-1]]}.values():assert c.ns(path,'lookup',snapshot=result['snapshot'],key=e['path'])['value']['entry']==models[v].entry(e['path'],e['data'])
+        olddata='7\n' if group in ['scale','depth'] else f'unique-{n-1}' if group=='flat-unique' else f'ladder-{n-1 if group.endswith("unique") else (n-1)%4}'
+        assert c.ns(path,'lookup',snapshot=seed['snapshot'],key=edits[0]['path'])['value']['entry']==models[v].entry(edits[0]['path'],olddata)
+        head=c.ns(path,'head',head='main');assert head['snapshot']==result['snapshot'] and head['generation']==2
+    return s
+for block in range(5):
+    order=versions[block%3:]+versions[:block%3]
+    for group,n in groups:
+        for k in ([1,100,10000] if group=='scale' else [1]):
+            for v in order:measure(v,group,n,k,block,order,'matrix','edit')
+        for v in order:measure(v,group,n,0,block,order,'matrix','lookup')
+    note('matrix-block-complete',block=block,samples=len(samples))
+for block in range(30):
+    order=versions[block%3:]+versions[:block%3]
+    for v in order:measure(v,'ladder-unique',1024,1,block,order,'tail','edit')
+    note('tail-triple-complete',block=block,samples=len(samples))
+assert len(samples)==510;save(out/'timing-complete.json',dict(status='pass',samples=len(samples)))
+for s in samples:
+    if s['study']=='matrix' and s['action']=='edit' and s['block']==4 and(s['group']!='scale' or s['k']==10000):fullcheck(s['version'],Path(s['path']),s['result']['snapshot'],s['group'],s['count'],editset(s['group'],s['count'],s['k']),'final-full-audit')
+probes=[]
+for writer in versions:
+    for reader in versions:
+        if reader==writer:continue
+        seed=seeds[f'{writer}-flat-unique-10000'];r=cs[reader].ns(Path(seed['path']),'lookup',snapshot=seed['snapshot'],key='u00000',expect=2);assert r['value']['error']=='invalid namespace snapshot';probes.append(dict(writer=writer,reader=reader,exit_code=r['exit_code'],error=r['value']['error']))
+save(out/'format-probe.json',dict(status='pass',checks=probes));save(out/'complete.json',dict(status='pass',samples=len(samples),checks=len(checks)))
+

@@ -1,4 +1,6 @@
-> Новый этап: [ограниченный WAL и частота checkpoint](checkpoint/REPORT.md), RFC v0.29. Завершены 530 замеров, 336 qualification records и 28 полных аудитов Windows/WSL. Сохранены формат/CAS-ID, FULL и atomic heads; измерены выигрыш времени и рост WAL. Глубокие каталоги и полный G1/G2/M0 остаются открытыми.
+> Новый этап: [страницы blob-ссылок namespace](namespace-refs/REPORT.md), RFC v0.30. Завершены 1020 замеров, 464 qualification records и 132 полных аудита Windows/WSL. Устранена цепочка из-за 64 direct refs; сохранены отрицательные результаты чтения, полный учёт памяти и 25 мс gate. Полный G1/G2/M0 открыт.
+
+> Предыдущий этап: [ограниченный WAL и частота checkpoint](checkpoint/REPORT.md), RFC v0.29. Завершены 530 замеров, 336 qualification records и 28 полных аудитов Windows/WSL. Сохранены формат/CAS-ID, FULL и atomic heads; измерены выигрыш времени и рост WAL. Глубокие каталоги и полный G1/G2/M0 остаются открытыми.
 
 > Предыдущий этап: [форматы namespace и хвосты задержек](namespace-layout/REPORT.md), RFC v0.28. Завершены480 замеров,348 qualification cases и126 полных аудитов Windows/WSL. Новый формат помогает общим данным, но unique-content deep-tree остаётся отрицательным контролем. Полный G1/M0 открыт.
 

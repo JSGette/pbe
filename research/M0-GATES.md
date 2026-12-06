@@ -17,7 +17,7 @@ WSL. Это не 17 закрытых критериев приемки. Посл
 учет памяти, процессы и восстановление, CAS/AC и снимки исходников.
 Ни один пакет ниже не объявлен полностью пройденным.
 
-Последний завершённый эксперимент: [WAL/checkpoint](checkpoint/REPORT.md),
+Предыдущий завершённый эксперимент: [WAL/checkpoint](checkpoint/REPORT.md),
 RFC v0.29. 530 измерений, 336 qualification records и 28 полных аудитов
 Windows/WSL; cp1 сокращает checkpoint с проверкой запаса WAL до записи pack.
 Цена — больший ограниченный WAL. cp1 ускорил Windows bulk, но ухудшил WSL
@@ -25,11 +25,18 @@ bulk/tail median; общий baseline сохраняет cp0. cp2 улучшил
 CAS-ID и формат совместимы, FULL сохранён. Это квалификация отдельной
 политики publish; целевая композиция, deep-tree 25 мс и полные G1/G2 ещё открыты.
 
+Последний завершённый эксперимент: [namespace reference pages](namespace-refs/REPORT.md),
+RFC v0.30. 1020 измерений, 464 qualification records и 132 полных аудита Windows/WSL.
+n9a устраняет глубокую цепочку из-за 64 direct blob refs: 2046 entries помещаются
+в один leaf + 16 ref pages. Полностью измерены edit/lookup/RSS и новый формат;
+структурный выигрыш не заменяет 25 мс gate. Совместимый n6a сохранён базовым; n9a не принят общим форматом.
+Полные G1/G2/M0 остаются открытыми.
+
 ## Ворота
 
 | Пакет | Текущие доказательства | Что нужно для закрытия |
 |---|---|---|
-| G1 / P01–P02 | [s3 ingress/edits](capture/REPORT.md), [n3 paged namespace](namespace/REPORT.md): фактически сохранённые10k/1M/10M entries, bounded iterative pages, same-root oracle, seek/replay,42 qualification records и1591 timing samples/host;1000 snapshots,8/16 readers, faults/quota, matched durable controls. | [n4/n5 paired study](namespace-opt/REPORT.md): ещё240 samples и103 qualification records/host; группировка и совместимый ID уменьшают время и промежуточный мусор, но увеличивают batch RSS. [Codec/tail study](namespace-layout/REPORT.md): сжатие и крупные листья помогают shared-content деревьям, но unique-content depth1024 остаётся контрпримером; нужен иной layout/ref budget. Порог25мс сохранён. Полный parent/traversal/BUILD/overlay контракт, source provenance/cooperating ingress и capability matrix остаются открытыми. Два равных live scan могут принять несуществовавшее целое дерево. CAS edits не являются автоматическим capture workspace; native Mac/ARM отложены. G1 не pass. |
+| G1 / P01–P02 | [s3 ingress/edits](capture/REPORT.md), [n3 paged namespace](namespace/REPORT.md): фактически сохранённые10k/1M/10M entries, bounded iterative pages, same-root oracle, seek/replay,42 qualification records и1591 timing samples/host;1000 snapshots,8/16 readers, faults/quota, matched durable controls. | [n4/n5 paired study](namespace-opt/REPORT.md): ещё240 samples и103 qualification records/host; группировка и совместимый ID уменьшают время и промежуточный мусор, но увеличивают batch RSS. [Codec/tail study](namespace-layout/REPORT.md): сжатие и крупные листья помогают shared-content деревьям, но unique-content depth1024 остаётся контрпримером; [n9a reference pages](namespace-refs/REPORT.md) устранили цепочку (1 leaf + 16 ref pages), но p95 глубокой правки остаётся выше 25 мс и lookup регрессирует. n6a сохранён базовым; следующий probe должен разделить decode/validation/ref-read затраты. Порог 25 мс сохранён. Полный parent/traversal/BUILD/overlay контракт, source provenance/cooperating ingress и capability matrix остаются открытыми. Два равных live scan могут принять несуществовавшее целое дерево. CAS edits не являются автоматическим capture workspace; native Mac/ARM отложены. G1 не pass. |
 | G2 / P03–P05 | [Native campaign](g2suite/REPORT.md): SQLite/RocksDB+packs до100M и [ADR-002](g2suite/ADR-002.md); sparse inventory1M→100M, demanded1M graphs,10M edges, отмена и I/O workers. [P04 readpath](readpath/REPORT.md): короткий reader guard, depth1M/unrelated100M, selective chunks и guest cold. [Квоты/retention](quota/REPORT.md): общий учёт packs, metadata reserve, resumable relocation, crash-tail recovery, Q16/32/64MiB и 19+1 групп на хост. | [Карта приемки](g2suite/ACCEPTANCE.md). Windows≥100k full uniform reads/s не достигнут; старый durable P04 baseline сохраняет latency miss. [Минимальная CAS/AC/evaluator композиция](composition/REPORT.md) теперь проверена: canonical256-bit IDs/bindings/edges, один каталог и metadata arena,35 групп correctness на хост, exact bypass и100k unrelated. Окончательный disk format, квалификация новой схемы до100M, scheduler admission/fairness и менее расточительный reserve ещё открыты. Owner-complete ByteBudget, полный cold/device/power-loss scope и полная M0 composition открыты. Лимит logical file lengths не является квотой физического тома. G2 не pass. |
 | G3 / P06, P11 | Модель dependency capture/reuse и независимые randomized schedules; локальные точные попадания AC | Реальная rule family и полная стоимость producer+consumer для межконтекстного/remote reuse либо явное мотивированное defer этого обобщения. Допускается отложить G3; отсутствие решения не равно defer. |
 | G4 / P07–P08 | Причинные probes; [ограниченные процессы](workers/REPORT.md), [смерть supervisor и fencing](recovery/REPORT.md), [нативные действия/CAS/AC](actions/REPORT.md), реальные Bazel-оракулы. [e3](execution/REPORT.md): snapshot → trusted child → atomic action AC → fresh consumer в общем CAS/arena; dependency causality, cancel/error/timeout, crash/retry, runtime identity, corruption и held-reader/GC | Общий phase-free interpreter и доказательство discovery/execution overlap; claims/errors/effects, независимые producers/cancel и fairness на требуемом масштабе; применимые execution/REAPI и recovery cases. Finite coordinator и встроенный bootstrap tool не доказывают произвольный compiler backend. Учитывать измененную владельцем модель артефактов. |
@@ -45,7 +52,7 @@ CAS-ID и формат совместимы, FULL сохранён. Это кв�
    порога после измерений.
 2. Продолжить G1/G4 на [проверенной конечной композиции](execution/REPORT.md)
    source snapshot → action → CAS/AC → fresh consumer. [Пакетный ingress и явные
-   CAS edits](capture/REPORT.md) и [paged scale](namespace/REPORT.md) и [same-format optimization](namespace-opt/REPORT.md) проверены; далее deep-path representation, полный SourceFs,
+   CAS edits](capture/REPORT.md) и [paged scale](namespace/REPORT.md) и [same-format optimization](namespace-opt/REPORT.md) проверены; далее стоимость decode/lookup глубоких путей, полный SourceFs,
    надёжный source ingress и полная capability matrix, discovery/execution
    overlap, claims/errors/effects и независимая отмена в требуемом объёме.
 3. Завершить решения G5/G6 и явное решение G3. У каждого применимого пункта

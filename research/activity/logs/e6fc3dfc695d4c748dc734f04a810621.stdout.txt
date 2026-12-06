@@ -1,0 +1,75 @@
+{"case": "namespace-4g-admission", "status": "pass"}
+{"case": "random-edit-order-canonical", "status": "pass", "batches": 16, "mutations": 208}
+{"case": "revert-identical-root", "status": "pass"}
+{"case": "ABA-generation-rejected", "status": "pass"}
+{"case": "case-alias", "status": "pass"}
+{"case": "missing-delete", "status": "pass"}
+{"case": "invalid-path", "status": "pass"}
+{"case": "invalid-type", "status": "pass"}
+{"case": "directory-data", "status": "pass"}
+{"case": "directory-executable", "status": "pass"}
+{"case": "exact-case-lookup", "status": "pass"}
+{"case": "leaf-boundary", "status": "pass", "count": 0}
+{"case": "leaf-boundary", "status": "pass", "count": 1}
+{"case": "leaf-boundary", "status": "pass", "count": 64}
+{"case": "leaf-boundary", "status": "pass", "count": 65}
+{"case": "leaf-boundary", "status": "pass", "count": 128}
+{"case": "leaf-boundary", "status": "pass", "count": 129}
+{"case": "delete-collapse", "status": "pass", "remaining": 128}
+{"case": "delete-collapse", "status": "pass", "remaining": 64}
+{"case": "delete-collapse", "status": "pass", "remaining": 1}
+{"case": "delete-collapse", "status": "pass", "remaining": 0}
+{"case": "semantic-kinds-and-mode", "status": "pass"}
+{"case": "logical-depth", "status": "pass", "depth": 1, "stats": {"encoded_bytes_staged": 165, "flushes": 0, "page_reads": 1, "pending_bytes_peak": 165, "records_staged": 3, "stack_peak": 1}}
+{"case": "logical-depth", "status": "pass", "depth": 16, "stats": {"encoded_bytes_staged": 495, "flushes": 0, "page_reads": 1, "pending_bytes_peak": 495, "records_staged": 3, "stack_peak": 1}}
+{"case": "logical-depth", "status": "pass", "depth": 128, "stats": {"encoded_bytes_staged": 17183, "flushes": 0, "page_reads": 1, "pending_bytes_peak": 17183, "records_staged": 3, "stack_peak": 1}}
+{"case": "logical-depth", "status": "pass", "depth": 1024, "stats": {"encoded_bytes_staged": 2175759, "flushes": 7, "page_reads": 1009, "pending_bytes_peak": 522816, "records_staged": 1011, "stack_peak": 2017}}
+{"case": "seek-ordinal-equality", "status": "pass", "window": 32, "seek": {"encoded_bytes_staged": 0, "flushes": 0, "page_reads": 3, "pending_bytes_peak": 0, "records_staged": 0, "stack_peak": 1}, "ordinal": {"encoded_bytes_staged": 0, "flushes": 0, "page_reads": 23, "pending_bytes_peak": 0, "records_staged": 0, "stack_peak": 11}}
+{"case": "seek-ordinal-equality", "status": "pass", "window": 128, "seek": {"encoded_bytes_staged": 0, "flushes": 0, "page_reads": 4, "pending_bytes_peak": 0, "records_staged": 0, "stack_peak": 2}, "ordinal": {"encoded_bytes_staged": 0, "flushes": 0, "page_reads": 23, "pending_bytes_peak": 0, "records_staged": 0, "stack_peak": 11}}
+{"case": "seek-ordinal-equality", "status": "pass", "window": 1024, "seek": {"encoded_bytes_staged": 0, "flushes": 0, "page_reads": 14, "pending_bytes_peak": 0, "records_staged": 0, "stack_peak": 10}, "ordinal": {"encoded_bytes_staged": 0, "flushes": 0, "page_reads": 23, "pending_bytes_peak": 0, "records_staged": 0, "stack_peak": 11}}
+{"case": "crash-publication", "status": "pass", "fault": "namespace_before_head", "new_head": false}
+{"case": "crash-publication", "status": "pass", "fault": "after_pack_write", "new_head": false}
+{"case": "crash-publication", "status": "pass", "fault": "after_pack_sync", "new_head": false}
+{"case": "crash-publication", "status": "pass", "fault": "before_index_commit", "new_head": false}
+{"case": "crash-publication", "status": "pass", "fault": "after_index_commit", "new_head": true}
+{"case": "crash-publication", "status": "pass", "fault": "namespace_after_head", "new_head": true}
+{"case": "intermediate-batch-unpublished", "status": "pass", "gc": {"deferred_pinned": false, "marked": 3, "removed": 127}}
+{"case": "quota-rejection-retry", "status": "pass"}
+{"case": "old-readers-publication-reclamation", "status": "pass", "readers": 8, "removed": {"deferred_pinned": false, "marked": 114, "removed": 4}, "held_gc": {"pinned": true, "removed": 0}, "held_relocation": {"batches": 1, "complete": true, "moved": 118, "snapshots": [{"charged_bytes": 33861334, "files": {"gc.lock": 0, "index.db": 86016, "index.db-shm": 32768, "index.db-wal": 20632, "pack-00000000.dat": 153451, "pack-00000001.dat": 153451, "quota.json": 71, "writer.lock": 0}, "metadata_bytes": 139487, "owned_file_bytes": 446389, "pack_bytes": 306902, "quota": 134217728}, {"charged_bytes": 33861334, "files": {"gc.lock": 0, "index.db": 86016, "index.db-shm": 32768, "index.db-wal": 4152, "pack-00000000.dat": 153451, "pack-00000001.dat": 153451, "quota.json": 71, "writer.lock": 0}, "metadata_bytes": 123007, "owned_file_bytes": 429909, "pack_bytes": 306902, "quota": 134217728}]}}
+{"case": "old-readers-publication-reclamation", "status": "pass", "readers": 16, "removed": {"deferred_pinned": false, "marked": 114, "removed": 4}, "held_gc": {"pinned": true, "removed": 0}, "held_relocation": {"batches": 1, "complete": true, "moved": 118, "snapshots": [{"charged_bytes": 33861334, "files": {"gc.lock": 0, "index.db": 86016, "index.db-shm": 32768, "index.db-wal": 20632, "pack-00000000.dat": 153451, "pack-00000001.dat": 153451, "quota.json": 71, "writer.lock": 0}, "metadata_bytes": 139487, "owned_file_bytes": 446389, "pack_bytes": 306902, "quota": 134217728}, {"charged_bytes": 33861334, "files": {"gc.lock": 0, "index.db": 86016, "index.db-shm": 32768, "index.db-wal": 4152, "pack-00000000.dat": 153451, "pack-00000001.dat": 153451, "quota.json": 71, "writer.lock": 0}, "metadata_bytes": 123007, "owned_file_bytes": 429909, "pack_bytes": 306902, "quota": 134217728}]}}
+{"case": "corruption-rejected", "status": "pass", "type": "missing"}
+{"case": "corruption-rejected", "status": "pass", "type": "payload"}
+{"case": "point-action-adapter-old-and-new-AC", "status": "pass"}
+{"status": "pass", "cases": 42, "calls": 145}
+{"case": "front-code-count", "status": "pass", "count": 127}
+{"case": "front-code-count", "status": "pass", "count": 128}
+{"case": "front-code-count", "status": "pass", "count": 129}
+{"case": "front-code-count", "status": "pass", "count": 2047}
+{"case": "front-code-count", "status": "pass", "count": 2048}
+{"case": "front-code-count", "status": "pass", "count": 2049}
+{"case": "unique-ref-boundary", "status": "pass", "count": 64}
+{"case": "unique-ref-boundary", "status": "pass", "count": 65}
+{"case": "4096-byte-path-and-reject4097", "status": "pass"}
+{"case": "ladder-edit-delete-readd", "status": "pass", "unique": false, "stats": {"encoded_bytes_staged": 4380239, "flushes": 15, "page_reads": 2031, "pending_bytes_peak": 542652, "records_staged": 2033, "stack_peak": 4061}}
+{"case": "ladder-edit-delete-readd", "status": "pass", "unique": true, "stats": {"encoded_bytes_staged": 4380335, "flushes": 15, "page_reads": 2031, "pending_bytes_peak": 542748, "records_staged": 2033, "stack_peak": 4061}}
+{"case": "bulk-publish-fault", "status": "pass", "fault": "namespace_after_batch", "proof": {"root": "26b3691388fc81fb796cc6906ec0f29502711b46e4148183f3943def18376ad5", "entries": 1000000, "pages": 11111, "verified_records": 11113}}
+{"case": "bulk-publish-fault", "status": "pass", "fault": "namespace_before_head", "proof": {"root": "26b3691388fc81fb796cc6906ec0f29502711b46e4148183f3943def18376ad5", "entries": 1000000, "pages": 11111, "verified_records": 11113}}
+{"case": "bulk-publish-fault", "status": "pass", "fault": "namespace_after_head", "proof": {"root": "7c61a45797672764ad937cdd745787bd992936f26ea90acb0f5ab31856029c5d", "entries": 1000000, "pages": 11111, "verified_records": 11114}}
+{"status": "pass", "cases": 56, "calls": 187}
+{"case": "indirect-ref-count-edit-revert", "status": "pass", "count": 63}
+{"case": "indirect-ref-count-edit-revert", "status": "pass", "count": 127}
+{"case": "indirect-ref-count-edit-revert", "status": "pass", "count": 128}
+{"case": "indirect-ref-count-edit-revert", "status": "pass", "count": 129}
+{"case": "indirect-ref-count-edit-revert", "status": "pass", "count": 2047}
+{"case": "indirect-ref-count-edit-revert", "status": "pass", "count": 2048}
+{"case": "indirect-ref-count-edit-revert", "status": "pass", "count": 2049}
+{"case": "indirect-ref-count-edit-revert", "status": "pass", "count": 4096}
+{"case": "indirect-to-direct-live-old-root-gc-relocation", "status": "pass", "removed": {"deferred_pinned": false, "marked": 3, "removed": 74}}
+{"case": "indirect-source-action-and-old-AC", "status": "pass"}
+{"case": "indirect-crash-publication", "status": "pass", "fault": "namespace_before_head", "new_head": false}
+{"case": "indirect-crash-publication", "status": "pass", "fault": "after_pack_write", "new_head": false}
+{"case": "indirect-crash-publication", "status": "pass", "fault": "after_pack_sync", "new_head": false}
+{"case": "indirect-crash-publication", "status": "pass", "fault": "before_index_commit", "new_head": false}
+{"case": "indirect-crash-publication", "status": "pass", "fault": "after_index_commit", "new_head": true}
+{"case": "indirect-crash-publication", "status": "pass", "fault": "namespace_after_head", "new_head": true}
+{"status": "pass", "cases": 72, "calls": 267}

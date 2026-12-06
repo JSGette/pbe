@@ -4,6 +4,7 @@ Architecture and research proposals are developed on dedicated branches before i
 
 ## M0 research branch — 2026-12-05
 
+- [Namespace reference pages: deep edits, point reads, memory and GC (Russian)](research/namespace-refs/REPORT.md), [replay](research/namespace-refs/REPLAY.md)
 - [Bounded WAL checkpoint policies: timing, memory, quota and recovery (Russian)](research/checkpoint/REPORT.md), [replay](research/checkpoint/REPLAY.md)
 - [Adapted RFC v0.28, including pinned SkyWalker audit](docs/architecture/RFC-001.md)
 - [Namespace codecs and latency tails: complete Windows/WSL study (Russian)](research/namespace-layout/REPORT.md), [replay](research/namespace-layout/REPLAY.md)

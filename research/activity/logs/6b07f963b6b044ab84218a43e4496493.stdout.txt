@@ -1,0 +1,67 @@
+"""Render complete verified reference-page study; retain negative results."""
+import json
+from pathlib import Path
+HERE=Path(__file__).parent
+data={h:json.loads((HERE/(h+'-summary.json')).read_text()) for h in ['windows','wsl']};audit=json.loads((HERE/'audit-result.json').read_text());assert audit['status']=='pass'
+def get(h,v,study='tail',action='edit',group='ladder-unique',n=1024,k=1):return next(g for g in data[h]['groups'] if(g['version'],g['study'],g['action'],g['group'],g['count'],g['k'])==(v,study,action,group,n,k))
+def m(g,name,stat='median'):return g['metrics'][name][stat]
+def f(v):return f'{v:.3f}'
+gate={h:m(get(h,'n9a'),'native_ms','p95')<=25 for h in data}
+lines=['# Страницы blob-ссылок в namespace — полный отчёт', '',
+'Завершены 1020 измерений Windows/WSL, 464 qualification case records и132 полных независимых аудита деревьев в benchmark-кампаниях. Новый n9a вынес большие списки blob-ссылок в отдельные CAS-страницы. Ограничение64 прямых ссылок на CAS-объект сохраняется. Полный G1/G2/M0 остаётся открытым.', '',
+'[Зафиксированный протокол](PROTOCOL.md), [воспроизведение](REPLAY.md), [независимый аудит](audit-result.json). Контроли: n6a — исходный совместимый namespace; n8b — сжатые имена и2048 записей на лист, но максимум64 прямых blob-ссылки. n9a сохраняет алгоритм radix и добавляет детерминированные страницы ссылок. Во всех вариантах прежний checkpoint перед publish, WAL/FULL, pack sync, O3/fat LTO/native CPU и SSD E:.', '',
+'## Главная гипотеза и результат', '',
+'Unique-content ladder глубины1024 содержит2046 записей и1023 разных blob-ID. n8b не может поместить их в один лист из-за лимита ссылок, хотя сжатые имена укладываются по байтам. n9a хранит один лист и16 страниц по максимум64 blob-ссылки. Сравнение ниже —30 отдельных fresh-clone правок самого глубокого файла на вариант/хост; native timer включает закрытие Store.', '',
+'| Хост | Вариант | Median / p95 / max, мс | Max RSS, МиБ | Namespace / ref page reads | Staged records | Encoded staged, КиБ | Flushes |',
+'|---|---|---:|---:|---:|---:|---:|---:|']
+for h in data:
+    for v in ['n6a','n8b','n9a']:
+        g=get(h,v);lines.append(f"| {h} | {v} | {f(m(g,'native_ms'))} / {f(m(g,'native_ms','p95'))} / {f(m(g,'native_ms','max'))} | {f(m(g,'rss_mib','max'))} | {m(g,'page_reads'):g} / {m(g,'ref_page_reads'):g} | {m(g,'records_staged'):g} | {f(m(g,'encoded_bytes_staged')/1024)} | {m(g,'flushes'):g} |")
+lines+=['']
+for h in data:
+    old=get(h,'n6a');compressed=get(h,'n8b');new=get(h,'n9a')
+    lines.append(f"{h}: отношение median времени n6a/n9a — {m(old,'native_ms')/m(new,'native_ms'):.2f}; n8b/n9a — {m(compressed,'native_ms')/m(new,'native_ms'):.2f}. Порог25мс по p95 в этой30-sample серии: {'пройден' if gate[h] else 'не пройден'} ({f(m(new,'native_ms','p95'))}мс). Это узкая проверка глубокого редактирования, не полный G1 pass и не ускорение произвольной сборки.")
+lines+=['', '## Полная матрица редактирования', '',
+'Пять наблюдений на группу, поэтому p95=max. Порядок трёх вариантов ротируется по блокам. Все исходные значения и медленные наблюдения сохранены. Статистика отдельных фаз/групп не доказывает одинаковый выигрыш на других workloads или при холодном физическом SSD.', '',
+'| Хост | Дерево | N/depth | k | Вариант | Min / median / max, мс | Max RSS, МиБ | Rust peak, КиБ | Namespace / ref reads |',
+'|---|---|---:|---:|---|---:|---:|---:|---:|']
+for h in data:
+    for g in data[h]['groups']:
+        if(g['study'],g['action'])!=('matrix','edit'):continue
+        lines.append(f"| {h} | {g['group']} | {g['count']} | {g['k']} | {g['version']} | {f(m(g,'native_ms','min'))} / {f(m(g,'native_ms'))} / {f(m(g,'native_ms','max'))} | {f(m(g,'rss_mib','max'))} | {f(m(g,'rust_peak_bytes','max')/1024)} | {m(g,'page_reads'):g} / {m(g,'ref_page_reads'):g} |")
+lines+=['', '## Чтение и его цена', '',
+'Каждый lookup выполнен в отдельном новом процессе на независимой fsynced копии seed. Проверяется полное ожидаемое значение entry. Число записей и размеры файлов до/после lookup обязаны совпасть. Дополнительное чтение таблицы blob-ссылок не скрыто внутри счётчика namespace pages.', '',
+'| Хост | Дерево | N/depth | Вариант | Min / median / max, мс | Max RSS, МиБ | Namespace / ref reads | Pack read, КиБ |',
+'|---|---|---:|---|---:|---:|---:|---:|']
+for h in data:
+    for g in data[h]['groups']:
+        if g['action']!='lookup':continue
+        lines.append(f"| {h} | {g['group']} | {g['count']} | {g['version']} | {f(m(g,'native_ms','min'))} / {f(m(g,'native_ms'))} / {f(m(g,'native_ms','max'))} | {f(m(g,'rss_mib','max'))} | {m(g,'page_reads'):g} / {m(g,'ref_page_reads'):g} | {f(m(g,'pack_read_bytes')/1024)} |")
+lines+=['', 'Для flat-unique10k (контроль возможного удорожания чтения):', '']
+for h in data:
+    old=get(h,'n6a','matrix','lookup','flat-unique',10000,0);new=get(h,'n9a','matrix','lookup','flat-unique',10000,0)
+    lines.append(f"- {h}: median n6a {f(m(old,'native_ms'))}мс → n9a {f(m(new,'native_ms'))}мс; отношение n9a/n6a {m(new,'native_ms')/m(old,'native_ms'):.2f}. Max RSS {f(m(old,'rss_mib','max'))} → {f(m(new,'rss_mib','max'))}МиБ.")
+lines+=['', '## Пре
+import json
+from pathlib import Path
+HERE=Path(__file__).parent;ROOT=HERE.parents[1]
+sums={h:json.loads((HERE/(h+'-summary.json')).read_text()) for h in ['windows','wsl']}
+assert json.loads((HERE/'audit-result.json').read_text())['status']=='pass'
+p=ROOT/'docs/architecture/RFC-001.md';s=p.read_text(encoding='utf-8');assert s.startswith('# RFC-001 v0.29:');s=s.replace('# RFC-001 v0.29:','# RFC-001 v0.30:',1).replace('Latest follow-up:','Previous follow-up:',1)
+marker='Status: research specification; no G0 approval or production implementation claim.\n'
+s=s.replace(marker,marker+'\nLatest follow-up: [bounded namespace reference pages](../../research/namespace-refs/REPORT.md).\nSection35 separates the eliminated deep radix chain from measured edit/read\ncosts and the unchanged25ms gate. No full G1/G2/M0 approval.\n',1)
+s+='''
+## 35. Namespace blob-reference pages (v0.30)
+
+[Protocol](../../research/namespace-refs/PROTOCOL.md),
+[full report](../../research/namespace-refs/REPORT.md),
+[replay](../../research/namespace-refs/REPLAY.md),
+[independent audit](../../research/namespace-refs/audit-result.json).
+Completed1020 edit/lookup/tail samples,464 qualification case records and132
+full benchmark tree audits on Windows/WSL. Original n6a and compressed n8b
+remain controls. All builds use O3/fat LTO/native CPU and SSD E: (WSL ext4
+in an E:-backed VHDX). Native Mac/ARM remains owner-deferred. The previous
+checkpoint experiment's retain decision remains: checkpoint before publish,
+WAL/FULL, pack sync and Store close are included, not relaxed for timing.
+
+New n9a separates leaf packing fr

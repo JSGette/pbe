@@ -1,0 +1,96 @@
+"""Render complete verified reference-page study; retain negative results."""
+import json
+from pathlib import Path
+HERE=Path(__file__).parent
+data={h:json.loads((HERE/(h+'-summary.json')).read_text()) for h in ['windows','wsl']};audit=json.loads((HERE/'audit-result.json').read_text());assert audit['status']=='pass'
+def get(h,v,study='tail',action='edit',group='ladder-unique',n=1024,k=1):return next(g for g in data[h]['groups'] if(g['version'],g['study'],g['action'],g['group'],g['count'],g['k'])==(v,study,action,group,n,k))
+def m(g,name,stat='median'):return g['metrics'][name][stat]
+def f(v):return f'{v:.3f}'
+gate={h:m(get(h,'n9a'),'native_ms','p95')<=25 for h in data}
+lines=['# Ð¡Ñ‚Ñ€Ð°Ð½Ð¸Ñ†Ñ‹ blob-ÑÑÑ‹Ð»Ð¾Ðº Ð² namespace â€” Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ Ð¾Ñ‚Ñ‡Ñ‘Ñ‚', '',
+'Ð—Ð°Ð²ÐµÑ€ÑˆÐµÐ½Ñ‹ 1020 Ð¸Ð·Ð¼ÐµÑ€ÐµÐ½Ð¸Ð¹ Windows/WSL, 464 qualification case records Ð¸132 Ð¿Ð¾Ð»Ð½Ñ‹Ñ… Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ñ… Ð°ÑƒÐ´Ð¸Ñ‚Ð° Ð´ÐµÑ€ÐµÐ²ÑŒÐµÐ² Ð² benchmark-ÐºÐ°Ð¼Ð¿Ð°Ð½Ð¸ÑÑ…. ÐÐ¾Ð²Ñ‹Ð¹ n9a Ð²Ñ‹Ð½ÐµÑ Ð±Ð¾Ð»ÑŒÑˆÐ¸Ðµ ÑÐ¿Ð¸ÑÐºÐ¸ blob-ÑÑÑ‹Ð»Ð¾Ðº Ð² Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ñ‹Ðµ CAS-ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñ‹. ÐžÐ³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ðµ64 Ð¿Ñ€ÑÐ¼Ñ‹Ñ… ÑÑÑ‹Ð»Ð¾Ðº Ð½Ð° CAS-Ð¾Ð±ÑŠÐµÐºÑ‚ ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÐµÑ‚ÑÑ. ÐŸÐ¾Ð»Ð½Ñ‹Ð¹ G1/G2/M0 Ð¾ÑÑ‚Ð°Ñ‘Ñ‚ÑÑ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚Ñ‹Ð¼.', '',
+'[Ð—Ð°Ñ„Ð¸ÐºÑÐ¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ð¹ Ð¿Ñ€Ð¾Ñ‚Ð¾ÐºÐ¾Ð»](PROTOCOL.md), [Ð²Ð¾ÑÐ¿Ñ€Ð¾Ð¸Ð·Ð²ÐµÐ´ÐµÐ½Ð¸Ðµ](REPLAY.md), [Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ð¹ Ð°ÑƒÐ´Ð¸Ñ‚](audit-result.json). ÐšÐ¾Ð½Ñ‚Ñ€Ð¾Ð»Ð¸: n6a â€” Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ð¹ ÑÐ¾Ð²Ð¼ÐµÑÑ‚Ð¸Ð¼Ñ‹Ð¹ namespace; n8b â€” ÑÐ¶Ð°Ñ‚Ñ‹Ðµ Ð¸Ð¼ÐµÐ½Ð° Ð¸2048 Ð·Ð°Ð¿Ð¸ÑÐµÐ¹ Ð½Ð° Ð»Ð¸ÑÑ‚, Ð½Ð¾ Ð¼Ð°ÐºÑÐ¸Ð¼ÑƒÐ¼64 Ð¿Ñ€ÑÐ¼Ñ‹Ñ… blob-ÑÑÑ‹Ð»ÐºÐ¸. n9a ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÐµÑ‚ Ð°Ð»Ð³Ð¾Ñ€Ð¸Ñ‚Ð¼ radix Ð¸ Ð´Ð¾Ð±Ð°Ð²Ð»ÑÐµÑ‚ Ð´ÐµÑ‚ÐµÑ€Ð¼Ð¸Ð½Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ðµ ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñ‹ ÑÑÑ‹Ð»Ð¾Ðº. Ð’Ð¾ Ð²ÑÐµÑ… Ð²Ð°Ñ€Ð¸Ð°Ð½Ñ‚Ð°Ñ… Ð¿Ñ€ÐµÐ¶Ð½Ð¸Ð¹ checkpoint Ð¿ÐµÑ€ÐµÐ´ publish, WAL/FULL, pack sync, O3/fat LTO/native CPU Ð¸ SSD E:.', '',
+'## Ð“Ð»Ð°Ð²Ð½Ð°Ñ Ð³Ð¸Ð¿Ð¾Ñ‚ÐµÐ·Ð° Ð¸ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚', '',
+'Unique-content ladder Ð³Ð»ÑƒÐ±Ð¸Ð½Ñ‹1024 ÑÐ¾Ð´ÐµÑ€Ð¶Ð¸Ñ‚2046 Ð·Ð°Ð¿Ð¸ÑÐµÐ¹ Ð¸1023 Ñ€Ð°Ð·Ð½Ñ‹Ñ… blob-ID. n8b Ð½Ðµ Ð¼Ð¾Ð¶ÐµÑ‚ Ð¿Ð¾Ð¼ÐµÑÑ‚Ð¸Ñ‚ÑŒ Ð¸Ñ… Ð² Ð¾Ð´Ð¸Ð½ Ð»Ð¸ÑÑ‚ Ð¸Ð·-Ð·Ð° Ð»Ð¸Ð¼Ð¸Ñ‚Ð° ÑÑÑ‹Ð»Ð¾Ðº, Ñ…Ð¾Ñ‚Ñ ÑÐ¶Ð°Ñ‚Ñ‹Ðµ Ð¸Ð¼ÐµÐ½Ð° ÑƒÐºÐ»Ð°Ð´Ñ‹Ð²Ð°ÑŽÑ‚ÑÑ Ð¿Ð¾ Ð±Ð°Ð¹Ñ‚Ð°Ð¼. n9a Ñ…Ñ€Ð°Ð½Ð¸Ñ‚ Ð¾Ð´Ð¸Ð½ Ð»Ð¸ÑÑ‚ Ð¸16 ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ† Ð¿Ð¾ Ð¼Ð°ÐºÑÐ¸Ð¼ÑƒÐ¼64 blob-ÑÑÑ‹Ð»ÐºÐ¸. Ð¡Ñ€Ð°Ð²Ð½ÐµÐ½Ð¸Ðµ Ð½Ð¸Ð¶Ðµ â€”30 Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ñ‹Ñ… fresh-clone Ð¿Ñ€Ð°Ð²Ð¾Ðº ÑÐ°Ð¼Ð¾Ð³Ð¾ Ð³Ð»ÑƒÐ±Ð¾ÐºÐ¾Ð³Ð¾ Ñ„Ð°Ð¹Ð»Ð° Ð½Ð° Ð²Ð°Ñ€Ð¸Ð°Ð½Ñ‚/Ñ…Ð¾ÑÑ‚; native timer Ð²ÐºÐ»ÑŽÑ‡Ð°ÐµÑ‚ Ð·Ð°ÐºÑ€Ñ‹Ñ‚Ð¸Ðµ Store.', '',
+'| Ð¥Ð¾ÑÑ‚ | Ð’Ð°Ñ€Ð¸Ð°Ð½Ñ‚ | Median / p95 / max, Ð¼Ñ | Max RSS, ÐœÐ¸Ð‘ | Namespace / ref page reads | Staged records | Encoded staged, ÐšÐ¸Ð‘ | Flushes |',
+'|---|---|---:|---:|---:|---:|---:|---:|']
+for h in data:
+    for v in ['n6a','n8b','n9a']:
+        g=get(h,v);lines.append(f"| {h} | {v} | {f(m(g,'native_ms'))} / {f(m(g,'native_ms','p95'))} / {f(m(g,'native_ms','max'))} | {f(m(g,'rss_mib','max'))} | {m(g,'page_reads'):g} / {m(g,'ref_page_reads'):g} | {m(g,'records_staged'):g} | {f(m(g,'encoded_bytes_staged')/1024)} | {m(g,'flushes'):g} |")
+lines+=['']
+for h in data:
+    old=get(h,'n6a');compressed=get(h,'n8b');new=get(h,'n9a')
+    lines.append(f"{h}: Ð¾Ñ‚Ð½Ð¾ÑˆÐµÐ½Ð¸Ðµ median Ð²Ñ€ÐµÐ¼ÐµÐ½Ð¸ n6a/n9a â€” {m(old,'native_ms')/m(new,'native_ms'):.2f}; n8b/n9a â€” {m(compressed,'native_ms')/m(new,'native_ms'):.2f}. ÐŸÐ¾Ñ€Ð¾Ð³25Ð¼Ñ Ð¿Ð¾ p95 Ð² ÑÑ‚Ð¾Ð¹30-sample ÑÐµÑ€Ð¸Ð¸: {'Ð¿Ñ€Ð¾Ð¹Ð´ÐµÐ½' if gate[h] else 'Ð½Ðµ Ð¿Ñ€Ð¾Ð¹Ð´ÐµÐ½'} ({f(m(new,'native_ms','p95'))}Ð¼Ñ). Ð­Ñ‚Ð¾ ÑƒÐ·ÐºÐ°Ñ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ° Ð³Ð»ÑƒÐ±Ð¾ÐºÐ¾Ð³Ð¾ Ñ€ÐµÐ´Ð°ÐºÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ, Ð½Ðµ Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ G1 pass Ð¸ Ð½Ðµ ÑƒÑÐºÐ¾Ñ€ÐµÐ½Ð¸Ðµ Ð¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð»ÑŒÐ½Ð¾Ð¹ ÑÐ±Ð¾Ñ€ÐºÐ¸.")
+lines+=['', '## ÐŸÐ¾Ð»Ð½Ð°Ñ Ð¼Ð°Ñ‚Ñ€Ð¸Ñ†Ð° Ñ€ÐµÐ´Ð°ÐºÑ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ', '',
+'ÐŸÑÑ‚ÑŒ Ð½Ð°Ð±Ð»ÑŽÐ´ÐµÐ½Ð¸Ð¹ Ð½Ð° Ð³Ñ€ÑƒÐ¿Ð¿Ñƒ, Ð¿Ð¾ÑÑ‚Ð¾Ð¼Ñƒ p95=max. ÐŸÐ¾Ñ€ÑÐ´Ð¾Ðº Ñ‚Ñ€Ñ‘Ñ… Ð²Ð°Ñ€Ð¸Ð°Ð½Ñ‚Ð¾Ð² Ñ€Ð¾Ñ‚Ð¸Ñ€ÑƒÐµÑ‚ÑÑ Ð¿Ð¾ Ð±Ð»Ð¾ÐºÐ°Ð¼. Ð’ÑÐµ Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ðµ Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸Ñ Ð¸ Ð¼ÐµÐ´Ð»ÐµÐ½Ð½Ñ‹Ðµ Ð½Ð°Ð±Ð»ÑŽÐ´ÐµÐ½Ð¸Ñ ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ñ‹. Ð¡Ñ‚Ð°Ñ‚Ð¸ÑÑ‚Ð¸ÐºÐ° Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ñ‹Ñ… Ñ„Ð°Ð·/Ð³Ñ€ÑƒÐ¿Ð¿ Ð½Ðµ Ð´Ð¾ÐºÐ°Ð·Ñ‹Ð²Ð°ÐµÑ‚ Ð¾Ð´Ð¸Ð½Ð°ÐºÐ¾Ð²Ñ‹Ð¹ Ð²Ñ‹Ð¸Ð³Ñ€Ñ‹Ñˆ Ð½Ð° Ð´Ñ€ÑƒÐ³Ð¸Ñ… workloads Ð¸Ð»Ð¸ Ð¿Ñ€Ð¸ Ñ…Ð¾Ð»Ð¾Ð´Ð½Ð¾Ð¼ Ñ„Ð¸Ð·Ð¸Ñ‡ÐµÑÐºÐ¾Ð¼ SSD.', '',
+'| Ð¥Ð¾ÑÑ‚ | Ð”ÐµÑ€ÐµÐ²Ð¾ | N/depth | k | Ð’Ð°Ñ€Ð¸Ð°Ð½Ñ‚ | Min / median / max, Ð¼Ñ | Max RSS, ÐœÐ¸Ð‘ | Rust peak, ÐšÐ¸Ð‘ | Namespace / ref reads |',
+'|---|---|---:|---:|---|---:|---:|---:|---:|']
+for h in data:
+    for g in data[h]['groups']:
+        if(g['study'],g['action'])!=('matrix','edit'):continue
+        lines.append(f"| {h} | {g['group']} | {g['count']} | {g['k']} | {g['version']} | {f(m(g,'native_ms','min'))} / {f(m(g,'native_ms'))} / {f(m(g,'native_ms','max'))} | {f(m(g,'rss_mib','max'))} | {f(m(g,'rust_peak_bytes','max')/1024)} | {m(g,'page_reads'):g} / {m(g,'ref_page_reads'):g} |")
+lines+=['', '## Ð§Ñ‚ÐµÐ½Ð¸Ðµ Ð¸ ÐµÐ³Ð¾ Ñ†ÐµÐ½Ð°', '',
+'ÐšÐ°Ð¶Ð´Ñ‹Ð¹ lookup Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÐµÐ½ Ð² Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾Ð¼ Ð½Ð¾Ð²Ð¾Ð¼ Ð¿Ñ€Ð¾Ñ†ÐµÑÑÐµ Ð½Ð° Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ð¾Ð¹ fsynced ÐºÐ¾Ð¿Ð¸Ð¸ seed. ÐŸÑ€Ð¾Ð²ÐµÑ€ÑÐµÑ‚ÑÑ Ð¿Ð¾Ð»Ð½Ð¾Ðµ Ð¾Ð¶Ð¸Ð´Ð°ÐµÐ¼Ð¾Ðµ Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸Ðµ entry. Ð§Ð¸ÑÐ»Ð¾ Ð·Ð°Ð¿Ð¸ÑÐµÐ¹ Ð¸ Ñ€Ð°Ð·Ð¼ÐµÑ€Ñ‹ Ñ„Ð°Ð¹Ð»Ð¾Ð² Ð´Ð¾/Ð¿Ð¾ÑÐ»Ðµ lookup Ð¾Ð±ÑÐ·Ð°Ð½Ñ‹ ÑÐ¾Ð²Ð¿Ð°ÑÑ‚ÑŒ. Ð”Ð¾Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾Ðµ Ñ‡Ñ‚ÐµÐ½Ð¸Ðµ Ñ‚Ð°Ð±Ð»Ð¸Ñ†Ñ‹ blob-ÑÑÑ‹Ð»Ð¾Ðº Ð½Ðµ ÑÐºÑ€Ñ‹Ñ‚Ð¾ Ð²Ð½ÑƒÑ‚Ñ€Ð¸ ÑÑ‡Ñ‘Ñ‚Ñ‡Ð¸ÐºÐ° namespace pages.', '',
+'| Ð¥Ð¾ÑÑ‚ | Ð”ÐµÑ€ÐµÐ²Ð¾ | N/depth | Ð’Ð°Ñ€Ð¸Ð°Ð½Ñ‚ | Min / median / max, Ð¼Ñ | Max RSS, ÐœÐ¸Ð‘ | Namespace / ref reads | Pack read, ÐšÐ¸Ð‘ |',
+'|---|---|---:|---|---:|---:|---:|---:|']
+for h in data:
+    for g in data[h]['groups']:
+        if g['action']!='lookup':continue
+        lines.append(f"| {h} | {g['group']} | {g['count']} | {g['version']} | {f(m(g,'native_ms','min'))} / {f(m(g,'native_ms'))} / {f(m(g,'native_ms','max'))} | {f(m(g,'rss_mib','max'))} | {m(g,'page_reads'):g} / {m(g,'ref_page_reads'):g} | {f(m(g,'pack_read_bytes')/1024)} |")
+lines+=['', 'Ð”Ð»Ñ flat-unique10k (ÐºÐ¾Ð½Ñ‚Ñ€Ð¾Ð»ÑŒ Ð²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾Ð³Ð¾ ÑƒÐ´Ð¾Ñ€Ð¾Ð¶Ð°Ð½Ð¸Ñ Ñ‡Ñ‚ÐµÐ½Ð¸Ñ):', '']
+for h in data:
+    old=get(h,'n6a','matrix','lookup','flat-unique',10000,0);new=get(h,'n9a','matrix','lookup','flat-unique',10000,0)
+    lines.append(f"- {h}: median n6a {f(m(old,'native_ms'))}Ð¼Ñ â†’ n9a {f(m(new,'native_ms'))}Ð¼Ñ; Ð¾Ñ‚Ð½Ð¾ÑˆÐµÐ½Ð¸Ðµ n9a/n6a {m(new,'native_ms')/m(old,'native_ms'):.2f}. Max RSS {f(m(old,'rss_mib','max'))} â†’ {f(m(new,'rss_mib','max'))}ÐœÐ¸Ð‘.")
+lines+=['', '## ÐŸÑ€ÐµÐ´ÑÑ‚Ð°Ð²Ð»ÐµÐ½Ð¸Ðµ, Ð´Ð¸ÑÐº Ð¸ Ð¿Ð°Ð¼ÑÑ‚ÑŒ', '',
+'ÐŸÑ€Ð¸â‰¤64 Ñ€Ð°Ð·Ð½Ñ‹Ñ… blob-ID Ð»Ð¸ÑÑ‚ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÑ‚ Ð¿Ñ€ÑÐ¼Ð¾Ð¹ ÐºÐ¾Ð´ÐµÐº. ÐŸÑ€Ð¸>64 Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÑ‚ÑÑ tag2: Ñ‡Ð¸ÑÐ»Ð¾ entries Ð¸ blob-ID Ð² u16, front-coded paths, kind/executable Ð¸ u16 slot (65535 Ð´Ð»Ñ Ð´Ð¸Ñ€ÐµÐºÑ‚Ð¾Ñ€Ð¸Ð¸ Ð±ÐµÐ· blob). ÐžÑ‚ÑÐ¾Ñ€Ñ‚Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ð¹ ÑƒÐ½Ð¸ÐºÐ°Ð»ÑŒÐ½Ñ‹Ð¹ Ð²ÐµÐºÑ‚Ð¾Ñ€ blob-ID Ñ€Ð°Ð·Ð±Ð¸Ð²Ð°ÐµÑ‚ÑÑ Ð½Ð° Ñ‡Ð°Ð½ÐºÐ¸64; Ñƒ ÐºÐ°Ð¶Ð´Ð¾Ð¹ ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñ‹ ns-refs64-v1 Ð¿ÑƒÑÑ‚Ð°Ñ data Ð¸64 refs, ÐºÑ€Ð¾Ð¼Ðµ Ð¿Ð¾ÑÐ»ÐµÐ´Ð½ÐµÐ¹ Ð½ÐµÐ¿ÑƒÑÑ‚Ð¾Ð¹. Ð¡ÑÑ‹Ð»ÐºÐ¸ Ð»Ð¸ÑÑ‚Ð° Ð²ÐµÐ´ÑƒÑ‚ Ð½Ð° chunk-ID. ÐœÐ°ÐºÑÐ¸Ð¼ÑƒÐ¼2048 entries Ð´Ð°Ñ‘Ñ‚ Ð¼Ð°ÐºÑÐ¸Ð¼ÑƒÐ¼32 chunks. Namespace payloadâ‰¤32ÐšÐ¸Ð‘; Ñƒ ÐºÐ°Ð¶Ð´Ð¾Ð³Ð¾ CAS-recordâ‰¤64 refs.', '',
+'ÐŸÐ¾Ñ€ÑÐ´Ð¾Ðº, Ð´Ð»Ð¸Ð½Ð° Ñ‡Ð°Ð½ÐºÐ¾Ð², Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²Ð¸Ðµ Ð»Ð¸ÑˆÐ½Ð¸Ñ…/Ð½ÐµÐ¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ð½Ð½Ñ‹Ñ… refs Ð¸ Ð¼Ð°ÐºÑÐ¸Ð¼Ð°Ð»ÑŒÐ½Ð¾Ðµ ÑÐ¶Ð°Ñ‚Ð¸Ðµ Ð¿ÑƒÑ‚Ð¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÑÑŽÑ‚ÑÑ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð½Ñ‹Ð¼ ÐºÐ°Ð½Ð¾Ð½Ð¸Ñ‡ÐµÑÐºÐ¸Ð¼ ÐºÐ¾Ð´Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸ÐµÐ¼. Auxiliary records Ð¿ÑƒÐ±Ð»Ð¸ÐºÑƒÑŽÑ‚ÑÑ Ð¿ÐµÑ€ÐµÐ´ Ð»Ð¸ÑÑ‚Ð¾Ð¼ Ð² Ñ‚Ð¾Ð¼ Ð¶Ðµ Tx-Ð¿ÑƒÑ‚Ð¸ Ñ Ð¿Ñ€ÐµÐ¶Ð½Ð¸Ð¼Ð¸ pending/flush limits. Ð¡Ñ…ÐµÐ¼Ð° namespaces Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÑ‚ Ð½Ð¾Ð²Ñ‹Ðµ page/snapshot domains: ÑÑ‚Ð°Ñ€Ñ‹Ðµ Ð¸ Ð½Ð¾Ð²Ñ‹Ðµ root IDs ÑÐ¿ÐµÑ†Ð¸Ð°Ð»ÑŒÐ½Ð¾ Ñ€Ð°Ð·Ð»Ð¸Ñ‡Ð°ÑŽÑ‚ÑÑ. ÐÐ²Ñ‚Ð¾Ð¼Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÐ¾Ð¹ Ð¼Ð¸Ð³Ñ€Ð°Ñ†Ð¸Ð¸ Ð½ÐµÑ‚; ÑˆÐµÑÑ‚ÑŒ Ð¼ÐµÐ¶Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ð½Ñ‹Ñ… Ñ‡Ñ‚ÐµÐ½Ð¸Ð¹ Ð¾Ñ‚ÐºÐ»Ð¾Ð½ÐµÐ½Ñ‹ Ð½Ð° ÐºÐ°Ð¶Ð´Ð¾Ð¼ Ñ…Ð¾ÑÑ‚Ðµ.', '',
+'Ð¡Ð¶Ð°Ñ‚Ñ‹Ð¹ wire-size Ð½Ðµ Ñ€Ð°Ð²ÐµÐ½ Ð¿Ð°Ð¼ÑÑ‚Ð¸ Ð¿Ð¾ÑÐ»Ðµ Ð´ÐµÐºÐ¾Ð´Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸Ñ. Ð›Ð¸ÑÑ‚ Ð¼Ð¾Ð¶ÐµÑ‚ Ñ€Ð°ÑÐºÑ€Ñ‹Ð²Ð°Ñ‚ÑŒ2048 Ð¿ÑƒÑ‚ÐµÐ¹ Ð´Ð»Ð¸Ð½Ð¾Ð¹ Ð´Ð¾4096 Ð±Ð°Ð¹Ñ‚; Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ð¹ Ð¿Ñ€ÐµÐ´ÐµÐ»128 records/1ÐœÐ¸Ð‘ Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡Ð¸Ð²Ð°ÐµÑ‚ pending records, Ð½Ð¾ Ð½Ðµ Ð²ÐµÑÑŒ Ð¿Ñ€Ð¾Ñ†ÐµÑÑ. ÐŸÐ¾ÑÑ‚Ð¾Ð¼Ñƒ Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ Ð¾Ñ‚Ñ‡Ñ‘Ñ‚ ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÐµÑ‚ Rust peak/total allocation Ð¸ OS RSS. RSS Ð¼ÐµÐ¶Ð´Ñƒ ÐžÐ¡ Ð½Ðµ ÑÐ»ÐµÐ´ÑƒÐµÑ‚ Ñ‚Ñ€Ð°ÐºÑ‚Ð¾Ð²Ð°Ñ‚ÑŒ ÐºÐ°Ðº Ð°Ð±ÑÐ¾Ð»ÑŽÑ‚Ð½Ð¾ Ð¾Ð´Ð¸Ð½Ð°ÐºÐ¾Ð²Ñ‹Ð¹ Ð¼ÐµÑ…Ð°Ð½Ð¸Ð·Ð¼ ÑƒÑ‡Ñ‘Ñ‚Ð°.', '',
+'| Ð¥Ð¾ÑÑ‚ | Seed | Ð’Ð°Ñ€Ð¸Ð°Ð½Ñ‚ | Records | Pack, ÐœÐ¸Ð‘ | Ð’ÑÐµ Ñ„Ð°Ð¹Ð»Ñ‹, ÐœÐ¸Ð‘ | Namespace / ref pages Ð² Ð°ÑƒÐ´Ð¸Ñ‚Ðµ |',
+'|---|---|---|---:|---:|---:|---:|']
+for h in data:
+    for group,n in [('ladder-unique',1024),('flat-unique',10000),('scale',10000000)]:
+        for v in ['n6a','n8b','n9a']:
+            s=data[h]['seeds'][f'{v}-{group}-{n}'];p=next(c for c in data[h]['checks'] if c['check']=='seed-full-audit' and(c['version'],c['group'],c['count'])==(v,group,n));inv=s['inventory']
+            lines.append(f"| {h} | {group}/{n} | {v} | {inv['records']} | {f(inv['pack_bytes']/2**20)} | {f(inv['total']/2**20)} | {p['pages']} / {p.get('ref_pages',0)} |")
+lines+=['', '## ÐšÐ¾Ñ€Ñ€ÐµÐºÑ‚Ð½Ð¾ÑÑ‚ÑŒ, Ð²Ð¾ÑÑÑ‚Ð°Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ðµ Ð¸ Ð´Ð¾ÐºÐ°Ð·Ð°Ñ‚ÐµÐ»ÑŒÑÑ‚Ð²Ð°', '',
+'ÐÐ° ÐºÐ°Ð¶Ð´Ð¾Ð¹ Ð¿Ð»Ð°Ñ‚Ñ„Ð¾Ñ€Ð¼Ðµ: n6a72 cases/267 native calls; n8b75/276; n9a85/306. Ð­Ñ‚Ð¾ ÑƒÐ½Ð°ÑÐ»ÐµÐ´Ð¾Ð²Ð°Ð½Ð½Ð°Ñ ÐºÐ²Ð°Ð»Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸Ñ namespace/codec Ð¿Ð»ÑŽÑ ÑƒÐ½Ð¸ÐºÐ°Ð»ÑŒÐ½Ñ‹Ðµ refs Ð½Ð° Ð³Ñ€Ð°Ð½Ð¸Ñ†Ð°Ñ…63/127/128/129/2047/2048/2049/4096, edit/revert Ñ Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ð¼ canonical oracle, Ð¿ÐµÑ€ÐµÑ…Ð¾Ð´ indirectâ†’direct ÑÐ¾ ÑÑ‚Ð°Ñ€Ñ‹Ð¼ Ð¶Ð¸Ð²Ñ‹Ð¼ root, GC/relocation, Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ñ Ñ‡ÐµÑ€ÐµÐ· ÐºÐ¾ÑÐ²ÐµÐ½Ð½Ñ‹Ðµ Ð¸ÑÑ‚Ð¾Ñ‡Ð½Ð¸ÐºÐ¸ Ð¸ ÑÑ‚Ð°Ñ€Ñ‹Ð¹ Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ñ‹Ð¹ AC. Ð¨ÐµÑÑ‚ÑŒ crash points Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ñ‹ Ð½Ð° indirect leaf: Ð´Ð¾ head, Ð¿Ð¾ÑÐ»Ðµ pack write/sync, Ð´Ð¾/Ð¿Ð¾ÑÐ»Ðµ index commit Ð¸ Ð¿Ð¾ÑÐ»Ðµ head. ÐÐ¾Ð²Ñ‹Ð¹ head Ð²Ð¸Ð´ÐµÐ½ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð¿Ð¾ÑÐ»Ðµ commit.', '',
+'Ð”Ð»Ñ n9a Ð¾Ñ‚ÐºÐ»Ð¾Ð½ÐµÐ½Ñ‹ Ð´ÐµÑÑÑ‚ÑŒ Ð¿Ð¾Ð²Ñ€ÐµÐ¶Ð´ÐµÐ½Ð¸Ð¹: Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²ÑƒÑŽÑ‰Ð¸Ð¹ chunk, Ð½ÐµÐ²ÐµÑ€Ð½Ñ‹Ð¹ kind, ÐºÐ¾Ñ€Ð¾Ñ‚ÐºÐ¸Ð¹ chunk, Ð½ÐµÐ²ÐµÑ€Ð½Ñ‹Ð¹ Ð¿Ð¾Ñ€ÑÐ´Ð¾Ðº, Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€ blob-ID, Ð»Ð¸ÑˆÐ½Ð¸Ð¹ chunk, Ð½ÐµÐ¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ð½Ð½Ñ‹Ð¹ blob, Ð½ÐµÐ´Ð¾Ð¿ÑƒÑÑ‚Ð¸Ð¼Ñ‹Ð¹ u16 slot, Ð½ÐµÐ¿ÑƒÑÑ‚Ð°Ñ chunk data Ð¸ Ð½ÐµÐºÐ°Ð½Ð¾Ð½Ð¸Ñ‡ÐµÑÐºÐ¸Ð¹ indirect leaf Ñâ‰¤64 blobs. Ð—Ð° Ð¸ÑÐºÐ»ÑŽÑ‡ÐµÐ½Ð¸ÐµÐ¼ Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²ÑƒÑŽÑ‰ÐµÐ¹ Ð·Ð°Ð¿Ð¸ÑÐ¸, Ð¸Ð½ÑŠÐµÐºÑ†Ð¸Ð¸ ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÑŽÑ‚ ÐºÐ¾Ñ€Ñ€ÐµÐºÑ‚Ð½Ñ‹Ðµ CAS hashes/envelopes, Ñ‡Ñ‚Ð¾Ð±Ñ‹ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÑÑ‚ÑŒ Ð¸Ð¼ÐµÐ½Ð½Ð¾ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚. Ð¡Ñ‚Ð°Ñ€Ñ‹Ðµ bindings ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÑŽÑ‚ auxiliary pages; Ð¿Ð¾ÑÐ»Ðµ Ð¾ÑÐ²Ð¾Ð±Ð¾Ð¶Ð´ÐµÐ½Ð¸Ñ Ð¿Ð¾ÑÐ»ÐµÐ´Ð½ÐµÐ³Ð¾ root Ð¸ GC ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñ‹ Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾ ÑƒÐ´Ð°Ð»ÑÑŽÑ‚ÑÑ. Ð£Ð½Ð°ÑÐ»ÐµÐ´Ð¾Ð²Ð°Ð½Ð½Ñ‹Ðµ held-reader tests Ñ‚Ð°ÐºÐ¶Ðµ ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ñ‹.', '',
+'ÐÐ¾Ð²Ñ‹Ð¹ ÐºÐ¾Ð´ Ð¿Ñ€Ð¾ÑˆÑ‘Ð» Ð¾Ð±Ðµ ÑÐ±Ð¾Ñ€ÐºÐ¸ Ð¸ ÐºÐ²Ð°Ð»Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸ÑŽ Ñ Ð¿ÐµÑ€Ð²Ð¾Ð¹ Ð¿Ð¾Ð¿Ñ‹Ñ‚ÐºÐ¸. Ð¡Ð¾Ð·Ð´Ð°Ð½Ð½Ñ‹Ðµ raw receipts Ð½Ðµ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€ÑƒÑŽÑ‚ÑÑ. ÐŸÐµÑ€ÐµÐ´ Ñ‚Ð°Ð¹Ð¼Ð¸Ð½Ð³Ð°Ð¼Ð¸ Ð¿Ð¾Ð»Ð½Ð¾ÑÑ‚ÑŒÑŽ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ñ‹33 seed trees Ð½Ð° Ñ…Ð¾ÑÑ‚, Ð²ÐºÐ»ÑŽÑ‡Ð°Ñ Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ðµ/ÑÐºÐ¾Ð¿Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ðµ Ñ…ÐµÑˆÐ¸ Ð¿Ð¾Ð²Ñ‚Ð¾Ñ€Ð½Ð¾ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÐ¼Ñ‹Ñ… n6a/n8b seeds. ÐšÐ°Ð¶Ð´Ñ‹Ð¹ edit Ð¿Ñ€Ð¾Ð²ÐµÑ€ÑÐµÑ‚ ÑÑ‚Ð°Ñ€Ñ‹Ðµ/Ð½Ð¾Ð²Ñ‹Ðµ point values Ð¸ head generation. ÐŸÐ¾ÑÐ»ÐµÐ´Ð½Ð¸Ð¹ matrix block Ð¿Ð¾Ð»Ð½Ð¾ÑÑ‚ÑŒÑŽ Ð°ÑƒÐ´Ð¸Ñ€Ð¾Ð²Ð°Ð½ Ð´Ð»Ñ ÐºÐ°Ð¶Ð´Ð¾Ð³Ð¾ fixture Ð¿Ñ€Ð¸ Ð½Ð°Ð¸Ð±Ð¾Ð»ÑŒÑˆÐµÐ¼ k â€” ÐµÑ‰Ñ‘33 Ð´ÐµÑ€ÐµÐ²Ð°. Native semantic scan digests ÑÐ¾Ð²Ð¿Ð°Ð´Ð°ÑŽÑ‚ Ð¼ÐµÐ¶Ð´Ñƒ Ð²ÑÐµÐ¼Ð¸ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ð°Ð¼Ð¸; canonical roots Ð¸ algorithm counters ÑÐ¾Ð²Ð¿Ð°Ð´Ð°ÑŽÑ‚ Ð¼ÐµÐ¶Ð´Ñƒ Ð¿Ð»Ð°Ñ‚Ñ„Ð¾Ñ€Ð¼Ð°Ð¼Ð¸ Ð²Ð½ÑƒÑ‚Ñ€Ð¸ ÐºÐ°Ð¶Ð´Ð¾Ð³Ð¾ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ð°.', '',
+f"Offline verifier Ð²Ñ‹Ð¿Ð¾Ð»Ð½Ð¸Ð» {audit['checks']} Ð¿Ñ€Ð¾Ð²ÐµÑ€Ð¾Ðº. [Windows manifest](evidence/windows-manifest.json), [WSL manifest](evidence/wsl-manifest.json), [Windows summary](windows-summary.json), [WSL summary](wsl-summary.json). ÐÑ€Ñ…Ð¸Ð²Ñ‹ ÑÐ¾Ð´ÐµÑ€Ð¶Ð°Ñ‚ Ñ‚Ð¾Ñ‡Ð½Ñ‹Ðµ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¸ ÑÐ±Ð¾Ñ€Ð¾Ðº, frozen harness snapshots, Ð²ÑÐµ controls/stdout/command receipts Ð¸ ÑÐ»ÑƒÐ¶ÐµÐ±Ð½Ñ‹Ð¹ Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ð¹ oracle. Packs/SQLite/binaries Ð¾ÑÑ‚Ð°ÑŽÑ‚ÑÑ Ð½Ð° SSD Ð¸ Ð²Ð¾ÑÐ¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð´ÑÑ‚ÑÑ Ð¿Ð¾ [REPLAY](REPLAY.md).", '',
+'## Ð ÐµÑˆÐµÐ½Ð¸Ðµ Ð¸ Ð¿Ñ€ÐµÐ´ÐµÐ»Ñ‹', '',
+'ÐœÐµÑ…Ð°Ð½Ð¸Ð·Ð¼ ÑƒÑÑ‚Ñ€Ð°Ð½ÐµÐ½Ð¸Ñ Ñ†ÐµÐ¿Ð¾Ñ‡ÐºÐ¸ Ð¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´Ñ‘Ð½: ÑƒÐ½Ð¸ÐºÐ°Ð»ÑŒÐ½Ð¾Ðµ ÑÐ¾Ð´ÐµÑ€Ð¶Ð¸Ð¼Ð¾Ðµ Ð±Ð¾Ð»ÑŒÑˆÐµ Ð½Ðµ Ð²Ñ‹Ð½ÑƒÐ¶Ð´Ð°ÐµÑ‚2046-entry Ð´ÐµÑ€ÐµÐ²Ð¾ Ñ€Ð°ÑÐ¿Ð°Ð´Ð°Ñ‚ÑŒÑÑ Ð½Ð° Ñ‚Ñ‹ÑÑÑ‡Ð¸ namespace pages. ÐŸÑ€ÐµÐ´ÑÑ‚Ð°Ð²Ð»ÐµÐ½Ð¸Ðµ n9a Ð¾ÑÑ‚Ð°Ñ‘Ñ‚ÑÑ ÐºÐ²Ð°Ð»Ð¸Ñ„Ð¸Ñ†Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ð¼ Ð¸ÑÑÐ»ÐµÐ´Ð¾Ð²Ð°Ñ‚ÐµÐ»ÑŒÑÐºÐ¸Ð¼ ÐºÐ°Ð½Ð´Ð¸Ð´Ð°Ñ‚Ð¾Ð¼; Ð¸ÑÑ…Ð¾Ð´Ð½Ñ‹Ð¹ ÑÐ¾Ð²Ð¼ÐµÑÑ‚Ð¸Ð¼Ñ‹Ð¹ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚ ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÐµÑ‚ÑÑ ÐºÐ°Ðº reference. Ð­Ñ‚Ð¾ Ð¸Ð·Ð¼ÐµÐ½ÐµÐ½Ð¸Ðµ disk format, Ð¿Ð¾ÑÑ‚Ð¾Ð¼Ñƒ Ð¾Ð±Ñ‰Ð¸Ð¹ default/Ð¼Ð¸Ð³Ñ€Ð°Ñ†Ð¸Ñ/Ð¸Ð½Ñ‚ÐµÐ³Ñ€Ð°Ñ†Ð¸Ñ Ñ‚Ñ€ÐµÐ±ÑƒÑŽÑ‚ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾Ð³Ð¾ Ñ€ÐµÑˆÐµÐ½Ð¸Ñ. Ð¡Ñ‚Ð¾Ð¸Ð¼Ð¾ÑÑ‚ÑŒ decode/ÐºÐ°Ð½Ð¾Ð½Ð¸Ñ‡ÐµÑÐºÐ¾Ð¹ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð¿Ð¾Ð»Ð½Ð¾Ð³Ð¾ Ð»Ð¸ÑÑ‚Ð° Ð¸ Ñ‡Ñ‚ÐµÐ½Ð¸Ñ refs Ð¾ÑÑ‚Ð°Ñ‘Ñ‚ÑÑ Ð²Ð¸Ð´Ð¸Ð¼Ð¾Ð¹ Ð² lookup Ð¸ Ð¿Ð°Ð¼ÑÑ‚Ð¸.', '',
+('Ð£Ð·ÐºÐ¸Ð¹ deep-edit p95â‰¤25Ð¼Ñ Ð¿Ñ€Ð¾Ð¹Ð´ÐµÐ½ Ð½Ð° Ð¾Ð±ÐµÐ¸Ñ… Ð¿Ð»Ð°Ñ‚Ñ„Ð¾Ñ€Ð¼Ð°Ñ… Ð² Ð´Ð°Ð½Ð½Ð¾Ð¼ ÐºÐ¾Ñ€Ð¿ÑƒÑÐµ; ÑÑ‚Ð¾ Ð½Ðµ Ð·Ð°ÐºÑ€Ñ‹Ð²Ð°ÐµÑ‚ Ð¾ÑÑ‚Ð°Ð»ÑŒÐ½Ñ‹Ðµ Ñ‚Ñ€ÐµÐ±Ð¾Ð²Ð°Ð½Ð¸Ñ G1.' if all(gate.values()) else 'ÐŸÐ¾Ñ€Ð¾Ð³ deep-edit p95â‰¤25Ð¼Ñ Ð½Ðµ Ð¿Ñ€Ð¾Ð¹Ð´ÐµÐ½ Ð½Ð° Ð¾Ð±ÐµÐ¸Ñ… Ð¿Ð»Ð°Ñ‚Ñ„Ð¾Ñ€Ð¼Ð°Ñ… Ð¾Ð´Ð½Ð¾Ð²Ñ€ÐµÐ¼ÐµÐ½Ð½Ð¾. ÐšÑ€Ð¸Ñ‚ÐµÑ€Ð¸Ð¹ Ð½Ðµ Ð¾ÑÐ»Ð°Ð±Ð»ÐµÐ½: ÑÐ¾ÐºÑ€Ð°Ñ‰ÐµÐ½Ð¸Ðµ ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ† ÑÐ°Ð¼Ð¾ Ð¿Ð¾ ÑÐµÐ±Ðµ Ð½Ðµ Ð·Ð°ÐºÑ€Ñ‹Ð²Ð°ÐµÑ‚ latency gate.'), '',
+'Ð’ÑÐµ Ð¸Ð·Ð¼ÐµÑ€ÐµÐ½Ð¸Ñ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÑŽÑ‚ ÑÐ²ÐµÐ¶Ð¸Ðµ Ð¿Ñ€Ð¾Ñ†ÐµÑÑÑ‹ Ð¸ fsynced clones Ð½Ð° Ð¾Ð±Ñ‰ÐµÐ¼ Ñ„Ð¸Ð·Ð¸Ñ‡ÐµÑÐºÐ¾Ð¼ SSD, Ñ Ð¿Ñ€Ð¾Ð³Ñ€ÐµÑ‚Ñ‹Ð¼Ð¸ ÐºÑÑˆÐ°Ð¼Ð¸ Ñ…Ð¾ÑÑ‚Ð°. Native timer Ð²ÐºÐ»ÑŽÑ‡Ð°ÐµÑ‚ Store close, OS wall Ð²ÐºÐ»ÑŽÑ‡Ð°ÐµÑ‚ Ð·Ð°Ð¿ÑƒÑÐº Ð¿Ñ€Ð¾Ñ†ÐµÑÑÐ°. Phase scopes Ð²Ð»Ð¾Ð¶ÐµÐ½Ñ‹; Ð¸Ñ… Ð½ÐµÐ»ÑŒÐ·Ñ ÑÐºÐ»Ð°Ð´Ñ‹Ð²Ð°Ñ‚ÑŒ. Disk numbers â€” logical file lengths, Ð½Ðµ device writes, Ð¶ÑƒÑ€Ð½Ð°Ð» Ð¤Ð¡ Ð¸Ð»Ð¸ Ð²Ñ‹Ð´ÐµÐ»ÐµÐ½Ð¸Ðµ VHDX. Process-crash tests Ð½Ðµ Ð¼Ð¾Ð´ÐµÐ»Ð¸Ñ€ÑƒÑŽÑ‚ Ð¿Ð¾Ñ‚ÐµÑ€ÑŽ Ð¿Ð¸Ñ‚Ð°Ð½Ð¸Ñ. Ð­Ñ‚Ð¾ ÑÑ€Ð°Ð²Ð½ÐµÐ½Ð¸Ðµ Ð²Ð°Ñ€Ð¸Ð°Ð½Ñ‚Ð¾Ð² PBE, Ð½Ðµ Ð½Ð¾Ð²Ð¾Ðµ ÑÑ€Ð°Ð²Ð½ÐµÐ½Ð¸Ðµ Ñ Bazel.', '',
+'ÐŸÐ¾Ð»Ð½Ñ‹Ðµ SourceFs semantics/capability matrix, coherent ingress, owner-complete ByteBudget, Ð¾Ð±Ñ‰Ð°Ñ phase-free ÐºÐ¾Ð¼Ð¿Ð¾Ð·Ð¸Ñ†Ð¸Ñ Ð¸ Ð¿Ñ€Ð¸Ð¼ÐµÐ½Ð¸Ð¼Ñ‹Ðµ stress/soak Ð¾ÑÑ‚Ð°ÑŽÑ‚ÑÑ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ñ‹Ð¼Ð¸ Ð½ÐµÐ·Ð°ÐºÑ€Ñ‹Ñ‚Ñ‹Ð¼Ð¸ ÐºÑ€Ð¸Ñ‚ÐµÑ€Ð¸ÑÐ¼Ð¸ M0. Native Mac/ARM Ð¾Ñ‚Ð»Ð¾Ð¶ÐµÐ½ Ð²Ð»Ð°Ð´ÐµÐ»ÑŒÑ†ÐµÐ¼. CAS-only artifacts, local AC Ð¿Ð¾ ÑƒÐ¼Ð¾Ð»Ñ‡Ð°Ð½Ð¸ÑŽ Ð¸ Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²Ð¸Ðµ output-base ÑÐ¾Ñ…Ñ€Ð°Ð½ÑÑŽÑ‚ÑÑ.', '']
+(HERE/'REPORT.md').write_text('\n'.join(lines),encoding='utf-8',newline='\n')
+(HERE/'summary.json').write_text(json.dumps(dict(status='pass',samples=1020,qualification_cases=464,full_tree_audits=132,deep_tail_p95_25ms=gate,hosts=data,audit=audit,m0='incomplete'),indent=2),encoding='utf-8',newline='\n');print('Wrote full namespace reference-page report')
+ladder1024 edit tails. Total per host:255 matrix edits,165 lookups,90 tail
+edits. Clone/fsync, validation and audits lie outside native operation time.
+All33 seeds and33 final largest-k trees are fully audited per host, and
+native semantic digests agree across formats. Within each format canonical
+roots/counters agree across hosts. All outliers and raw receipts are retained.
+
+Five-observation p95 equals max; tail p95 is nearest rank over30. Native time
+includes Store close; OS wall also includes launch. Trace scopes overlap.
+Fresh clones/processes do not mean a cold physical device. Logical file
+sizes do not measure device writes, filesystem journals or VHDX allocation.
+SourceFs completeness, coherent ingress, owner-complete ByteBudget, full
+composition and applicable stress/soak remain separate open M0 obligations.
+CAS-only artifacts and default local AC remain; no output-base is introduced.
+'''
+for h,v in sums.items():
+    tail=next(g for g in v['groups'] if g['study']=='tail' and g['version']=='n9a');lat=tail['metrics']['native_ms'];s+=f"\nMeasured {h} n9a deep tail: median{lat['median']:.3f}ms, p95{lat['p95']:.3f}ms; the25ms subset criterion is {'met' if lat['p95']<=25 else 'not met'}. This is not a full G1 pass.\n"
+p.write_text(s,encoding='utf-8',newline='\n')
+p=ROOT/'research/M0-GATES.md';s=p.read_text(encoding='utf-8');marker='## Ð’Ð¾Ñ€Ð¾Ñ‚Ð°\n';assert 'RFC v0.30' not in s
+note='''ÐŸÐ¾ÑÐ»ÐµÐ´Ð½Ð¸Ð¹ Ð·Ð°Ð²ÐµÑ€ÑˆÑ‘Ð½Ð½Ñ‹Ð¹ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚: [namespace reference pages](namespace-refs/REPORT.md),
+RFC v0.30. 1020 Ð¸Ð·Ð¼ÐµÑ€ÐµÐ½Ð¸Ð¹,464 qualification records Ð¸132 Ð¿Ð¾Ð»Ð½Ñ‹Ñ… Ð°ÑƒÐ´Ð¸Ñ‚Ð° Windows/WSL.
+n9a ÑƒÑÑ‚Ñ€Ð°Ð½ÑÐµÑ‚ Ð³Ð»ÑƒÐ±Ð¾ÐºÑƒÑŽ Ñ†ÐµÐ¿Ð¾Ñ‡ÐºÑƒ Ð¸Ð·-Ð·Ð°64 direct blob refs:2046 entries Ð¿Ð¾Ð¼ÐµÑ‰Ð°ÑŽÑ‚ÑÑ
+Ð² Ð¾Ð´Ð¸Ð½ leaf +16 ref pages. ÐŸÐ¾Ð»Ð½Ð¾ÑÑ‚ÑŒÑŽ Ð¸Ð·Ð¼ÐµÑ€ÐµÐ½Ñ‹ edit/lookup/RSS Ð¸ Ð½Ð¾Ð²Ñ‹Ð¹ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚;
+ÑÑ‚Ñ€ÑƒÐºÑ‚ÑƒÑ€Ð½Ñ‹Ð¹ Ð²Ñ‹Ð¸Ð³Ñ€Ñ‹Ñˆ Ð½Ðµ Ð·Ð°Ð¼ÐµÐ½ÑÐµÑ‚25Ð¼Ñ gate. Ð¡Ð¾Ð²Ð¼ÐµÑÑ‚Ð¸Ð¼Ñ‹Ð¹ reference ÑÐ¾Ñ…Ñ€Ð°Ð½Ñ‘Ð½,
+Ð¾Ð±Ñ‰Ð¸Ð¹ format default Ð¸ Ð¿Ð¾Ð»Ð½Ñ‹Ðµ G1/G2/M0 Ð½Ðµ ÑƒÑ‚Ð²ÐµÑ€Ð¶Ð´ÐµÐ½Ñ‹.
+
+'''
+s=s.replace('ÐŸÐ¾ÑÐ»ÐµÐ´Ð½Ð¸Ð¹ Ð·Ð°Ð²ÐµÑ€ÑˆÑ‘Ð½Ð½Ñ‹Ð¹ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚:','ÐŸÑ€ÐµÐ´Ñ‹Ð´ÑƒÑ‰Ð¸Ð¹ Ð·Ð°Ð²ÐµÑ€ÑˆÑ‘Ð½Ð½Ñ‹Ð¹ ÑÐºÑÐ¿ÐµÑ€Ð¸Ð¼ÐµÐ½Ñ‚:',1).replace(marker,note+marker,1);p.write_text(s,encoding='utf-8',newline='\n')
+p=ROOT/'README.md';s=p.read_text(encoding='utf-8');idx=s.index('- [');s=s[:idx]+'- [Namespace reference pages: deep edits, point reads, memory and GC (Russian)](research/namespace-refs/REPORT.md), [replay](research/namespace-refs/REPLAY.md)\n'+s[idx:];p.write_text(s,encoding='utf-8',newline='\n')
+p=ROOT/'research/REPORT.md';s=p.read_text(encoding='utf-8').replace('> ÐÐ¾Ð²Ñ‹Ð¹ ÑÑ‚Ð°Ð¿:','> ÐŸÑ€ÐµÐ´Ñ‹Ð´ÑƒÑ‰Ð¸Ð¹ ÑÑ‚Ð°Ð¿:',1);p.write_text('> ÐÐ¾Ð²Ñ‹Ð¹ ÑÑ‚Ð°Ð¿: [ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñ‹ blob-ÑÑÑ‹Ð»Ð¾Ðº namespace](namespace-refs/REPORT.md), RFC v0.30. Ð—Ð°Ð²ÐµÑ€ÑˆÐµÐ½Ñ‹1020 Ð·Ð°Ð¼ÐµÑ€Ð¾Ð²,464 qualification records Ð¸132 Ð¿Ð¾Ð»Ð½Ñ‹Ñ… Ð°ÑƒÐ´Ð¸Ñ‚Ð° Windows/WSL. Ð£ÑÑ‚Ñ€Ð°Ð½ÐµÐ½Ð° Ñ†ÐµÐ¿Ð¾Ñ‡ÐºÐ° Ð¸Ð·-Ð·Ð°64 direct refs; ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ñ‹ Ð¾Ñ‚Ñ€Ð¸Ñ†Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ðµ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚Ñ‹ Ñ‡Ñ‚ÐµÐ½Ð¸Ñ, Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ ÑƒÑ‡Ñ‘Ñ‚ Ð¿Ð°Ð¼ÑÑ‚Ð¸ Ð¸25Ð¼Ñ gate. ÐŸÐ¾Ð»Ð½Ñ‹Ð¹ G1/G2/M0 Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚.\n\n'+s,encoding='utf-8',newline='\n')
+print('Updated RFC v0.30, M0 ledger and indexes')

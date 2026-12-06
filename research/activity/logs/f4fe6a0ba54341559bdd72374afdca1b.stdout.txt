@@ -1,0 +1,39 @@
+import sys,json,shutil,importlib.util
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+spec=importlib.util.spec_from_file_location('capture_common',HERE.parent/'capture/common.py')
+capture=importlib.util.module_from_spec(spec);spec.loader.exec_module(capture)
+save,sha,ident,binding=capture.save,capture.sha,capture.ident,capture.binding
+class Campaign(capture.Campaign):
+    def __init__(self,*args):
+        super().__init__(*args);self.monitor=False
+        dest=self.out/'namespace-harness';dest.mkdir()
+        for p in HERE.iterdir():
+            if p.suffix in ('.py','.rs','.md'):shutil.copy2(p,dest/p.name)
+        p=self.out/'provenance.json';v=json.loads(p.read_text());v['namespace_sources']={f.name:sha(f) for f in dest.iterdir()};save(p,v)
+    def ns(self,path,action='inspect',**kw):
+        v=self.call(path,action,op='namespace',**kw)
+        return v.get('result',v) if kw.get('expect',0)==0 else v
+
+import argparse,json,random,subprocess,sqlite3
+from pathlib import Path
+from nscommon import Campaign,save,capture
+from nsmodel import canonical,entry,audit
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--host',required=True);p.add_argument('--name',required=True);a=p.parse_args()
+c=Campaign(a.root,a.version,a.name,a.host);cases=[]
+def note(name,**kw):cases.append(dict(case=name,status='pass',**kw));save(c.out/'qualification.json',cases);print(json.dumps(cases[-1]),flush=True)
+def init(name,q=128<<20):path=c.out/name;c.ns(path,'init',quota=q);return path
+def verify(path,v,es):
+    want=canonical(es);assert v['snapshot']==want['snapshot'] and v['root']==want['root'],(v,want)
+    ordered=sorted(es,key=lambda e:e['path'].lower());return audit(path,v['snapshot'],lambda i:ordered[i])
+widequota=init('namespace-quota-4g',4<<30);wq=c.ns(widequota,'seed',count=10000);assert audit(widequota,wq['snapshot'],lambda i:entry(f'f{i:08}'))['entries']==10000;note('namespace-4g-admission')
+store=init('canonical');raw=[dict(path=f'f{i:04}',data=str(i%4)) for i in range(300)];es={e['path']:entry(**e) for e in raw}
+v=c.ns(store,'seed',entries=raw,head='main');verify(store,v,list(es.values()));initial=v.copy();generation=1
+rng=random.Random(632019)
+for batch in range(16):
+    edits=[]
+    for j in range(13):
+        key=f'f{rng.randrange(420):04}'
+        if key in es and rng.randrange(3)==0:edits.append(dict(path=key,delete=True));del es[key]
+        else:data=f'v{batch}-{j}';edits.append(dict(path=key,data=data));es[key]=entry(key,data)
+    v=c.ns(store,'edit',snapshot=v['snapshot'],head='main',generation=generatio

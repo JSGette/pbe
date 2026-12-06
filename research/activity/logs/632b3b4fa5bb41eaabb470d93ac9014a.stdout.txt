@@ -1,0 +1,62 @@
+"""Independent immutable receipt, aggregate and cross-format semantic verifier."""
+import argparse,hashlib,json,math,statistics,zipfile
+from pathlib import Path
+HERE=Path(__file__).parent;checks=0;results={};hostroots={};hostdigests={};sources={}
+p=argparse.ArgumentParser();p.add_argument('--host',choices=['windows','wsl']);a=p.parse_args();hosts=[a.host] if a.host else ['windows','wsl']
+def require(value):
+    global checks
+    assert value;checks+=1
+def parse(z,path):return json.loads(z.read(path))
+for host in hosts:
+    manifest=json.loads((HERE/'evidence'/f'{host}-manifest.json').read_text());archive=HERE/'evidence'/manifest['archive']
+    require(archive.stat().st_size==manifest['archive_bytes']);require(hashlib.sha256(archive.read_bytes()).hexdigest()==manifest['archive_sha256'])
+    with zipfile.ZipFile(archive) as z:
+        require(set(z.namelist())==set(manifest['files']));starts={};finishes={};sources[host]={};reader_starts=0;reader_finishes=0
+        for path,metadata in manifest['files'].items():
+            data=z.read(path);require(len(data)==metadata['bytes']);require(hashlib.sha256(data).hexdigest()==metadata['sha256'])
+            if path.endswith('/commands.jsonl'):
+                for line in data.splitlines():
+                    r=json.loads(line)
+                    if r['kind']=='start':require(r['id'] not in starts);starts[r['id']]=r
+                    if r['kind']=='finish':
+                        require(r['id'] in starts and r['id'] not in finishes);require(r['argv']==starts[r['id']]['argv']);require(r['exit_code'] in [0,2,86]);finishes[r['id']]=r
+                    if r['kind']=='reader_start':reader_starts+=1
+                    if r['kind']=='reader_finish':reader_finishes+=1;require(r['exit_code']==0)
+            if path.startswith('build-') and path.endswith('/build.json'):
+                b=json.loads(data);prefix=path.rsplit('/',1)[0];sources[host][prefix]=b['sources']
+                for name,digest in b['sources'].items():require(hashlib.sha256(z.read(prefix+'/source/'+name)).hexdigest()==digest)
+                require(b['status']=='pass' and b['binary']['sha256']==manifest['binary_hashes'][prefix.removeprefix('build-')]);require(b['environment']['RUSTFLAGS']=='-C target-cpu=native')
+                cargo=z.read(prefix+'/source/Cargo.toml');require(all(s in cargo for s in [b'opt-level = 3',b'lto = "fat"',b'codegen-units = 1',b'panic = "abort"',b'incremental = false']))
+                require(b['environment']['CFLAGS']==('/O2 /Ob3 /arch:AVX2' if host=='windows' else '-O3 -march=native -mtune=native'))
+                if prefix=='build-n9a':require(parse(z,'namespace-refs-source-n9a.json')['sources']==b['sources'])
+            if path.endswith('/provenance.json'):
+                v=json.loads(data);prefix=path.rsplit('/',1)[0]
+                for key,directory in [('sources','harness'),('namespace_sources','namespace-harness'),('refs_sources','refs-harness')]:
+                    for name,digest in v.get(key,{}).items():require(hashlib.sha256(z.read(prefix+'/'+directory+'/'+name)).hexdigest()==digest)
+        require(starts.keys()==finishes.keys());require(reader_starts==reader_finishes==72)
+        require(z.read('support/namespace-layout/layoutmodel.py')==(HERE.parent/'namespace-layout/layoutmodel.py').read_bytes())
+        for path in z.namelist():
+            if not path.endswith('/rows.json'):continue
+            for r in parse(z,path):
+                f=finishes[r['id']];require(f['exit_code']==r['exit_code']);require(f['stdout']==r['stdout']);require(f['process_wall_ns']==r['process_wall_ns']);require(f['os_peak_rss_bytes_at_completion']==r['os_peak_rss_bytes_at_completion'])
+                if r['exit_code']==0:require(json.loads(f['stdout'])==r['value'])
+        prefix=f'namespace-refs-{host}-comparison';samples=parse(z,prefix+'/samples.json');done=parse(z,prefix+'/complete.json');require(done['status']=='pass' and done['samples']==len(samples)==510)
+        summary=json.loads((HERE/(host+'-summary.json')).read_text());require(summary==parse(z,prefix+'/summary.json'));require(sum(s['action']=='lookup' for s in samples)==165)
+        versions=['n6a','n8b','n9a'];rows={v:parse(z,f'namespace-refs-{host}-{v}-benchmark/rows.json') for v in versions};hostroots[host]={}
+        for s in samples:
+            r=rows[s['version']][s['row']];require(r['exit_code']==0);require(s['native_ns']==r['value']['native_ns']);require(s['rss']==r['os_peak_rss_bytes_at_completion']>0);require(s['result']==r['value']['result']['result']);require(s['phase_trace']==r['value']['result']['phase_trace']);require(s['result']['stats']['pending_bytes_peak']<=1<<20)
+            require(s['before']==summary['seeds'][f"{s['version']}-{s['group']}-{s['count']}"]['inventory']);require(r['config']['action']==s['action'])
+            if s['action']=='edit':require(r['config']['generation']==1 and r['config']['head']=='main')
+            else:require(s['before']==s['after'])
+            key=tuple(s[k] for k in ['action','version','group','count','k']);hostroots[host].setdefault(key,set()).add(json.dumps(s['result'],sort_keys=True))
+        require(all(len(v)==1 for v in hostroots[host].values()))
+        for g in summary['groups']:
+            key=tuple(g[k] for k in ['study','action','version','group','count','k']);ss=[s for s in samples if tuple(s[k] for k in ['study','action','version','group','count','k'])==key];count=30 if g['study']=='tail' else 5
+            require(len(ss)==count and {s['block'] for s in ss}==set(range(count)));rr=[rows[g['version']][s['row']] for s in ss]
+            vals=dict(native_ms=[s['native_ns']/1e6 for s in ss],rss_mib=[s['rss']/(1<<20) for s in ss],process_wall_ms=[r['process_wall_ns']/1e6 for r in rr],process_cpu_ms=[r['os_process_cpu_ns']/1e6 for r in rr],rust_peak_bytes=[r['value']['allocation']['rust_peak_bytes'] for r in rr],rust_total_allocated=[r['value']['allocation']['rust_total_allocated'] for r in rr],pack_read_bytes=[r['value']['result']['pack_read_bytes'] for r in rr],record_id_calls=[r['value']['record_id_calls'] for r in rr],record_growth=[s['after']['records']-s['before']['records'] for s in ss],pack_growth=[s['after']['pack_bytes']-s['before']['pack_bytes'] for s in ss],file_growth=[s['after']['total']-s['before']['total'] for s in ss],ref_page_reads=[s['result']['stats'].get('ref_page_reads',0) for s in ss])
+            for name in ss[0]['result']['stats']:vals[name]=[s['result']['stats'][name] for s in ss]
+            for phase in ss[0]['phase_trace']:vals['phase_'+phase+'_ms']=[s['phase_trace'][phase]['ns']/1e6 for s in ss]
+            require(g['metrics']=={k:dict(min=min(v),median=statistics.median(v),p95=sorted(v)[math.ceil(.95*len(v))-1],max=max(v),values=v) for k,v in vals.items()})
+        require(len(summary['groups'])==87)
+        probes=parse(z,prefix+'/format-probe.json');require(probes==summary['format_probe'] and probes['status']=='pass' and len(probes['checks'])==6)
+        require(all(r['rea

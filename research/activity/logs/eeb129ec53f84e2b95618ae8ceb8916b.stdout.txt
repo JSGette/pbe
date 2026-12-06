@@ -1,0 +1,123 @@
+{"action": "deep-layout-rfc-update-script", "detail": "Prepared audit-gated RFC v0.30/ledger update: precise incompatible ref-page format, measured structural success separated from computed 25ms criterion, point-read/memory costs and unchanged open M0 obligations.", "file_sha256": {"research/namespace-refs/update_docs.py": "901eb459c73291368aadcbb6b91e801767674d302424ec2261f3e90a33d8c1c4"}, "id": "6d50930b20254c6d886abdfc89413db3", "kind": "note", "recorded_at_utc": "2026-12-06T12:41:23.385993+00:00", "retrospective": false}
+{"action": "deep-layout-publication-scaffold", "argv": ["C:/Users/jgett/AppData/Local/Programs/Python/Python311/python.exe", "-X", "utf8", "C:/Users/jgett/Documents/Codex/2026-12-05/https-github-com-jsgette-pbe-https/work/namespace-refs-publication-scaffold.py"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "bb710175db7f43c4b594bd89554548c2", "kind": "command_started", "started_at_utc": "2026-12-06T12:41:51.645364+00:00", "stderr": "research/activity/logs/bb710175db7f43c4b594bd89554548c2.stderr.txt", "stdout": "research/activity/logs/bb710175db7f43c4b594bd89554548c2.stdout.txt", "timeout_seconds": 600}
+{"exit_code": 0, "finished_at_utc": "2026-12-06T12:41:51.703362+00:00", "id": "bb710175db7f43c4b594bd89554548c2", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "1ace859e3ffb314732b9f08472dab7f08dc53aec73995e3fc6e4b5ce24398395", "timed_out": false, "wall_seconds": 0.05227050000394229}
+{"action": "deep-layout-progress-windows-second-blocks", "argv": ["C:/Users/jgett/AppData/Local/Programs/Python/Python311/python.exe", "-X", "utf8", "C:/Users/jgett/Documents/Codex/2026-12-05/https-github-com-jsgette-pbe-https/work/namespace-refs-progress.py", "E:/pbe-m0-20261205/g2suite", "windows"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "f48dc9df564c49689b6cdf4d845251db", "kind": "command_started", "started_at_utc": "2026-12-06T12:41:51.944354+00:00", "stderr": "research/activity/logs/f48dc9df564c49689b6cdf4d845251db.stderr.txt", "stdout": "research/activity/logs/f48dc9df564c49689b6cdf4d845251db.stdout.txt", "timeout_seconds": 600}
+{"exit_code": 0, "finished_at_utc": "2026-12-06T12:41:52.000354+00:00", "id": "f48dc9df564c49689b6cdf4d845251db", "kind": "command_finished", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stdout_sha256": "f570fb672e819076997250bed370427c113203d9e7aa1a24ea78aeb97fc35a51", "timed_out": false, "wall_seconds": 0.05062509999697795}
+{"action": "deep-layout-resume-state", "argv": ["powershell", "-NoProfile", "-Command", "Get-Content research/activity/actions.jsonl -Tail 6; Get-Content research/namespace-refs/publish.py -Head 100; git status --short"], "cwd": "C:\\Users\\jgett\\.codex\\worktrees\\pbe-m0-20261205\\pbe", "id": "eeb129ec53f84e2b95618ae8ceb8916b", "kind": "command_started", "started_at_utc": "2026-12-06T12:44:26.038043+00:00", "stderr": "research/activity/logs/eeb129ec53f84e2b95618ae8ceb8916b.stderr.txt", "stdout": "research/activity/logs/eeb129ec53f84e2b95618ae8ceb8916b.stdout.txt", "timeout_seconds": 120}
+"""Authorized non-force PoC publication; Git receipts stay outside their commit."""
+import argparse, datetime, hashlib, json, os, re, subprocess, time
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+BRANCH='poc/m0-benchmarks-20261205'
+p=argparse.ArgumentParser(); p.add_argument('--outputs',required=True); p.add_argument('--resume',action='store_true')
+a=p.parse_args(); out=Path(a.outputs).resolve(); out.mkdir(parents=True,exist_ok=True)
+receipt=out/'pbe-namespace-refs-publication-actions.jsonl'; result_path=out/'pbe-namespace-refs-publication.json'
+assert not result_path.exists()
+assert not receipt.exists() or a.resume
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def append(row):
+    with receipt.open('a',encoding='utf-8',newline='\n') as f:
+        f.write(json.dumps({'utc':now(),**row},ensure_ascii=False)+'\n'); f.flush(); os.fsync(f.fileno())
+def command(argv):
+    append({'kind':'command_started','cwd':str(ROOT),'argv':argv}); start=time.perf_counter()
+    r=subprocess.run(argv,cwd=ROOT,capture_output=True,encoding='utf-8',errors='replace')
+    append({'kind':'command_finished','argv':argv,'exit_code':r.returncode,'wall_seconds':time.perf_counter()-start,'stdout':r.stdout,'stderr':r.stderr})
+    print(r.stdout[-2000:]); print(r.stderr[-2000:]); r.check_returncode(); return r.stdout.strip()
+
+assert command(['git','branch','--show-current'])==BRANCH
+commands=[['git','add','--','README.md','docs/architecture/RFC-001.md','research'],
+    ['git','-c','core.whitespace=trailing-space,space-before-tab,cr-at-eol','diff','--cached','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/namespace-refs','research/g2suite/ACCEPTANCE.md','research/g2suite/build.py'],
+    ['git','commit','-m','research: qualify namespace reference pages and measure deep edit costs'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+plan_path=ROOT/'research/activity/NAMESPACE_REFS_PUBLICATION_PLAN.json'
+if plan_path.exists():
+    assert a.resume; plan=json.loads(plan_path.read_text(encoding='utf-8')); assert plan['commands']==commands
+    append({'kind':'publication_plan_resumed','sha256':sha(plan_path)})
+else:
+    plan={'utc':now(),'branch':BRANCH,'commands':commands,'external_receipt':str(receipt),
+        'policy':'authorized non-force PoC push; external Git receipts avoid self-reference'}
+    plan_path.write_text(json.dumps(plan,indent=2),encoding='utf-8',newline='\n')
+    append({'kind':'publication_plan_written','sha256':sha(plan_path)})
+for argv in commands[:4]: command(argv)
+head=command(commands[4]); remote=command(commands[5]); status=command(commands[6])
+assert head==remote.split()[0] and not status
+base='https://github.com/JSGette/pbe/blob/'+head+'/'
+for source_name,dest_name in [('research/namespace-refs/REPORT.md','pbe-namespace-refs-report.md'),('research/namespace-refs/REPLAY.md','pbe-namespace-refs-replay.md'),('research/M0-GATES.md','pbe-m0-gates-v030.md')]:
+    source=ROOT/source_name
+    def absolute_link(match):
+        target=match.group(1)
+        if target.startswith(('http:','https:','#')): return match.group(0)
+        return ']('+base+(source.parent/target).resolve().relative_to(ROOT).as_posix()+')'
+    dest=out/dest_name
+    dest.write_text(re.sub(r'\]\(([^)]+)\)',absolute_link,source.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
+    append({'kind':'deliverable_written','path':str(dest),'sha256':sha(dest)})
+result={'utc':now(),'commit':head,'remote_head':remote.split()[0],'worktree':'clean',
+    'branch_url':'https://github.com/JSGette/pbe/tree/'+BRANCH,
+    'report_url':base+'research/namespace-refs/REPORT.md','rfc_url':base+'docs/architecture/RFC-001.md',
+    'journal_url':base+'research/activity/actions.jsonl','namespace_refs_study':'complete','g2':'incomplete','m0':'incomplete',
+    'receipt_sha256':sha(receipt)}
+result_path.write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n'); print(json.dumps(result))
+ M research/activity/actions.jsonl
+?? research/activity/logs/0389ee9587ef41189e2bf1a7c7bd601c.stderr.txt
+?? research/activity/logs/0389ee9587ef41189e2bf1a7c7bd601c.stdout.txt
+?? research/activity/logs/055d4655f8de498f9402beebc3011a32.stderr.txt
+?? research/activity/logs/055d4655f8de498f9402beebc3011a32.stdout.txt
+?? research/activity/logs/0dd9e8abbb9f4177841ec687e33a4f2e.stderr.txt
+?? research/activity/logs/0dd9e8abbb9f4177841ec687e33a4f2e.stdout.txt
+?? research/activity/logs/0e2343e825fe48d39256a1dba4ddb1bf.stderr.txt
+?? research/activity/logs/0e2343e825fe48d39256a1dba4ddb1bf.stdout.txt
+?? research/activity/logs/1db3f645755947278618baa0314a5ffc.stderr.txt
+?? research/activity/logs/1db3f645755947278618baa0314a5ffc.stdout.txt
+?? research/activity/logs/36acf1e9f37c4a16a81fbf7420bd9ffd.stderr.txt
+?? research/activity/logs/36acf1e9f37c4a16a81fbf7420bd9ffd.stdout.txt
+?? research/activity/logs/440eea90f03e4aebb03df10a5230369b.stderr.txt
+?? research/activity/logs/440eea90f03e4aebb03df10a5230369b.stdout.txt
+?? research/activity/logs/4803492324c3495aaa1c2a2fce4b85bf.stderr.txt
+?? research/activity/logs/4803492324c3495aaa1c2a2fce4b85bf.stdout.txt
+?? research/activity/logs/48052947f1c34b7daa2e1a9698372a2b.stderr.txt
+?? research/activity/logs/48052947f1c34b7daa2e1a9698372a2b.stdout.txt
+?? research/activity/logs/5c811b2e17f54675baa87050af844b9a.stderr.txt
+?? research/activity/logs/5c811b2e17f54675baa87050af844b9a.stdout.txt
+?? research/activity/logs/77816a82b0344be896aed5162b001030.stderr.txt
+?? research/activity/logs/77816a82b0344be896aed5162b001030.stdout.txt
+?? research/activity/logs/7d51e36dc5274459b76c7fcc8ed8348a.stderr.txt
+?? research/activity/logs/7d51e36dc5274459b76c7fcc8ed8348a.stdout.txt
+?? research/activity/logs/82e4562ec3314c778316f462a4f2daca.stderr.txt
+?? research/activity/logs/82e4562ec3314c778316f462a4f2daca.stdout.txt
+?? research/activity/logs/91a3bbb6f25c4eeda38fc2f71ff8d164.stderr.txt
+?? research/activity/logs/91a3bbb6f25c4eeda38fc2f71ff8d164.stdout.txt
+?? research/activity/logs/b1d6b3cbbdff4a06ade3d07b85c6f37d.stderr.txt
+?? research/activity/logs/b1d6b3cbbdff4a06ade3d07b85c6f37d.stdout.txt
+?? research/activity/logs/b94a875ccf044daa8fdbcde233134344.stderr.txt
+?? research/activity/logs/b94a875ccf044daa8fdbcde233134344.stdout.txt
+?? research/activity/logs/bb710175db7f43c4b594bd89554548c2.stderr.txt
+?? research/activity/logs/bb710175db7f43c4b594bd89554548c2.stdout.txt
+?? research/activity/logs/c7c41a5ea639458aba38120e91fa215f.stderr.txt
+?? research/activity/logs/c7c41a5ea639458aba38120e91fa215f.stdout.txt
+?? research/activity/logs/cce2c0c41c9f4e5ca40017cec7a256e1.stderr.txt
+?? research/activity/logs/cce2c0c41c9f4e5ca40017cec7a256e1.stdout.txt
+?? research/activity/logs/df27cf416dea4c5a8eb1de1947bc0ef8.stderr.txt
+?? research/activity/logs/df27cf416dea4c5a8eb1de1947bc0ef8.stdout.txt
+?? research/activity/logs/e6fc3dfc695d4c748dc734f04a810621.stderr.txt
+?? research/activity/logs/e6fc3dfc695d4c748dc734f04a810621.stdout.txt
+?? research/activity/logs/e7ddd889f83c46dd82adca481544ba2f.stderr.txt
+?? research/activity/logs/e7ddd889f83c46dd82adca481544ba2f.stdout.txt
+?? research/activity/logs/e84e4b098b2441bb968f3e866dfaf9a1.stderr.txt
+?? research/activity/logs/e84e4b098b2441bb968f3e866dfaf9a1.stdout.txt
+?? research/activity/logs/eb88ef45d2af4345a1043d721e1f4665.stderr.txt
+?? research/activity/logs/eb88ef45d2af4345a1043d721e1f4665.stdout.txt
+?? research/activity/logs/eeb129ec53f84e2b95618ae8ceb8916b.stderr.txt
+?? research/activity/logs/eeb129ec53f84e2b95618ae8ceb8916b.stdout.txt
+?? research/activity/logs/f0088bc7b24c402ab2f1ed32231fad75.stderr.txt
+?? research/activity/logs/f0088bc7b24c402ab2f1ed32231fad75.stdout.txt
+?? research/activity/logs/f1306d3b61af4fd98ff3711a65022bde.stderr.txt
+?? research/activity/logs/f1306d3b61af4fd98ff3711a65022bde.stdout.txt
+?? research/activity/logs/f48dc9df564c49689b6cdf4d845251db.stderr.txt
+?? research/activity/logs/f48dc9df564c49689b6cdf4d845251db.stdout.txt
+?? research/activity/logs/f4fe6a0ba54341559bdd72374afdca1b.stderr.txt
+?? research/activity/logs/f4fe6a0ba54341559bdd72374afdca1b.stdout.txt
+?? research/namespace-refs/

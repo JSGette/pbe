@@ -1,0 +1,79 @@
+t relaxed for timing.
+
+New n9a separates leaf packing from direct blob-reference cardinality.
+Leaves with<=64 distinct blobs use direct references. Larger leaves use
+tag2, u16 entry/blob counts and u16 blob slots, with65535 for no blob.
+Paths remain maximally front coded. Globally sorted unique blob IDs are
+partitioned into chunks of64. Each ns-refs64-v1 record has empty data and
+exactly64 refs except the last nonempty chunk. The leaf references chunk IDs.
+Thus2048 entries need at most32 chunks, namespace payload remains<=32KiB
+and every CAS record still has<=64 direct references. New page/snapshot
+domains make incompatibility explicit; all six cross-format reads reject.
+No automatic migration or production format promotion is implied.
+
+Auxiliary pages use the existing Tx stage/flush/publication path. They must
+be durable and reachable with their leaf before an atomic head is exposed.
+GC follows their ordinary CAS edges. Decode checks chunk kind/data/shape,
+global blob ordering, bounds, slots and canonical re-encoding. Namespace
+page reads and auxiliary ref-page reads are reported separately. Iterative
+radix order, branch packing, head generations, old snapshots, action source
+resolution and local AC semantics remain unchanged.
+
+Unique-content ladder depth 1024 contains2046 entries/1023 blob IDs. It now
+has one namespace leaf and16 auxiliary pages rather than a long chain.
+This structural success does not by itself prove the 25 ms latency criterion:
+full-leaf decode/validation and auxiliary reads still consume CPU and memory.
+The report includes all point-read negative controls and allocation/RSS costs.
+Decoded paths can occupy much more than32KiB; the128-record/1MiB pending
+bound does not imply a whole-process ByteBudget. The compatible reference
+remains available while format adoption and integration are unresolved.
+
+Per host qualification: n6a 72 cases/267 calls, n8b 75/276, n9a 85/306.
+Besides inherited namespace/codec tests, cover unique-ref boundaries,
+canonical edit/revert, indirect-to-direct transitions with live old roots,
+auxiliary GC/relocation, action/local-AC source resolution and six crash
+points around pack/index/head publication. Ten new malformed or missing
+reference-page cases reject; valid-hash corruption isolates codec checks.
+Process-crash tests are not sudden-power-loss tests.
+
+Performance uses five rotating-order blocks: shared/unique ladders at
+depth64/512/1024, directory chain1024, flat shared10k/1M/10M with edits
+k1/100/10000, and flat unique10k. Each fixture also has an independent
+fresh-clone lookup. Thirty additional rotating triples measure unique
+ladder1024 edit tails. Total per host: 255 matrix edits, 165 lookups, 90 tail
+edits. Clone/fsync, validation and audits lie outside native operation time.
+All 33 seeds and 33 final largest-k trees are fully audited per host, and
+native semantic digests agree across formats. Within each format canonical
+roots/counters agree across hosts. All outliers and raw receipts are retained.
+
+Five-observation p95 equals max; tail p95 is nearest rank over 30. Native time
+includes Store close; OS wall also includes launch. Trace scopes overlap.
+Fresh clones/processes do not mean a cold physical device. Logical file
+sizes do not measure device writes, filesystem journals or VHDX allocation.
+SourceFs completeness, coherent ingress, owner-complete ByteBudget, full
+composition and applicable stress/soak remain separate open M0 obligations.
+CAS-only artifacts and default local AC remain; no output-base is introduced.
+'''
+for h,v in sums.items():
+    tail=next(g for g in v['groups'] if g['study']=='tail' and g['version']=='n9a');lat=tail['metrics']['native_ms'];s+=f"\nMeasured {h} n9a deep tail: median {lat['median']:.3f}ms, p95 {lat['p95']:.3f}ms; the 25 ms subset criterion is {'met' if lat['p95']<=25 else 'not met'}. This is not a full G1 pass.\n"
+p.write_text(s,encoding='utf-8',newline='\n')
+p=ROOT/'research/M0-GATES.md';s=p.read_text(encoding='utf-8');marker='## Ворота\n';assert 'RFC v0.30' not in s
+note='''Последний завершённый эксперимент: [namespace reference pages](namespace-refs/REPORT.md),
+RFC v0.30. 1020 измер
+d=True);a=p.parse_args();base=Path(a.root);out=HERE/'evidence';out.mkdir(exist_ok=True);target=out/(a.host+'.zip');assert not target.exists();files=[];binaries={};versions=['n6a','n8b','n9a']
+for path in sorted(base.iterdir()):
+    if path.name.startswith('namespace-refs-') or path.name in ['build-'+v for v in versions]:
+        if path.is_file() and path.suffix=='.json':files.append(path)
+        elif path.is_dir():files.extend(p for p in path.rglob('*') if p.is_file() and p.suffix in ['.json','.jsonl','.py','.rs','.md','.toml','.lock','.txt'] and 'target' not in p.parts)
+for v in versions:
+    b=json.loads((base/f'build-{v}/build.json').read_text())['binary'];actual=hashlib.sha256(Path(b['path']).read_bytes()).hexdigest();assert actual==b['sha256'];binaries[v]=actual
+sources=[(path.relative_to(base).as_posix(),path) for path in sorted(files)]
+# Unmodified historical codec oracle reused by control campaigns and refmodel.
+sources.append(('support/namespace-layout/layoutmodel.py',HERE.parent/'namespace-layout/layoutmodel.py'))
+manifest={}
+with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+    for name,path in sources:
+        data=path.read_bytes();assert name not in manifest;manifest[name]=dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest());info=zipfile.ZipInfo(name,date_time=(2026,12,6,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
+r=dict(host=a.host,archive=target.name,archive_bytes=target.stat().st_size,archive_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),files=manifest,binary_hashes=binaries,scope='Source/build/qualification receipts; 510 edit/lookup/tail samples, native controls, full semantic audits and format rejection. Physical packs/SQLite/binaries stay on SSD and are replayable, not embedded.')
+(out/(a.host+'-manifest.json')).write_text(json.dumps(r,indent=2),encoding='utf-8',newline='\n');print(json.dumps({k:v for k,v in r.items() if k!='files'}));print('files',len(manifest))
+
