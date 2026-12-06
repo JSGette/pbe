@@ -1,3 +1,5 @@
+> Новый этап: [общий бюджет CAS/AC/evaluator](budget/REPORT.md), RFC v0.36. b4: 10k интегрированных schedules на ОС, четыре RAM-профиля, same-process failure/retry, 320 итоговых измерений. Квалифицирован конечный admission; полный G2/G0 открыт.
+
 > Новый этап: [P03 full-read gate и закрытие M0](p03-gate/REPORT.md), RFC v0.35. windows: 105982 full reads/s, 151.12MiB max RSS; wsl: 277593 full reads/s, 147.00MiB max RSS. Решение: adopt-pg1-adapter. Namespace tuning отложен; G3 generalized reuse имеет явное DEFER. Полные G2/G0 открыты.
 
 > Предыдущий эксперимент: [проверка каноничности при декодировании](namespace-lookup/REPORT.md), RFC v0.34.

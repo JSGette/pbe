@@ -1,0 +1,8 @@
+model passed
+worker errors passed
+pressure 64 passed
+pressure 128 passed
+pressure 256 passed
+pressure 512 passed
+maintenance and input bounds passed
+{"status": "pass", "host": "wsl", "version": "b4", "cases": [{"case": "model", "trace_sha256": "251acca42a2f6a8d3e659b157d7db00029563527b6af23df44b71d3e2e5090e2", "accepted": 77088, "denied": 244468}, {"case": "worker-inputs", "rows": 16}, {"case": "pressure-same-process-retry", "ram_mib": 64, "catalog": {"records": 12, "edges": 11, "bindings": 7}}, {"case": "pressure-same-process-retry", "ram_mib": 128, "catalog": {"records": 12, "edges": 11, "bindings": 7}}, {"case": "pressure-same-process-retry", "ram_mib": 256, "catalog": {"records": 12, "edges": 11, "bindings": 7}}, {"case": "pressure-same-process-retry", "ram_mib": 512, "catalog": {"records": 12, "edges": 11, "bindings": 7}}, {"case": "bounded-maintenance-trace", "batches": 79, "snapshots": 32, "omitted": 48, "catalog": {"records": 10000, "edges": 0, "bindings": 0}}, {"case": "bounded-metadata-policy-and-generation", "checks": 3}, {"case": "integrated-stress", "seeds": 10000, "groups": 120, "observed_running_workers": 10000, "cancelled_schedules": 4001, "cancel_cleanup_p99_ns": 22934386, "cancel_cleanup_max_ns": 115540288, "catalog": {"records": 43, "edges": 42, "bindings": 21}}], "stress": {"seeds": 10000, "groups": 120, "observed_running_workers": 10000, "cancelled_schedules": 4001, "cancel_cleanup_p99_ns": 22934386, "cancel_cleanup_max_ns": 115540288}, "max_64_mib_rss_bytes": 23068672, "calls": 18}

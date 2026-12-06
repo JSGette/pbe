@@ -1,0 +1,84 @@
+te_new(true).open(dir.join("quota.json"))?;f.write_all(serde_json::to_string(&json!({"version":"composition/1","quota":q,"metadata_reserve":storage::metadata_reserve(q)}))?.as_bytes())?;f.sync_all()?;
+  let s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;s.cas_schema()?;return s.quota_inventory(q);
+ }
+ let policy:Value=serde_json::from_slice(&fs::read(dir.join("quota.json"))?)?;let q=policy["quota"].as_u64().context("invalid quota")?;
+ ensure!(policy["version"]=="composition/1"&&policy["metadata_reserve"]==storage::metadata_reserve(q)&&(32<<20..=1<<30).contains(&q),"invalid policy");
+ let reader=matches!(action,"exact"|"hold");let _writer=if reader{None}else{Some(lock(dir)?)};
+ let mut s=Store::open("sqlite",dir,32<<20,u64::MAX)?;s.quota_configure(q)?;let open_ns=began.elapsed().as_nanos()as u64;
+ let recovery=if reader{Value::Null}else{s.quota_recover(q)?};let context=if let Some(v)=c["context"].as_str(){unhex(v)?}else{vec![]};let label=c["label"].as_str().unwrap_or("//:result");
+ let result=match action{
+  "seal"=>{let source=Path::new(c["source"].as_str().context("source required")?);ensure!(source.metadata()?.len()<=65536,"source too large");let bytes=fs::read(source)?;ensure!(bytes.len()<=65536,"source grew");
+   let base=std::str::from_utf8(&bytes)?.trim().parse::<i64>()?;ensure!((0..=1000000).contains(&base),"invalid source");let shape=c["shape"].as_str().unwrap_or("chain");ensure!(["chain","fanout","hot","branch","failure"].contains(&shape),"invalid shape");let count=n(c,"count",1000);ensure!(count>0&&count<=100000,"invalid count");
+   let blob=record("blob",bytes,vec![]);let plan=record("plan",serde_json::to_vec(&json!({"count":count,"shape":shape}))?,vec![blob.id()]);let ctx=record("context",b"composition/v1".to_vec(),vec![plan.id()]);
+   put(&mut s,&[blob.clone(),plan.clone(),ctx.clone()],&[(binding(&ctx.id(),"//:context")?,bound(&ctx.id()))],q)?;json!({"context":hex(&ctx.id()),"plan":hex(&plan.id()),"source":hex(&blob.id())})
+  },
+  "build"=>{if let Some((v,_))=exact(&mut s,&context,label)?{v}else{
+   ensure!(!s.quota_pending()?,"Backpressure: relocation pending");
+   let ctx=load(&mut s,&context,"context")?;ensure!(ctx.data==b"composition/v1"&&ctx.refs.len()==1,"invalid context");let plan=load(&mut s,&ctx.refs[0],"plan")?;ensure!(plan.refs.len()==1,"invalid plan");let blob=load(&mut s,&plan.refs[0],"blob")?;ensure!(blob.refs.is_empty(),"invalid source");
+   let base=std::str::from_utf8(&blob.data)?.trim().parse::<i64>()?;let plan:Value=serde_json::from_slice(&plan.data)?;
+   let Backend::Sql(db)=std::mem::replace(&mut s.backend,Backend::Ram(BTreeMap::new()))else{unreachable!()};
+   let(db,eval)=crate::evaluator::composed(db,plan["shape"].as_str().context("shape")?,plan["count"].as_i64().context("count")?,base,c)?;s.backend=Backend::Sql(db);storage::fault("composition_after_eval");
+   let roots=eval["roots"].as_array().unwrap();let live=roots.iter().find(|r|r["active"]==1&&r["state"]==2);
+   if let Some(live)=live{let value=live["value"].as_i64().unwrap();let root=record("target",value.to_le_bytes().to_vec(),vec![context.clone()]);put(&mut s,&[root.clone()],&[(binding(&context,label)?,bound(&root.id()))],q)?;
+    json!({"hit":false,"published":true,"root":hex(&root.id()),"value":value,"eval":eval})
+   }else{json!({"hit":false,"published":false,"eval":eval})}
+  }},
+  "exact"|"hold"=>{let(v,loc)=exact(&mut s,&context,label)?.context("exact miss")?;
+   if action=="hold"{emit(&json!({"ready":true,"result":v,"location":loc}))?;loop{let mut line=String::new();if io::stdin().read_line(&mut line)?==0{break;}match line.trim(){"read"=>{let r=Record::decode(&s.read_location(&loc)?)?;ensure!(hex(&r.id())==v["root"].as_str().unwrap(),"held record changed");emit(&json!({"root":hex(&r.id()),"value":i64::from_le_bytes(r.data.try_into().map_err(|_|anyhow::anyhow!("bad target"))?)}))?;},"release"=>break,"exit"=>std::process::exit(86),_=>bail!("invalid reader command")}}}v
+  },
+  "revoke"|"unbind"=>{let k=binding(&context,label)?;let mut v=s.backend.get(3,&k)?.context("missing binding")?;ensure!(v.len()==33,"invalid binding");v[0]=0;s.quota_checkpoint()?;s.backend.apply(&[(3,k,if action=="unbind"{None}else{Some(v)})])?;json!({"changed":true})},
+  "seed"=>{let count=n(c,"count",100000);ensure!(count<=1000000,"seed bound");for start in (0..count).step_by(128){let rows:Vec<_>=(start..(start+128).min(count)).map(|i|record("unrelated",i.to_le_bytes().to_vec(),vec![])).collect();put(&mut s,&rows,&[],q)?;}json!({"seeded":count})},
+  "logical-gc"=>s.cas_gc()?,"relocate"=>s.quota_relocate(q,n(c,"steps",u64::MAX))?,"gc"=>s.gc()?,
+  "inspect"=>{let Backend::Sql(db)=&s.backend else{unreachable!()};let records:i64=db.query_row("SELECT count(*) FROM cas_records",[],|r|r.get(0))?;json!({"records":records,"pending":s.quota_pending()?})},
+  _=>bail!("unknown composition action")
+ };
+ let inventory=s.quota_inventory(q)?;Ok(json!({"result":result,"inventory":inventory,"recovery":recovery,"open_ns":open_ns,"pack_read_bytes":s.pack_read_bytes,"memory":s.backend.memory()?}))
+}
+
+antum");
+ let mut e=Eval{db,events:0,executed:0,notifications:0,created:0,max_ready:0,max_waits:0,waits:0,ready:0,quantum,no_demand:false,epoch_cancel:true,fenced:false,pool:None,inflight:0,io_completed:0,io_errors:0,atomic_limit:4<<20};
+ let prepare=Instant::now();let expected;
+ e.db.execute_batch("BEGIN IMMEDIATE")?;
+ {
+  let mut add=e.db.prepare_cached("INSERT INTO nodes VALUES(?,?,?,?,?)")?;
+  match shape{
+   "chain"=>{for i in 0..n{if i==n-1{add.execute(params![i,CONST,base,0,0])?;}else{add.execute(params![i,MAP,i+1,1,0])?;}}expected=base+n-1;},
+   "fanout"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,CONST,base+i,0,0])?;}expected=n*base+n*(n+1)/2;},
+   "hot"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,MAP,n+1,base,0])?;}add.execute(params![n+1,WAIT,1,0,n])?;expected=(base+1)*n;},
+   "branch"=>{add.execute(params![0,BRANCH,1,2,3])?;add.execute(params![1,CONST,base%2,0,0])?;add.execute(params![2,CONST,17,0,0])?;add.execute(params![3,CONST,23,0,0])?;expected=if base%2==0{17}else{23};},
+   "failure"=>{add.execute(params![0,JOIN,1,0,2])?;add.execute(params![1,FAIL,0,0,0])?;add.execute(params![2,CONST,base,0,0])?;expected=-1;},
+   _=>bail!("unsupported sealed shape")
+  }
+ }
+ let requests=c["requests"].as_i64().unwrap_or(1);ensure!(requests>0&&requests<=64,"invalid subscribers");
+ for r in 0..requests{e.root(r,0)?;}
+ e.db.execute_batch("COMMIT")?;crate::composition::checkpoint(&e.db)?;
+ crate::storage::fault("composition_after_seed");
+ let prepare_ns=prepare.elapsed().as_nanos()as u64;
+ let mut result=e.evaluate(c["cancel_at"].as_u64().unwrap_or(0),c["cancel_all"].as_bool().unwrap_or(false),requests,c)?;
+ for r in result["roots"].as_array().unwrap(){if r["active"]==1{if expected>=0{ensure!(r["state"]==2&&r["value"]==expected,"sealed plan oracle mismatch");}else{ensure!(r["state"]==3,"error oracle mismatch");}}}
+ result["expected"]=json!(expected);result["prepare_ns"]=json!(prepare_ns);
+ Ok((e.db,result))
+}
+
+#![allow(dead_code)]
+mod composition;
+mod storage;
+mod workloads;
+mod accounting;
+mod evaluator;
+mod async_workers;
+#[allow(dead_code)]mod original_store {include!("reference/store.rs");}
+mod p04;
+mod submitters;
+use anyhow::Result;
+use serde_json::{json,Value};
+use std::{io::{self,Write},time::Instant};
+
+fn run()->Result<Value>{let arg=std::env::args().nth(1).ok_or_else(||anyhow::anyhow!("JSON config argument required"))?;
+ let config:Value=serde_json::from_str(&arg)?;match config["op"].as_str(){Some("eval")=>evaluator::run(&config),Some("reap-eval")=>evaluator::reap(&config),Some("inspect-eval")=>evaluator::inspect(&config),Some("seed-eval-inventory")=>evaluator::seed_inventory(&config),Some("p04")=>p04::run(&config),Some("composition")=>composition::run(&config),_=>workloads::run(&config)}}
+fn main(){let start=Instant::now();let mut result=match run(){Ok(value)=>json!({"status":"pass","result":value,"native_ns":start.elapsed().as_nanos()as u64}),Err(e)=>json!({"status":"error","error":format!("{e:#}"),"native_ns":start.elapsed().as_nanos()as u64})};result["allocation"]=accounting::snapshot();
+ println!("{result}");io::stdout().flush().unwrap();if std::env::args().any(|a|a=="--ack"){let mut ack=String::new();io::stdin().read_line(&mut ack).unwrap();}
+ if result["status"]!="pass"{std::process::exit(2)}
+}
+

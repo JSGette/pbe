@@ -1,0 +1,111 @@
+// Included in storage's module to reuse its private pack/lifetime ownership.
+pub fn metadata_reserve(total:u64)->u64{total/4}
+const END:&[u8]=b"quota-end";
+const MOVING:&[u8]=b"quota-relocation";
+
+impl Store {
+ pub fn quota_configure(&self,total:u64)->Result<()> {
+  let Backend::Sql(db)=&self.backend else{bail!("quota candidate requires SQLite")};
+  db.execute_batch("PRAGMA cache_spill=OFF; PRAGMA wal_autocheckpoint=0; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-8192; PRAGMA busy_timeout=0;")?;
+  let mode:String=db.query_row("PRAGMA journal_mode",[],|r|r.get(0))?;ensure!(mode=="wal","quota requires WAL");
+  let spill:i64=db.query_row("PRAGMA cache_spill",[],|r|r.get(0))?;ensure!(spill==0,"spill must be disabled");
+  let page:i64=db.query_row("PRAGMA page_size",[],|r|r.get(0))?;ensure!(page==4096,"unexpected SQLite page size");
+  let pages=(metadata_reserve(total)/4/4096)as i64;let max:i64=db.query_row(&format!("PRAGMA max_page_count={pages}"),[],|r|r.get(0))?;ensure!(max==pages,"index already exceeds quota arena");Ok(())
+ }
+ pub fn quota_checkpoint(&self)->Result<()> {
+  let Backend::Sql(db)=&self.backend else{bail!("SQLite required")};
+  let(busy,log,done):(i64,i64,i64)=db.query_row("PRAGMA wal_checkpoint(TRUNCATE)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+  ensure!(busy==0&&log<=0&&done<=0,"Backpressure: checkpoint busy");Ok(())
+ }
+ pub fn quota_inventory(&self,total:u64)->Result<Value>{
+  let(mut packs,mut metadata,mut count)=(0u64,0u64,0);let mut files=BTreeMap::new();
+  for item in fs::read_dir(&self.dir)?{let e=item?;ensure!(e.file_type()?.is_file(),"unexpected non-regular quota entry");
+   let name=e.file_name().to_string_lossy().to_string();let bytes=e.metadata()?.len();
+   if name.starts_with("pack-")&&name.ends_with(".dat"){packs=packs.checked_add(bytes).context("pack sum overflow")?;count+=1;}
+   else{ensure!(matches!(name.as_str(),"index.db"|"index.db-wal"|"index.db-shm"|"index.db-journal"|"gc.lock"|"writer.lock"|"quota.json"),"unexpected quota entry");metadata=metadata.checked_add(bytes).context("metadata sum overflow")?;}
+   files.insert(name,bytes);
+  }
+  ensure!(count<=256,"Backpressure: pack count limit");ensure!(metadata<=metadata_reserve(total),"metadata envelope exceeded");
+  ensure!(packs.checked_add(metadata_reserve(total)).is_some_and(|v|v<=total),"quota envelope exceeded");
+  Ok(json!({"pack_bytes":packs,"metadata_bytes":metadata,"owned_file_bytes":packs+metadata,"charged_bytes":packs+metadata_reserve(total),"quota":total,"files":files}))
+ }
+ pub fn quota_pending(&self)->Result<bool>{Ok(self.backend.get(3,MOVING)?.is_some())}
+ pub fn quota_admit(&self,total:u64,bytes:u64,maintenance:bool)->Result<Value>{
+  ensure!(total>=32<<20&&total<=1<<30&&total%(1<<20)==0,"invalid quota");
+  let info=self.quota_inventory(total)?;let cap=if maintenance{total-metadata_reserve(total)}else{(total-metadata_reserve(total))/2};
+  ensure!(info["pack_bytes"].as_u64().unwrap().checked_add(bytes).is_some_and(|n|n<=cap),"Backpressure: total pack capacity");Ok(info)
+ }
+ pub fn quota_recover(&mut self,total:u64)->Result<Value>{
+  let end=self.backend.get(3,END)?.map(|v|->Result<u64>{Ok(u64::from_le_bytes(v.try_into().map_err(|_|anyhow::anyhow!("bad quota watermark"))?))}).transpose()?.unwrap_or(0);
+  let before=self.pack.metadata()?.len();ensure!(before>=end,"Corrupt: committed pack truncated");
+  if before>end{
+   // Windows append-only handles cannot SetEndOfFile. The writer lock owns
+   // recovery; a separate write handle trims only never-committed tail bytes.
+   let recovery=OpenOptions::new().write(true).open(self.dir.join(format!("pack-{:08}.dat",self.generation)))?;
+   recovery.set_len(end)?;recovery.sync_all()?;
+  }self.pack_bytes=end;
+  if let Some(g)=self.backend.get(3,MOVING)?{ensure!(g==self.generation.to_le_bytes(),"inconsistent relocation marker");}
+  let inventory=self.quota_inventory(total)?;Ok(json!({"trimmed_uncommitted_bytes":before-end,"inventory":inventory}))
+ }
+ pub fn quota_publish(&mut self,rows:&[Row],total:u64,maintenance:bool)->Result<Value>{
+  let bytes=rows.iter().try_fold(0u64,|sum,(_,v)|sum.checked_add(v.len()as u64).context("batch overflow"))?;
+  self.quota_admit(total,bytes,maintenance)
+on,binary_sha256=sha(self.binary),sources={p.name:sha(p) for p in harness.iterdir()}))
+    def call(self,path,action='inspect',expect=0,fault=None,**kw):
+        config=dict(op='composition',action=action,path=str(path),**kw);samples=[];stop=threading.Event()
+        def watch():
+            last=None
+            while not stop.is_set():
+                v=inventory(path)
+                if v!=last:samples.append(dict(monotonic_ns=time.perf_counter_ns(),**v));last=v
+                stop.wait(.001)
+        t=threading.Thread(target=watch)
+        if self.monitor:t.start()
+        try:row=self.runner.call(config,expect=expect,env={'PBE_FAULT':fault} if fault else None)
+        finally:
+            stop.set()
+            if self.monitor:t.join()
+        row.update(config=config,fault=fault,length_observations=samples,after=inventory(path));self.rows.append(row);save(self.out/'rows.json',self.rows)
+        q=json.loads((path/'quota.json').read_text())['quota'];assert all(v['total']<=q for v in samples) and row['after']['total']<=q
+        return row['value']['result'] if expect==0 else row
+class Interactive:
+    def __init__(self,c,path,ctx):
+        self.c=c;self.config=dict(op='composition',action='hold',path=str(path),context=ctx);argv=[str(c.binary),json.dumps(self.config,separators=(',',':'))]
+        c.runner.log(dict(kind='interactive_start',argv=argv));self.p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE);self.first=self.line();assert self.first['ready'],self.first
+    def line(self):
+        v=json.loads(OriginalRunner.line(self.c.runner,self.p,30));self.c.runner.log(dict(kind='interactive_stdout',pid=self.p.pid,value=v));return v
+    def send(self,s):self.c.runner.log(dict(kind='interactive_stdin',pid=self.p.pid,text=s));self.p.stdin.write((s+'\n').encode());self.p.stdin.flush();return self.line()
+    def close(self,kill=False):
+        if self.p.poll() is None:
+            if kill:self.p.kill()
+            else:self.send('release')
+        self.p.wait(timeout=10);self.c.runner.log(dict(kind='interactive_finish',pid=self.p.pid,killed=kill,exit_code=self.p.returncode,stderr=self.p.stderr.read().decode(errors='replace')))
+        if not kill:assert self.p.returncode==0
+
+"""Seeded real-worker schedules, bounded atomic admission and scale matrix."""
+import argparse,json,random,shutil
+from pathlib import Path
+from runner import Runner
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--host',required=True);p.add_argument('--proof-only',action='store_true');p.add_argument('--seeds',type=int,default=10000);p.add_argument('--name');a=p.parse_args()
+base=Path(a.root);out=base/(a.name or ('p05-async-proof-v9' if a.proof_only else 'p05-async-scale-v9'));out.mkdir(exist_ok=False)
+for path in [Path(__file__),Path(__file__).with_name('P05-ASYNC-PROTOCOL.md')]:shutil.copy2(path,out/path.name)
+build=json.loads((base/'build-v9/build.json').read_text());r=Runner(build['binary']['path'],out/'native');rows=[];cases=[]
+input_=out/'input.bin';input_.write_bytes(bytes([17])*32)
+def call(name,**kw):
+    cfg=dict(op='eval',path=str(out/(name+'.db')),io_path=str(input_),budget_mib=64)|kw;row=r.call(cfg);v=row['value']['result'];assert v['remaining_waits']==0
+    cases.append({'name':name,'id':row['id'],'events':v['events'],'executed':v['executed'],'io_completed':v['io_completed'],'io_errors':v['io_errors'],'cancelled':v['cancelled']})
+    if not a.proof_only:rows.append({'name':name,'config':cfg,**row})
+    if cfg.get('cancel_all'):
+        assert v['epoch_fenced'] and v['admitted_after_cancel']==0 and v['executed_after_cancel']==0 and v['late_completion_rejected']
+    elif not cfg.get('expect_io_error'):
+        expected_io=1 if cfg['shape']=='hot-io' else cfg['count'];assert v['io_completed']==v['worker_completed']==expected_io and v['io_errors']==0
+        assert v['executed']==cfg['count']+(2 if cfg['shape']=='hot-io' else 1)
+    assert v['worker_peak_active']<=cfg['workers']
+    return row
+if a.proof_only:
+    for seed in range(a.seeds):
+        if seed%250==0:r=Runner(build['binary']['path'],out/f'fuzz-{seed//250:04}')
+        rng=random.Random(seed);cfg=dict(shape=rng.choice(['io','hot-io']),count=rng.randrange(1,8),requests=rng.choice([1,2,4,16,64]),workers=rng.choice([1,4,8,16]),quantum=rng.choice([1,7,128]),io_delay_ms=rng.randrange(2))
+        if seed%11==0:cfg.update(cancel_at=2,cancel_all=True,cancel_mode='epoch')
+        call(f'seed-{seed}',**cfg)
+        if seed%1000==0:print(json.dumps({'seeds_finishe

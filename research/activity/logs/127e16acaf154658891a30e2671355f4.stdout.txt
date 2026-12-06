@@ -1,0 +1,105 @@
+//! Disposable shared-catalog composition; pure actions only.
+use anyhow::{bail,ensure,Context,Result};
+use fs2::FileExt;
+use rusqlite::{Connection,hooks::{AuthAction,AuthContext,Authorization}};
+use serde_json::{json,Value};
+use std::{collections::BTreeMap,fs::{self,File,OpenOptions},io::{self,Write},path::Path,sync::{Arc,Mutex},time::Instant};
+use crate::storage::{self,Backend,Store,Change};
+pub fn checkpoint(db:&Connection)->Result<()>{let(b,l,d):(i64,i64,i64)=db.query_row("PRAGMA wal_checkpoint(TRUNCATE)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;ensure!(b==0&&l<=0&&d<=0,"Backpressure: checkpoint busy");Ok(())}
+fn n(c:&Value,k:&str,d:u64)->u64{c[k].as_u64().unwrap_or(d)}
+fn emit(v:&Value)->Result<()>{println!("{v}");io::stdout().flush()?;Ok(())}
+fn lock(dir:&Path)->Result<File>{let f=OpenOptions::new().create(true).truncate(false).read(true).write(true).open(dir.join("writer.lock"))?;FileExt::try_lock_exclusive(&f).context("Backpressure: writer busy")?;Ok(f)}
+pub fn hex(v:&[u8])->String{v.iter().map(|b|format!("{b:02x}")).collect()}
+fn unhex(s:&str)->Result<Vec<u8>>{ensure!(s.len()==64&&s.bytes().all(|x|x.is_ascii_hexdigit()),"invalid CAS id");(0..64).step_by(2).map(|i|u8::from_str_radix(&s[i..i+2],16).map_err(Into::into)).collect()}
+#[derive(Clone)]struct Record{kind:String,data:Vec<u8>,refs:Vec<Vec<u8>>}
+impl Record{
+ fn id(&self)->Vec<u8>{unhex(&crate::original_store::identity(&self.kind,&self.data,&self.refs.iter().map(|r|hex(r)).collect::<Vec<_>>())).unwrap()}
+ fn encode(&self)->Result<Vec<u8>>{
+  ensure!(!self.kind.is_empty()&&self.kind.len()<=64&&self.refs.len()<=64,"invalid record header");
+  ensure!(self.refs.iter().all(|r|r.len()==32),"invalid reference");
+  let mut v=b"PBC1".to_vec();v.push(self.kind.len()as u8);v.extend((self.data.len()as u64).to_le_bytes());v.extend((self.refs.len()as u32).to_le_bytes());v.extend(self.kind.as_bytes());v.extend(&self.data);for r in &self.refs{v.extend(r);}ensure!(v.len()<=1<<20,"record exceeds chunk bound");Ok(v)
+ }
+ fn decode(v:&[u8])->Result<Self>{
+  ensure!(v.len()>=17&&v.len()<=1<<20&&&v[..4]==b"PBC1","Corrupt: envelope");
+  let k=v[4]as usize;let d=u64::from_le_bytes(v[5..13].try_into()?)as usize;let r=u32::from_le_bytes(v[13..17].try_into()?)as usize;
+  ensure!(k>0&&k<=64&&r<=64&&d<=1<<20&&17+k+d+32*r==v.len(),"Corrupt: record lengths");
+  Ok(Self{kind:std::str::from_utf8(&v[17..17+k])?.into(),data:v[17+k..17+k+d].to_vec(),refs:v[17+k+d..].chunks_exact(32).map(|r|r.to_vec()).collect()})
+ }
+}
+fn record(kind:&str,data:Vec<u8>,refs:Vec<Vec<u8>>)->Record{Record{kind:kind.into(),data,refs}}
+fn binding(context:&[u8],label:&str)->Result<Vec<u8>>{ensure!(context.len()==32&&!label.is_empty()&&label.len()<=256,"invalid binding key");let mut k=vec![b'B'];k.extend(context);k.extend((label.len()as u16).to_be_bytes());k.extend(label.as_bytes());Ok(k)}
+fn bound(root:&[u8])->Vec<u8>{let mut v=vec![1];v.extend(root);v}
+fn load(s:&mut Store,id:&[u8],kind:&str)->Result<Record>{let loc=s.backend.get(0,id)?.context("Unavailable: CAS record")?;let r=Record::decode(&s.read_location(&loc)?)?;ensure!(r.kind==kind&&r.id()==id,"Corrupt: record type or identity");Ok(r)}
+fn put(s:&mut Store,records:&[Record],bindings:&[(Vec<u8>,Vec<u8>)],q:u64)->Result<()>{
+ let mut rows=Vec::new();let mut extra=Vec::<Change>::new();
+ for r in records{let id=r.id();let bytes=r.encode()?;
+  if let Some(loc)=s.backend.get(0,&id)?{ensure!(s.read_location(&loc)?==bytes,"Corrupt: immutable record conflict");continue;}
+  for child in &r.refs{ensure!(s.backend.get(0,child)?.is_some()||records.iter().any(|r|r.id()==*child),"Unavailable: child");}
+  for(i,child)in r.refs.iter().enumerate(){let mut key=id.clone();key.extend((i as u64).to_be_bytes());extra.push((1,key,Some(child.clone())));}
+  rows.push((id,bytes));
+ }
+ for(k,v)in bindings{if let Some(old)=s.backend.get(3,k)?{ensure!(old==*v,"immutable binding conflict");}extra.push((3,k.clone(),Some(v.clone())));}
+ s.cas_publish(&rows,&extra,q)
+}
+fn exact(s:&mut Store,context:&[u8],label:&str)->Result<Option<(Value,Vec<u8>)>>{
+ let access=Arc::new(Mutex::new(BTreeMap::<String,u64>::new()));let observed=access.clone();
+ let Backend::Sql(db)=&mut s.backend else{bail!("SQLite required")};db.flush_prepared_statement_cache();
+ db.authorizer(Some(move|ctx:AuthContext<'_>|{let mut seen=observed.lock().unwrap();let deny=match ctx.action{
+  AuthAction::Read{table_name,..}=>{*seen.entry(table_name.into()).or_default()+=1;!matches!(table_name,"cas_records"|"cas_bindings")},
+  AuthAction::Insert{..}|AuthAction::Update{..}|AuthAction::Delete{..}=>true,_=>false};if deny{*seen.entry("denied".into()).or_default()+=1;Authorization::Deny}else{Authorization::Allow}}))?;
+ let t=Instant::now();let result=(||->Result<Option<(Value,Vec<u8>)>>{
+  let Some(v)=s.backend.get(3,&binding(context,label)?)? else{return Ok(None)};
+  ensure!(v.len()==33&&v[0]==1,"exact binding revoked or corrupt");let root=&v[1..];let loc=s.backend.get(0,root)?.context("Unavailable: bound root")?;
+  let r=Record::decode(&s.read_location(&loc)?)?;ensure!(r.kind=="target"&&r.id()==root&&r.refs==[context.to_vec()]&&r.data.len()==8,"Corrupt: bound target");
+  Ok(Some((json!({"hit":true,"root":hex(root),"value":i64::from_le_bytes(r.data.try_into().unwrap()),"evaluator_entered":false,"lookup_ns":t.elapsed().as_nanos()as u64}),loc)))
+ })();
+ let Backend::Sql(db)=&mut s.backend else{unreachable!()};db.authorizer(None::<fn(AuthContext<'_>)->Authorization>)?;
+ let mut out=result?;if let Some((v,_))=&mut out{v["sql_access"]=json!(*access.lock().unwrap());}Ok(out)
+}
+pub fn run(c:&Value)->Result<Value>{
+ let began=Instant::now();let dir=Path::new(c["path"].as_str().context("path required")?);let action=c["action"].as_str().unwrap_or("inspect");
+ if action=="init"{ensure!(!dir.exists(),"fresh directory required");let q=n(c,"quota",128<<20);ensure!((32<<20..=1<<30).contains(&q)&&q%(1<<20)==0,"invalid quota");fs::create_dir(dir)?;let _writer=lock(dir)?;
+  let mut f=OpenOptions::new().write(true).create_new(true).open(dir.join("quota.json"))?;f.write_all(serde_json::to_string(&json!({"version":"composition/1","quota":q,"metadata_reserve":storage::metadata_reserve(q)}))?.as_bytes())?;f.sync_all()?;
+// Included in the original evaluator module. State-machine methods are reused.
+pub fn composed(db:Connection,shape:&str,n:i64,base:i64,c:&Value)->Result<(Connection,Value)>{
+ ensure!(n>0&&n<=100000&&base>=0&&base<=1000000,"invalid sealed plan");
+ db.execute_batch("CREATE TABLE IF NOT EXISTS nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER);
+ CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY,state INTEGER,pc INTEGER,acc INTEGER,pending INTEGER,refs INTEGER,gen INTEGER);
+ CREATE TABLE IF NOT EXISTS ready(seq INTEGER PRIMARY KEY AUTOINCREMENT,id INTEGER UNIQUE);
+ CREATE TABLE IF NOT EXISTS waits(child INTEGER,parent INTEGER,slot INTEGER,gen INTEGER,PRIMARY KEY(child,parent,slot)) WITHOUT ROWID;
+ CREATE INDEX IF NOT EXISTS waits_parent ON waits(parent,child,slot);
+ CREATE TABLE IF NOT EXISTS roots(request INTEGER PRIMARY KEY,node INTEGER,active INTEGER);
+ CREATE TABLE IF NOT EXISTS deferred(id INTEGER PRIMARY KEY,threshold INTEGER);
+ CREATE TABLE IF NOT EXISTS epoch(id INTEGER PRIMARY KEY,active INTEGER,gen INTEGER);")?;
+ crate::composition::checkpoint(&db)?;
+ // Single writer owns pure attempts. A crashed attempt is recomputed, never resumed.
+ for table in ["waits","ready","deferred","roots","tickets","nodes","epoch"]{
+  db.execute(&format!("DELETE FROM {table}"),[])?;crate::composition::checkpoint(&db)?;
+ }
+ db.execute("INSERT INTO epoch VALUES(1,1,1)",[])?;crate::composition::checkpoint(&db)?;
+ let quantum=c["quantum"].as_u64().unwrap_or(128);ensure!(quantum>0&&quantum<=1024,"invalid quantum");
+ let mut e=Eval{db,events:0,executed:0,notifications:0,created:0,max_ready:0,max_waits:0,waits:0,ready:0,quantum,no_demand:false,epoch_cancel:true,fenced:false,pool:None,inflight:0,io_completed:0,io_errors:0,atomic_limit:4<<20};
+ let prepare=Instant::now();let expected;
+ e.db.execute_batch("BEGIN IMMEDIATE")?;
+ {
+  let mut add=e.db.prepare_cached("INSERT INTO nodes VALUES(?,?,?,?,?)")?;
+  match shape{
+   "chain"=>{for i in 0..n{if i==n-1{add.execute(params![i,CONST,base,0,0])?;}else{add.execute(params![i,MAP,i+1,1,0])?;}}expected=base+n-1;},
+   "fanout"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,CONST,base+i,0,0])?;}expected=n*base+n*(n+1)/2;},
+   "hot"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,MAP,n+1,base,0])?;}add.execute(params![n+1,WAIT,1,0,n])?;expected=(base+1)*n;},
+   "branch"=>{add.execute(params![0,BRANCH,1,2,3])?;add.execute(params![1,CONST,base%2,0,0])?;add.execute(params![2,CONST,17,0,0])?;add.execute(params![3,CONST,23,0,0])?;expected=if base%2==0{17}else{23};},
+   "failure"=>{add.execute(params![0,JOIN,1,0,2])?;add.execute(params![1,FAIL,0,0,0])?;add.execute(params![2,CONST,base,0,0])?;expected=-1;},
+   _=>bail!("unsupported sealed shape")
+  }
+ }
+ let requests=c["requests"].as_i64().unwrap_or(1);ensure!(requests>0&&requests<=64,"invalid subscribers");
+ for r in 0..requests{e.root(r,0)?;}
+ e.db.execute_batch("COMMIT")?;crate::composition::checkpoint(&e.db)?;
+ crate::storage::fault("composition_after_seed");
+ let prepare_ns=prepare.elapsed().as_nanos()as u64;
+ let mut result=e.evaluate(c["cancel_at"].as_u64().unwrap_or(0),c["cancel_all"].as_bool().unwrap_or(false),requests,c)?;
+ for r in result["roots"].as_array().unwrap(){if r["active"]==1{if expected>=0{ensure!(r["state"]==2&&r["value"]==expected,"sealed plan oracle mismatch");}else{ensure!(r["state"]==3,"error oracle mismatch");}}}
+ result["expected"]=json!(expected);result["prepare_ns"]=json!(prepare_ns);
+ Ok((e.db,result))
+}
+

@@ -1,0 +1,41 @@
+checks 44631
+windows {'rss_mib': 10.3984375, 'charged_mib': 53.00035095214844, 'full_cancel_p99_ms': 73.9524}
+[(64, 1000, 'exact', 1.365, 1.004), (64, 1000, 'build', 42.069, 0.991), (64, 10000, 'exact', 1.37, 0.978), (64, 10000, 'build', 341.478, 1.006), (128, 1000, 'exact', 1.431, 0.987), (128, 1000, 'build', 42.472, 1.004), (128, 10000, 'exact', 1.43, 1.021), (128, 10000, 'build', 338.53, 1.002), (256, 1000, 'exact', 1.384, 1.002), (256, 1000, 'build', 42.779, 1.002), (256, 10000, 'exact', 1.464, 1.029), (256, 10000, 'build', 357.757, 1.023), (512, 1000, 'exact', 1.398, 1.001), (512, 1000, 'build', 42.804, 1.015), (512, 10000, 'exact', 1.397, 0.924), (512, 10000, 'build', 339.024, 0.982)]
+wsl {'rss_mib': 13.75, 'charged_mib': 53.00035095214844, 'full_cancel_p99_ms': 148.281977}
+[(64, 1000, 'exact', 0.832, 1.005), (64, 1000, 'build', 122.651, 1.011), (64, 10000, 'exact', 0.822, 0.959), (64, 10000, 'build', 927.936, 1.005), (128, 1000, 'exact', 0.851, 1.101), (128, 1000, 'build', 124.208, 1.01), (128, 10000, 'exact', 0.808, 1.008), (128, 10000, 'build', 933.361, 1.01), (256, 1000, 'exact', 0.866, 1.088), (256, 1000, 'build', 123.389, 1.004), (256, 10000, 'exact', 0.832, 1.003), (256, 10000, 'build', 931.869, 0.996), (512, 1000, 'exact', 0.904, 1.086), (512, 1000, 'build', 122.138, 0.981), (512, 10000, 'exact', 0.84, 0.984), (512, 10000, 'build', 924.911, 0.998)]
+uild | 357.757 | 1.023 | 931.869 | 0.996 |
+| 512 | 1000 | exact | 1.398 | 1.001 | 0.904 | 1.086 |
+| 512 | 1000 | build | 42.804 | 1.015 | 122.138 | 0.981 |
+| 512 | 10000 | exact | 1.397 | 0.924 | 0.840 | 0.984 |
+| 512 | 10000 | build | 339.024 | 0.982 | 924.911 | 0.998 |
+
+Все выбросы, min/max парных отношений и peak RSS по каждой точке находятся в [summary.json](summary.json). Порог ускорения не вводился: обязательная цель — корректное ограничение памяти, а измерение показывает его стоимость. Observe не является кандидатом к выбору.
+
+## Ход работы, ошибки и границы
+
+b1 собрался и прошел Windows composition; b2 добавил streamed stress; b3 прошел оба host proof и composition. При чтении исходников найдены накопление relocation snapshots и копирование metadata до проверки размера. Их устранение в b4 потребовало повторить квалификацию до performance. Сохранены предварительные источники и результаты; они не подменяют финальные b4.
+
+Исчерпание native heap, oversized value, повреждение metadata/generation/policy и шесть publication crash points — ожидаемые отрицательные пробы. Незапланированных native OOM/abort в итоговой квалификации нет. В журнале сохранены read-only PowerShell parser error, исправление config в еще не запущенном benchmark harness и два неудачных запуска latency-wrapper: Python импортировал одноименный composition/proof.py и остановился на argparse до native вызовов. Путь импорта исправлен; неуспешных native samples эта ошибка не создала.
+
+Квалификация относится к **coarse component windows** конечной композиции. Post-run Rust assertion обнаруживает нарушение окна, но не предотвращает произвольное новое выделение; это не универсальный per-object ByteBudget. Platform headroom подтвержден наблюдениями, не теоремой о любом allocator/OS. Каждый reader process имеет отдельный лимит; общий лимит машины не заявляется. Частичный отказ spawn разобран по коду, но не инжектировался.
+
+Следующий обязательный мост G2/P05: потоковые крупные seed/cleanup/GC, demanded1M graphs и собственная квалификация новой CAS256 схемы при inventory1M→100M и фиксированном demand в 512 МиБ. Старый v9 масштаб не наследуется автоматически. После этого — G1/G4 coherence/causality, G5/G6 решения и общий G0 review. Namespace tuning остается замороженным, G3 generalized reuse — DEFER. Native Mac/ARM отложены владельцем.
+
+## Воспроизведение и доказательства
+
+Независимый архивный аудит: **44631 проверок**. [REPLAY.md](REPLAY.md), [аудитор](audit.py), [Windows manifest](evidence/windows-manifest.json), [WSL manifest](evidence/wsl-manifest.json), [Windows ZIP](evidence/windows.zip), [WSL ZIP](evidence/wsl.zip), [журнал действий](../activity/actions.jsonl). Большие БД и binaries сохранены на E:/E:-backed ext4.
+
+Windows b4 SHA256: `0cd05ca2e32a979f5dba93426fcaf5797cfa4a40f844e5f39aa7499ea7d4e169`.
+WSL b4 SHA256: `40fa79dc52230562553f33259c0e1c0c9eae7fd2b9c90d09661a966859698843`.
+
+# RFC-001 v0.36: PBE research plan with SkyWalker transfer
+
+Status: research specification; no G0 approval or production implementation claim.
+
+Latest follow-up: [shared RAM admission in the minimal composition](../../research/budget/REPORT.md).
+Section 41 qualifies finite component reservations; the shared CAS scale bridge and full G2/G0 remain open.
+
+Previous follow-up: [mandatory P03 read gate and M0 closure decisions](../../research/p03-gate/REPORT.md).
+Section 40 freezes optional namespace tuning and records G3 scope deferral. Full G2/G0 remain open.
+
+Previous follow-up: [canonical validation during namespac

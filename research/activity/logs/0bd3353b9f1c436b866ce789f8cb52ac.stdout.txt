@@ -1,0 +1,11 @@
+commands=[['git','add','--','README.md','docs/architecture/RFC-001.md','research'],
+    ['git','-c','core.whitespace=trailing-space,space-before-tab,cr-at-eol','diff','--cached','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/budget','research/g2suite/ACCEPTANCE.md','research/g2suite/build.py','research/m0-closure','research/g2suite/ADR-002.md','research/g2suite/native/src/storage.rs'],
+    ['git','commit','-m','research: qualify shared RAM admission in CAS composition'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+
+ research/activity/actions.jsonl | 89 +++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 89 insertions(+)
+
+?? research/budget/
+

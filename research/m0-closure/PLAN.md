@@ -1,3 +1,5 @@
+> Обновление v0.36: [b4 finite admission](../budget/REPORT.md) квалифицирован. Общий ledger, native hard limit и cancel/GC/retry proof выполнены в указанном ограниченном объеме. Следующий приоритет — streamable1M и CAS256 inventory1M→100M; прежние обязательства ниже сохраняются за пределами доказанного пути.
+
 # M0 closure priority — owner direction after RFC v0.34
 
 Owner instructed to freeze namespace optimization and finish mandatory M0 work.

@@ -1,0 +1,83 @@
+import argparse
+from common import *
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--name',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+c=Campaign(a.root,a.version,a.name,a.host);cases=[];holders=[]
+def case(name,**kw):cases.append(dict(case=name,**kw));save(c.out/'cases.json',cases);print(name,flush=True)
+def fresh(name,q=128):
+    path=c.out/name;c.call(path,'init',quota=q*MiB);return path
+def seal(path,shape='chain',count=1000,base=7):
+    f=c.out/'input.txt';f.write_bytes(f'{base}\n'.encode());v=c.call(path,'seal',source=str(f),shape=shape,count=count)['result'];f.unlink();expected=oracle(shape,count,base)
+    assert all(v[k]==expected[k] for k in ('context','plan','source'));return expected
+def exact(path,o):
+    v=c.call(path,'exact',context=o['context'])['result'];assert v['value']==o['value'] and v['root']==o['root'] and not v['evaluator_entered']
+    assert set(v['sql_access'])=={'cas_records','cas_bindings'};return v
+try:
+    for shape in ['chain','fanout','hot','branch','failure']:
+        for requests in [1,64]:
+            path=fresh(f'{shape}-{requests}');o=seal(path,shape,300);v=c.call(path,'build',context=o['context'],requests=requests)['result'];assert v['published']==(shape!='failure')
+            if shape!='failure':assert v['value']==o['value'];exact(path,o)
+            else:c.call(path,'exact',context=o['context'],expect=2)
+            case('sealed-'+shape,requests=requests,oracle=o,catalog=verify_catalog(path))
+    for all_ in [False,True]:
+        path=fresh('cancel-'+str(all_));o=seal(path,count=1000);v=c.call(path,'build',context=o['context'],requests=64,cancel_at=32,cancel_all=all_)['result'];assert v['published']!=all_
+        if all_:assert v['eval']['epoch_fenced'] and v['eval']['late_completion_rejected'];c.call(path,'exact',context=o['context'],expect=2)
+        else:exact(path,o);assert sum(r['active'] for r in v['eval']['roots'])==63
+        case('cancel-all' if all_ else 'cancel-one',catalog=verify_catalog(path))
+    for fault in ['composition_after_seed','composition_after_eval','after_pack_write','after_pack_sync','before_index_commit','after_index_commit']:
+        path=fresh('fault-'+fault);o=seal(path,count=300);c.call(path,'build',context=o['context'],fault=fault,expect=86)
+        recover=c.call(path);committed=fault=='after_index_commit';c.call(path,'exact',context=o['context'],expect=0 if committed else 2)
+        v=c.call(path,'build',context=o['context'])['result'];assert v['hit']==committed;exact(path,o)
+        case('publication-'+fault,recovery=recover['recovery'],catalog=verify_catalog(path))
+    path=fresh('readers');o=seal(path);c.call(path,'build',context=o['context']);h1=Interactive(c,path,o['context']);h2=Interactive(c,path,o['context']);holders.extend([h1,h2])
+    c.call(path,'revoke',context=o['context']);c.call(path,'exact',context=o['context'],expect=2)
+    assert c.call(path,'logical-gc')['result']['deferred_pinned'];c.call(path,'unbind',context=o['context'])
+    c.call(path,'relocate');assert c.call(path,'gc')['result']['pinned']
+    for h in [h1,h2]:assert h.send('read')['root']==o['root']
+    h1.close();assert c.call(path,'logical-gc')['result']['deferred_pinned'];assert h2.send('read')['value']==o['value'];h2.close(kill=True)
+    assert c.call(path,'logical-gc')['result']['removed']==1;assert verify_catalog(path)['records']==3
+    c.call(path,'unbind',context=o['context'],label='//:context');assert c.call(path,'logical-gc')['result']['removed']==3;c.call(path,'relocate');c.call(path,'gc');assert verify_catalog(path)['records']==0
+    case('two-readers-revoke-unbind-closure-and-death')
+    path=fresh('revoked-closure');o=seal(path);c.call(path,'build',context=o['context']);c.call(path,'revoke',context=o['context']);c.call(path,'unbind',context=o['context'],label='//:context');assert c.call(path,'logical-gc')['result']['removed']==0;assert verify_catalog(path)['records']==4
+    case('revoked-binding-retains-transitive-closure')
+    for fault in ['quota_after_relocation_start','quota_during_relocation']:
+        path=fresh('move-'+fault);o=seal(path);c.call(path,'build',context=o['context']);c.call(path,'relocate',fault=fault,expect=86);c.call(path);exact(path,o);assert c.call(path,'relocate')['result']['complete'];c.call(path,'gc');exact(path,o);case('resume-'+fault,catalog=verify_catalog(path))
+    for attack in ['context','type','corrupt','missing']:
+        path=fresh('negative-'+attack);o=seal(path);c.call(path,'build',context=o['context']);db=sqli
+"""Five serial blocks, each exact sample owns a new process and reader guard."""
+import argparse,statistics,math
+from common import *
+p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--version',required=True);p.add_argument('--name',required=True);p.add_argument('--host',required=True);a=p.parse_args()
+c=Campaign(a.root,a.version,a.name,a.host);c.monitor=False;fixtures=[];samples=[]
+for unrelated,count,q in [(0,1000,128),(0,10000,128),(100000,1000,512),(100000,10000,512)]:
+    name=f'u{unrelated}-n{count}-q{q}';path=c.out/name;c.call(path,'init',quota=q*MiB)
+    if unrelated:c.call(path,'seed',count=unrelated)
+    source=c.out/'source.txt';source.write_bytes(b'7\n');o=oracle('chain',count);v=c.call(path,'seal',source=str(source),count=count)['result'];source.unlink();assert v['context']==o['context']
+    c.call(path,'build',context=o['context']);verify_catalog(path);fixtures.append((name,path,o))
+save(c.out/'fixtures.json',[dict(name=name,oracle=o) for name,_,o in fixtures])
+for block in range(5):
+    # Rotate fixture order. Never run another host/build/copy during timing.
+    for name,path,o in fixtures[block%4:]+fixtures[:block%4]:
+        c.call(path,'unbind',context=o['context']);v=c.call(path,'build',context=o['context'])['result'];assert v['published'] and v['value']==o['value']
+        row=c.rows[-1];samples.append(dict(block=block,fixture=name,mode='miss',row_id=row['id'],native_ns=row['value']['native_ns'],process_wall_ns=row['process_wall_ns'],rss=row['os_peak_rss_bytes_at_completion'],open_ns=row['value']['result']['open_ns'],lookup_ns=None))
+        for repeat in range(20):
+            v=c.call(path,'exact',context=o['context'])['result'];assert v['root']==o['root'] and v['value']==o['value'] and set(v['sql_access'])=={'cas_records','cas_bindings'} and not v['evaluator_entered']
+            row=c.rows[-1];samples.append(dict(block=block,repeat=repeat,fixture=name,mode='exact',row_id=row['id'],native_ns=row['value']['native_ns'],process_wall_ns=row['process_wall_ns'],rss=row['os_peak_rss_bytes_at_completion'],open_ns=row['value']['result']['open_ns'],lookup_ns=v['lookup_ns']))
+    save(c.out/'samples.json',samples);print('block',block+1,flush=True)
+summary={}
+for name,_,_ in fixtures:
+    summary[name]={}
+    for mo
+e else{return self.fail(id)};
+  match op{
+   CONST=>self.complete(id,a)?,FAIL=>self.fail(id)?,
+   MAP=>{if t.pc==0{self.wait(id,a,0)?;}else if t.pending==0{self.complete(id,t.acc+b)?;}},
+   JOIN|STREAM=>{if t.pc<n{self.wait(id,a+t.pc,t.pc)?;self.queue(id)?;}else if t.pending==0{self.complete(id,t.acc)?;}},
+   BRANCH=>{if t.pc==0{self.wait(id,a,0)?;}else if t.pc==1&&t.pending==0{let selected=if t.acc%2==0{b}else{n};self.db.prepare_cached("UPDATE tickets SET acc=0 WHERE id=?")?.execute([id])?;self.wait(id,selected,1)?;}else if t.pc==2&&t.pending==0{self.complete(id,t.acc)?;}},
+   WAIT=>{if t.refs>=n{self.complete(id,a)?;}else{self.db.prepare_cached("INSERT OR REPLACE INTO deferred VALUES (?,?)")?.execute(params![id,n])?;}},
+   7=>{if t.pc==0{let pool=self.pool.as_ref().ok_or_else(||anyhow::anyhow!("I/O workers not configured"))?;if pool.submit(id,t.generation){self.inflight+=1;self.db.prepare_cached("UPDATE tickets SET state=1,pc=1 WHERE id=?")?.execute([id])?;}else{self.queue(id)?;}}},
+   8=>{ensure!(n>=0&&(n as u64)<=self.atomic_limit,"ResourceExhausted: atomic value {} exceeds reservation {}",n,self.atomic_limit);let bytes=vec![17u8;n as usize];let sum=bytes.iter().map(|x|*x as i64).sum();self.complete(id,sum)?;},
+   _=>bail!("unknown typed opcode {op}")
+  }Ok(())
+ }
+ fn cancel(&mut self,request:i64)->Result<()> {let node:Option<i64>=self.db.prepare_cached("SELECT node FROM roots WHERE request=? AND active=1")?.query_row([request],|r|r.get(0)).optional()?;
+  if let Some(node)=node{self.db.prepare_cached("UPDATE roots SET active=0 WHERE request=?")?.execute([request])?;self
