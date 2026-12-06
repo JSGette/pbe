@@ -1,0 +1,140 @@
+// Included in the original evaluator module. State-machine methods are reused.
+pub fn composed(db:Connection,shape:&str,n:i64,base:i64,c:&Value,input:crate::async_workers::CasInput)->Result<(Connection,Value)>{
+ let _admission=crate::budget::enter_eval()?;
+ ensure!(n>0&&n<=if shape=="atomic"{1<<30}else{100000}&&base>=0&&base<=1000000,"invalid sealed plan");
+ db.execute_batch("CREATE TABLE IF NOT EXISTS nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER);
+ CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY,state INTEGER,pc INTEGER,acc INTEGER,pending INTEGER,refs INTEGER,gen INTEGER);
+ CREATE TABLE IF NOT EXISTS ready(seq INTEGER PRIMARY KEY AUTOINCREMENT,id INTEGER UNIQUE);
+ CREATE TABLE IF NOT EXISTS waits(child INTEGER,parent INTEGER,slot INTEGER,gen INTEGER,PRIMARY KEY(child,parent,slot)) WITHOUT ROWID;
+ CREATE INDEX IF NOT EXISTS waits_parent ON waits(parent,child,slot);
+ CREATE TABLE IF NOT EXISTS roots(request INTEGER PRIMARY KEY,node INTEGER,active INTEGER);
+ CREATE TABLE IF NOT EXISTS deferred(id INTEGER PRIMARY KEY,threshold INTEGER);
+ CREATE TABLE IF NOT EXISTS epoch(id INTEGER PRIMARY KEY,active INTEGER,gen INTEGER);")?;
+ crate::composition::checkpoint(&db)?;
+ // Single writer owns pure attempts. A crashed attempt is recomputed, never resumed.
+ for table in ["waits","ready","deferred","roots","tickets","nodes","epoch"]{
+  db.execute(&format!("DELETE FROM {table}"),[])?;crate::composition::checkpoint(&db)?;
+ }
+ db.execute("INSERT INTO epoch VALUES(1,1,1)",[])?;crate::composition::checkpoint(&db)?;
+ let quantum=c["quantum"].as_u64().unwrap_or(128);ensure!(quantum>0&&quantum<=1024,"invalid quantum");
+ let mut e=Eval{db,events:0,executed:0,notifications:0,created:0,max_ready:0,max_waits:0,waits:0,ready:0,quantum,no_demand:false,epoch_cancel:true,fenced:false,pool:None,inflight:0,io_completed:0,io_errors:0,atomic_limit:crate::budget::atomic_limit()};
+ if matches!(shape,"io"|"hot-io"){e.pool=Some(crate::async_workers::Pool::new_cas(c["workers"].as_u64().unwrap_or(4)as usize,input,c["io_delay_ms"].as_u64().unwrap_or(0),c["cpu_iterations"].as_u64().unwrap_or(0))?);}
+ let prepare=Instant::now();let expected;
+ e.db.execute_batch("BEGIN IMMEDIATE")?;
+ {
+  let mut add=e.db.prepare_cached("INSERT INTO nodes VALUES(?,?,?,?,?)")?;
+  match shape{
+   "chain"=>{for i in 0..n{if i==n-1{add.execute(params![i,CONST,base,0,0])?;}else{add.execute(params![i,MAP,i+1,1,0])?;}}expected=base+n-1;},
+   "fanout"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,CONST,base+i,0,0])?;}expected=n*base+n*(n+1)/2;},
+   "hot"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,MAP,n+1,base,0])?;}add.execute(params![n+1,WAIT,1,0,n])?;expected=(base+1)*n;},
+   "branch"=>{add.execute(params![0,BRANCH,1,2,3])?;add.execute(params![1,CONST,base%2,0,0])?;add.execute(params![2,CONST,17,0,0])?;add.execute(params![3,CONST,23,0,0])?;expected=if base%2==0{17}else{23};},
+   "failure"=>{add.execute(params![0,JOIN,1,0,2])?;add.execute(params![1,FAIL,0,0,0])?;add.execute(params![2,CONST,base,0,0])?;expected=-1;},
+   "io"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,7,0,0,0])?;}expected=n;},
+   "hot-io"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,MAP,n+1,base,0])?;}add.execute(params![n+1,7,0,0,0])?;expected=(base+1)*n;},
+   "atomic"=>{add.execute(params![0,8,0,0,n])?;expected=17*n;},
+   _=>bail!("unsupported sealed shape")
+  }
+ }
+ let requests=c["requests"].as_i64().unwrap_or(1);ensure!(requests>0&&requests<=64,"invalid subscribers");
+ for r in 0..requests{e.root(r,0)?;}
+ e.db.execute_batch("COMMIT")?;crate::composition::checkpoint(&e.db)?;
+ crate::storage::fault("composition_after_seed");
+ let prepare_ns=prepare.elapsed().as_nanos()as u64;
+ let mut result=e.evaluate(c["cancel_at"].as_u64().unwrap_or(0),c["cancel_all"].as_bool().unwrap_or(false),requests,c)?;
+ for r in result["roots"].as_array().unwrap(){if r["active"]==1{if expected>=0{ensure!(r["state"]==2&&r["value"]==expected,"sealed plan oracle mismatch");}else{ensure!(r["state"]==3,"error oracle mismatch");}}}
+ let join=Instant::now();drop(e.pool.take());result["worker_join_ns"]=json!(join.elapsed().as_nanos()as u64);result["expected"]=json!(expected);result["prepare_ns"]=json!(prepare_ns);
+ Ok((e.db,result))
+}
+
+// Included in storage. All mutators require the adapter's exclusive writer lock.
+impl Store{
+ pub fn cas_schema(&self)->Result<()>{
+  let Backend::Sql(db)=&self.backend else{bail!("SQLite required")};
+  db.execute_batch("CREATE INDEX IF NOT EXISTS cas_edges_parent ON cas_edges(substr(k,1,32));
+   CREATE TABLE IF NOT EXISTS cas_live(id BLOB PRIMARY KEY,scanned INTEGER) WITHOUT ROWID;
+   CREATE INDEX IF NOT EXISTS cas_live_pending ON cas_live(scanned,id);")?;self.quota_checkpoint()
+ }
+ pub fn cas_publish(&mut self,rows:&[Row],extra:&[Change],total:u64)->Result<()>{
+  ensure!(!self.quota_pending()?,"Backpressure: relocation pending");
+  let bytes=rows.iter().map(|(_,v)|v.len()as u64).sum();self.quota_admit(total,bytes,false)?;self.quota_checkpoint()?;
+  let end=self.pack_bytes.checked_add(bytes).context("pack end overflow")?;
+  let mut changes=extra.to_vec();changes.push((3,END.to_vec(),Some(end.to_le_bytes().to_vec())));
+  self.publish(rows,&changes)?;self.quota_inventory(total)?;Ok(())
+ }
+ pub fn cas_gc(&mut self)->Result<Value>{
+  fs2::FileExt::unlock(&self.lifetime)?;
+  if fs2::FileExt::try_lock_exclusive(&self.lifetime).is_err(){fs2::FileExt::lock_shared(&self.lifetime)?;return Ok(json!({"deferred_pinned":true}));}
+  let result=(||->Result<Value>{
+   self.quota_checkpoint()?;let Backend::Sql(db)=&mut self.backend else{bail!("SQLite required")};
+   db.execute("DELETE FROM cas_live",[])?;crate::composition::checkpoint(db)?;
+   db.execute("INSERT OR IGNORE INTO cas_live SELECT substr(v,2,32),0 FROM cas_bindings WHERE substr(k,1,1)=x'42' AND length(v)=33",[])?;
+   crate::composition::checkpoint(db)?;let mut marked=0;
+   loop{
+    let ids:Vec<Vec<u8>>=db.prepare("SELECT id FROM cas_live WHERE scanned=0 ORDER BY id LIMIT 128")?.query_map([],|r|crate::budget::bounded_blob(r,0,32))?.collect::<rusqlite::Result<_>>()?;
+    if ids.is_empty(){break;}
+    let tx=db.transaction()?;
+    for id in &ids{
+     let exists:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM cas_records WHERE k=?)",[id],|r|r.get(0))?;ensure!(exists,"Corrupt: reachable record missing");
+     tx.execute("INSERT OR IGNORE INTO cas_live SELECT v,0 FROM cas_edges WHERE substr(k,1,32)=?",[id])?;
+     tx.execute("UPDATE cas_live SET scanned=1 WHERE id=?",[id])?;
+    }
+    tx.commit()?;marked+=ids.len();crate::composition::checkpoint(db)?;
+   }
+   let tx=db.transaction()?;
+   tx.execute("DELETE FROM cas_edges WHERE substr(k,1,32) NOT IN(SELECT id FROM cas_live)",[])?;
+   let removed=tx.execute("DELETE FROM cas_records WHERE k NOT IN(SELECT id FROM cas_live)",[])?;
+   tx.execute("DELETE FROM cas_live",[])?;tx.commit()?;crate::composition::checkpoint(db)?;
+   Ok(json!({"deferred_pinned":false,"marked":marked,"removed":removed}))
+  })();
+  fs2::FileExt::unlock(&self.lifetime)?;fs2::FileExt::lock_shared(&self.lifetime)?;result
+ }
+}
+
+e!(self.pack_bytes.checked_add(bytes).is_some_and(|n|n<=self.quota),"ResourceExhausted: pack quota");
+  let mut changes=Vec::with_capacity(rows.len()+extra.len());let mut packed=Vec::with_capacity(bytes as usize);
+  for(k,v)in rows{ensure!(v.len()<=1<<20,"ResourceExhausted: use chunked value");let digest=Sha256::digest(v);let mut location=Vec::with_capacity(48);
+   location.extend(self.generation.to_le_bytes());location.extend(self.pack_bytes.to_le_bytes());location.extend((v.len()as u32).to_le_bytes());location.extend(digest);
+   packed.extend_from_slice(v);self.pack_bytes+=v.len()as u64;self.logical_bytes+=k.len()as u64+v.len()as u64;changes.push((0,k.clone(),Some(location)));
+  }self.pack.write_all(&packed)?;fault("after_pack_write");self.pack.sync_all()?;fault("after_pack_sync");changes.extend_from_slice(extra);self.backend.apply(&changes)?;self.commits+=1;Ok(())
+ }
+ pub fn read_location(&mut self,loc:&[u8])->Result<Vec<u8>>{
+  ensure!(loc.len()==48,"Corrupt: locator size");let generation=u32::from_le_bytes(loc[..4].try_into()?);let off=u64::from_le_bytes(loc[4..12].try_into()?);let len=u32::from_le_bytes(loc[12..16].try_into()?)as usize;
+  ensure!(len<=1<<20,"Corrupt: locator oversized");let other;
+  let file=if generation==self.generation{&self.pack}else{other=File::open(self.dir.join(format!("pack-{generation:08}.dat"))).context("Unavailable: pack")?;&other};
+  let end=off.checked_add(len as u64).context("Corrupt: pack bounds overflow")?;if len==0{ensure!(end<=file.metadata()?.len(),"Corrupt: pack bounds");}
+  let mut value=vec![0;len];let mut done=0;while done<len{
+   #[cfg(windows)] let n={use std::os::windows::fs::FileExt;file.seek_read(&mut value[done..],off+done as u64)?};
+   #[cfg(unix)] let n={use std::os::unix::fs::FileExt;file.read_at(&mut value[done..],off+done as u64)?};
+   ensure!(n>0,"Corrupt: pack bounds (short read)");done+=n;
+  }self.pack_read_bytes+=len as u64;
+  ensure!(&Sha256::digest(&value)[..]==&loc[16..],"Corrupt: pack checksum");Ok(value)
+ }
+ pub fn get(&mut self,key:&[u8])->Result<Option<Vec<u8>>>{match self.backend.get(0,key)?{Some(loc)=>Ok(Some(self.read_location(&loc)?)),None=>Ok(None)}}
+ pub fn stats(&self)->Result<Value>{Ok(json!({"memory":self.backend.memory()?,"pack_written_bytes":self.pack_bytes,"pack_read_bytes":self.pack_read_bytes,"logical_canonical_bytes":self.logical_bytes,"commits":self.commits,"generation":self.generation}))}
+ pub fn gc(&mut self)->Result<Value>{
+  fs2::FileExt::unlock(&self.lifetime)?;
+  if fs2::FileExt::try_lock_exclusive(&self.lifetime).is_err(){fs2::FileExt::lock_shared(&self.lifetime)?;return Ok(json!({"pinned":true,"removed":0}));}
+  let operation=(||->Result<Value>{let mut used=std::collections::BTreeSet::new();used.insert(self.generation);let mut cursor=Vec::new();let mut scanned=0;
+   loop{let rows=self.backend.range(0,&cursor,1024)?;if rows.is_empty(){break;}for(_,v)in &rows{ensure!(v.len()==48,"corrupt locator during GC");used.insert(u32::from_le_bytes(v[..4].try_into()?));}scanned+=rows.len();cursor=rows.last().unwrap().0.clone();cursor.push(0);}
+   let mut removed=0;let mut reclaimed=0;for entry in fs::read_dir(&self.dir)?{let entry=entry?;let name=entry.file_name().to_string_lossy().to_string();if let Some(g)=name.strip_prefix("pack-").and_then(|s|s.strip_suffix(".dat")).and_then(|s|s.parse::<u32>().ok()){if !used.contains(&g){reclaimed+=entry.metadata()?.len();fs::remove_file(entry.path())?;removed+=1;}}}
+   Ok(json!({"pinned":false,"removed":removed,"reclaimed_bytes":reclaimed,"scanned":scanned}))})();
+  fs2::FileExt::unlock(&self.lifetime)?;fs2::FileExt::lock_shared(&self.lifetime)?;operation
+ }
+ // Single-writer relocation preserves old packs. Reclamation requires a separate
+ // lifetime proof and is deliberately never inferred from completing this scan.
+ pub fn relocate(&mut self)->Result<Value>{
+  let old=self.generation;self.generation+=1;while self.dir.join(format!("pack-{:08}.dat",self.generation)).exists(){self.generation+=1;}
+  self.pack=OpenOptions::new().create_new(true).append(true).read(true).open(self.dir.join(format!("pack-{:08}.da
+P05/P08 and stress matrix §15.5.
+
+10.9. Lightweight-by-design: dependency architecture and make-or-buy
+(ADR-012)
+
+Цель — не zero-dependency как самоцель, а минимальный resident footprint, CPU cost, startup и
+транзитивная сложность при полном контракте Bazel 9.3.3. Для graph-shaped workload
+универсальные abstraction layers зачастую избыточны: нам известны типы ID, layout immutable
+records, допустимые размеры, lifecycle tickets и режимы конкурентного доступа. Это дает
+возможность заменить generic 
+Filesystem        1B-blocks         Used   Available Use% Mounted on
+/dev/sdd       539980652544 486143705088 26332381184  95% /
+

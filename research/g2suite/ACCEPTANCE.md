@@ -1,3 +1,5 @@
+> Обновление v0.37: [actual CAS256 scale bridge](../cas-scale/REPORT.md) завершён:1M→100M, RSS growth≤10%, streamable1M chain/fanout/fanin и million closure/GC на Windows/WSL. Windows full-read <100k/s остаётся FAIL; общий G2 открыт. Следующий приоритет — G1/G4 coherence/causal execution; повторять закрытые масштабные серии не требуется.
+
 > Последующий обязательный P03 follow-up: [отчёт](../p03-gate/REPORT.md), RFC v0.35. windows: 105982 full reads/s, 151.12MiB max RSS; wsl: 277593 full reads/s, 147.00MiB max RSS. adopt-pg1-adapter; профиль warmed OS-cache, не полная CAS256/G2 квалификация.
 
 # P03–P05: ведомость доказательств и решений

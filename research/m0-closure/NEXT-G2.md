@@ -1,6 +1,8 @@
+> Обновление v0.37: [actual CAS256 scale bridge](../cas-scale/REPORT.md) завершён:1M→100M, RSS growth≤10%, streamable1M chain/fanout/fanin и million closure/GC на Windows/WSL. Windows full-read <100k/s остаётся FAIL; общий G2 открыт. Следующий приоритет — G1/G4 coherence/causal execution; повторять закрытые масштабные серии не требуется.
+
 > Обновление v0.36: [b4 finite admission](../budget/REPORT.md) квалифицирован. Общий ledger, native hard limit и cancel/GC/retry proof выполнены в указанном ограниченном объеме. Следующий приоритет — streamable1M и CAS256 inventory1M→100M; прежние обязательства ниже сохраняются за пределами доказанного пути.
 
-# Следующий обязательный пакет: общий бюджет и владение
+# G2: исходная граница доказательства и завершённый finite bridge
 
 Это граница следующей работы, не заранее проставленный PASS и не новый
 performance-протокол. Основание — исходный RFC v0.4 P05/G2; production evaluator
@@ -37,7 +39,7 @@ SQLite arena; дисковая квота не доказывает RAM budget. 
    streamable workload из-за искусственного маленького arena не закрывает P05.
 
 Новая схема с256-bit CAS IDs не наследует100M квалификацию старых8-byte keys.
-Этот мост должен иметь собственное доказательство либо оставаться явно открытым.
+Собственное [sc2 доказательство](../cas-scale/REPORT.md) теперь завершено для fixed-demand/million-graph scope; оно сохраняет Windows throughput miss и не закрывает G2 целиком.
 После достаточного результата этого пакета — G1/G4 coherence/causal execution,
 G5/G6 решения и применимый интеграционный stress/G0 review; namespace tuning
 в активную очередь не входит.

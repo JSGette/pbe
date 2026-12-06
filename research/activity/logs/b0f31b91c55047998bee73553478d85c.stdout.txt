@@ -1,0 +1,14 @@
+parsed ['audit.py', 'campaign.py', 'collect.py', 'common_scale.py', 'corpus.py', 'large.py', 'prepare.py', 'proof.py', 'publish.py', 'report.py', 'update_docs.py']
+sc2 source changes [{'file': 'arena.rs', 'changed_lines': 6}, {'file': 'eval_bridge.rs', 'changed_lines': 26}, {'file': 'cas_store.rs', 'changed_lines': 61}, {'file': 'composition.rs', 'changed_lines': 13}]
+publisher ished','argv':argv,'exit_code':r.returncode,'wall_seconds':time.perf_counter()-start,'stdout':r.stdout,'stderr':r.stderr})
+    print(r.stdout[-2000:]); print(r.stderr[-2000:]); r.check_returncode(); return r.stdout.strip()
+
+assert command(['git','branch','--show-current'])==BRANCH
+commands=[['git','add','--','README.md','docs/architecture/RFC-001.md','research'],
+    ['git','-c','core.whitespace=trailing-space,space-before-tab,cr-at-eol','diff','--cached','--check','--','README.md','docs/architecture/RFC-001.md','research/REPORT.md','research/M0-GATES.md','research/cas-scale','research/g2suite/ACCEPTANCE.md','research/g2suite/build.py','research/m0-closure','research/g2suite/ADR-002.md','research/g2suite/native/src/storage.rs'],
+    ['git','commit','-m','research: qualify CAS256 scale and million-node graphs'],
+    ['git','push','origin',BRANCH], ['git','rev-parse','HEAD'],
+    ['git','ls-remote','origin','refs/heads/'+BRANCH], ['git','status','--porcelain']]
+plan_path=ROOT/'research/activity/CAS_SCALE_PUBLICATION_PLAN.json'
+if plan_path.exists():
+    assert a.resume; plan=json.loads

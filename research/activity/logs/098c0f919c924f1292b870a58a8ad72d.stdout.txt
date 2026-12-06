@@ -1,0 +1,74 @@
+--- 
++++ 
+@@ -1,7 +1,7 @@
+ // Included in the original evaluator module. State-machine methods are reused.
+ pub fn composed(db:Connection,shape:&str,n:i64,base:i64,c:&Value,input:crate::async_workers::CasInput)->Result<(Connection,Value)>{
+  let _admission=crate::budget::enter_eval()?;
+- ensure!(n>0&&n<=if shape=="atomic"{1<<30}else{100000}&&base>=0&&base<=1000000,"invalid sealed plan");
++ ensure!(n>0&&n<=if shape=="atomic"{1<<30}else{1000000}&&base>=0&&base<=1000000,"invalid sealed plan");
+  db.execute_batch("CREATE TABLE IF NOT EXISTS nodes(id INTEGER PRIMARY KEY,op INTEGER,a INTEGER,b INTEGER,n INTEGER);
+  CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY,state INTEGER,pc INTEGER,acc INTEGER,pending INTEGER,refs INTEGER,gen INTEGER);
+  CREATE TABLE IF NOT EXISTS ready(seq INTEGER PRIMARY KEY AUTOINCREMENT,id INTEGER UNIQUE);
+@@ -13,25 +13,25 @@
+  crate::composition::checkpoint(&db)?;
+  // Single writer owns pure attempts. A crashed attempt is recomputed, never resumed.
+  for table in ["waits","ready","deferred","roots","tickets","nodes","epoch"]{
+-  db.execute(&format!("DELETE FROM {table}"),[])?;crate::composition::checkpoint(&db)?;
++  clear_table(&db,table)?;
+  }
+  db.execute("INSERT INTO epoch VALUES(1,1,1)",[])?;crate::composition::checkpoint(&db)?;
+  let quantum=c["quantum"].as_u64().unwrap_or(128);ensure!(quantum>0&&quantum<=1024,"invalid quantum");
+  let mut e=Eval{db,events:0,executed:0,notifications:0,created:0,max_ready:0,max_waits:0,waits:0,ready:0,quantum,no_demand:false,epoch_cancel:true,fenced:false,pool:None,inflight:0,io_completed:0,io_errors:0,atomic_limit:crate::budget::atomic_limit()};
+  if matches!(shape,"io"|"hot-io"){e.pool=Some(crate::async_workers::Pool::new_cas(c["workers"].as_u64().unwrap_or(4)as usize,input,c["io_delay_ms"].as_u64().unwrap_or(0),c["cpu_iterations"].as_u64().unwrap_or(0))?);}
+- let prepare=Instant::now();let expected;
++ let prepare=Instant::now();let expected;let mut seed_writes=0u64;
+  e.db.execute_batch("BEGIN IMMEDIATE")?;
+  {
+   let mut add=e.db.prepare_cached("INSERT INTO nodes VALUES(?,?,?,?,?)")?;
+   match shape{
+-   "chain"=>{for i in 0..n{if i==n-1{add.execute(params![i,CONST,base,0,0])?;}else{add.execute(params![i,MAP,i+1,1,0])?;}}expected=base+n-1;},
+-   "fanout"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,CONST,base+i,0,0])?;}expected=n*base+n*(n+1)/2;},
+-   "hot"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,MAP,n+1,base,0])?;}add.execute(params![n+1,WAIT,1,0,n])?;expected=(base+1)*n;},
+-   "branch"=>{add.execute(params![0,BRANCH,1,2,3])?;add.execute(params![1,CONST,base%2,0,0])?;add.execute(params![2,CONST,17,0,0])?;add.execute(params![3,CONST,23,0,0])?;expected=if base%2==0{17}else{23};},
+-   "failure"=>{add.execute(params![0,JOIN,1,0,2])?;add.execute(params![1,FAIL,0,0,0])?;add.execute(params![2,CONST,base,0,0])?;expected=-1;},
+-   "io"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,7,0,0,0])?;}expected=n;},
+-   "hot-io"=>{add.execute(params![0,JOIN,1,0,n])?;for i in 1..=n{add.execute(params![i,MAP,n+1,base,0])?;}add.execute(params![n+1,7,0,0,0])?;expected=(base+1)*n;},
+-   "atomic"=>{add.execute(params![0,8,0,0,n])?;expected=17*n;},
++   "chain"=>{for i in 0..n{if i==n-1{seed_node(&e.db,&mut add,&mut seed_writes,i,CONST,base,0,0)?;}else{seed_node(&e.db,&mut add,&mut seed_writes,i,MAP,i+1,1,0)?;}}expected=base+n-1;},
++   "fanout"|"stream"=>{seed_node(&e.db,&mut add,&mut seed_writes,0,if shape=="stream"{STREAM}else{JOIN},1,0,n)?;for i in 1..=n{seed_node(&e.db,&mut add,&mut seed_writes,i,CONST,base+i,0,0)?;}expected=n*base+n*(n+1)/2;},
++   "hot"|"fanin"=>{seed_node(&e.db,&mut add,&mut seed_writes,0,JOIN,1,0,n)?;for i in 1..=n{seed_node(&e.db,&mut add,&mut seed_writes,i,MAP,n+1,base,0)?;}seed_node(&e.db,&mut add,&mut seed_writes,n+1,WAIT,1,0,n)?;expected=(base+1)*n;},
++   "branch"=>{seed_node(&e.db,&mut add,&mut seed_writes,0,BRANCH,1,2,3)?;seed_node(&e.db,&mut add,&mut seed_writes,1,CONST,base%2,0,0)?;seed_node(&e.db,&mut add,&mut seed_writes,2,CONST,17,0,0)?;seed_node(&e.db,&mut add,&mut seed_writes,3,CONST,23,0,0)?;expected=if base%2==0{17}else{23};},
++   "failure"=>{seed_node(&e.db,&mut add,&mut seed_writes,0,JOIN,1,0,2)?;seed_node(&e.db,&mut add,&mut seed_writes,1,FAIL,0,0,0)?;seed_node(&e.db,&mut add,&mut seed_writes,2,CONST,base,0,0)?;expected=-1;},
++   "io"=>{seed_node(&e.db,&mut add,&mut seed_writes,0,JOIN,1,0,n)?;for i in 1..=n{seed_node(&e.db,&mut add,&mut seed_writes,i,7,0,0,0)?;}expected=n;},
++   "hot-io"=>{seed_node(&e.db,&mut add,&mut seed_writes,0,JOIN,1,0,n)?;for i in 1..=n{seed_node(&e.db,&mut add,&mut seed_writes,i,MAP,n+1,base,0)?;}seed_node(&e.db,&mut add,&mut seed_writes,n+1,7,0,0,0)?;expected=(base+1)*n;},
++   "atomic"=>{seed_node(&e.db,&mut add,&mut seed_writes,0,8,0,0,n)?;expected=17*n;},
+    _=>bail!("unsupported sealed shape")
+   }
+  }
+@@ -45,3 +45,5 @@
+  let join=Instant::now();drop(e.pool.take());result["worker_join_ns"]=json!(join.elapsed().as_nanos()as u64);result["expected"]=json!(expected);result["prepare_ns"]=json!(prepare_ns);
+  Ok((e.db,result))
+ }
++
++include!("streaming.rs");
+
+// Included in evaluator; same state machine, bounded seed/reap transactions.
+fn clear_table(db:&Connection,table:&str)->Result<u64>{
+ let key=match table{"waits"=>"(child,parent,slot)","ready"=>"seq","roots"=>"request",_=>"id"};
+ let selected=key.trim_matches(['(',')']);let sql=format!("DELETE FROM {table} WHERE {key} IN(SELECT {selected} FROM {table} LIMIT 1024)");let mut total=0;
+ loop{let n=db.execute(&sql,[])?;total+=n as u64;crate::composition::checkpoint(db)?;if n==0{break;}crate::storage::fault("scale_during_reap");}Ok(total)
+}
+fn seed_node(db:&Connection,add:&mut rusqlite::Statement<'_>,writes:&mut u64,id:i64,op:i64,a:i64,b:i64,n:i64)->Result<()>{
+ add.execute(params![id,op,a,b,n])?;*writes+=1;
+ if *writes%1024==0{db.execute_batch("COMMIT")?;crate::composition::checkpoint(db)?;crate::storage::fault("scale_after_seed_batch");db.execute_batch("BEGIN IMMEDIATE")?;}Ok(())
+}
+
+unts":counts,"integrity":integrity}))}
+fn scale_closure(s:&mut Store,q:u64,c:&Value)->Result<Value>{
+ let count=n(c,"count",1000000);ensure!(count>0&&count<=1000000,"closure bound");let mut last=Vec::new();let mut rows=Vec::new();let mut changes=Vec::new();
+ for i in 0..count{let r=record("scale-link",i.to_le_bytes().to_vec(),if i==0{vec![]}else{vec![last.clone()]});let key=r.id();if i>0{let mut edge=key.clone();edge.extend(0u64.to_be_bytes());changes.push((1,edge,Some(last)));}last=key.clone();rows.push((key,r.encode()?));
+  if rows.len()==1024||i+1==count{if i+1==count{changes.push((3,binding(&[0x53;32],"//:closure")?,Some(bound(&last))));}s.cas_publish(&rows,&changes,q)?;rows.clear();changes.clear();}
+ }
+ Ok(json!({"count":count,"root":hex(&last),"context":hex(&[0x53;32]),"label":"//:closure"}))
+}
+

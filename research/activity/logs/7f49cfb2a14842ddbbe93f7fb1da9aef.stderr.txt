@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\Users\jgett\.codex\worktrees\pbe-m0-20261205\pbe\research\cas-scale\collect.py", line 11, in <module>
+    b=json.loads((folder/'build.json').read_text());v=b['binary'];assert hashlib.sha256(Path(v['path']).read_bytes()).hexdigest()==v['sha256'];binaries[folder.name]=v['sha256']
+                                                      ~^^^^^^^^^^
+KeyError: 'binary'
